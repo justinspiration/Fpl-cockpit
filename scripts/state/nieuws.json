@@ -1,6 +1,6 @@
 {
  "_bron": "publieke RSS-feeds",
- "_beeld": "Uit de feed waar die het meegeeft, aangevuld met de og:image van het artikel zelf. De afbeeldingen zijn verkleind en in de pagina ingebakken als data-URI, omdat een gepubliceerd artifact geen externe hosts mag laden. Deze keer 6 extra gevonden, 11 ingebakken (461 KB).",
+ "_beeld": "Uit de feed waar die het meegeeft, aangevuld met de og:image van het artikel zelf. De afbeeldingen zijn verkleind en in de pagina ingebakken als data-URI, omdat een gepubliceerd artifact geen externe hosts mag laden. Deze keer 6 extra gevonden, 11 ingebakken (457 KB).",
  "_feeds": [
   {
    "naam": "Fantasy Football Scout",
@@ -33,10 +33,10 @@
    "soort": "nl"
   }
  ],
- "_opgehaald": "2026-11-29T03:29:15+00:00",
+ "_opgehaald": "2026-11-29T08:51:28+00:00",
  "_methode": "Berichten uit de laatste 10 dagen, gescoord op blessure- en opstellingswoorden, op vermelde spelers (zwaarder als ze in de selectie zitten) en op versheid. Onder de 5 punten valt af.",
  "_mislukt": [],
- "_aantal": 95,
+ "_aantal": 91,
  "berichten": [
   {
    "titel": "3pm team news: Bruno starts, Mbeumo, Cunha + Schade subs",
@@ -46,7 +46,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-11-28T14:20:00+00:00",
-   "score": 35.8,
+   "score": 34.9,
    "signalen": [
     "team news"
    ],
@@ -82,7 +82,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-11-29T00:15:00+00:00",
-   "score": 33.5,
+   "score": 32.6,
    "signalen": [
     "team news"
    ],
@@ -112,7 +112,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-11-27T19:50:00+00:00",
-   "score": 22.7,
+   "score": 21.8,
    "signalen": [
     "rest",
     "team news"
@@ -143,7 +143,7 @@
    "bron": "The Guardian",
    "soort": "algemeen",
    "datum": "2026-11-28T17:03:40+00:00",
-   "score": 22.3,
+   "score": 21.4,
    "signalen": [],
    "spelers": [
     {
@@ -181,7 +181,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-11-28T12:35:00+00:00",
-   "score": 21.5,
+   "score": 20.6,
    "signalen": [
     "rest",
     "team news"
@@ -197,65 +197,6 @@
    "beeld_bron": "https://cdn.fantasyfootballscout.co.uk/wp-content/uploads/2026/11/fpl-notes-gibbs-white-4-9m-forward-brace-2.jpg",
    "beeld_breedte": 960,
    "beeld_scherp": true
-  },
-  {
-   "titel": "Ipswich v Aston Villa team news: Manzambi starts",
-   "link": "https://www.fantasyfootballscout.co.uk/2026/11/28/ipswich-v-aston-villa-team-news-manzambi-starts",
-   "beeld": "data:image/jpeg;base64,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",
-   "samenvatting": "Three changes for the hosts, one for Villa The post Ipswich v Aston Villa team news: Manzambi starts appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
-   "bron": "Fantasy Football Scout",
-   "soort": "fpl",
-   "datum": "2026-11-28T17:25:00+00:00",
-   "score": 20.3,
-   "signalen": [
-    "team news"
-   ],
-   "spelers": [
-    {
-     "n": "Manzambi",
-     "t": "AVL",
-     "p": "MID",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://cdn.fantasyfootballscout.co.uk/wp-content/uploads/2025/01/auto-draft-110.jpg",
-   "beeld_breedte": 340,
-   "beeld_scherp": true
-  },
-  {
-   "titel": "Gibbs-White and Igor Jesus fire Nottingham Forest past shaky Chelsea",
-   "link": "https://www.theguardian.com/football/2026/nov/27/nottingham-forest-chelsea-premier-league-match-report",
-   "beeld": "",
-   "samenvatting": "<p>Wesley Fofana, as a former Leicester player, might have expected the celebrating Nottingham Forest fans to give him a hard time. But, at the end of a week in which he invited opprobrium by making light of missing a penalty at Liverpool in an unsanctioned Fr",
-   "bron": "The Guardian",
-   "soort": "algemeen",
-   "datum": "2026-11-27T22:10:35+00:00",
-   "score": 20.1,
-   "signalen": [
-    "penalty",
-    "rest"
-   ],
-   "spelers": [
-    {
-     "n": "Fofana",
-     "t": "SUN",
-     "p": "MID",
-     "mijn": false
-    },
-    {
-     "n": "Gibbs-White",
-     "t": "NFO",
-     "p": "MID",
-     "mijn": false
-    },
-    {
-     "n": "Igor Jesus",
-     "t": "NFO",
-     "p": "FWD",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://i.guim.co.uk/img/media/562c6841f5367965eb769dbb560f89ed098f2bfb/396_0_4007_3206/master/4007.jpg?width=140&quality=85&auto=format&fit=max&s=62e3661511efbe8862ad541033a36a9e"
   },
   {
    "titel": "Lewis-Potter double and Janelt stunner ease Brentford past 10-man Everton",
@@ -298,6 +239,65 @@
    "beeld_bron": "https://i.guim.co.uk/img/media/b92636977845a343b7009c7a0d9bbc4d2b30dab6/172_0_4153_3322/master/4153.jpg?width=140&quality=85&auto=format&fit=max&s=337763083d6b7b850410851c0aa9aa68"
   },
   {
+   "titel": "Ipswich v Aston Villa team news: Manzambi starts",
+   "link": "https://www.fantasyfootballscout.co.uk/2026/11/28/ipswich-v-aston-villa-team-news-manzambi-starts",
+   "beeld": "data:image/jpeg;base64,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",
+   "samenvatting": "Three changes for the hosts, one for Villa The post Ipswich v Aston Villa team news: Manzambi starts appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
+   "bron": "Fantasy Football Scout",
+   "soort": "fpl",
+   "datum": "2026-11-28T17:25:00+00:00",
+   "score": 19.4,
+   "signalen": [
+    "team news"
+   ],
+   "spelers": [
+    {
+     "n": "Manzambi",
+     "t": "AVL",
+     "p": "MID",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://cdn.fantasyfootballscout.co.uk/wp-content/uploads/2025/01/auto-draft-110.jpg",
+   "beeld_breedte": 340,
+   "beeld_scherp": true
+  },
+  {
+   "titel": "Gibbs-White and Igor Jesus fire Nottingham Forest past shaky Chelsea",
+   "link": "https://www.theguardian.com/football/2026/nov/27/nottingham-forest-chelsea-premier-league-match-report",
+   "beeld": "",
+   "samenvatting": "<p>Wesley Fofana, as a former Leicester player, might have expected the celebrating Nottingham Forest fans to give him a hard time. But, at the end of a week in which he invited opprobrium by making light of missing a penalty at Liverpool in an unsanctioned Fr",
+   "bron": "The Guardian",
+   "soort": "algemeen",
+   "datum": "2026-11-27T22:10:35+00:00",
+   "score": 19.2,
+   "signalen": [
+    "penalty",
+    "rest"
+   ],
+   "spelers": [
+    {
+     "n": "Fofana",
+     "t": "SUN",
+     "p": "MID",
+     "mijn": false
+    },
+    {
+     "n": "Gibbs-White",
+     "t": "NFO",
+     "p": "MID",
+     "mijn": false
+    },
+    {
+     "n": "Igor Jesus",
+     "t": "NFO",
+     "p": "FWD",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://i.guim.co.uk/img/media/562c6841f5367965eb769dbb560f89ed098f2bfb/396_0_4007_3206/master/4007.jpg?width=140&quality=85&auto=format&fit=max&s=62e3661511efbe8862ad541033a36a9e"
+  },
+  {
    "titel": "Davis earns Ipswich vital point as they recover twice to draw with Aston Villa",
    "link": "https://www.theguardian.com/football/2026/nov/28/ipswich-aston-villa-premier-league-match-report",
    "beeld": "",
@@ -305,7 +305,7 @@
    "bron": "The Guardian",
    "soort": "algemeen",
    "datum": "2026-11-28T19:37:19+00:00",
-   "score": 18.7,
+   "score": 17.8,
    "signalen": [],
    "spelers": [
     {
@@ -337,7 +337,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-27T16:05:30+00:00",
-   "score": 18.1,
+   "score": 17.2,
    "signalen": [
     "injury",
     "manager",
@@ -363,7 +363,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-28T11:53:00+00:00",
-   "score": 17.4,
+   "score": 16.5,
    "signalen": [],
    "spelers": [
     {
@@ -385,7 +385,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-11-28T19:40:00+00:00",
-   "score": 16.7,
+   "score": 15.8,
    "signalen": [
     "team news"
    ],
@@ -431,7 +431,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-11-28T21:10:00+00:00",
-   "score": 14.9,
+   "score": 14.1,
    "signalen": [],
    "spelers": [
     {
@@ -452,65 +452,9 @@
    "beeld_scherp": true
   },
   {
-   "titel": "4-0 win over Man Utd a 'surreal' feeling - Andrews",
-   "link": "https://www.bbc.co.uk/sport/football/videos/cq36gj9x0kn9o?at_medium=RSS&at_campaign=rss",
-   "beeld": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCACHAPADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAABAUCAwYAAQf/xAAZAQACAwEAAAAAAAAAAAAAAAACAwABBAX/2gAMAwEAAhADEAAAAXFi4gCKkKVC6QspCpDE1JSo64T7QRV9ciUVNYP8+BqfX7/m20uNuqvuecHO6IjCypWmI81czN436Z8+3YBYy8X19uYdLm6V50a6g08/LQvQMciwEmPK7Q2M03Y9apiVFUHvkKajMpCZL+qtfmupsmF+QbGt3dhG8prPN1vF3kmlm7iYKMvB6n0mtYRyd7epQRJlbjPd2IJrSxA1FzL3J2MavtFvnE0cdVBPrdip6hFvh0Pzr4NxoBO6W8/FVfSwhJZM4G1U0ja/D86paLNS9AeZLg91KUzmQ5y1lJ3PW3Hzlrpzhn6OTWatG3Iv06l/QuG2RARo+g0ZYai0hJLfQvLx0c3ZcyQ/sE8z675epFe25iPnqPQ57sczUn93J2c3Tk1dUCImygoSAXWPT1BYFfFToMlNwWwHKjRkRusE27jHtNmK0hd6b2JiC0R9JzRsS4IxzKrz2eeouvifyonyNVllbKiz17iLN6Uy/wBGsfpqiVY4IGS0hYlrSUuZkL7KMBoC7aNllhjBz9pNpPAPqOEc1qBOWsOJhBTHqDQezzm1kb+b36mQrAQw7/nActMEUjuMBRaabY8zzO1s6DLEOXukCi5scyBc5bZ0+YlMFtCz6Xkq9fETxr5p6no4y7V8dfJK/o/zfrcX6HNO15uqwoGuoJiafDCfQ9uvK7q5BvL4yMzM9cBNUkolXt5ZzT2STXeKDFMGbGTPaCoqTLrt6LInzW+65X8x+qfKtaXZ3dz3pxO66W+9zKn3dJ5Puk9q7pI2d0lfd0s5p3Oe8yncEWR7lo93ncDsy+7rV2Z7uqryPdaf/8QAKhAAAgIBBAICAQMFAQAAAAAAAQMCBAAFERMUEhUQITEgIiMGMjM0NTb/2gAIAQEAAQUCA/QQCAAP07ZsCIwjEZKyiBGoVt1sW2O2bb4AAPjbNsI3E4eEtSRyV/mVqMX88AQ9cpY50UjngM51fDGhUeaGcy832x+pLTJmrNnj2cjAyXlVtmnOtqCrC4thM4bMQ/nGQYJ/HbBszn5x23FhXDY+H0A13B9RQQct1RagusYwFeW+Wq3ZUutKKwiW+oXfCbGknkJxYEsl9SlKO1V00zpyDYYynBjyiJyCor+DUUXlCzjICB1ZXz4wzwjjCpUWnxUL1vO9bzu28qWnNYbsxnbbjL7IRsTkyQJiBsSAVGQMiCRnJtHTbDBNr2Cj27GIXYck2H5MsnT437FLcVCUJ3F8tT4nVj5CqRgrKK7Q/jjZbHBal4mzMmgybHzWZS8Mss2l5nPIYZfu3M8pVC1rNKhKL9MmgUF+ONBlp9ZUBhtAm4vlcxUzQ6784LGdN+ASEGw43Z3hnZPH3hi7IYPZKz2Ss9mrKdyD29uOduO1r/PH7OKQWRRp8PJCAsEZIftpsnWgbTBVN+0JSuW4k3bedhhp8tjctsDJMsDNzJWoR8bmcE8hN0UcLMrjaMLdXh71bxjapk1ZrOpLbGIFuHHdBZY/GR/uqkSimP1Gew8xk2RAiIHJfWnnUJnPYTzvErj/AM0s3EnGQLpHI/6mqD+fOpDOpA51Y7QrQhnrKowaZVz1lXF1UolJChgrpIl5hjlkzUvcx2hDtkCVhpNWbWysTnzUKq11uOHjPgWf4NxxHNhtNkIM5VAhi5Fg3Xqn5y6xkLf8uQkwyzUA011ck1Hl3J+rcZzQqDZKksjAABGW0l+MslVGBHiK8Aub1js1lHbLVWbXdeWy0yjLLNMteUHaCpRkfxqfx7Grnsquezq4m4p+d1WG6vDchkbAZM6ooEapAluoCMpPWyAG4hIjFtGzJ/tSyETaIgBq0wK92bkd+ed1md1uStMFP2r8rWbloy1KzGVe21tTUj94aNbeVWnIwpVGCiIBjJSE954TPK3+UgybTpeENRSLFevkJfEAM7EDGaT5JfFRheScqT5ElZ8/DPDD/wA2sgWJhqop1SKp5Q+6eoHd+endnp54NJkMqUuvHrrwpQMMa4xITyitWjPZXk5yE5Xw4tm+RJIMF7bDyQavhvTxU68U+wq4u6lsjqNcFFpTq/OjOdWdhOLdCarcvKzgf5HkGcgxP+vlSkQNWp8DtOIjZk2IJtTEfvzAGwG4ksjIvK5QtLMZ2IAyaZNhdbHEanDiVGTp1URqo1ar4T077rYmKm1Jflc/GEz5TyNfYhBzrzxaWderRctxszrRbqJZU3+D+fLEWPrbbDHcMrzMp+UJ/nBlDR6TqHo6GDRqMTGkpYNBJUqjVVH19XPXVsGn1Th02qY3NIpqpYbMefsLBjYXKWX9QFcSmZy+T+NsB2xVyUIewjtLUTt+Tgx31/SGlf8AVo1+ezr74uvXL87Okx0KlGGj0VTyDZ+l4Y6ZryLDq1GH/lsOnz7ZQTkEmJu2OvWnMyl8b/BGbYY4Pr4IwfZEIxxCG2JRWiWklWncvrtJ81q0yDo1NK6tClTqMrro1YinpvRp0tPpt6em9KzKsnR89y3FWbz6x1a1j7TXrOD9G+bYRtm2+QyeK/vJxEuBEW1OsyI+R+dI+yz/AC6fRLFas5U2/P8A/8QAJxEAAQMDAwQDAAMAAAAAAAAAAQACEQMQEhMxUQQUICEFIkEwMlL/2gAIAQMBAT8B/k+Q6QdQyRuF8bU+ukfDUag8Fdu5ObheUWfXJSpWaezRr5DY27d/CNF7RJC0jymsg7qHf5T91umU+UaTSqgOntZrcziuzPK63o8aeaYZCPUtO6qdQHtxsFrMKqN9yEwLUhanpPq5Nxsw4GV3A4VeoKjC2Ez+t9J/C03D8sCCECoC9Qtyu3enUXMEmw9+rQU0QhVZO6fVaRuhTdwv25aYgLTcz7EIV6fCfVa8YgLt6nCNF7PsQimkx7VZwwPu0wnV3uTTbLFOqZLVdETZpgyqnVMeqvVMezEIiPPIqZWHk+0+Qt+Wo/tqu9v/xAAmEQACAQMEAQMFAAAAAAAAAAAAAQIQERIDEyExIAQUQSIyUVJh/9oACAECAQE/AbUtS3jYtTQm4MmqXdNmZLSkldnI/DI5EsmbP9Ifbam6LUTZ7iP6k9ZSVrG7GnRPUN1ke6ZYfUe7f4ND1LnPFjNti02nRmDEybMLm3yRhajV0bbNKOE0yXZkXoy4xoTZzenIy7L/ACT7rkhtDkj4qu6XG+DcRGSm8SXdJdUxFpxRNXphkRharXAtJo0Y4aikyM8zii8MUJWMfGxodFhLyQyNJ9UirJKn/8QAORAAAQMDAQUGBAQGAgMAAAAAAQACEQMSITEEEBMiMjNBUWGRoSA0cYEUI0KxMFJicoKiQ5Jzg/D/2gAIAQEABj8C+CCPjgrAjdDntCi9SxwdvgD4YKhXjqZ8HC8NUQcQoDs7hPfoEJMTldY3SUJMSusbrQL1yixF6gIPi4RBAV3T5KAd3D8NVlrvRYB++5zO5uFlkKE5nhv4rX2HvUB7gFJquO4ZhzdFHEz3rtfbdEwRooNTPfhdp7Ita5XdxRCi6V9FhS10FB95Lu8buJJHj5rV3qsTu4scy6VjRMqj6Hf1+661c98BFzDPLIWn+q0/1Wn+qc2p3CdFl4WoXUF4k5URqoIyjGQVKgD1WNUQ10SFeHm66F2rk88d4eNGqOI71VCHG53mpv8AdZqe6kvEfVPH33iymPVdI9Va5nmiP6ChD9MKDKwSjcZ5SpnUQtUYKytQphdMNURjvWEXNNwXGb3iNFpm9Fz72vHTyplUMffo4Wq+lTfnXlVEBhkLs3Ls/ZdmVDxBTm+B3dn7oP4WD5rs/dP5OkSvlQvlQvlWotFEMxK7Fq7FqdO/K8Vg7sp9NsW3YXEAF0wrS0SPJQWx/itP9UypPMStVqVlxTXHKd553aSjSsELpVYH+RUm1ad5aI0VvC5M8tqMUQJ0uGE7hCGBsBODjC5uby8EXMBI3ZWFKzvcWvGqcfByPKMow0ZRERiBCZ/chhRGFpqm/wByafFu7rd6rL3+qi5/qnRPMIWQfVaH1XSfVXMEFSR7qQJ+6tY4sRPf3wst3YMLkdcrSuGZTboc52VFohAFjc+SiGYWLFEIMjJREgQoDgU5UzuaS2afcrvzA4xov+Xd+VmDlNcWOEaDRaVP+248PVC9mR3aLIhOBEGVndLV4IORPimPho/fc2pTdkYyouH3CuJb9m7hVY+06FYf7IEvn7bqf33dp7LtPZdZ9E6wk25X6lo5aFQAVFjlApuJVrqTmuCwd0LKmMIAmVcoFNuFUeWgFq/StGruT6uLgV+n0TrDTFqIMAjyVR7jzAqnuceLEZtnIUB/D0zdMoBtQkuMDMrahT6QMIwTphabs+ChokkpzsjaGdybtVPUdSdvkqxSw2/dS9nE+qh1O1s5+i2p3jlT5ytVqqyg1G0wP5k2pTLGVKWC2dfFDaKT2m7qEquPoh5Dd1sXatXzACqfmh1wWdoavmWr5hq5KtxV4rODld+Jq3fVFofWfdrzJxiJ3QrSulYYoqMvevl1VLKVoAk+a+XKtZsjnFfLKoRRgN1HivlmrGytXyzVUtphmE7yxuA5srXdtH9m5u012A0f/sriMEU3/uiSY5V4otbgFTrCxvypUzAReDErWfqqjKjSL2wg2mLnFCvTuLhiqP3Q2in0P1+q2keW6C4C3dU8wifHcMOMLsz6Lsz6KsLcubAQdV2biN8LlUa+g0U3foL9F+HLAR4n4bHab8CUW6b6NWow3ObJ5iuzP/ZSGEf5ow6oJ/rXDN9nhcnBgw7B5l0+66fddM/dEW+6q1GMNzWyObdwxmNT4IgmIwrQc/TdYztP2UuMk/HaRcuzK5WQs7//AFj91szdnbVpck1Q89SqXbJVrDixe18Wr8PxuGKLC76u8FsQFSwVnWVHIsBqQ/XnW01iX3UXkNz5LZKN5YytWLXlbPR2ZzrKzeZhMraLpNHaLmjych/4dxqNfDXdXiu1IQJqudCLh1aBEkzP8TSVbTbMJuy7TVaBEHmVCr+Ia11AWtN40Rd+LiTOKyq1TVpPdV1vcCn7PxmGm510cTQovo1i9xEZfOFVbTrN/NMul6/CcRppzdl4lGoyqHPjV75hO2XitNNzruvMqpQpVWkNpwOad3Q1PrtFMMaF1D0Q4hn+Mane/lCF7bgRk5ulEDTu+Bp+oTvqjtXK4U/0HvQdSbFzcn4P/8QAJxAAAwACAQQCAQUBAQAAAAAAAAERITFBEFFhcYGRobHR4fDxwSD/2gAIAQEAAT8h/wDFFBryIIlghCIi7CTsOQJokloRdhyZV3GHhhzRNa8EdiEjSI4JEXYi7dDQW5GGPa3wYa5fjpOk2jaXPQ3ofcmGLmY4nRpZt5TZ2VAqT8/TvfcS7ilqtyKs/Kdwu3G2mYBCcvkrD+KP6Jn+WwlNmOtsZz366an7l0dk5+Q1aRnZOiuKtWM0cmrcOoaMbKY/j2x66MR2Oclsn0STFaAd6JDvgR3d8k2bJpxgIUjOqwpWc3IWp4cYnBJtCHbYPjrpuJkcvTb8E2/yMrj+O5htmV66Jl3ghdweg0tHJW+ikzx9C7Kij8ZqHWx0vO+0UZHHKtzGNUF0apUKqaDeI/Av4ocXk4wMDray7j5kXAwmTLLLjWk+w7NrkgNexiPJN0aoymhXQbRYGhTsmBBtrobxxnkURnyaFDKpQcW5HeNKPjroB5rG8au1YElBrZW5FJZRAjR2EGYoajkMU3sq/EhiRECZtonKZNIybV5J5zM/6Gia6azGxNHwQkGWhmdXicB3yfgEHYwZqihddhlHpdmyyVyZ1TKFwfUYZf0KksYzlHmOXXO+NE+XQHf81sj/AB/sL/N/Y/oL9hoOTUunNkFlJM4Ng9EK/I+lvQOYPb4Q3uF0OOFdByRbkV6sx8oOcoTcLotn6HGVGgGGxN3TqbPhbodcfAZPbl76R26UWJT6cb+/RicykRXlfkUD6MCPb+xSqbw58kupvjZgM2ZHYMmzstFEpW8Q1zhOXv0TBYnnGjKHsWw3hlmMq9skX3nnMLnbxHs/NE5XnOzGPxKnFJB5g6rknXccwC9JBf3IrJKivJaVT0YFZ24TZegXdhKgPQtIC0kYUv8AMFbJCJxRIvpSFexPBTTos2CuyIEzK8HcfxBKfawxHkeyiEdFZ+IcZnaDbK+wtDYjzR0u9dkSHg+sfTF6dFclbKBSTGhD2jjTS6KkbC90Lm3oOlr+TMWdeJhC6bezuOGGisB1+spOYhUkwMyNKC7xQsNRBYtjnFyMOLjGnRc5KpaQwdHmvAp+m6CcUcnYwDUvRl07skRv9dZ4P2P7GP8AYGmRqo8X0P4R03KV7GjREd+aSH/fhMu6Oa6F6N0SxsuL8CClGqKxXVpJtjSkqQyTc/zD+1CzarQxlJEZqL5xGgh5hKIorw+lyeWlyEPZpcyv3MAMgsby0WwcrPkXKE0IfAEVoqOVDc5hEjYP2nj+sURgieP4P0jgPJ4YN4iU0cQz0wkYVRVyNZWVWfQrmKUDLYQvabLgZ+GDyvFrGOxBRTw/6N+Lhl7G+WET0VyfmFyjm16QhXSvRP8A6UbD7Ufv0jRc9Ig3HanotmIlXAU7MIpR442F4MHSDPI5AhrfSWp48510eECyujfBUUNib1ehE6Ko/wA1FVfoH+SjELcOesz40KzHse82vLo9w3lXj/gQrwxpBIJKyx6z8DjELNHuEV6sTmHOBUbWClgOEkj71KbsyrQQNaOFoEhh+RPb9grI+N/Wx/SGUSnqmmnGmPmZsHltel4uAOCCzpFL6kO5Frc0WTKo9I7bJEbzOcD6GmZ4n4QfYWLoGdQzBS3GKtlvoYxVEBP198vFLswiOY5ZKwfz4Y1byjyD5f3Mom9DRCPDzFOTLK6IxeQFiWbZCm228ujA+ttl8d2G+rO8MUCCiq1nJ5h7LaXXLZWx7CK4VLRtMTVSFrPDaRaITtLy7CU+St9H6BricnqYf7i3xCjlORR2ZvncOx6y+KhWvz3LJUdJdsevfS8l8sKUSzIvI6FNq4OfwKtmTZSiG+q7A9QlXSSCXJjcndl2uTwarG6rkxMukq9j7mFM1sFkd16v9OJbBUnxdjtKlKJNbZG2J3x5hH7MKdpWQSssLVjwGEZLlunbX9lCSsrLHOH0FzjOjDCGitCoYYGi+TJdC79l0H23m7OJb+hh9P8AyXjYxmXmxjHF8HBxT2Yr1g2kcMv8F0BeCX/x/9oADAMBAAIAAwAAABAMAz+VClhYAU2Rc12s5zzvirSVy8YxMvTC28mSTmYV0nHuMScHLJxhWYCkp+Ut80MDvyzfPjjI5ZkbegvlVXvbqccYaxpv9/z3vR8s+Dr4LrrP9McX3+ynyBx78F0N+N+EMN0EJ/8A/8QAJxEBAAIBBAAFBAMAAAAAAAAAAQARIRAxQWFRcZHR4SCBofCxwfH/2gAIAQMBAT8QNL1JlyzEZcvSo3hd9e0QXDk8v90xLJ50ZogvJ6x3TLWcTKIeBKRoXPLKk6/s399EN/4RxQIBLm5QyPPuJvcBVEdbgTBACwHjMTCOYeE9fiNmXTKFhYZfb5jXxdfMpgzHeDAtyRjMBgRraptuVKnfU/WwyUmIJUJ3JUtiy95SbySjeL5ifZhVRzBOPzOIEsgvTmBWNCwLAJvnziUE3NxaBUjBUxEciDjAIC8s9zdOYFHAgm+AyFxBUdtpUyWQ2lo6lDmGSXNxo3XCDDOBgLE6PeOCb/e4yzLdFv6ANmK3wfLErQF213wWK+rcaVoT6WcxY6f/xAAlEQEBAQACAwAABQUAAAAAAAABABEhMRBBUSBhcYHwkbHB0eH/2gAIAQIBAT8QVIlvvJEtSfbg4tjnq4d2rMsm9NybJ4uXu4M0/rcIOLM5N6bMvdidRpx7lx3KAtq8tnUmD0P94AbKfx/qWjPi4eZzkwBhAvcx4NywsfE/yf8AbJGbDHIB0iD46WMwY3rtrWN4kY37XEX50yD7I47GHE6hQzJr6hBmRe7aBxEc4bbnLXbOFodeDZb8ycYXS2akBvNyE6er9N80v7iA93NQ/cke0vy0nNzuc2DTwBRc5xMZPkii+FP1Edg0kh6ZDcIZ5yU7Iel01ZPn4NfI4tkQb+FuxdYd+Or9Y6gE6z/G+P/EACYQAQACAgIBAwQDAQAAAAAAAAEAESExQVFhcYGRocHR8BCx4fH/2gAIAQEAAT8QMNEA6IB0QDoiRS4FwAAGgIDogOiHQfEOh8ToPiJkrYm5zLCghyD4iFjpFTcGHPSwx0PtKxp8w6HxFxIdiQwFaAqeB8TwPiI6PidA+INRGmaEtrsm8XB55n3lXPdEqH6MK1T6O8ZgvpBd5AcJ6kIEvRZb9IQFMJAK94dJMpgrdsQBawQve1FS08FwLk0JwrduooB1wUYgWgPMQJBdQHjzAL/Mrfsh48W8jNJK0Y1AMSiW6K6W4wC3RbR9Sasu6t/D0roLUbaxzx8ytREQZuDVlRKPuqPrEgNHMFsq76uDu8iwH/P6hsh6R5GKu7F+1k+kRv8AgnG80417Y/uUUM0LGA+xMXL5ik6YQCWFrkLq7+Jmeek5LenUI1ArC4+n8ATlU1fmIqa6RVkcDrUS4BGl39RKYSFGn1l0DU5sG4qbU0vFxB2moFRIiEDlAHfJZtFVaCHB6gyP3UT4/hmq+Drv4gVmurAMrr3lwc9W2RhdC3Q0m7tOYnMvm2z3hgKRh1U+XD6n3lsYbRXdYUjhdf8AKMyy8iOi3iXXtUCasYlVuho76lC9Ku+sCLcZMwRGSyvzLUurpEQWfHmtnoU3E4wKmzuINZj5RB8thXd9wedLEpi2Cm3RGxT3b9pRi4h4MP1he+GZJSDuqcS1XxMs1GtJssW+HNQgdKRWGUnkCkL6WJIhVlrefwygAqzelqIns2JkdV5lLl+98ox+k008oFeQHcfbdaYD8Z55iJW20NLz7HxAcEIBgxAMisoaLuFSgyQsGziKEdASreb69JeO3DxaQTbYEZhqFAa5ogj2YOSBqRe6dkENeCZms01eoBVmRaNGCeL9iuCaeVZ4huBUOSADyyMAP+TPfWQV/EsbuzWGRcZzxA8YDqfZdcOSElKbqTsesa5rl8kAjZO5uqr8ydD5w+8QTgtETxS+zGfp/wAQsKHK2HtPN/XpFIAVDanWphWFll7RRvH6wOH5IJ+WMWhxglCh9L8RBQs2V+IUFPIeJkMvGLgFOymyMkJ2Mh3F9ZLzgg+oK0FEScM78Fm4JCB4uhrEawJTRH3iGMqyp9YGLUHJzX9zAzOHeFRARDNXxKJdF1Qr1694qKi7sCq/6RELMGTIb/qObWp4cS5hg/If5GArSdKxAshfI9cy1u2fJBCoWHtLIBN5Jk3eGTLqFisTIA0l3Zhk6YpRAeGN7DNOcVE01Y1Ky7tuFQsGjbDjGE8MKKVwKhsUPmyGxYUVpWsdS1EfbkhSF3tD7RvCHaqsh1l/MsbqHOYUNXazO0BHY0EUilO9kgoHLTdCq7eM6l7Cq6myqxesg+pEib5jBd5Owuq7jtei/uGgwItsjq6163FyJ8eqAz4qMYrNgtXeTzmJaW5rWGU+AfC/mMrQdBZWKi7vb6RLSF0P+IANDZzDF8W20kLJRYjRlD7iKHKStwwpAsqAJuAFCRjsB5oOdvcDQJoaeRAYr4ySgEmgqpaatruDLKz1ZkcS8sqlpq667jYBFe8jAXA1nNtdL6SxwqAvu+JoL1gVcJsWgJYlRSzgqDka2jHtlA00Kz95ZFdJmBSc4b8J+pGIJqGSNlKzZiahSRIwXDi7siRZmZnm2EVsAOWhxXOaxEoGCPMeOE4Kl20PvUehsaLLuP8AABjYOIgVzdcqM47zMqxkt1PN+v8AcBTZJXDphUFtSwYnmJQa4oigLMYK7ZZTc3ccxdfQVdVO9XCXRMC8n5ilnoYKUBefT6yzBLsApxmLNFgDZhWCLpVq0aC1fT6xQBXYB99w2faI7/bqMRd3p+CJ8n0/FKuX0kWxMqmJRr4P5lbHxPzG3Xwn5lm3S3TiNxFo6/MZH1UFWLGGkmL7IzHjAMnqwDvcZVvnE0b6RwHdwO4YvpV8TahaofiE6YTgINiwWpvuOsHTN/3HrPd+Y9H7+swsEbwpqdMfrzAZFizvQES5ozMSUgaYQBrieuh9SMDyXRy7N0mDG8xMeLx0R6UMxR/hcDgAsBC/WIHf5tBZfvuHbyRYL8SmUJRl7rMY2H0Ce9B8RfqAdq3EFohMA2GNgsuNF1rk0b8rDGqPCVZM2h55lwWhlYn0y/mCNZY4FRw1rUGGfi/mX/yYU2KAWKIepHBDrBQZcQQZje8kUrdC3UuZtG6Y6PZf1LrDlC/AcxtoJoDTnN6PcS8kBsqxTfhniNj4jfqsZwR7/hOG/ZjqnSlKY63FZmNCjfLmcI/p3Av0HvNs3p+SAwI8w47hdKjSV4xBELXtvlWDUzgAkZd3jKxjWgBm6H/ZeliZkBFFy3LWSEEweTPzBSKF8w6s1ho4KuBat6/9ngWq0vEr18x+YFc9CLASFpFsM0v3JLx4v2PEFEw2hx9I8f6niBA96E+WJYBsoPYjNZKquA945q3zNGUrVVHX7CmXBOHNm2BBwashTOAfKPR2e8Ca7Eo4jwWWw3IUoLU9eIJWIRR57hwiqypWBLIscMGucW3MCA73KPr7l0gzTVHEril0LinG5+1O4sZtbcdcjs6YAGlZOz1hTFVWoix9B9Z+jHMYA93qPhzxmA1I9py8wTKqD4bYqu1+bFjVTUCYL9ovY90CRcNjCDeUFWplKoOIdHefSMFttCrAA07qsZhbGMRAP1Bi4mtHiJeJVIaIXrITzCDTw/RqZA0kDMcRmmPBL4aKEMI45tuGgOCEVaEi+l4gWV6flglF4Qo/MMEq759Vm3OJV8Cr4xnVyt9sCx84gjQnv/MELHO/9oPSO1fvElXtWr5jpsIgIYxeYsQWFABTdD5i6w1bSm670zQiY/w/g6x+wH5jHGtVrLFizwjGgz3KdMQGbjxGgOrgNU/Rh3AaL6e0W0qbWBUhRSekicEHgTGPeCmU8s5FRPmWyHBF35VuGQXki0vBzX1MDRGnKqS8DcUDiBXdZ4e3cfaz4wKqc7hUqEV4l9ZX2j4xjAKKfRfswEKjVaInpY1/yMgVc19IscnSiyrbQ+mZULMgWLt94p4DoXtGflmTheYmBSxysLVMIGmUaS6VDJLC8o9j2lLSZAIuxKiBgAbyZjJTRrgF1ftFjYmxZbD7ECFEXAKOlV/LG4yRAU3ogUO1MrgOjP0Iq87laKtjGVEMORdAcYIKkUraKa6lVVaoXyWxE0VeEWarHMcjrYU1lca/uXnuqIGDDlixU+ft94oyV9DsC/7ms9Kx3N4YDxxMkwbiupyQgPYgp4imHE1yoyR2bmKhiDRF2P2+8ywR0xxxzMc7p8wGSDHQpRucKcEvArU2ri5p/Cu1aZcSW8rAP3gOtX1YULxFHUG8HTeYTvisKsK9EPaNdRrqLP/Z",
-   "samenvatting": "Brentford head coach Keith Andrews is full of praise for his side after their massive 4-0 win at Old Trafford, highlighting their mentality to \"block out the noise\" and focus on their performance.",
-   "bron": "BBC Sport",
-   "soort": "algemeen",
-   "datum": "2026-11-28T17:49:50+00:00",
-   "score": 14.4,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "Andrews",
-     "t": "COV",
-     "p": "MID",
-     "mijn": false
-    },
-    {
-     "n": "Trafford",
-     "t": "LEE",
-     "p": "GKP",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/7e04/live/15310b10-eb51-11f1-99a1-253766e7ad8b.jpg",
-   "beeld_breedte": 240,
-   "beeld_scherp": false
-  },
-  {
-   "titel": "Whose Man Utd days look numbered? Player ratings v Brentford",
-   "link": "https://www.bbc.co.uk/sport/football/articles/c6x2wjegj9nko?at_medium=RSS&at_campaign=rss",
-   "beeld": "data:image/jpeg;base64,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",
-   "samenvatting": "Callum Wilson scored twice as Brentford secured their first victory at Old Trafford since 1937 and kept Manchester United in relegation trouble - how they rated.",
-   "bron": "BBC Sport",
-   "soort": "algemeen",
-   "datum": "2026-11-28T17:04:43+00:00",
-   "score": 14.3,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "Wilson",
-     "t": "LEE",
-     "p": "MID",
-     "mijn": false
-    },
-    {
-     "n": "Trafford",
-     "t": "LEE",
-     "p": "GKP",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3612/live/98295210-eb4d-11f1-99b6-a35a62fa4264.jpg",
-   "beeld_breedte": 240,
-   "beeld_scherp": false
-  },
-  {
    "titel": "Moyes questions Tarkowski red in Brentford loss",
    "link": "https://www.bbc.co.uk/sport/football/videos/cq4gnk062y8go?at_medium=RSS&at_campaign=rss",
-   "beeld": "",
+   "beeld": "data:image/jpeg;base64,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",
    "samenvatting": "Everton manager David Moyes questions whether the force of James Tarkowski's challenge was taken into consideration, after the defender was shown a red card in his side's 4-0 loss by Brentford.",
    "bron": "BBC Sport",
    "soort": "algemeen",
@@ -534,7 +478,63 @@
      "mijn": false
     }
    ],
-   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/e6ae/live/3f15c680-e78e-11f1-99b6-a35a62fa4264.jpg"
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/e6ae/live/3f15c680-e78e-11f1-99b6-a35a62fa4264.jpg",
+   "beeld_breedte": 240,
+   "beeld_scherp": false
+  },
+  {
+   "titel": "4-0 win over Man Utd a 'surreal' feeling - Andrews",
+   "link": "https://www.bbc.co.uk/sport/football/videos/cq36gj9x0kn9o?at_medium=RSS&at_campaign=rss",
+   "beeld": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCACHAPADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAABAUCAwYAAQf/xAAZAQACAwEAAAAAAAAAAAAAAAACAwABBAX/2gAMAwEAAhADEAAAAXFi4gCKkKVC6QspCpDE1JSo64T7QRV9ciUVNYP8+BqfX7/m20uNuqvuecHO6IjCypWmI81czN436Z8+3YBYy8X19uYdLm6V50a6g08/LQvQMciwEmPK7Q2M03Y9apiVFUHvkKajMpCZL+qtfmupsmF+QbGt3dhG8prPN1vF3kmlm7iYKMvB6n0mtYRyd7epQRJlbjPd2IJrSxA1FzL3J2MavtFvnE0cdVBPrdip6hFvh0Pzr4NxoBO6W8/FVfSwhJZM4G1U0ja/D86paLNS9AeZLg91KUzmQ5y1lJ3PW3Hzlrpzhn6OTWatG3Iv06l/QuG2RARo+g0ZYai0hJLfQvLx0c3ZcyQ/sE8z675epFe25iPnqPQ57sczUn93J2c3Tk1dUCImygoSAXWPT1BYFfFToMlNwWwHKjRkRusE27jHtNmK0hd6b2JiC0R9JzRsS4IxzKrz2eeouvifyonyNVllbKiz17iLN6Uy/wBGsfpqiVY4IGS0hYlrSUuZkL7KMBoC7aNllhjBz9pNpPAPqOEc1qBOWsOJhBTHqDQezzm1kb+b36mQrAQw7/nActMEUjuMBRaabY8zzO1s6DLEOXukCi5scyBc5bZ0+YlMFtCz6Xkq9fETxr5p6no4y7V8dfJK/o/zfrcX6HNO15uqwoGuoJiafDCfQ9uvK7q5BvL4yMzM9cBNUkolXt5ZzT2STXeKDFMGbGTPaCoqTLrt6LInzW+65X8x+qfKtaXZ3dz3pxO66W+9zKn3dJ5Puk9q7pI2d0lfd0s5p3Oe8yncEWR7lo93ncDsy+7rV2Z7uqryPdaf/8QAKhAAAgIBBAICAQMFAQAAAAAAAQMCBAAFERMUEhUQITEgIiMGMjM0NTb/2gAIAQEAAQUCA/QQCAAP07ZsCIwjEZKyiBGoVt1sW2O2bb4AAPjbNsI3E4eEtSRyV/mVqMX88AQ9cpY50UjngM51fDGhUeaGcy832x+pLTJmrNnj2cjAyXlVtmnOtqCrC4thM4bMQ/nGQYJ/HbBszn5x23FhXDY+H0A13B9RQQct1RagusYwFeW+Wq3ZUutKKwiW+oXfCbGknkJxYEsl9SlKO1V00zpyDYYynBjyiJyCor+DUUXlCzjICB1ZXz4wzwjjCpUWnxUL1vO9bzu28qWnNYbsxnbbjL7IRsTkyQJiBsSAVGQMiCRnJtHTbDBNr2Cj27GIXYck2H5MsnT437FLcVCUJ3F8tT4nVj5CqRgrKK7Q/jjZbHBal4mzMmgybHzWZS8Mss2l5nPIYZfu3M8pVC1rNKhKL9MmgUF+ONBlp9ZUBhtAm4vlcxUzQ6784LGdN+ASEGw43Z3hnZPH3hi7IYPZKz2Ss9mrKdyD29uOduO1r/PH7OKQWRRp8PJCAsEZIftpsnWgbTBVN+0JSuW4k3bedhhp8tjctsDJMsDNzJWoR8bmcE8hN0UcLMrjaMLdXh71bxjapk1ZrOpLbGIFuHHdBZY/GR/uqkSimP1Gew8xk2RAiIHJfWnnUJnPYTzvErj/AM0s3EnGQLpHI/6mqD+fOpDOpA51Y7QrQhnrKowaZVz1lXF1UolJChgrpIl5hjlkzUvcx2hDtkCVhpNWbWysTnzUKq11uOHjPgWf4NxxHNhtNkIM5VAhi5Fg3Xqn5y6xkLf8uQkwyzUA011ck1Hl3J+rcZzQqDZKksjAABGW0l+MslVGBHiK8Aub1js1lHbLVWbXdeWy0yjLLNMteUHaCpRkfxqfx7Grnsquezq4m4p+d1WG6vDchkbAZM6ooEapAluoCMpPWyAG4hIjFtGzJ/tSyETaIgBq0wK92bkd+ed1md1uStMFP2r8rWbloy1KzGVe21tTUj94aNbeVWnIwpVGCiIBjJSE954TPK3+UgybTpeENRSLFevkJfEAM7EDGaT5JfFRheScqT5ElZ8/DPDD/wA2sgWJhqop1SKp5Q+6eoHd+endnp54NJkMqUuvHrrwpQMMa4xITyitWjPZXk5yE5Xw4tm+RJIMF7bDyQavhvTxU68U+wq4u6lsjqNcFFpTq/OjOdWdhOLdCarcvKzgf5HkGcgxP+vlSkQNWp8DtOIjZk2IJtTEfvzAGwG4ksjIvK5QtLMZ2IAyaZNhdbHEanDiVGTp1URqo1ar4T077rYmKm1Jflc/GEz5TyNfYhBzrzxaWderRctxszrRbqJZU3+D+fLEWPrbbDHcMrzMp+UJ/nBlDR6TqHo6GDRqMTGkpYNBJUqjVVH19XPXVsGn1Th02qY3NIpqpYbMefsLBjYXKWX9QFcSmZy+T+NsB2xVyUIewjtLUTt+Tgx31/SGlf8AVo1+ezr74uvXL87Okx0KlGGj0VTyDZ+l4Y6ZryLDq1GH/lsOnz7ZQTkEmJu2OvWnMyl8b/BGbYY4Pr4IwfZEIxxCG2JRWiWklWncvrtJ81q0yDo1NK6tClTqMrro1YinpvRp0tPpt6em9KzKsnR89y3FWbz6x1a1j7TXrOD9G+bYRtm2+QyeK/vJxEuBEW1OsyI+R+dI+yz/AC6fRLFas5U2/P8A/8QAJxEAAQMDAwQDAAMAAAAAAAAAAQACEQMQEhMxUQQUICEFIkEwMlL/2gAIAQMBAT8B/k+Q6QdQyRuF8bU+ukfDUag8Fdu5ObheUWfXJSpWaezRr5DY27d/CNF7RJC0jymsg7qHf5T91umU+UaTSqgOntZrcziuzPK63o8aeaYZCPUtO6qdQHtxsFrMKqN9yEwLUhanpPq5Nxsw4GV3A4VeoKjC2Ez+t9J/C03D8sCCECoC9Qtyu3enUXMEmw9+rQU0QhVZO6fVaRuhTdwv25aYgLTcz7EIV6fCfVa8YgLt6nCNF7PsQimkx7VZwwPu0wnV3uTTbLFOqZLVdETZpgyqnVMeqvVMezEIiPPIqZWHk+0+Qt+Wo/tqu9v/xAAmEQACAQMEAQMFAAAAAAAAAAAAAQIQERIDEyExIAQUQSIyUVJh/9oACAECAQE/AbUtS3jYtTQm4MmqXdNmZLSkldnI/DI5EsmbP9Ifbam6LUTZ7iP6k9ZSVrG7GnRPUN1ke6ZYfUe7f4ND1LnPFjNti02nRmDEybMLm3yRhajV0bbNKOE0yXZkXoy4xoTZzenIy7L/ACT7rkhtDkj4qu6XG+DcRGSm8SXdJdUxFpxRNXphkRharXAtJo0Y4aikyM8zii8MUJWMfGxodFhLyQyNJ9UirJKn/8QAORAAAQMDAQUGBAQGAgMAAAAAAQACEQMSITEEEBMiMjNBUWGRoSA0cYEUI0KxMFJicoKiQ5Jzg/D/2gAIAQEABj8C+CCPjgrAjdDntCi9SxwdvgD4YKhXjqZ8HC8NUQcQoDs7hPfoEJMTldY3SUJMSusbrQL1yixF6gIPi4RBAV3T5KAd3D8NVlrvRYB++5zO5uFlkKE5nhv4rX2HvUB7gFJquO4ZhzdFHEz3rtfbdEwRooNTPfhdp7Ita5XdxRCi6V9FhS10FB95Lu8buJJHj5rV3qsTu4scy6VjRMqj6Hf1+661c98BFzDPLIWn+q0/1Wn+qc2p3CdFl4WoXUF4k5URqoIyjGQVKgD1WNUQ10SFeHm66F2rk88d4eNGqOI71VCHG53mpv8AdZqe6kvEfVPH33iymPVdI9Va5nmiP6ChD9MKDKwSjcZ5SpnUQtUYKytQphdMNURjvWEXNNwXGb3iNFpm9Fz72vHTyplUMffo4Wq+lTfnXlVEBhkLs3Ls/ZdmVDxBTm+B3dn7oP4WD5rs/dP5OkSvlQvlQvlWotFEMxK7Fq7FqdO/K8Vg7sp9NsW3YXEAF0wrS0SPJQWx/itP9UypPMStVqVlxTXHKd553aSjSsELpVYH+RUm1ad5aI0VvC5M8tqMUQJ0uGE7hCGBsBODjC5uby8EXMBI3ZWFKzvcWvGqcfByPKMow0ZRERiBCZ/chhRGFpqm/wByafFu7rd6rL3+qi5/qnRPMIWQfVaH1XSfVXMEFSR7qQJ+6tY4sRPf3wst3YMLkdcrSuGZTboc52VFohAFjc+SiGYWLFEIMjJREgQoDgU5UzuaS2afcrvzA4xov+Xd+VmDlNcWOEaDRaVP+248PVC9mR3aLIhOBEGVndLV4IORPimPho/fc2pTdkYyouH3CuJb9m7hVY+06FYf7IEvn7bqf33dp7LtPZdZ9E6wk25X6lo5aFQAVFjlApuJVrqTmuCwd0LKmMIAmVcoFNuFUeWgFq/StGruT6uLgV+n0TrDTFqIMAjyVR7jzAqnuceLEZtnIUB/D0zdMoBtQkuMDMrahT6QMIwTphabs+ChokkpzsjaGdybtVPUdSdvkqxSw2/dS9nE+qh1O1s5+i2p3jlT5ytVqqyg1G0wP5k2pTLGVKWC2dfFDaKT2m7qEquPoh5Dd1sXatXzACqfmh1wWdoavmWr5hq5KtxV4rODld+Jq3fVFofWfdrzJxiJ3QrSulYYoqMvevl1VLKVoAk+a+XKtZsjnFfLKoRRgN1HivlmrGytXyzVUtphmE7yxuA5srXdtH9m5u012A0f/sriMEU3/uiSY5V4otbgFTrCxvypUzAReDErWfqqjKjSL2wg2mLnFCvTuLhiqP3Q2in0P1+q2keW6C4C3dU8wifHcMOMLsz6Lsz6KsLcubAQdV2biN8LlUa+g0U3foL9F+HLAR4n4bHab8CUW6b6NWow3ObJ5iuzP/ZSGEf5ow6oJ/rXDN9nhcnBgw7B5l0+66fddM/dEW+6q1GMNzWyObdwxmNT4IgmIwrQc/TdYztP2UuMk/HaRcuzK5WQs7//AFj91szdnbVpck1Q89SqXbJVrDixe18Wr8PxuGKLC76u8FsQFSwVnWVHIsBqQ/XnW01iX3UXkNz5LZKN5YytWLXlbPR2ZzrKzeZhMraLpNHaLmjych/4dxqNfDXdXiu1IQJqudCLh1aBEkzP8TSVbTbMJuy7TVaBEHmVCr+Ia11AWtN40Rd+LiTOKyq1TVpPdV1vcCn7PxmGm510cTQovo1i9xEZfOFVbTrN/NMul6/CcRppzdl4lGoyqHPjV75hO2XitNNzruvMqpQpVWkNpwOad3Q1PrtFMMaF1D0Q4hn+Mane/lCF7bgRk5ulEDTu+Bp+oTvqjtXK4U/0HvQdSbFzcn4P/8QAJxAAAwACAQQCAQUBAQAAAAAAAAERITFBEFFhcYGRobHR4fDxwSD/2gAIAQEAAT8h/wDFFBryIIlghCIi7CTsOQJokloRdhyZV3GHhhzRNa8EdiEjSI4JEXYi7dDQW5GGPa3wYa5fjpOk2jaXPQ3ofcmGLmY4nRpZt5TZ2VAqT8/TvfcS7ilqtyKs/Kdwu3G2mYBCcvkrD+KP6Jn+WwlNmOtsZz366an7l0dk5+Q1aRnZOiuKtWM0cmrcOoaMbKY/j2x66MR2Oclsn0STFaAd6JDvgR3d8k2bJpxgIUjOqwpWc3IWp4cYnBJtCHbYPjrpuJkcvTb8E2/yMrj+O5htmV66Jl3ghdweg0tHJW+ikzx9C7Kij8ZqHWx0vO+0UZHHKtzGNUF0apUKqaDeI/Av4ocXk4wMDray7j5kXAwmTLLLjWk+w7NrkgNexiPJN0aoymhXQbRYGhTsmBBtrobxxnkURnyaFDKpQcW5HeNKPjroB5rG8au1YElBrZW5FJZRAjR2EGYoajkMU3sq/EhiRECZtonKZNIybV5J5zM/6Gia6azGxNHwQkGWhmdXicB3yfgEHYwZqihddhlHpdmyyVyZ1TKFwfUYZf0KksYzlHmOXXO+NE+XQHf81sj/AB/sL/N/Y/oL9hoOTUunNkFlJM4Ng9EK/I+lvQOYPb4Q3uF0OOFdByRbkV6sx8oOcoTcLotn6HGVGgGGxN3TqbPhbodcfAZPbl76R26UWJT6cb+/RicykRXlfkUD6MCPb+xSqbw58kupvjZgM2ZHYMmzstFEpW8Q1zhOXv0TBYnnGjKHsWw3hlmMq9skX3nnMLnbxHs/NE5XnOzGPxKnFJB5g6rknXccwC9JBf3IrJKivJaVT0YFZ24TZegXdhKgPQtIC0kYUv8AMFbJCJxRIvpSFexPBTTos2CuyIEzK8HcfxBKfawxHkeyiEdFZ+IcZnaDbK+wtDYjzR0u9dkSHg+sfTF6dFclbKBSTGhD2jjTS6KkbC90Lm3oOlr+TMWdeJhC6bezuOGGisB1+spOYhUkwMyNKC7xQsNRBYtjnFyMOLjGnRc5KpaQwdHmvAp+m6CcUcnYwDUvRl07skRv9dZ4P2P7GP8AYGmRqo8X0P4R03KV7GjREd+aSH/fhMu6Oa6F6N0SxsuL8CClGqKxXVpJtjSkqQyTc/zD+1CzarQxlJEZqL5xGgh5hKIorw+lyeWlyEPZpcyv3MAMgsby0WwcrPkXKE0IfAEVoqOVDc5hEjYP2nj+sURgieP4P0jgPJ4YN4iU0cQz0wkYVRVyNZWVWfQrmKUDLYQvabLgZ+GDyvFrGOxBRTw/6N+Lhl7G+WET0VyfmFyjm16QhXSvRP8A6UbD7Ufv0jRc9Ig3HanotmIlXAU7MIpR442F4MHSDPI5AhrfSWp48510eECyujfBUUNib1ehE6Ko/wA1FVfoH+SjELcOesz40KzHse82vLo9w3lXj/gQrwxpBIJKyx6z8DjELNHuEV6sTmHOBUbWClgOEkj71KbsyrQQNaOFoEhh+RPb9grI+N/Wx/SGUSnqmmnGmPmZsHltel4uAOCCzpFL6kO5Frc0WTKo9I7bJEbzOcD6GmZ4n4QfYWLoGdQzBS3GKtlvoYxVEBP198vFLswiOY5ZKwfz4Y1byjyD5f3Mom9DRCPDzFOTLK6IxeQFiWbZCm228ujA+ttl8d2G+rO8MUCCiq1nJ5h7LaXXLZWx7CK4VLRtMTVSFrPDaRaITtLy7CU+St9H6BricnqYf7i3xCjlORR2ZvncOx6y+KhWvz3LJUdJdsevfS8l8sKUSzIvI6FNq4OfwKtmTZSiG+q7A9QlXSSCXJjcndl2uTwarG6rkxMukq9j7mFM1sFkd16v9OJbBUnxdjtKlKJNbZG2J3x5hH7MKdpWQSssLVjwGEZLlunbX9lCSsrLHOH0FzjOjDCGitCoYYGi+TJdC79l0H23m7OJb+hh9P8AyXjYxmXmxjHF8HBxT2Yr1g2kcMv8F0BeCX/x/9oADAMBAAIAAwAAABAMAz+VClhYAU2Rc12s5zzvirSVy8YxMvTC28mSTmYV0nHuMScHLJxhWYCkp+Ut80MDvyzfPjjI5ZkbegvlVXvbqccYaxpv9/z3vR8s+Dr4LrrP9McX3+ynyBx78F0N+N+EMN0EJ/8A/8QAJxEBAAIBBAAFBAMAAAAAAAAAAQARIRAxQWFRcZHR4SCBofCxwfH/2gAIAQMBAT8QNL1JlyzEZcvSo3hd9e0QXDk8v90xLJ50ZogvJ6x3TLWcTKIeBKRoXPLKk6/s399EN/4RxQIBLm5QyPPuJvcBVEdbgTBACwHjMTCOYeE9fiNmXTKFhYZfb5jXxdfMpgzHeDAtyRjMBgRraptuVKnfU/WwyUmIJUJ3JUtiy95SbySjeL5ifZhVRzBOPzOIEsgvTmBWNCwLAJvnziUE3NxaBUjBUxEciDjAIC8s9zdOYFHAgm+AyFxBUdtpUyWQ2lo6lDmGSXNxo3XCDDOBgLE6PeOCb/e4yzLdFv6ANmK3wfLErQF213wWK+rcaVoT6WcxY6f/xAAlEQEBAQACAwAABQUAAAAAAAABABEhMRBBUSBhcYHwkbHB0eH/2gAIAQIBAT8QVIlvvJEtSfbg4tjnq4d2rMsm9NybJ4uXu4M0/rcIOLM5N6bMvdidRpx7lx3KAtq8tnUmD0P94AbKfx/qWjPi4eZzkwBhAvcx4NywsfE/yf8AbJGbDHIB0iD46WMwY3rtrWN4kY37XEX50yD7I47GHE6hQzJr6hBmRe7aBxEc4bbnLXbOFodeDZb8ycYXS2akBvNyE6er9N80v7iA93NQ/cke0vy0nNzuc2DTwBRc5xMZPkii+FP1Edg0kh6ZDcIZ5yU7Iel01ZPn4NfI4tkQb+FuxdYd+Or9Y6gE6z/G+P/EACYQAQACAgIBAwQDAQAAAAAAAAEAESExQVFhcYGRocHR8BCx4fH/2gAIAQEAAT8QMNEA6IB0QDoiRS4FwAAGgIDogOiHQfEOh8ToPiJkrYm5zLCghyD4iFjpFTcGHPSwx0PtKxp8w6HxFxIdiQwFaAqeB8TwPiI6PidA+INRGmaEtrsm8XB55n3lXPdEqH6MK1T6O8ZgvpBd5AcJ6kIEvRZb9IQFMJAK94dJMpgrdsQBawQve1FS08FwLk0JwrduooB1wUYgWgPMQJBdQHjzAL/Mrfsh48W8jNJK0Y1AMSiW6K6W4wC3RbR9Sasu6t/D0roLUbaxzx8ytREQZuDVlRKPuqPrEgNHMFsq76uDu8iwH/P6hsh6R5GKu7F+1k+kRv8AgnG80417Y/uUUM0LGA+xMXL5ik6YQCWFrkLq7+Jmeek5LenUI1ArC4+n8ATlU1fmIqa6RVkcDrUS4BGl39RKYSFGn1l0DU5sG4qbU0vFxB2moFRIiEDlAHfJZtFVaCHB6gyP3UT4/hmq+Drv4gVmurAMrr3lwc9W2RhdC3Q0m7tOYnMvm2z3hgKRh1U+XD6n3lsYbRXdYUjhdf8AKMyy8iOi3iXXtUCasYlVuho76lC9Ku+sCLcZMwRGSyvzLUurpEQWfHmtnoU3E4wKmzuINZj5RB8thXd9wedLEpi2Cm3RGxT3b9pRi4h4MP1he+GZJSDuqcS1XxMs1GtJssW+HNQgdKRWGUnkCkL6WJIhVlrefwygAqzelqIns2JkdV5lLl+98ox+k008oFeQHcfbdaYD8Z55iJW20NLz7HxAcEIBgxAMisoaLuFSgyQsGziKEdASreb69JeO3DxaQTbYEZhqFAa5ogj2YOSBqRe6dkENeCZms01eoBVmRaNGCeL9iuCaeVZ4huBUOSADyyMAP+TPfWQV/EsbuzWGRcZzxA8YDqfZdcOSElKbqTsesa5rl8kAjZO5uqr8ydD5w+8QTgtETxS+zGfp/wAQsKHK2HtPN/XpFIAVDanWphWFll7RRvH6wOH5IJ+WMWhxglCh9L8RBQs2V+IUFPIeJkMvGLgFOymyMkJ2Mh3F9ZLzgg+oK0FEScM78Fm4JCB4uhrEawJTRH3iGMqyp9YGLUHJzX9zAzOHeFRARDNXxKJdF1Qr1694qKi7sCq/6RELMGTIb/qObWp4cS5hg/If5GArSdKxAshfI9cy1u2fJBCoWHtLIBN5Jk3eGTLqFisTIA0l3Zhk6YpRAeGN7DNOcVE01Y1Ky7tuFQsGjbDjGE8MKKVwKhsUPmyGxYUVpWsdS1EfbkhSF3tD7RvCHaqsh1l/MsbqHOYUNXazO0BHY0EUilO9kgoHLTdCq7eM6l7Cq6myqxesg+pEib5jBd5Owuq7jtei/uGgwItsjq6163FyJ8eqAz4qMYrNgtXeTzmJaW5rWGU+AfC/mMrQdBZWKi7vb6RLSF0P+IANDZzDF8W20kLJRYjRlD7iKHKStwwpAsqAJuAFCRjsB5oOdvcDQJoaeRAYr4ySgEmgqpaatruDLKz1ZkcS8sqlpq667jYBFe8jAXA1nNtdL6SxwqAvu+JoL1gVcJsWgJYlRSzgqDka2jHtlA00Kz95ZFdJmBSc4b8J+pGIJqGSNlKzZiahSRIwXDi7siRZmZnm2EVsAOWhxXOaxEoGCPMeOE4Kl20PvUehsaLLuP8AABjYOIgVzdcqM47zMqxkt1PN+v8AcBTZJXDphUFtSwYnmJQa4oigLMYK7ZZTc3ccxdfQVdVO9XCXRMC8n5ilnoYKUBefT6yzBLsApxmLNFgDZhWCLpVq0aC1fT6xQBXYB99w2faI7/bqMRd3p+CJ8n0/FKuX0kWxMqmJRr4P5lbHxPzG3Xwn5lm3S3TiNxFo6/MZH1UFWLGGkmL7IzHjAMnqwDvcZVvnE0b6RwHdwO4YvpV8TahaofiE6YTgINiwWpvuOsHTN/3HrPd+Y9H7+swsEbwpqdMfrzAZFizvQES5ozMSUgaYQBrieuh9SMDyXRy7N0mDG8xMeLx0R6UMxR/hcDgAsBC/WIHf5tBZfvuHbyRYL8SmUJRl7rMY2H0Ce9B8RfqAdq3EFohMA2GNgsuNF1rk0b8rDGqPCVZM2h55lwWhlYn0y/mCNZY4FRw1rUGGfi/mX/yYU2KAWKIepHBDrBQZcQQZje8kUrdC3UuZtG6Y6PZf1LrDlC/AcxtoJoDTnN6PcS8kBsqxTfhniNj4jfqsZwR7/hOG/ZjqnSlKY63FZmNCjfLmcI/p3Av0HvNs3p+SAwI8w47hdKjSV4xBELXtvlWDUzgAkZd3jKxjWgBm6H/ZeliZkBFFy3LWSEEweTPzBSKF8w6s1ho4KuBat6/9ngWq0vEr18x+YFc9CLASFpFsM0v3JLx4v2PEFEw2hx9I8f6niBA96E+WJYBsoPYjNZKquA945q3zNGUrVVHX7CmXBOHNm2BBwashTOAfKPR2e8Ca7Eo4jwWWw3IUoLU9eIJWIRR57hwiqypWBLIscMGucW3MCA73KPr7l0gzTVHEril0LinG5+1O4sZtbcdcjs6YAGlZOz1hTFVWoix9B9Z+jHMYA93qPhzxmA1I9py8wTKqD4bYqu1+bFjVTUCYL9ovY90CRcNjCDeUFWplKoOIdHefSMFttCrAA07qsZhbGMRAP1Bi4mtHiJeJVIaIXrITzCDTw/RqZA0kDMcRmmPBL4aKEMI45tuGgOCEVaEi+l4gWV6flglF4Qo/MMEq759Vm3OJV8Cr4xnVyt9sCx84gjQnv/MELHO/9oPSO1fvElXtWr5jpsIgIYxeYsQWFABTdD5i6w1bSm670zQiY/w/g6x+wH5jHGtVrLFizwjGgz3KdMQGbjxGgOrgNU/Rh3AaL6e0W0qbWBUhRSekicEHgTGPeCmU8s5FRPmWyHBF35VuGQXki0vBzX1MDRGnKqS8DcUDiBXdZ4e3cfaz4wKqc7hUqEV4l9ZX2j4xjAKKfRfswEKjVaInpY1/yMgVc19IscnSiyrbQ+mZULMgWLt94p4DoXtGflmTheYmBSxysLVMIGmUaS6VDJLC8o9j2lLSZAIuxKiBgAbyZjJTRrgF1ftFjYmxZbD7ECFEXAKOlV/LG4yRAU3ogUO1MrgOjP0Iq87laKtjGVEMORdAcYIKkUraKa6lVVaoXyWxE0VeEWarHMcjrYU1lca/uXnuqIGDDlixU+ft94oyV9DsC/7ms9Kx3N4YDxxMkwbiupyQgPYgp4imHE1yoyR2bmKhiDRF2P2+8ywR0xxxzMc7p8wGSDHQpRucKcEvArU2ri5p/Cu1aZcSW8rAP3gOtX1YULxFHUG8HTeYTvisKsK9EPaNdRrqLP/Z",
+   "samenvatting": "Brentford head coach Keith Andrews is full of praise for his side after their massive 4-0 win at Old Trafford, highlighting their mentality to \"block out the noise\" and focus on their performance.",
+   "bron": "BBC Sport",
+   "soort": "algemeen",
+   "datum": "2026-11-28T17:49:50+00:00",
+   "score": 13.5,
+   "signalen": [],
+   "spelers": [
+    {
+     "n": "Andrews",
+     "t": "COV",
+     "p": "MID",
+     "mijn": false
+    },
+    {
+     "n": "Trafford",
+     "t": "LEE",
+     "p": "GKP",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/7e04/live/15310b10-eb51-11f1-99a1-253766e7ad8b.jpg",
+   "beeld_breedte": 240,
+   "beeld_scherp": false
+  },
+  {
+   "titel": "Whose Man Utd days look numbered? Player ratings v Brentford",
+   "link": "https://www.bbc.co.uk/sport/football/articles/c6x2wjegj9nko?at_medium=RSS&at_campaign=rss",
+   "beeld": "",
+   "samenvatting": "Callum Wilson scored twice as Brentford secured their first victory at Old Trafford since 1937 and kept Manchester United in relegation trouble - how they rated.",
+   "bron": "BBC Sport",
+   "soort": "algemeen",
+   "datum": "2026-11-28T17:04:43+00:00",
+   "score": 13.4,
+   "signalen": [],
+   "spelers": [
+    {
+     "n": "Wilson",
+     "t": "LEE",
+     "p": "MID",
+     "mijn": false
+    },
+    {
+     "n": "Trafford",
+     "t": "LEE",
+     "p": "GKP",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3612/live/98295210-eb4d-11f1-99b6-a35a62fa4264.jpg"
   },
   {
    "titel": "Gibbs-White scores twice as Forest beat struggling Chelsea",
@@ -544,7 +544,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-27T22:30:22+00:00",
-   "score": 13.2,
+   "score": 12.3,
    "signalen": [
     "rest"
    ],
@@ -572,7 +572,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-27T22:47:57+00:00",
-   "score": 13.2,
+   "score": 12.3,
    "signalen": [
     "rest"
    ],
@@ -591,128 +591,6 @@
     }
    ],
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/9676/live/9a001150-eab2-11f1-a094-5fdc692f3e33.jpg"
-  },
-  {
-   "titel": "O'Neil praises goalscorer Davis after draw with Villa",
-   "link": "https://www.bbc.co.uk/sport/football/videos/cqe9k3lxxy7po?at_medium=RSS&at_campaign=rss",
-   "beeld": "",
-   "samenvatting": "Ipswich Town manager Gary O'Neil on his side getting a important point against Aston Villa and the importance of full-back Leif Davis.",
-   "bron": "BBC Sport",
-   "soort": "algemeen",
-   "datum": "2026-11-28T20:29:39+00:00",
-   "score": 12.8,
-   "signalen": [
-    "manager"
-   ],
-   "spelers": [
-    {
-     "n": "Davis",
-     "t": "IPS",
-     "p": "DEF",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/4cf5/live/0f5e0ed0-eb66-11f1-a094-5fdc692f3e33.jpg"
-  },
-  {
-   "titel": "The first-round draw for both of our FFS Cup contests",
-   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/the-first-round-draw-for-both-of-our-ffs-cup-contests",
-   "beeld": "",
-   "samenvatting": "The Open Cup and Members Cup begin in Gameweek 12 The post The first-round draw for both of our FFS Cup contests appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
-   "bron": "Fantasy Football Scout",
-   "soort": "fpl",
-   "datum": "2026-11-27T18:30:00+00:00",
-   "score": 12.5,
-   "signalen": [
-    "team news"
-   ],
-   "spelers": []
-  },
-  {
-   "titel": "FPL in 5 minutes: All you need to know about Gameweek 12",
-   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/fpl-in-5-minutes-all-you-need-to-know-about-gameweek-12-3",
-   "beeld": "",
-   "samenvatting": "A quick round-up of articles and talking points The post FPL in 5 minutes: All you need to know about Gameweek 12 appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
-   "bron": "Fantasy Football Scout",
-   "soort": "fpl",
-   "datum": "2026-11-27T17:45:00+00:00",
-   "score": 12.4,
-   "signalen": [
-    "team news"
-   ],
-   "spelers": []
-  },
-  {
-   "titel": "Crystal Palace v Hull predicted line-ups + FPL team news",
-   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/crystal-palace-v-hull-predicted-line-ups-fpl-team-news",
-   "beeld": "",
-   "samenvatting": "Team form, absentees and our predicted XIs The post Crystal Palace v Hull predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
-   "bron": "Fantasy Football Scout",
-   "soort": "fpl",
-   "datum": "2026-11-27T17:43:40+00:00",
-   "score": 12.4,
-   "signalen": [
-    "team news"
-   ],
-   "spelers": []
-  },
-  {
-   "titel": "Arsenal v Man City predicted line-ups + FPL team news",
-   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/arsenal-v-man-city-predicted-line-ups-fpl-team-news",
-   "beeld": "",
-   "samenvatting": "Team form, absentees and our predicted XIs The post Arsenal v Man City predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
-   "bron": "Fantasy Football Scout",
-   "soort": "fpl",
-   "datum": "2026-11-27T17:43:29+00:00",
-   "score": 12.4,
-   "signalen": [
-    "team news"
-   ],
-   "spelers": []
-  },
-  {
-   "titel": "Sunderland v Tottenham predicted line-ups + FPL team news",
-   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/sunderland-v-tottenham-predicted-line-ups-fpl-team-news-2",
-   "beeld": "",
-   "samenvatting": "Team form, absentees and our predicted XIs The post Sunderland v Tottenham predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
-   "bron": "Fantasy Football Scout",
-   "soort": "fpl",
-   "datum": "2026-11-27T17:43:25+00:00",
-   "score": 12.4,
-   "signalen": [
-    "team news"
-   ],
-   "spelers": []
-  },
-  {
-   "titel": "Fulham v Bournemouth predicted line-ups + FPL team news",
-   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/fulham-v-bournemouth-predicted-line-ups-fpl-team-news-2",
-   "beeld": "",
-   "samenvatting": "Team form, absentees and our predicted XIs The post Fulham v Bournemouth predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
-   "bron": "Fantasy Football Scout",
-   "soort": "fpl",
-   "datum": "2026-11-27T17:43:23+00:00",
-   "score": 12.4,
-   "signalen": [
-    "team news"
-   ],
-   "spelers": []
-  },
-  {
-   "titel": "Premier League team news: predicted lineups for the weekend action",
-   "link": "https://www.theguardian.com/football/2026/nov/27/premier-league-team-news-predicted-lineups-for-the-weekend-action",
-   "beeld": "",
-   "samenvatting": "<p>Everton host Liverpool in a Sunday lunchtime kick-off before faltering Manchester City travel to leaders Arsenal</p><p><strong>Saturday</strong> 3pm <strong>Venue</strong> Elland Road</p> <a href=\"https://www.theguardian.com/football/2026/nov/27/premier-lea",
-   "bron": "The Guardian",
-   "soort": "algemeen",
-   "datum": "2026-11-27T17:15:36+00:00",
-   "score": 12.3,
-   "signalen": [
-    "lineup",
-    "team news"
-   ],
-   "spelers": [],
-   "beeld_bron": "https://i.guim.co.uk/img/media/28cfa1b5bfe39a72d14ae3ad3416c4a22f6f67cf/516_0_6343_5075/master/6343.jpg?width=140&quality=85&auto=format&fit=max&s=6c651847243e1dc5d05c7a8940371be4"
   },
   {
    "titel": "Evanilson makes huge Manchester United admission as Mauricio Pochettino searches for new striker",
@@ -799,6 +677,148 @@
    ]
   },
   {
+   "titel": "O'Neil praises goalscorer Davis after draw with Villa",
+   "link": "https://www.bbc.co.uk/sport/football/videos/cqe9k3lxxy7po?at_medium=RSS&at_campaign=rss",
+   "beeld": "",
+   "samenvatting": "Ipswich Town manager Gary O'Neil on his side getting a important point against Aston Villa and the importance of full-back Leif Davis.",
+   "bron": "BBC Sport",
+   "soort": "algemeen",
+   "datum": "2026-11-28T20:29:39+00:00",
+   "score": 11.9,
+   "signalen": [
+    "manager"
+   ],
+   "spelers": [
+    {
+     "n": "Davis",
+     "t": "IPS",
+     "p": "DEF",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/4cf5/live/0f5e0ed0-eb66-11f1-a094-5fdc692f3e33.jpg"
+  },
+  {
+   "titel": "Ombudsman storms to Japan Cup success!",
+   "link": "https://www.skysports.com/watch/video/13617863/watch-ombudsman-storms-to-japan-cup-success",
+   "beeld": "",
+   "samenvatting": "Ombudsman bows out in style with an epic performance in the Japan Cup for John and Thady Gosden and Godolphin",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-11-29T07:18:00+00:00",
+   "score": 11.7,
+   "signalen": [],
+   "spelers": [
+    {
+     "n": "John",
+     "t": "NFO",
+     "p": "GKP",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://e0.365dm.com/26/11/1920x1080/skysports-ombudsman-japan-cup_7419322.jpg?20261129072213"
+  },
+  {
+   "titel": "The first-round draw for both of our FFS Cup contests",
+   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/the-first-round-draw-for-both-of-our-ffs-cup-contests",
+   "beeld": "",
+   "samenvatting": "The Open Cup and Members Cup begin in Gameweek 12 The post The first-round draw for both of our FFS Cup contests appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
+   "bron": "Fantasy Football Scout",
+   "soort": "fpl",
+   "datum": "2026-11-27T18:30:00+00:00",
+   "score": 11.6,
+   "signalen": [
+    "team news"
+   ],
+   "spelers": []
+  },
+  {
+   "titel": "FPL in 5 minutes: All you need to know about Gameweek 12",
+   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/fpl-in-5-minutes-all-you-need-to-know-about-gameweek-12-3",
+   "beeld": "",
+   "samenvatting": "A quick round-up of articles and talking points The post FPL in 5 minutes: All you need to know about Gameweek 12 appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
+   "bron": "Fantasy Football Scout",
+   "soort": "fpl",
+   "datum": "2026-11-27T17:45:00+00:00",
+   "score": 11.5,
+   "signalen": [
+    "team news"
+   ],
+   "spelers": []
+  },
+  {
+   "titel": "Crystal Palace v Hull predicted line-ups + FPL team news",
+   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/crystal-palace-v-hull-predicted-line-ups-fpl-team-news",
+   "beeld": "",
+   "samenvatting": "Team form, absentees and our predicted XIs The post Crystal Palace v Hull predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
+   "bron": "Fantasy Football Scout",
+   "soort": "fpl",
+   "datum": "2026-11-27T17:43:40+00:00",
+   "score": 11.5,
+   "signalen": [
+    "team news"
+   ],
+   "spelers": []
+  },
+  {
+   "titel": "Arsenal v Man City predicted line-ups + FPL team news",
+   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/arsenal-v-man-city-predicted-line-ups-fpl-team-news",
+   "beeld": "",
+   "samenvatting": "Team form, absentees and our predicted XIs The post Arsenal v Man City predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
+   "bron": "Fantasy Football Scout",
+   "soort": "fpl",
+   "datum": "2026-11-27T17:43:29+00:00",
+   "score": 11.5,
+   "signalen": [
+    "team news"
+   ],
+   "spelers": []
+  },
+  {
+   "titel": "Sunderland v Tottenham predicted line-ups + FPL team news",
+   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/sunderland-v-tottenham-predicted-line-ups-fpl-team-news-2",
+   "beeld": "",
+   "samenvatting": "Team form, absentees and our predicted XIs The post Sunderland v Tottenham predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
+   "bron": "Fantasy Football Scout",
+   "soort": "fpl",
+   "datum": "2026-11-27T17:43:25+00:00",
+   "score": 11.5,
+   "signalen": [
+    "team news"
+   ],
+   "spelers": []
+  },
+  {
+   "titel": "Fulham v Bournemouth predicted line-ups + FPL team news",
+   "link": "https://www.fantasyfootballscout.co.uk/2026/11/27/fulham-v-bournemouth-predicted-line-ups-fpl-team-news-2",
+   "beeld": "",
+   "samenvatting": "Team form, absentees and our predicted XIs The post Fulham v Bournemouth predicted line-ups + FPL team news appeared first on Best FPL Tips, Advice, Team News, Picks, and Statistics from Fantasy Football Scout.",
+   "bron": "Fantasy Football Scout",
+   "soort": "fpl",
+   "datum": "2026-11-27T17:43:23+00:00",
+   "score": 11.5,
+   "signalen": [
+    "team news"
+   ],
+   "spelers": []
+  },
+  {
+   "titel": "Premier League team news: predicted lineups for the weekend action",
+   "link": "https://www.theguardian.com/football/2026/nov/27/premier-league-team-news-predicted-lineups-for-the-weekend-action",
+   "beeld": "",
+   "samenvatting": "<p>Everton host Liverpool in a Sunday lunchtime kick-off before faltering Manchester City travel to leaders Arsenal</p><p><strong>Saturday</strong> 3pm <strong>Venue</strong> Elland Road</p> <a href=\"https://www.theguardian.com/football/2026/nov/27/premier-lea",
+   "bron": "The Guardian",
+   "soort": "algemeen",
+   "datum": "2026-11-27T17:15:36+00:00",
+   "score": 11.4,
+   "signalen": [
+    "lineup",
+    "team news"
+   ],
+   "spelers": [],
+   "beeld_bron": "https://i.guim.co.uk/img/media/28cfa1b5bfe39a72d14ae3ad3416c4a22f6f67cf/516_0_6343_5075/master/6343.jpg?width=140&quality=85&auto=format&fit=max&s=6c651847243e1dc5d05c7a8940371be4"
+  },
+  {
    "titel": "Wesley Fofana takes drastic action after Chelsea abuse at Nottingham Forest",
    "link": "https://talksport.com/football/4736190/wesley-fofana-chelsea-nottingham-forest/",
    "beeld": "",
@@ -806,7 +826,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-11-28T14:52:33+00:00",
-   "score": 11.9,
+   "score": 11.0,
    "signalen": [
     "rest"
    ],
@@ -827,7 +847,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-29T00:02:01+00:00",
-   "score": 11.4,
+   "score": 10.5,
    "signalen": [],
    "spelers": [
     {
@@ -840,14 +860,14 @@
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/41d7/live/de7ef2d0-eb87-11f1-99b6-a35a62fa4264.jpg"
   },
   {
-   "titel": "Kabayel eyes AJ-Fury winner or unification after WBC heavyweight title defence",
+   "titel": "Kabayel eyes Fury-AJ winner after WBC heavyweight title defence",
    "link": "https://www.skysports.com/boxing/news/12040/13617843/agit-kabayel-stops-nelson-hysa-in-two-rounds-to-retain-wbc-world-heavyweight-title-in-first-defence-in-dusseldorf",
    "beeld": "",
    "samenvatting": "Agit Kabayel retained his WBC heavyweight world title with a second-round stoppage of Nelson Hysa in Dusseldorf.",
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-11-28T23:00:00+00:00",
-   "score": 11.3,
+   "score": 10.4,
    "signalen": [],
    "spelers": [
     {
@@ -867,7 +887,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-28T10:28:36+00:00",
-   "score": 11.2,
+   "score": 10.3,
    "signalen": [
     "captain"
    ],
@@ -889,7 +909,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-11-28T22:45:00+00:00",
-   "score": 11.2,
+   "score": 10.3,
    "signalen": [],
    "spelers": [
     {
@@ -909,7 +929,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-11-28T22:30:00+00:00",
-   "score": 11.2,
+   "score": 10.3,
    "signalen": [],
    "spelers": [
     {
@@ -929,7 +949,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-11-28T21:50:00+00:00",
-   "score": 11.1,
+   "score": 10.2,
    "signalen": [],
    "spelers": [
     {
@@ -942,24 +962,19 @@
    "beeld_bron": "https://e1.365dm.com/26/11/1920x1080/skysports-george-russell-mercedes_7419259.jpg?20261128213414"
   },
   {
-   "titel": "Russell bounces back by beating Antonelli to Qatar GP pole",
-   "link": "https://www.skysports.com/f1/news/12040/13617466/qatar-gp-qualifying-george-russell-bounces-back-with-superb-performance-to-beat-mercedes-team-mate-kimi-antonelli-to-pole-position",
+   "titel": "Mikel Arteta imposes ban on Arsenal players after one indirectly leaked team news",
+   "link": "https://talksport.com/football/4722409/arsenal-mikel-arteta-ban-fantasy-premier-league-tzolis/",
    "beeld": "",
-   "samenvatting": "George Russell produced a superb performance in Qatar Grand Prix Qualifying to beat his Mercedes team-mate Kimi Antonelli to pole position.",
-   "bron": "Sky Sports",
-   "soort": "algemeen",
-   "datum": "2026-11-28T21:15:00+00:00",
-   "score": 11.0,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "George",
-     "t": "EVE",
-     "p": "MID",
-     "mijn": false
-    }
+   "samenvatting": "",
+   "bron": "talkSPORT",
+   "soort": "geruchten",
+   "datum": "2026-11-20T15:21:15+00:00",
+   "score": 10,
+   "signalen": [
+    "ban",
+    "team news"
    ],
-   "beeld_bron": "https://e2.365dm.com/26/11/1920x1080/skysports-george-russell-mercedes_7419131.jpg?20261128192021"
+   "spelers": []
   },
   {
    "titel": "Pochettino's Man Utd in crisis after Brentford battering",
@@ -969,7 +984,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-28T20:00:15+00:00",
-   "score": 10.8,
+   "score": 9.9,
    "signalen": [],
    "spelers": [
     {
@@ -989,7 +1004,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-28T20:00:12+00:00",
-   "score": 10.8,
+   "score": 9.9,
    "signalen": [],
    "spelers": [
     {
@@ -1002,26 +1017,6 @@
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/5624/live/19946ec0-eb5d-11f1-99b6-a35a62fa4264.jpg"
   },
   {
-   "titel": "Zirkzee krijgt een 3 in Engeland: 'Simpelweg niet goed genoeg'",
-   "link": "https://www.vi.nl/nieuws/britse-media-vellen-hard-oordeel-over-man-utd-rijp-voor-degradatie",
-   "beeld": "",
-   "samenvatting": "Manchester United zit in een diepe crisis. De Britse media kraken de ploeg van Mauricio Pochettino en schrijven de twintigvoudig landskampioen al af richting het Championship. Ook Joshua Zirkzee moest het ontgelden.",
-   "bron": "Voetbal International",
-   "soort": "nl",
-   "datum": "2026-11-28T21:26:55+01:00",
-   "score": 10.8,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "Zirkzee",
-     "t": "MUN",
-     "p": "FWD",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://webp.vi.cdn.pxr.nl/news/2026/11/28/1f93a753828d2807f09c55c996a7312f53dc82d3.jpg?width=1200"
-  },
-  {
    "titel": "Brentford aim for 'special things' after ending 89-year Old Trafford wait",
    "link": "https://www.bbc.co.uk/sport/football/articles/cm782446d9n6o?at_medium=RSS&at_campaign=rss",
    "beeld": "",
@@ -1029,7 +1024,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-28T19:39:15+00:00",
-   "score": 10.7,
+   "score": 9.8,
    "signalen": [],
    "spelers": [
     {
@@ -1042,26 +1037,6 @@
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/ae77/live/3d63d8d0-eb54-11f1-99b6-a35a62fa4264.jpg"
   },
   {
-   "titel": "Pochettino admits Man Utd job is tougher than he expected",
-   "link": "https://www.skysports.com/football/news/12040/13617771/mauricio-pochettino-admits-manchester-united-job-tougher-than-expected-after-second-successive-4-0-premier-league-thrashing",
-   "beeld": "",
-   "samenvatting": "Manchester United boss Mauricio Pochettino has admitted the job he faces at Old Trafford is \"tougher than expected\" after a humiliating 4-0 defeat to Brentford left his side facing another difficult week.",
-   "bron": "Sky Sports",
-   "soort": "algemeen",
-   "datum": "2026-11-28T19:00:00+00:00",
-   "score": 10.6,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "Trafford",
-     "t": "LEE",
-     "p": "GKP",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://e0.365dm.com/26/11/1920x1080/skysports-mauricio-pochettino_7418833.jpg?20261128165120"
-  },
-  {
    "titel": "Sean Longstaff double fires Leeds past overwhelmed Coventry",
    "link": "https://www.theguardian.com/football/2026/nov/28/leeds-coventry-premier-league-match-report",
    "beeld": "",
@@ -1069,7 +1044,7 @@
    "bron": "The Guardian",
    "soort": "algemeen",
    "datum": "2026-11-28T16:54:51+00:00",
-   "score": 10.2,
+   "score": 9.3,
    "signalen": [],
    "spelers": [
     {
@@ -1082,21 +1057,6 @@
    "beeld_bron": "https://i.guim.co.uk/img/media/0b29e92ef8cd081db9486b4898c4ef723cbef28d/139_0_3444_2756/master/3444.jpg?width=140&quality=85&auto=format&fit=max&s=8be704037429c136f5e4915d3c4f284b"
   },
   {
-   "titel": "Mikel Arteta imposes ban on Arsenal players after one indirectly leaked team news",
-   "link": "https://talksport.com/football/4722409/arsenal-mikel-arteta-ban-fantasy-premier-league-tzolis/",
-   "beeld": "",
-   "samenvatting": "",
-   "bron": "talkSPORT",
-   "soort": "geruchten",
-   "datum": "2026-11-20T15:21:15+00:00",
-   "score": 10,
-   "signalen": [
-    "ban",
-    "team news"
-   ],
-   "spelers": []
-  },
-  {
    "titel": "Bruno Fernandes future still in doubt despite Man United contract decision",
    "link": "https://talksport.com/football/4735396/bruno-fernandes-man-united-contract-transfer-future/",
    "beeld": "",
@@ -1104,7 +1064,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-11-27T15:03:20+00:00",
-   "score": 9.9,
+   "score": 9.0,
    "signalen": [
     "doubt"
    ],
@@ -1125,7 +1085,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-11-28T11:25:51+00:00",
-   "score": 9.3,
+   "score": 8.4,
    "signalen": [],
    "spelers": [
     {
@@ -1144,7 +1104,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-11-27T21:31:54+00:00",
-   "score": 9.0,
+   "score": 8.1,
    "signalen": [
     "rest"
    ],
@@ -1157,36 +1117,6 @@
     }
    ],
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/60f7/live/58c8c760-eaa6-11f1-9541-edfa153772c7.jpg"
-  },
-  {
-   "titel": "A defence fit for relegation - no Man Utd honeymoon for Pochettino",
-   "link": "https://www.bbc.co.uk/sport/football/articles/cq62pz0ew2kno?at_medium=RSS&at_campaign=rss",
-   "beeld": "",
-   "samenvatting": "Mauricio Pochettino has suffered a nightmare start as Manchester United manager, conceding 10 goals in three matches. Is there a way out of this mess for the club?",
-   "bron": "BBC Sport",
-   "soort": "algemeen",
-   "datum": "2026-11-28T19:36:59+00:00",
-   "score": 8.7,
-   "signalen": [
-    "manager"
-   ],
-   "spelers": [],
-   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/335a/live/c5e0aaf0-eb5c-11f1-9cf7-135cfa88f02c.jpg"
-  },
-  {
-   "titel": "Europe-chasing Leeds can 'dream big' - Farke",
-   "link": "https://www.bbc.co.uk/sport/football/videos/cwdr1k85kgexo?at_medium=RSS&at_campaign=rss",
-   "beeld": "",
-   "samenvatting": "Leeds United manager Daniel Farke post match reaction as his side got a strong three goal win to keep in the hunt for European football for the first time since 2003.",
-   "bron": "BBC Sport",
-   "soort": "algemeen",
-   "datum": "2026-11-28T17:23:45+00:00",
-   "score": 8.3,
-   "signalen": [
-    "manager"
-   ],
-   "spelers": [],
-   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/5dd9/live/9a30f700-eb4f-11f1-99a1-253766e7ad8b.jpg"
   },
   {
    "titel": "The youngest Premier League goalscorers this season",
@@ -1334,44 +1264,97 @@
    ]
   },
   {
-   "titel": "Man United urged to hijack Premier League rivals&#8217; January transfer plot",
-   "link": "https://talksport.com/football/4735014/man-united-transfer-news-ivan-toney-crystal-palace-hijack/",
+   "titel": "Scorecard: Australia vs England, fourth T20 international, Sydney",
+   "link": "https://www.skysports.com/cricket/australia-v-england/scorecard/9a641d18-14bf-5a5d-8f0a-a5859bf905a3",
    "beeld": "",
-   "samenvatting": "",
-   "bron": "talkSPORT",
-   "soort": "geruchten",
-   "datum": "2026-11-28T08:57:46+00:00",
-   "score": 7.9,
-   "signalen": [
-    "transfer"
-   ],
-   "spelers": []
-  },
-  {
-   "titel": "What Farke is doing right at Leeds United",
-   "link": "https://www.bbc.co.uk/sport/football/videos/cq7420v0ene3o?at_medium=RSS&at_campaign=rss",
-   "beeld": "",
-   "samenvatting": "Kasper Schmeichel and Danny Murphy talk about how Daniel Farke has got Leeds United playing so well as they get another good win in the Premier League.",
-   "bron": "BBC Sport",
-   "soort": "algemeen",
-   "datum": "2026-11-29T00:02:04+00:00",
-   "score": 7.4,
-   "signalen": [],
-   "spelers": [],
-   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/14b3/live/f6381960-eb87-11f1-a094-5fdc692f3e33.jpg"
-  },
-  {
-   "titel": "Wasteful, ill-disciplined - did England get ahead of themselves?",
-   "link": "https://www.skysports.com/rugby-union/news/12040/13617804/england-8-26-new-zealand-wasteful-ill-disciplined-did-steve-borthwicks-side-get-ahead-of-themselves",
-   "beeld": "",
-   "samenvatting": "A week ago, England were being talked up as 2027 Rugby World Cup contenders after a comprehensive, near-flawless 25-point win over the All Blacks. Fast forward seven days and Steve Borthwick's charges suffered an 18-point loss to the same opponent. How?",
+   "samenvatting": "Latest score from the fourth T20 international between England and Australia at the Sydney Cricket Ground. England lead the five-match series 2-1.",
    "bron": "Sky Sports",
    "soort": "algemeen",
-   "datum": "2026-11-28T23:00:00+00:00",
-   "score": 7.3,
+   "datum": "2026-11-29T08:10:00+00:00",
+   "score": 7.9,
    "signalen": [],
    "spelers": [],
-   "beeld_bron": "https://e2.365dm.com/26/11/1920x1080/skysports-itoje-freeman-atkinson_7419208.jpg?20261128201620"
+   "beeld_bron": "https://e0.365dm.com/26/11/1920x1080/skysports-riley-meredith-australia-men-t20-cricket_7419053.jpg?20261128181415"
+  },
+  {
+   "titel": "A defence fit for relegation - no Man Utd honeymoon for Pochettino",
+   "link": "https://www.bbc.co.uk/sport/football/articles/cq62pz0ew2kno?at_medium=RSS&at_campaign=rss",
+   "beeld": "",
+   "samenvatting": "Mauricio Pochettino has suffered a nightmare start as Manchester United manager, conceding 10 goals in three matches. Is there a way out of this mess for the club?",
+   "bron": "BBC Sport",
+   "soort": "algemeen",
+   "datum": "2026-11-28T19:36:59+00:00",
+   "score": 7.8,
+   "signalen": [
+    "manager"
+   ],
+   "spelers": [],
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/335a/live/c5e0aaf0-eb5c-11f1-9cf7-135cfa88f02c.jpg"
+  },
+  {
+   "titel": "England collapse to 32-4 as they look to seal T20 series win over Australia LIVE!",
+   "link": "https://www.skysports.com/cricket/live-blog/12040/13617441/australia-vs-england-fourth-t20-live-latest-cricket-score-and-updates-from-the-sydney-cricket-ground-as-harry-brooks-side-target-series-win",
+   "beeld": "",
+   "samenvatting": "",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-11-29T07:55:00+00:00",
+   "score": 7.8,
+   "signalen": [],
+   "spelers": [],
+   "beeld_bron": "https://e0.365dm.com/26/11/1920x1080/skysports-phil-salt-england-mens-t20-cricket_7419361.jpg?20261129084227"
+  },
+  {
+   "titel": "Von Dellingshausen wins Australian PGA title after tense finish",
+   "link": "https://www.skysports.com/golf/news/12040/13617877/nicolai-von-dellingshausen-wins-australian-pga-championship-after-coming-through-tense-finish-in-sydney",
+   "beeld": "",
+   "samenvatting": "Lightning delays and a large chasing pack were not enough to derail Nicolai von Dellingshausen's final round as the 33-year-old German claimed the Australian PGA title by two strokes for his second DP World Tour victory.",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-11-29T07:56:00+00:00",
+   "score": 7.8,
+   "signalen": [],
+   "spelers": [],
+   "beeld_bron": "https://e0.365dm.com/26/11/1920x1080/skysports-australian-pga-von-dellingshausen_7419345.jpg?20261129075601"
+  },
+  {
+   "titel": "Why counter-attacks will be crucial for Man City against Arsenal - Pulis",
+   "link": "https://www.bbc.co.uk/sport/football/articles/c60md827w38mo?at_medium=RSS&at_campaign=rss",
+   "beeld": "",
+   "samenvatting": "BBC Sport columnist Tony Pulis explains what Arsenal and Manchester City do without the ball could decide Sunday's clash of the Premier League giants.",
+   "bron": "BBC Sport",
+   "soort": "algemeen",
+   "datum": "2026-11-29T06:51:26+00:00",
+   "score": 7.7,
+   "signalen": [],
+   "spelers": [],
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/ba03/live/a8ae8b30-ebc2-11f1-a094-5fdc692f3e33.png"
+  },
+  {
+   "titel": "Arsenal v Man City: The title showdown that probably doesn't matter",
+   "link": "https://www.bbc.co.uk/sport/football/articles/ck9q8yj9893do?at_medium=RSS&at_campaign=rss",
+   "beeld": "",
+   "samenvatting": "Arsenal and Manchester City face each other in a title showdown which may end up being meaningless.",
+   "bron": "BBC Sport",
+   "soort": "algemeen",
+   "datum": "2026-11-29T06:25:57+00:00",
+   "score": 7.6,
+   "signalen": [],
+   "spelers": [],
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/9fd3/live/6ef6dfc0-ea67-11f1-a828-d384c0290f6b.jpg"
+  },
+  {
+   "titel": "Derby day arrives as Liverpool find belief again with Iraola",
+   "link": "https://www.bbc.co.uk/sport/football/articles/cmn4k7vdqx4vo?at_medium=RSS&at_campaign=rss",
+   "beeld": "",
+   "samenvatting": "With the attack finally firing and Liverpool looking more solid at the back, Andoni Iraola has got the fans believing again. Just in time for derby day.",
+   "bron": "BBC Sport",
+   "soort": "algemeen",
+   "datum": "2026-11-29T06:08:23+00:00",
+   "score": 7.5,
+   "signalen": [],
+   "spelers": [],
+   "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/803b/live/1bbc2af0-ebc4-11f1-a094-5fdc692f3e33.jpg"
   }
  ]
 }
