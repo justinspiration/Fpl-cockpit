@@ -2,24 +2,14 @@
  "_bron": "Wikipedia, seizoensartikel per club, sjabloon {{football box collapsible}}",
  "_methode": "Per club het artikel '2026–27 <club> F.C. season' opgehaald en elke wedstrijd met een ingevulde eindstand eruit gehaald. De laatste vijf gespeelde duels vormen de vorm, oefenwedstrijden meegeteld en apart gemarkeerd.",
  "_waarschuwing": "Wikipedia wordt door mensen bijgehouden: een uitslag kan later ingevuld staan of een fout bevatten. Daarom wordt dit alleen voor de VORM gebruikt. De competitiestand komt uit de FPL-API en blijft leidend, en geen enkele puntenprojectie rekent hiermee.",
- "_opgehaald": "2026-12-06T18:15:10+00:00",
+ "_opgehaald": "2026-12-06T21:50:01+00:00",
  "_mislukt": [],
  "clubs": {
   "ARS": {
    "artikel": "2026–27 Arsenal F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Arsenal_F.C._season",
-   "gespeeld": 25,
+   "gespeeld": 26,
    "laatste5": [
-    {
-     "datum": "2026-11-07",
-     "opp": "Hull City",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 0,
-     "uit": "W",
-     "soort": "officieel",
-     "toernooi": "10"
-    },
     {
      "datum": "2026-11-21",
      "opp": "Newcastle United",
@@ -59,16 +49,26 @@
      "uit": "G",
      "soort": "officieel",
      "toernooi": "13"
+    },
+    {
+     "datum": "2026-12-06",
+     "opp": "Tottenham Hotspur",
+     "thuis": false,
+     "voor": 1,
+     "tegen": 1,
+     "uit": "G",
+     "soort": "officieel",
+     "toernooi": "14"
     }
    ],
    "vorm": [
-    "W",
+    "G",
     "G",
     "G",
     "G",
     "G"
    ],
-   "vormpunten": 7,
+   "vormpunten": 5,
    "vormmax": 15,
    "oefen": 0
   },
@@ -1219,18 +1219,8 @@
   "TOT": {
    "artikel": "2026–27 Tottenham Hotspur F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Tottenham_Hotspur_F.C._season",
-   "gespeeld": 17,
+   "gespeeld": 18,
    "laatste5": [
-    {
-     "datum": "2026-10-31",
-     "opp": "Crystal Palace",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 0,
-     "uit": "W",
-     "soort": "officieel",
-     "toernooi": "9"
-    },
     {
      "datum": "2026-11-07",
      "opp": "Leeds United",
@@ -1270,16 +1260,26 @@
      "uit": "G",
      "soort": "officieel",
      "toernooi": "13"
+    },
+    {
+     "datum": "2026-12-06",
+     "opp": "Arsenal",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 1,
+     "uit": "G",
+     "soort": "officieel",
+     "toernooi": "14"
     }
    ],
    "vorm": [
-    "W",
     "V",
     "W",
     "W",
+    "G",
     "G"
    ],
-   "vormpunten": 10,
+   "vormpunten": 8,
    "vormmax": 15,
    "oefen": 0
   },
