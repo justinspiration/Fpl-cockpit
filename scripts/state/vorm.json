@@ -2,7 +2,7 @@
  "_bron": "Wikipedia, seizoensartikel per club, sjabloon {{football box collapsible}}",
  "_methode": "Per club het artikel '2026–27 <club> F.C. season' opgehaald en elke wedstrijd met een ingevulde eindstand eruit gehaald. De laatste vijf gespeelde duels vormen de vorm, oefenwedstrijden meegeteld en apart gemarkeerd.",
  "_waarschuwing": "Wikipedia wordt door mensen bijgehouden: een uitslag kan later ingevuld staan of een fout bevatten. Daarom wordt dit alleen voor de VORM gebruikt. De competitiestand komt uit de FPL-API en blijft leidend, en geen enkele puntenprojectie rekent hiermee.",
- "_opgehaald": "2026-12-10T06:50:11+00:00",
+ "_opgehaald": "2026-12-11T00:02:14+00:00",
  "_mislukt": [],
  "clubs": {
   "ARS": {
@@ -142,18 +142,8 @@
   "BOU": {
    "artikel": "2026–27 AFC Bournemouth season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_AFC_Bournemouth_season",
-   "gespeeld": 26,
+   "gespeeld": 27,
    "laatste5": [
-    {
-     "datum": "2026-11-21",
-     "opp": "Nottingham Forest",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 0,
-     "uit": "W",
-     "soort": "officieel",
-     "toernooi": "11"
-    },
     {
      "datum": "2026-11-26",
      "opp": "Celta Vigo",
@@ -193,16 +183,26 @@
      "uit": "V",
      "soort": "officieel",
      "toernooi": "14"
+    },
+    {
+     "datum": "2026-12-10",
+     "opp": "Viktoria Plzeň",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 3,
+     "uit": "V",
+     "soort": "officieel",
+     "toernooi": "6"
     }
    ],
    "vorm": [
     "W",
     "W",
-    "W",
     "G",
+    "V",
     "V"
    ],
-   "vormpunten": 10,
+   "vormpunten": 7,
    "vormmax": 15,
    "oefen": 0
   },
@@ -276,18 +276,8 @@
   "BHA": {
    "artikel": "2026–27 Brighton & Hove Albion F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Brighton_%26_Hove_Albion_F.C._season",
-   "gespeeld": 26,
+   "gespeeld": 27,
    "laatste5": [
-    {
-     "datum": "2026-11-22",
-     "opp": "Hull City",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 2,
-     "uit": "V",
-     "soort": "officieel",
-     "toernooi": "11"
-    },
     {
      "datum": "2026-11-26",
      "opp": "Universitatea Craiova",
@@ -327,16 +317,26 @@
      "uit": "G",
      "soort": "officieel",
      "toernooi": "14"
+    },
+    {
+     "datum": "2026-12-10",
+     "opp": "Monaco",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 2,
+     "uit": "G",
+     "soort": "officieel",
+     "toernooi": "5"
     }
    ],
    "vorm": [
-    "V",
     "W",
     "V",
     "G",
+    "G",
     "G"
    ],
-   "vormpunten": 5,
+   "vormpunten": 6,
    "vormmax": 15,
    "oefen": 0
   },
@@ -477,18 +477,8 @@
   "CRY": {
    "artikel": "2026–27 Crystal Palace F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Crystal_Palace_F.C._season",
-   "gespeeld": 29,
+   "gespeeld": 30,
    "laatste5": [
-    {
-     "datum": "2026-11-21",
-     "opp": "Coventry City",
-     "thuis": false,
-     "voor": 2,
-     "tegen": 3,
-     "uit": "V",
-     "soort": "officieel",
-     "toernooi": "11"
-    },
     {
      "datum": "2026-11-26",
      "opp": "Real Sociedad",
@@ -528,16 +518,26 @@
      "uit": "G",
      "soort": "officieel",
      "toernooi": "14"
+    },
+    {
+     "datum": "2026-12-10",
+     "opp": "Jagiellonia Białystok",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 2,
+     "uit": "G",
+     "soort": "officieel",
+     "toernooi": "6"
     }
    ],
    "vorm": [
-    "V",
     "W",
     "V",
     "V",
+    "G",
     "G"
    ],
-   "vormpunten": 4,
+   "vormpunten": 5,
    "vormmax": 15,
    "oefen": 0
   },
@@ -1286,18 +1286,8 @@
   "SUN": {
    "artikel": "2026–27 Sunderland A.F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Sunderland_A.F.C._season",
-   "gespeeld": 26,
+   "gespeeld": 27,
    "laatste5": [
-    {
-     "datum": "2026-11-21",
-     "opp": "Aston Villa",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 0,
-     "uit": "G",
-     "soort": "officieel",
-     "toernooi": "11"
-    },
     {
      "datum": "2026-11-26",
      "opp": "Jagiellonia Białystok",
@@ -1337,16 +1327,26 @@
      "uit": "W",
      "soort": "officieel",
      "toernooi": "14"
+    },
+    {
+     "datum": "2026-12-10",
+     "opp": "Milan",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 3,
+     "uit": "V",
+     "soort": "officieel",
+     "toernooi": "6"
     }
    ],
    "vorm": [
     "G",
-    "G",
     "V",
     "V",
-    "W"
+    "W",
+    "V"
    ],
-   "vormpunten": 5,
+   "vormpunten": 4,
    "vormmax": 15,
    "oefen": 0
   }
