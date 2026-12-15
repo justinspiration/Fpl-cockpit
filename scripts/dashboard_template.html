@@ -4902,6 +4902,14 @@ body::after{
 .ctegel.mini{ width:22px; height:22px; border-radius:6px; font-size:7.5px; }
 
 /* spelerpagina: elk blok een kaart */
+.puntenlijn .plrol{overflow-x:auto;scrollbar-width:thin}
+.plkeus{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.plkeus button{background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px;cursor:pointer;font:inherit;font-size:12px}
+.plkeus button:before{content:"";display:inline-block;background:var(--kleur);width:9px;height:9px;margin-right:6px;border-radius:50%}
+.plkeus button[aria-pressed=true]{border-color:var(--kleur);font-weight:700}
+.puntenlijn [data-lijn]{cursor:pointer}
+.puntenlijn small{color:var(--fg-2)}
+
 .pfblok{ padding:var(--s4); border-radius:var(--r2); border:1px solid var(--line); background:var(--card);
   background-image:var(--glans); box-shadow:var(--e1); margin-bottom:var(--s4); }
 .pfblok h4{ margin:0 0 var(--s3); padding:0 0 var(--s3); border-bottom:1px solid var(--line-2); background:transparent; border-radius:0; }
@@ -5599,6 +5607,7 @@ body::after{ opacity:.06; }
 .snav button[aria-current="true"] .snik{ background:var(--tk,var(--accent)); color:var(--ink); }
 .snav .greep{ grid-row:1/3; }
 </style>
+
 
 <header><div class="hdr">
   <div class="brand"><span class="mark">Ji</span>
@@ -10486,6 +10495,55 @@ function profiel(){
 /* De opbouw van de spelerpagina, losgemaakt van waar hij terechtkomt. Zo kan
    dezelfde inhoud in het tabblad Speler staan én in de zwevende lade, zonder
    dat er twee versies zijn die uit elkaar gaan lopen. */
+function puntenlijn(box,p){
+  const vak=box.querySelector(".puntenlijn");
+  if(!vak) return;
+  const echt=D.historie?.spelers?.[p.id]||{}, bronnen=p.gwbron||{};
+  const weken=Object.keys({...echt,...p.gw,...bronnen}).map(Number).sort((a,b)=>a-b);
+  const gws=weken.length?Array.from({length:weken.at(-1)-weken[0]+1},(_,i)=>weken[0]+i):[];
+  const serie=(naam,kleur,lees)=>({naam,kleur,punten:gws.map(g=>[g,lees(g)]).filter(([,v])=>Number.isFinite(v))});
+  const namen=[...new Set(Object.values(bronnen).flatMap(b=>Object.keys(b||{})))];
+  const reeksen=[serie("Gescoord","var(--fg)",g=>echt[g]?.pt),
+    serie("Verwachting","var(--accent)",g=>p.gw?.[g]),
+    ...namen.map((n,i)=>serie(n,`var(--s-${1+i%4})`,g=>bronnen[g]?.[n]))];
+  const waarden=reeksen.flatMap(r=>r.punten.map(([,v])=>v));
+  if(!waarden.length){vak.textContent="Nog geen punten of verwachtingen beschikbaar.";return;}
+  const lo=Math.min(0,...waarden), hi=Math.max(1,...waarden), stap=Math.max(1,Math.ceil((hi-lo)/5));
+  const W=Math.max(540,gws.length*29+42), H=188;
+  const x=g=>36+(g-gws[0])*(W-50)/Math.max(1,gws.length-1), y=v=>14+(hi-v)*138/(hi-lo);
+  const as=[];
+  for(let v=Math.ceil(lo/stap)*stap;v<=hi;v+=stap)
+    as.push(`<path d="M25 ${y(v)}H${W}" stroke="var(--line)"/><text x="20" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+  vak.innerHTML=`<div class="plkeus">${reeksen.map((r,i)=>r.punten.length?
+    `<button type="button" aria-pressed="false" data-reeks="${i}" style="--kleur:${r.kleur}">${esc(r.naam)}</button>`:"").join("")}</div>
+    <div class="plrol"><svg viewBox="0 0 ${W} ${H}" style="min-width:${W}px" role="img" aria-label="Punten per gameweek">
+    ${as.join("")}${gws.map(g=>`<text x="${x(g)}" y="177" text-anchor="middle">${g}</text>`).join("")}
+    ${reeksen.map((r,i)=>`<g data-lijn="${i}" fill="${r.kleur}" stroke="${r.kleur}">
+      ${i&&r.punten.length?`<path fill="none" stroke-width="${i===1?2.6:1.4}" d="${r.punten.map(([g,v],j)=>
+        (r.punten[j-1]?.[0]===g-1?"L":"M")+x(g)+" "+y(v)).join(" ")}"/>`:""}
+      ${r.punten.map(([g,v])=>`<circle cx="${x(g)}" cy="${y(v)}" r="${i?1.8:3.6}"><title>GW${g} · ${esc(r.naam)} · ${v} pt</title></circle>`).join("")}</g>`).reverse().join("")}
+    </svg></div><small>Gameweek · FPL en projecties · ${esc(D.gegenereerd?.slice(0,10)||"datum onbekend")}</small>`;
+  const svg=vak.querySelector("svg"), rol=svg.parentElement;
+  const stijl=getComputedStyle(vak);
+  // De zwevende tooltip hangt aan body, buiten het HUD-palet.
+  const tipReeksen=reeksen.map((r,i)=>i<2?r:{...r,kleur:stijl.getPropertyValue("--s-"+(1+(i-2)%4))});
+  ixLijn(svg,{gws,x,y,reeksen:tipReeksen,fmt:v=>v.toLocaleString("nl-NL")+" pt",titel:g=>"GW"+g+(D.historie?.voorlopig?.includes(g)?" (voorlopig)":"")});
+  let focus=null;
+  function kies(i){
+    focus=focus===i?null:i;
+    vak.querySelectorAll("[data-reeks]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.reeks===focus)));
+    vak.querySelectorAll("[data-lijn]").forEach(l=>l.style.opacity=focus===null||l.dataset.lijn===focus||l.dataset.lijn==="1"?1:.13);
+  }
+  vak.querySelectorAll("[data-reeks]").forEach(b=>b.onclick=()=>kies(b.dataset.reeks));
+  svg.querySelectorAll("[data-lijn]").forEach(l=>l.onclick=()=>kies(l.dataset.lijn));
+  const zicht=new IntersectionObserver(events=>{
+    if(events.some(e=>e.isIntersecting)){
+      rol.scrollLeft=x(PLANGW)-rol.clientWidth*.35;
+      zicht.disconnect();
+    }
+  });
+  zicht.observe(rol);
+}
 function profielIn(box,p){
   if(!box||!p) return;
 
@@ -10620,24 +10678,15 @@ function profielIn(box,p){
   </div>`;
 
   /* ── 2. verloop: verwachting per gameweek ────────────────────────── */
-  const alleGws=D.alle_gws.filter(g=>g>=G).slice(0,10);
-  const mx=Math.max(...alleGws.map(g=>p.gw[g]||0),dr,1);
   const verloop=`<section class="pfblok">
-    <h4>Verwachting per gameweek</h4>
-    <p class="pfuit">De streep is de mediaan van alle ${p.p}-spelers met minstens 60 verwachte minuten.
-      Balken erboven zijn weken waarin hij zijn plaats verdient.
-      ${ECHT_TM<alleGws[alleGws.length-1]?`Vanaf GW${ECHT_TM+1} zijn het cijfers van mijn eigen model in plaats van FPL Copilot; die staan gestreept.`:""}</p>
-    <div class="pfgraf">
-      <span class="pfmed" style="bottom:${(dr/mx*100).toFixed(1)}%"><i>${dr.toFixed(1)}</i></span>
-      ${alleGws.map(g=>{const v=p.gw[g]||0, cs=cel[g]||[];
-        const teg=cs.length?cs.map(c=>(c.h?c.opp:c.opp.toLowerCase())).join("/"):"—";
-        return `<span class="pfbal${v>=dr?" goed":""}${echt(g)?"":" model"}"
-          title="GW${g} tegen ${esc(teg)}: ${v.toFixed(1)} verwachte punten">
-          <i style="height:${Math.max(2,v/mx*100)}%"></i>
-          <b>${v.toFixed(1)}</b><em>${g}</em>${cs.length
-            ?`<u class="c${cs[0].fdr}${cs[0].h?"":" uit"}">${esc(cs[0].h?cs[0].opp:cs[0].opp.toLowerCase())}${cs.length>1?"+":""}</u>`
-            :'<u class="e">\u2014</u>'}</span>`;}).join("")}
-    </div>
+    <h4>Punten per gameweek</h4>
+    <div class="hud puntenlijn"></div>
+    <details><summary>Programma en xP per gameweek</summary>
+      <div class="scroll"><table><thead><tr><th>GW</th><th>Tegenstander</th><th>xP</th></tr></thead><tbody>
+      ${D.alle_gws.filter(g=>g>=G).map(g=>`<tr><td>${g}</td>
+        <td>${(cel[g]||[]).map(c=>esc(c.opp)+(c.h?" thuis":" uit")).join(", ")||"—"}</td>
+        <td>${Number.isFinite(p.gw?.[g])?p.gw[g].toFixed(1):"—"}</td></tr>`).join("")}
+      </tbody></table></div></details>
   </section>`;
 
   /* ── 3. onderliggende cijfers, gerangschikt ──────────────────────────
@@ -10968,6 +11017,7 @@ function profielIn(box,p){
   </section>`;
 
   box.innerHTML=kop+gespeeld+verloop+prijsblok+onderliggend+perWedstrijd+klein+marktblok+komt+notitieblok+nieuwsblok;
+  puntenlijn(box,p);
 
   box.querySelectorAll("[data-pfs]").forEach(b=>b.onclick=()=>{
     PFSEIZOEN=b.dataset.pfs; profielIn(box,p); });
