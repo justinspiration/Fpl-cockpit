@@ -11675,6 +11675,8 @@ function idsInGW(g){
   const ids=new Set(basisSelectie().map(p=>p.id));
   for(const gg of D.alle_gws){
     if(gg>g) break;
+    // een geplande Free Hit geldt alleen in die gameweek; daarna je gewone team
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;
     (PLAN.transfers[gg]||[]).forEach(t=>{
       if(ids.has(t.uit)){ ids.delete(t.uit); ids.add(t["in"]); }});
   }
@@ -11715,6 +11717,9 @@ function squadInGW(g){
   let lijst=basisSelectie().map(p=>({...p}));
   for(const gg of D.alle_gws){
     if(gg>g) break;
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;   // Free Hit-team keert terug na die GW
+    // een geplande Free Hit geldt alleen in die gameweek; daarna je gewone team
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;
     (PLAN.transfers[gg]||[]).forEach(t=>{
       const i=lijst.findIndex(x=>x.id===t.uit);
       const nieuw=D.db.find(x=>x.id===t["in"]);
@@ -12057,7 +12062,7 @@ function vrijeTransfers(g){
     if(gg>=g) break;
     const gebruikt=(PLAN.transfers[gg]||[]).length;
     const chip=PLAN.chips[gg];
-    if(chip==="Wildcard"||chip==="Free Hit") continue;   // kosten niets, sparen niet op
+    if(chip==="Wildcard"||chip==="Free Hit"){ vrij=Math.min(5,vrij+1); continue; } // gratis, +1 loopt door
     vrij=Math.min(5, vrij-gebruikt+1);
     if(vrij<1) vrij=1;
   }
@@ -12081,6 +12086,8 @@ function transferSaldo(g){
   let saldo=0;
   for(const gg of D.alle_gws){
     if(gg>g) break;
+    // een geplande Free Hit geldt alleen in die gameweek; daarna je gewone team
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;
     (PLAN.transfers[gg]||[]).forEach(t=>{
       const nieuw=D.db.find(x=>x.id===t["in"]);
       if(!ids.has(t.uit)||!nieuw) return;

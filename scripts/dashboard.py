@@ -916,6 +916,19 @@ def build():
             if g < 1:
                 continue
             pk = try_get("%s/entry/%s/event/%d/picks/" % (BASE, entry_id, g))
+            # Free Hit: dat team geldt maar één gameweek. Na de deadline staat je
+            # gewone team er weer, met de bank en teamwaarde van daarvoor. Was
+            # gameweek g een Free Hit, dan nemen we de picks van g-1 over.
+            if g < gw and pk and pk.get("active_chip") == "freehit" and g > 1:
+                vorig = try_get("%s/entry/%s/event/%d/picks/" % (BASE, entry_id, g - 1))
+                if vorig and vorig.get("picks"):
+                    print("  GW%d was een Free Hit: team van GW%d teruggezet" % (g, g - 1))
+                    eh = vorig.get("entry_history") or {}
+                    if entry_meta is not None and eh.get("bank") is not None:
+                        entry_meta["last_deadline_bank"] = eh.get("bank")
+                        if eh.get("value") is not None:
+                            entry_meta["last_deadline_value"] = eh.get("value")
+                    pk = vorig
             if pk and pk.get("picks"):
                 squad = [dict(dbmap[x["element"]], slot=x["position"],
                               cap=x["multiplier"] >= 2, vice=bool(x.get("is_vice_captain")))
@@ -1388,8 +1401,8 @@ def build():
     # klopt alleen als je nooit iets hebt overgeslagen of juist extra hebt
     # gedaan. FPL geeft het getal niet rechtstreeks, maar het is exact af te
     # leiden uit je geschiedenis: vanaf gameweek 2 krijg je er elke week één
-    # bij, je mag er maximaal vijf sparen, en een Wildcard of Free Hit laat de
-    # teller ongemoeid.
+    # bij, je mag er maximaal vijf sparen, en een Wildcard of Free Hit kost
+    # niets: gespaarde transfers blijven staan en de +1 loopt door.
     vrij_nu = None
     if entry_meta:
         hist_eigen = try_get("%s/entry/%s/history/" % (BASE, entry_id)) or {}
@@ -1405,7 +1418,10 @@ def build():
                     continue
                 chip = chip_per_gw.get(g)
                 if chip in ("wildcard", "freehit"):
-                    continue          # kost niets en spaart niet op
+                    # transfers zijn gratis, je gespaarde transfers blijven staan
+                    # en de wekelijkse +1 komt er gewoon bij
+                    v = max(1, min(5, v + 1))
+                    continue
                 v = max(1, min(5, v - (h.get("event_transfers") or 0) + 1))
             # de eerstvolgende gameweek levert er nog één op
             laatste = eigen_gws[-1].get("event") or 0
@@ -1722,7 +1738,7 @@ def build():
                    "bank": (entry_meta.get("last_deadline_bank") or 0) / 10.0,
                    "vrij": vrij_nu,
                    "vrij_bron": ("afgeleid uit /entry/%s/history/: één per gameweek vanaf GW2, "
-                                 "maximaal vijf gespaard, wildcard en free hit tellen niet mee"
+                                 "maximaal vijf gespaard; wildcard en free hit kosten niets en de +1 loopt door"
                                  % entry_id) if vrij_nu is not None else None}
                   if entry_meta else None),
         "chips_gebruikt": chips_op,
