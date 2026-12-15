@@ -56,6 +56,16 @@ Elke prompt is zelfstandig. Codex leest `AGENTS.md` automatisch.
 ### C6. Bronscore per positie
 > Breid `scripts/voorspellingen.py` uit met de afrekening per positie (GKP/DEF/MID/FWD) en per prijsklasse. Toon dat in het Research-overzicht als kleine tabel onder de bronscore-grafiek. Doel: zien of een bron vooral bij aanvallers beter is.
 
+### Fase 1c — gedaan (awards leesbaar)
+- Knop "Verberg mij" in de awardskaart haalt alle markering van jou weg (paars, je plek, "jij 3e"). De keuze wordt per browser onthouden.
+- Staafjes per tegel vervangen door een stippenstrook: iedereen op één lijn, beter staat altijd rechts, alleen winnaar (groen) en laatste (rood) gekleurd, waarden aan de uiteinden.
+- Klik op een tegel: hij klapt uit over de volle breedte met de hele stand (balk, waarde, uitleg).
+- Transfers: beste en slechtste losse ruil van de week (eruit tegenover erin, punten van die week), plus beste en slechtste netto. Uitgeklapt: alle ruilen per manager.
+- Spookelftal weg. Na een Free Hit vergelijkt Transfers met het team van vóór de Free Hit.
+
+### C7. Kritische review van alle grafieken
+Prompt: "Loop elke grafiek in `scripts/dashboard_template.html` langs (zoek op `<svg`, `awd-`, `race-`, `spark(`). Toets aan de ontwerpregels bovenaan dit document: één kleur per betekenis, geen kleur zonder uitleg, labels direct bij de data, geen as zonder eenheid, leesbaar op 390px. Lever een lijst per grafiek: wat klopt niet, en een voorstel. Pas alleen de drie ergste aan in deze PR."
+
 ## Werkwijze met Codex
 1. Geef Codex één taak tegelijk (C1 t/m C6). Het maakt een branch `codex/<onderwerp>` en een PR.
 2. Vraag Claude om de PR te reviewen (`/code-review` op de PR) vóór je merget.

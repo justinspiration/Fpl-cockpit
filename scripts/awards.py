@@ -44,11 +44,10 @@ CATEGORIEEN = [
     ("bonus",      "Bonuskoning",     "bonuspunten van je basiself", True),
     ("muur",       "De Muur",         "punten van keeper en verdedigers uit clean sheets, reddingen en verdedigende acties", True),
     ("bandfout",   "Verkeerde band",  "hoeveel meer de beste basisspeler als aanvoerder had opgeleverd", False),
-    ("spook",      "Spookelftal",     "basisspelers die geen minuut speelden", False),
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 3
+VERSIE = 5
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -74,6 +73,7 @@ def meting(gw, managers, vorige=None, live=None):
             tel[p["id"]] += 1
 
     uit = {k: {"waarden": {}, "detail": {}} for k, _, _, _ in CATEGORIEEN}
+    uit["transfer"].update({"paren": {}, "straf": {}})
     for m in managers:
         e = str(m["entry"])
         xi = [p for p in m["picks"] if p["basis"]]
@@ -153,13 +153,32 @@ def meting(gw, managers, vorige=None, live=None):
             nu_ids = {p["id"]: p for p in m["picks"]}
             erin = [p for i, p in nu_ids.items() if i not in oud]
             eruit = [oud[i] for i in oud if i not in nu_ids]
+            def ptv(p):
+                # None = onbekend (speler niet in historie.json); niet als 0 tellen
+                r = (((live or {}).get(str(p["id"])) or {}).get(str(gw)))
+                return None if r is None else (r.get("pt") or 0)
+            # FPL ruilt altijd binnen dezelfde positie, dus koppel per positie;
+            # binnen een positie op volgorde in de selectie.
+            paren = []
+            for pos in ("GKP", "DEF", "MID", "FWD"):
+                pi = [p for p in erin if p.get("p") == pos]
+                po = [p for p in eruit if p.get("p") == pos]
+                for a, b in zip(pi, po):
+                    paren.append({"in": a["n"], "in_pt": a["pt"], "in_club": a.get("t"),
+                                  "uit": b["n"], "uit_pt": ptv(b), "uit_club": b.get("t"),
+                                  "pos": pos, "saldo": None if ptv(b) is None else a["pt"] - ptv(b)})
             pt_in = sum(p["pt"] for p in erin)
-            pt_uit = sum(((live or {}).get(str(p["id"])) or {}).get(str(gw), {}).get("pt", 0) or 0 for p in eruit)
+            pt_uit = sum(ptv(p) or 0 for p in eruit)
             saldo = pt_in - pt_uit - straf
             uit["transfer"]["waarden"][e] = saldo if erin else 0
+            uit["transfer"]["paren"][e] = paren
+            uit["transfer"]["straf"][e] = straf
             uit["transfer"]["detail"][e] = ("%s erin (%d) voor %s (%d)%s" % (
                 ", ".join(p["n"] for p in erin[:2]), pt_in, ", ".join(p["n"] for p in eruit[:2]), pt_uit,
                 ", -%d hit" % straf if straf else "") if erin else "geen transfers")
+            onb = [p["n"] for p in eruit if ptv(p) is None]
+            if onb:
+                uit["transfer"]["detail"][e] += " (punten van %s onbekend)" % ", ".join(onb)
 
         # bonus, muur: uit de puntenopbouw per speler (FPL /event/{gw}/live/)
         def deel(p, *sleutels):
@@ -187,12 +206,6 @@ def meting(gw, managers, vorige=None, live=None):
         uit["bandfout"]["waarden"][e] = max(0, mis)
         uit["bandfout"]["detail"][e] = ("raak: %s was je beste" % (cap["n"] if cap else "—") if mis <= 0
             else "%s (%d) i.p.v. %s (%d)" % (beste["n"], beste["pt"], cap["n"] if cap else "geen", capp))
-
-        # spookelftal: basisspelers zonder minuten (ook als de bank ze opving)
-        spook = [p for p in m["picks"] if (p["basis"] and not (p.get("min") or 0))
-                 or p["id"] in (m.get("autosub_uit") or [])]
-        uit["spook"]["waarden"][e] = len({p["id"] for p in spook})
-        uit["spook"]["detail"][e] = ("%d: %s" % (len(spook), ", ".join(p["n"] for p in spook[:3]))) if spook else "iedereen speelde"
 
         # 9. teamwaarde
         uit["waarde"]["waarden"][e] = m.get("waarde") or 0
@@ -232,6 +245,17 @@ def uitslag(gw, managers, vorige=None, live=None):
                 "waarde": bodem, "detail": d.get(verliezers[0], "")},
             "alles": {e: {"waarde": w[e], "detail": d.get(e, "")} for e in w},
         })
+        if sleutel == "transfer":
+            # losse ruilen over de hele league: de beste en de slechtste van de week
+            alle = [dict(r, entry=e, team=naam[e]) for e, rs in m3[sleutel]["paren"].items()
+                    for r in rs if r["saldo"] is not None]
+            for e, rs in m3[sleutel]["paren"].items():
+                rijen[-1]["alles"][e]["paren"] = rs
+                rijen[-1]["alles"][e]["straf"] = m3[sleutel]["straf"].get(e, 0)
+            if alle:
+                rijen[-1]["beste_ruil"] = max(alle, key=lambda r: r["saldo"])
+                rijen[-1]["slechtste_ruil"] = min(alle, key=lambda r: r["saldo"])
+                rijen[-1]["ruilen"] = len(alle)
     return rijen
 
 
@@ -355,8 +379,15 @@ def main():
                 and historie[gw].get("opgehaald") == stempel
                 and historie[gw].get("versie") == VERSIE):
             continue                       # al gedaan en niets veranderd
-        vb = gws.get(str(int(gw) - 1)) or {}
-        vorige = {str(x["entry"]): {p["id"]: p for p in x["picks"]} for x in (vb.get("managers") or [])}
+        # vorige selectie per manager; na een Free Hit telt de week daarvóór,
+        # want het team keert dan terug
+        vorige = {}
+        for terug in (2, 1):
+            vb = gws.get(str(int(gw) - terug)) or {}
+            for x in (vb.get("managers") or []):
+                if terug == 1 and x.get("chip") == "freehit":
+                    continue
+                vorige[str(x["entry"])] = {p["id"]: p for p in x["picks"]}
         historie[gw] = {"gw": int(gw), "managers": len(managers), "opgehaald": stempel,
                         "voorlopig": bool(blok.get("voorlopig")), "versie": VERSIE,
                         "categorieen": uitslag(int(gw), managers, vorige, live)}
