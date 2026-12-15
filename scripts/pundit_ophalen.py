@@ -49,7 +49,31 @@ def haal(pogingen=3):
             fout = ex
             if p < pogingen:
                 time.sleep(3 * p)
-    raise SystemExit("[pundit] MISLUKT: pagina niet op te halen (%s)" % fout)
+    # Sinds december 2026 weigert de site gewone verzoeken van GitHub (HTTP 403).
+    # Een echte browser komt wel binnen; de Action heeft Chrome al voor Copilot.
+    html = via_chrome()
+    if html:
+        return html
+    raise SystemExit("[pundit] MISLUKT: pagina niet op te halen (%s), ook niet via Chrome" % fout)
+
+
+def via_chrome():
+    import shutil, subprocess
+    chrome = os.environ.get("CHROME_PAD") or shutil.which("google-chrome") \
+        or shutil.which("chromium") or shutil.which("chrome")
+    if not chrome:
+        return None
+    print("[pundit] gewone download geweigerd; opnieuw via headless Chrome")
+    try:
+        r = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
+                            "--user-agent=" + UA, "--virtual-time-budget=15000",
+                            "--dump-dom", URL],
+                           capture_output=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        print("[pundit] Chrome mislukt: %s" % ex)
+        return None
+    html = r.stdout.decode("utf-8", "replace")
+    return html if len(html) > 50000 else None
 
 
 def _array_na(tekst, sleutel):

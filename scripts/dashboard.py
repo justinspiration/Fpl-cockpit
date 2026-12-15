@@ -381,6 +381,14 @@ def build():
                                    else "%.0f uur oud" % _gq_uur,
                           "leeftijd_uur": round(_gq_uur, 1) if _gq_uur is not None else None,
                           "dekking": len(_gq["per_club"])})
+    _ce = _lees("clubelo.json", {}) or {}
+    if _ce.get("per_club"):
+        _ce_uur = BRONNEN._leeftijd_uur(_ce.get("opgehaald"))
+        keuringen.append({"bron": "ClubElo", "ok": _ce_uur is None or _ce_uur <= 48,
+                          "reden": "" if (_ce_uur is None or _ce_uur <= 48)
+                                   else "%.0f uur oud" % _ce_uur,
+                          "leeftijd_uur": round(_ce_uur, 1) if _ce_uur is not None else None,
+                          "dekking": len(_ce["per_club"])})
     _od = _lees("odds.json", {}) or {}
     if _od.get("per_club"):
         _od_uur = BRONNEN._leeftijd_uur(_od.get("_opgehaald"))
@@ -1786,6 +1794,12 @@ def build():
                        "De cijfers van 2025/26 komen uit een momentopname van 14-08-2026."
                        % ("is" if gespeeld == 1 else "zijn", gespeeld, "" if gespeeld == 1 else "s")),
             "vorig": _vorig},
+        # Afrekening per bron (scripts/voorspellingen.py) en teamsterkte van ClubElo.
+        "bronscore": _lees("bronscore.json", {}) or {},
+        "clubelo": _lees("clubelo.json", {}) or {},
+        "transferplan": (lambda pad: json.load(open(pad, encoding="utf-8"))
+                         if os.path.exists(pad) else {})(
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "transferplan.json")),
         "blessures_meta": {"bronnen": blessures.get("_bronnen", []),
                            "waarom": blessures.get("_waarom", ""),
                            "officieel": len(blessures.get("officieel_pl", [])),
