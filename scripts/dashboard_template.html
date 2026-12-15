@@ -4810,7 +4810,7 @@ body::after{
 .tbsp.haul .tbpunt{ background:linear-gradient(135deg,#f5d36a,#c9992b); color:#2a1f00; box-shadow:0 0 0 2px rgba(245,211,106,.35), 0 2px 8px rgba(0,0,0,.4); }
 .tbsp.goed .tbpunt{ background:var(--good-vlak,var(--good)); color:#fff; }
 .tbsp.laag .tbpunt,.tbsp.nul .tbpunt{ background:rgba(10,8,20,.55); color:rgba(255,255,255,.75); }
-.tbsp .tbnaam{ font-size:11px; font-weight:700; padding:5px 5px 0; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tbsp .tbnaam{ color:var(--fg); font-size:11px; font-weight:700; padding:5px 5px 0; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tbsp .tbclub{ font-size:9px; color:var(--fg-3); letter-spacing:.03em; text-transform:uppercase; padding:1px 5px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; }
 .tbsp .tbmin{ display:none; }
 .tbsp .tbband{ position:absolute; top:-6px; left:-6px; z-index:4; width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
@@ -4995,7 +4995,14 @@ body::after{ opacity:.06; }
 .tbgrafiekvak{ position:relative; padding:var(--s4) var(--s3) var(--s2); }
 .tbgrafiek{ height:auto; max-height:230px; }
 .tbgrafiek .tbhit{ fill:transparent; }
-.tbgrafiek .tbkol{ cursor:default; outline:none; }
+.tbgrafiek .tbkol{ cursor:pointer; outline:none; }
+.tbgrafiek .tbkol[aria-pressed=true] .tbhit{fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:var(--accent)}
+.tbgrafiek .tbkol:focus-visible .tbhit{stroke:var(--fg);stroke-width:2}
+.tbgrafiek :is(.tblijn,.tbtopstip,.tbgemstip){pointer-events:none}
+.tbscroll{overflow-x:auto;scrollbar-width:thin}
+.tbgrafiekvak{min-width:0}
+.tbgrafiekvak>.ix-acties{position:static;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tbgrafiekvak>.ix-acties span{font-size:12px;color:var(--fg-2)}
 .tbgrafiek .tbkol:hover .tbstaaf,.tbgrafiek .tbkol:focus-visible .tbstaaf{ filter:brightness(1.12); }
 .tbgrafiek .tbkol:hover .tbhit{ fill:color-mix(in srgb,var(--fg) 4%,transparent); }
 .tbgrafiek .tbstaaf{ fill:url(#tbStaaf); stroke:color-mix(in srgb,var(--accent) 60%,transparent); stroke-width:1; transition:filter var(--vlot) var(--uit); }
@@ -13848,10 +13855,10 @@ function terugblikPaneel(){
 
   /* seizoensgrafiek: jouw punten per gameweek als staaf, het league-
      gemiddelde als lijn, met de beste van die week als stip */
-  const W=800, H=170, PAD=34;
+  const W=Math.max(800,oplopend.length*44+68), H=170, PAD=34;
   const maxP=Math.max(1,...oplopend.map(r=>{const L=leagueVan(r.gw);return Math.max(r.punten||0,L?L.top:0);}));
-  const x=i=>PAD+8+i*((W-PAD*2-16)/Math.max(1,oplopend.length-1||1));
-  const y=v=>H-22-(v/maxP)*(H-44);
+  const x=i=>PAD+(i+.5)*kol;
+  const y=v=>H-40-(v/maxP)*(H-62);
   const kol=(W-PAD*2)/Math.max(1,oplopend.length);
   /* Een grafiek die je kunt lezen zonder legenda: jouw staaf met verloop en
      een lichtrand, het league-gemiddelde als vloeiende lijn met een zachte
@@ -13863,7 +13870,7 @@ function terugblikPaneel(){
       d+=` C${x0+c},${y0} ${x1-c},${y1} ${x1},${y1}`; } return d; };
   const gemPts=oplopend.map((r,i)=>{const L=leagueVan(r.gw);return L?[X(i),y(L.gem),L]:null;}).filter(Boolean);
   const bw=Math.min(64,kol*.5);
-  const grafiek=`<svg class="tbgrafiek" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Punten per gameweek">
+  const grafiek=`<div class="tbscroll"><svg class="tbgrafiek" style="min-width:${W}px" viewBox="0 0 ${W} ${H}" role="group" aria-label="Punten per gameweek">
     <defs>
       <linearGradient id="tbStaaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent-2,var(--accent))"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
       <linearGradient id="tbBeste" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe3b0"/><stop offset="1" stop-color="var(--good)"/></linearGradient>
@@ -13871,18 +13878,18 @@ function terugblikPaneel(){
     </defs>
     ${[0.25,0.5,0.75,1].map(f=>`<line x1="${PAD}" x2="${W-PAD}" y1="${y(maxP*f)}" y2="${y(maxP*f)}" class="tbgrid"/>
       <text x="${PAD-6}" y="${y(maxP*f)+3}" class="tbas">${Math.round(maxP*f)}</text>`).join("")}
-    ${gemPts.length>1?`<path d="${curve(gemPts)} L${gemPts[gemPts.length-1][0]},${H-22} L${gemPts[0][0]},${H-22} Z" class="tbvlek"/>`:""}
+    ${gemPts.length>1?`<path d="${curve(gemPts)} L${gemPts[gemPts.length-1][0]},${H-40} L${gemPts[0][0]},${H-40} Z" class="tbvlek"/>`:""}
     ${oplopend.map((r,i)=>{const cx=X(i), top=y(r.punten||0), best=beste&&beste.gw===r.gw;
-      return `<g class="tbkol" data-i="${i}">
-        <rect x="${cx-kol/2}" y="${PAD-10}" width="${kol}" height="${H-PAD-12}" class="tbhit"/>
-        <rect x="${cx-bw/2}" y="${top}" width="${bw}" height="${Math.max(2,H-22-top)}" rx="7" class="tbstaaf${best?" beste":""}"/>
+      return `<g class="tbkol" data-i="${i}" role="button" tabindex="0" aria-label="GW${r.gw}, ${r.punten} punten" aria-controls="tbkeuze">
+        <rect x="${cx-kol/2}" y="2" width="${kol}" height="${H-4}" rx="7" class="tbhit"/>
+        <rect x="${cx-bw/2}" y="${top}" width="${bw}" height="${Math.max(2,H-40-top)}" rx="7" class="tbstaaf${best?" beste":""}"/>
         <rect x="${cx-bw/2+1}" y="${top+1}" width="${bw-2}" height="6" rx="3" class="tbglans"/>
-        <text x="${cx}" y="${(H-22-top)>=34?top+18:top-7}" class="tbwaarde${(H-22-top)>=34?" binnen":""}">${r.punten}</text>
+        <text x="${cx}" y="${H-23}" class="tbwaarde">${r.punten}</text>
         <text x="${cx}" y="${H-7}" class="tbas mid">GW${r.gw}</text></g>`;}).join("")}
     ${gemPts.length>1?`<path d="${curve(gemPts)}" class="tblijn"/>`:""}
     ${gemPts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" class="tbgemstip"/>
         <circle cx="${q[0]}" cy="${y(q[2].top)}" r="4.5" class="tbtopstip"/>`).join("")}
-  </svg><div class="tbtip" hidden></div>`;
+  </svg></div><div class="tbtip" hidden></div>`;
 
   const kopvak=`<div class="tbkop">
     <div class="tbtegels">
@@ -13893,12 +13900,14 @@ function terugblikPaneel(){
       <span class="tbtegel${straf?" slecht":""}"><b>${straf?"−"+straf:"0"}</b><i>strafpunten</i></span>
       <span class="tbtegel"><b>${(D.entry&&D.entry.rang)?D.entry.rang.toLocaleString("nl-NL"):"—"}</b><i>wereldrang nu</i></span>
     </div>
-    <div class="tbgrafiekvak">${grafiek}
+    <div class="tbgrafiekvak ix">
+      <div class="ix-acties"><span>FPL · punten per gameweek</span><button type="button" aria-controls="tbkeuze">Alle gameweeks</button></div>
+      ${grafiek}
       <div class="tblegenda"><span><i class="l staaf"></i>jouw punten</span><span><i class="l lijn"></i>league-gemiddelde</span><span><i class="l top"></i>hoogste in je league</span></div>
     </div>
   </div>`;
 
-  const kaarten=rijen.map(r=>{
+  const weekkaart=r=>{
     const speelde=p=>p.mult>0;
     const opveld=r.picks.filter(speelde);
     const eruit=r.picks.filter(p=>p.basis&&!speelde(p));
@@ -13923,12 +13932,12 @@ function terugblikPaneel(){
         ${merk.join("")}
         <span class="tbfoto">${d?`<img alt="" decoding="async" draggable="false" src="${spelerFoto(d,"110x140")}" data-alt="${fotoAlt(d,spelerFoto(d,"110x140"))}" onerror="fotoFout(this)">`:""}<i>${esc(p.t)}</i></span>
         <span class="tbpunt">${p.pt}${p.mult>1?`<small>×${p.mult}</small>`:""}</span>
-        <span class="tbnaam">${esc(p.n)}</span>
+        <span class="tbnaam" data-sp="${p.id}">${esc(p.n)}</span>
         <span class="tbclub">${p.opp?esc(p.opp)+(p.thuis?"":" (u)"):esc(p.t)} · ${p.min}'</span>
       </div>`;};
     const linie=arr=>arr.length?`<div class="tblinie">${arr.map(p=>kaart(p,erin.includes(p)?"in":(r.chip==="bboost"&&!p.basis?"bboost":""))).join("")}</div>`:"";
     const formatie=`${perPos("DEF").length}-${perPos("MID").length}-${perPos("FWD").length}`;
-    const open=r.gw===Math.max(...rijen.map(x=>x.gw));
+    const open=r===gekozen;
     return `<details class="tbgw"${open?" open":""}>
       <summary>
         <span class="tbgwnr">GW${r.gw}</span>
@@ -13956,13 +13965,32 @@ function terugblikPaneel(){
         <span class="tbbanklabel">Bank</span>
         <div class="tblinie">${echteBank.sort((a,b)=>a.slot-b.slot).map(p=>kaart(p,eruit.includes(p)?"uit":"bank")).join("")}</div>
       </div>`:`<p class="tbuitleg">Bench Boost: alle vijftien telden mee, de vier met <b>BB</b> kwamen van de bank.</p>`}
-    </details>`;}).join("");
-  box.innerHTML=kopvak+kaarten;
+    </details>`;};
+  box.innerHTML=kopvak+'<div id="tbkeuze"></div>';
+  let gekozen=rijen[0], alles=false;
+  const knop=box.querySelector(".ix-acties button"), scroll=box.querySelector(".tbscroll");
+  function toonWeek(){
+    box.querySelector("#tbkeuze").innerHTML=(alles?rijen:[gekozen]).map(weekkaart).join("");
+    knop.textContent=alles?"Alleen GW"+gekozen.gw:"Alle gameweeks";
+    knop.setAttribute("aria-expanded",String(alles));
+    box.querySelectorAll(".tbkol").forEach(g=>g.setAttribute("aria-pressed",String(oplopend[g.dataset.i]===gekozen)));
+  }
+  knop.onclick=()=>{alles=!alles;toonWeek();};
+  toonWeek();
+  const zichtbaar=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){scroll.scrollLeft=scroll.scrollWidth;zichtbaar.disconnect();}
+  });
+  zichtbaar.observe(scroll);
   /* hover: één kaartje met de cijfers van die gameweek */
   const vak=box.querySelector(".tbgrafiekvak"), tip=box.querySelector(".tbtip");
   if(vak&&tip){
     box.querySelectorAll(".tbkol").forEach(g=>{
       const r=oplopend[+g.dataset.i], L=leagueVan(r.gw);
+      g.addEventListener("click",()=>{gekozen=r;alles=false;toonWeek();tip.hidden=true;});
+      g.addEventListener("keydown",e=>{
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();g.dispatchEvent(new Event("click"));}
+      });
+      g.addEventListener("blur",()=>tip.hidden=true);
       const toon=()=>{
         tip.innerHTML=`<b>Gameweek ${r.gw}</b><span class="t1">${r.punten} punten${r.straf?` <em>−${r.straf}</em>`:""}</span>${
           L?`<span>league-gemiddelde ${L.gem.toFixed(1)} · hoogste ${L.top} (${esc(L.topWie||"")})${L.pos?` · jij ${L.pos}e van ${L.n}`:""}</span>`:""}${
