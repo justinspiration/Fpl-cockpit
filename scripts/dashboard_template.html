@@ -5658,7 +5658,8 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
 #teamkaart .bankrij2{gap:14px}
 #teamkaart .bankslot{width:min(104px,22%)}
 #teamkaart .bankslot .sp{width:100%}
-#teamkaart .plek{background:#213d53;color:#fff}
+#teamkaart .bankslot{margin-top:7px}
+#teamkaart .plek{top:-20px;background:#213d53;color:#fff;pointer-events:none}
 #teamkaart .ptvoet{background:none;border:0;padding:14px 0;font-size:12px}
 .speellijst h3{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:17px;letter-spacing:-.035em}
 .speellijst h3 svg{color:var(--accent)}
@@ -5740,7 +5741,7 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
 #teamkaart .sp.gewisseld .naam:after{content:"✓";position:absolute;right:2px;bottom:2px;color:#075b42}
 #teamkaart .sp .rot,#teamkaart .sp .merk{font-size:10px}
 #teamkaart .sp .xp{font-variant-numeric:tabular-nums}
-#teamkaart .speellijst button>span .ctegel{font-size:10px}
+#teamkaart .speellijst button>span .ctegel{font-size:0;width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff42}
 #teamkaart .speellijst button>span .ctegel:first-child{margin-right:3px}
 #teamkaart .speellijst button>span .ctegel:last-child{margin-left:3px}
 #teamkaart .speellijst button>span{letter-spacing:.015em}
@@ -5756,6 +5757,8 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
   #teamkaart #hz1{display:none}
   #teamkaart .plan{position:relative;margin:-68px 56px 10px 310px;min-height:48px;justify-content:flex-end;padding:0}
   #teamkaart .plan .status{max-width:130px;line-height:1.2}
+  #teamkaart .plan:has(.status:not(:empty)){margin:0 0 8px;justify-content:flex-start}
+  #teamkaart .plan .status:not(:empty){max-width:none;flex:1}
   #teamkaart .pt-kop{padding-top:12px;border-top:1px solid var(--line)}
 }
 @media(max-width:640px){
