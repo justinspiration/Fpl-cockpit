@@ -1755,6 +1755,13 @@ section.card:has(#askkop)>h2{padding-block:9px}
 .anmeter i.midden{height:17px;background:var(--warn)}
 .anmeter i.laag{height:9px;background:var(--fg-3);opacity:.55}
 
+.anregel{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.anregel:last-child{border:0}
+.anregel svg{color:var(--accent)}
+.anregel b,#analistbox .ankopje b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#analistbox .ankopje{display:flex;align-items:center}
+#analistbox .antekst{flex:1}
+
 .anlijst{display:flex;flex-direction:column;gap:7px}
 .anb{border:1px solid var(--line-2);border-radius:13px;overflow:hidden;background:var(--ink-2);
   transition:border-color .18s}
@@ -5598,12 +5605,6 @@ body::after{ opacity:.06; }
   background:color-mix(in srgb,var(--tk,var(--accent)) 13%,transparent); }
 .snav button[aria-current="true"] .snik{ background:var(--tk,var(--accent)); color:var(--ink); }
 .snav .greep{ grid-row:1/3; }
-.anregel{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
-.anregel:last-child{border:0}
-.anregel svg{color:var(--accent)}
-.anregel b,#analistbox .ankopje b{white-space:nowrap;font-variant-numeric:tabular-nums}
-#analistbox .ankopje{display:flex;align-items:center}
-#analistbox .antekst{flex:1}
 </style>
 
 <header><div class="hdr">
@@ -11779,7 +11780,7 @@ function beslissingen(G){
   const bbOp=chipsOp.includes("bboost"), tcOp=chipsOp.includes("3xc");
   const tc=!tcOp&&tcBest.g===G&&tcNu>=8, bb=!bbOp&&bbBest.g===G&&bbNu>=14;
   const actie=[tc&&"Triple Captain",bb&&"Bench Boost"].filter(Boolean).join(" of ");
-  regel("beker",actie?"Overweeg "+actie:"Bewaar je chips",
+  regel("beker",actie?"Overweeg "+actie:"Geen chip deze week",
     actie?"+"+Math.max(tc?tcNu:0,bb?bbNu:0).toFixed(1)+" xP":"—",
     "FPL-chipgebruik en dashboardprojecties"+(PLAN.chips[G]?" · gepland "+PLAN.chips[G]:""));
   return `<div class="briefing"><b>Gameweek ${G}</b>${veld.join("")}</div>`;
@@ -11795,7 +11796,7 @@ function analist(){
     Je opstelling, je aanvoerder en je programma geven geen signaal dat om actie vraagt.</div>`; return; }
 
   box.innerHTML=beslissingen(G)+`<h4 class="adviesh4">Signalen</h4>
-    <div class="anlijst">${B.map((x,i)=>{
+    <div class="anlijst">${B.map(x=>{
       const open=ANOPEN[x.id]??false;
       const z=ZEKER[x.zekerheid]||ZEKER[1];
       return `<article class="anb ${x.zwaarte}${open?" open":""}" data-an="${x.id}">
