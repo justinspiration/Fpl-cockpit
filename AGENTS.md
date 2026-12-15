@@ -28,6 +28,14 @@ python3 -c "import re;h=open('scripts/dashboard_template.html').read();open('/tm
 cd scripts && python3 transferplan.py   # vraagt pulp==2.9.0 en highspy
 ```
 
+## UI-conventies (verplicht voor nieuwe weergave)
+- Tegel of grafiek met acties: class `ix`, knoppen in `<div class="ix-acties">`; die verschijnen bij hover.
+- Spelersnaam: `data-sp="<id>"`; een klik opent het spelermenu. Geen eigen klikhandlers per lijst.
+- Uitleg in `data-tip="..."` (tooltip), niet als losse alinea.
+- Lijngrafiek: `ixLijn(svg,{gws,x,y,reeksen,fmt,titel})` voor de kruisdraad; jij in `var(--accent)`, de rest `var(--fg-3)`.
+- Kleur: groen = beter of wint, rood = slechter of laatste, paars = jij. Nooit kleur alleen.
+- Zie `docs/PLAN-visueel.md` voor de ontwerpregels en de open taken.
+
 ## Goede taken voor Codex
 - Een bron toevoegen of repareren in `scripts/*_ophalen.py`, met keuring in `scripts/bronnen.py`.
 - Testgevallen voor `vrijeTransfers`, `squadInGW` en de Free Hit-logica.
