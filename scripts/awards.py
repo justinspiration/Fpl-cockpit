@@ -40,9 +40,16 @@ CATEGORIEEN = [
     ("meeloper",   "Meeloper",        "hoeveel je selectie op de rest lijkt", False),
     ("club",       "Clubverslaving",  "spelers uit één club in je basiself", False),
     ("nullen",     "Nulliters",       "basisspelers die 2 punten of minder haalden", False),
-    ("transfer",   "Transfermarkt",   "wat je transfers die week opleverden", True),
+    ("transfer",   "Transferslag",    "punten van je nieuwe spelers min die van wie je verkocht, min strafpunten", True),
+    ("bonus",      "Bonuskoning",     "bonuspunten van je basiself", True),
+    ("muur",       "De Muur",         "punten van keeper en verdedigers uit clean sheets, reddingen en verdedigende acties", True),
+    ("bandfout",   "Verkeerde band",  "hoeveel meer de beste basisspeler als aanvoerder had opgeleverd", False),
+    ("spook",      "Spookelftal",     "basisspelers die geen minuut speelden", False),
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
+# Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
+VERSIE = 3
+HISTORIE = os.path.join(STATE, "historie.json")
 
 
 def _lees(pad, standaard):
@@ -54,7 +61,7 @@ def _lees(pad, standaard):
         return standaard
 
 
-def meting(gw, managers):
+def meting(gw, managers, vorige=None, live=None):
     """Rekent alle categorieën door voor één gameweek.
 
     Geeft {sleutel: {"waarden": {entry: getal}, "detail": {entry: tekst}}}.
@@ -84,8 +91,8 @@ def meting(gw, managers):
         capp = (cap["pt"] if cap else 0)
         # in het archief staat pt al zonder vermenigvuldiging
         uit["aanvoerder"]["waarden"][e] = capp * (3 if chip == "3xc" else 2)
-        uit["aanvoerder"]["detail"][e] = ("%s, %d punten%s" %
-            (cap["n"] if cap else "geen", capp,
+        uit["aanvoerder"]["detail"][e] = ("%s, %d punt%s%s" %
+            (cap["n"] if cap else "geen", capp, "" if capp == 1 else "en",
              " x3 door Triple Captain" if chip == "3xc" else " x2"))
 
         # 3. bankdrama — bij een Bench Boost telde de bank gewoon mee, dus dan
@@ -133,12 +140,59 @@ def meting(gw, managers):
         uit["nullen"]["detail"][e] = ("%d spelers: %s" % (len(nul),
             ", ".join(p["n"] for p in nul[:4])) if nul else "geen")
 
-        # 8. transfermarkt — alleen zinvol als er transfers waren
-        tr = m.get("transfers") or 0
+        # 8. transferslag: wat de nieuwe spelers deze week scoorden tegenover
+        #    wat de verkochte spelers die week scoorden (uit /event/{gw}/live/),
+        #    min strafpunten. De oude versie telde alleen strafpunten en stond
+        #    daardoor bijna elke week voor iedereen op nul.
         straf = m.get("straf") or 0
-        uit["transfer"]["waarden"][e] = -straf if tr else 0
-        uit["transfer"]["detail"][e] = ("%d transfer%s%s" % (tr, "" if tr == 1 else "s",
-            ", %d strafpunten" % straf if straf else ", gratis") if tr else "geen transfers")
+        oud = (vorige or {}).get(e)
+        if oud is None or chip in ("freehit", "wildcard"):
+            uit["transfer"]["waarden"][e] = 0
+            uit["transfer"]["detail"][e] = (CHIPNAAM[chip] + ", telt niet mee") if chip in ("freehit", "wildcard") else "geen vorige week"
+        else:
+            nu_ids = {p["id"]: p for p in m["picks"]}
+            erin = [p for i, p in nu_ids.items() if i not in oud]
+            eruit = [oud[i] for i in oud if i not in nu_ids]
+            pt_in = sum(p["pt"] for p in erin)
+            pt_uit = sum(((live or {}).get(str(p["id"])) or {}).get(str(gw), {}).get("pt", 0) or 0 for p in eruit)
+            saldo = pt_in - pt_uit - straf
+            uit["transfer"]["waarden"][e] = saldo if erin else 0
+            uit["transfer"]["detail"][e] = ("%s erin (%d) voor %s (%d)%s" % (
+                ", ".join(p["n"] for p in erin[:2]), pt_in, ", ".join(p["n"] for p in eruit[:2]), pt_uit,
+                ", -%d hit" % straf if straf else "") if erin else "geen transfers")
+
+        # bonus, muur: uit de puntenopbouw per speler (FPL /event/{gw}/live/)
+        def deel(p, *sleutels):
+            u = (((live or {}).get(str(p["id"])) or {}).get(str(gw)) or {}).get("uit") or {}
+            return sum(u.get(k, 0) or 0 for k in sleutels)
+        speelde = [p for p in xi if (p.get("min") or 0) > 0]
+        bon = [(deel(p, "bonus"), p) for p in speelde]
+        bon_tot = sum(b for b, _ in bon)
+        topb = max(bon, key=lambda x: x[0], default=(0, None))
+        uit["bonus"]["waarden"][e] = bon_tot
+        uit["bonus"]["detail"][e] = ("%d bonuspunten, meeste van %s (%d)" % (bon_tot, topb[1]["n"], topb[0])
+                                     if bon_tot else "geen bonuspunten")
+        muur = [(deel(p, "clean_sheets", "saves", "defensive_contribution", "penalties_saved"), p)
+                for p in speelde if p["p"] in ("GKP", "DEF")]
+        muur_tot = sum(v for v, _ in muur)
+        uit["muur"]["waarden"][e] = muur_tot
+        uit["muur"]["detail"][e] = ("%d punt%s, %d clean sheet%s" % (muur_tot, "" if muur_tot == 1 else "en",
+            sum(1 for _, p in muur if deel(p, "clean_sheets") > 0),
+            "" if sum(1 for _, p in muur if deel(p, "clean_sheets") > 0) == 1 else "s")) if muur else "geen achterhoede gespeeld"
+
+        # verkeerde band: beste basisspeler als aanvoerder tegenover de echte
+        mult = 3 if chip == "3xc" else 2
+        beste = max(xi, key=lambda p: p["pt"], default=None)
+        mis = ((beste["pt"] - capp) * (mult - 1)) if beste else 0
+        uit["bandfout"]["waarden"][e] = max(0, mis)
+        uit["bandfout"]["detail"][e] = ("raak: %s was je beste" % (cap["n"] if cap else "—") if mis <= 0
+            else "%s (%d) i.p.v. %s (%d)" % (beste["n"], beste["pt"], cap["n"] if cap else "geen", capp))
+
+        # spookelftal: basisspelers zonder minuten (ook als de bank ze opving)
+        spook = [p for p in m["picks"] if (p["basis"] and not (p.get("min") or 0))
+                 or p["id"] in (m.get("autosub_uit") or [])]
+        uit["spook"]["waarden"][e] = len({p["id"] for p in spook})
+        uit["spook"]["detail"][e] = ("%d: %s" % (len(spook), ", ".join(p["n"] for p in spook[:3]))) if spook else "iedereen speelde"
 
         # 9. teamwaarde
         uit["waarde"]["waarden"][e] = m.get("waarde") or 0
@@ -146,11 +200,11 @@ def meting(gw, managers):
     return uit
 
 
-def uitslag(gw, managers):
+def uitslag(gw, managers, vorige=None, live=None):
     """Winnaar en verliezer per categorie, met gedeelde plaatsen netjes afgehandeld."""
     naam = {str(m["entry"]): m["team"] for m in managers}
     wie = {str(m["entry"]): m["manager"] for m in managers}
-    m3 = meting(gw, managers)
+    m3 = meting(gw, managers, vorige, live)
     rijen = []
     for sleutel, titel, uitlegtekst, hoog_is_goed in CATEGORIEEN:
         w = m3[sleutel]["waarden"]
@@ -289,6 +343,7 @@ def main():
     if not gws:
         sys.exit("[awards] geen league_archief.json — draai eerst archief.py")
     oud = _lees(PAD, {"gameweeks": {}})
+    live = (_lees(HISTORIE, {}) or {}).get("spelers") or {}
     historie = oud.get("gameweeks") or {}
     nieuw = 0
     for gw, blok in sorted(gws.items(), key=lambda kv: int(kv[0])):
@@ -297,11 +352,14 @@ def main():
             continue
         stempel = blok.get("opgehaald")
         if (gw in historie and historie[gw].get("managers") == len(managers)
-                and historie[gw].get("opgehaald") == stempel):
+                and historie[gw].get("opgehaald") == stempel
+                and historie[gw].get("versie") == VERSIE):
             continue                       # al gedaan en niets veranderd
+        vb = gws.get(str(int(gw) - 1)) or {}
+        vorige = {str(x["entry"]): {p["id"]: p for p in x["picks"]} for x in (vb.get("managers") or [])}
         historie[gw] = {"gw": int(gw), "managers": len(managers), "opgehaald": stempel,
-                        "voorlopig": bool(blok.get("voorlopig")),
-                        "categorieen": uitslag(int(gw), managers)}
+                        "voorlopig": bool(blok.get("voorlopig")), "versie": VERSIE,
+                        "categorieen": uitslag(int(gw), managers, vorige, live)}
         nieuw += 1
     uit = {"bron": "state/league_archief.json (FPL API picks + live punten)",
            "opgehaald": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),

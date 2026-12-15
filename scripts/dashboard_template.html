@@ -3214,6 +3214,23 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .ix-lijn .rlbl{cursor:pointer}
 .race-kpi{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin:0 0 8px;font-size:11px;color:var(--fg-3)}
 .race-kpi b{font-family:var(--mono);font-size:20px;color:var(--fg);margin-right:6px;letter-spacing:-.03em}
+.race-wrap{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:var(--s4);align-items:start}
+@media(max-width:820px){.race-wrap{grid-template-columns:1fr}}
+.race-leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+@media(max-width:820px){.race-leg{display:grid;grid-template-columns:1fr 1fr}.race-pil{padding:5px 7px;gap:5px;font-size:11px;grid-template-columns:14px 8px minmax(0,1fr) auto}.race-pil .sw{width:8px}}
+.race-pil{width:100%;display:grid;grid-template-columns:18px 10px minmax(0,1fr) auto;gap:8px;align-items:center;
+  padding:6px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--ink-2);font:inherit;font-size:12px;
+  color:var(--fg-2);cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .15s}
+.race-pil:hover{border-color:var(--line);background:var(--ink-3);transform:translateX(-2px)}
+.race-pil .rk{font-family:var(--mono);font-size:10px;color:var(--fg-3);text-align:right}
+.race-pil .sw{width:10px;height:3px;border-radius:2px;background:var(--fg-3);opacity:.6}
+.race-pil .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race-pil b{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.race-pil.ik{background:var(--accent-dim);border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--fg);font-weight:700}
+.race-pil.ik .sw{background:var(--accent);opacity:1;height:4px} .race-pil.ik b{color:var(--accent)}
+.race-pil.focus{border-color:var(--t-transfers);color:var(--fg)} .race-pil.focus .sw{background:var(--t-transfers);opacity:1}
+.ix-lijn.hov polyline:not(.licht):not(.ik){opacity:.1}
+.ix-lijn polyline.licht{stroke:var(--fg)!important;stroke-opacity:1!important;stroke-width:2.25!important}
 .race-hint{opacity:.6;transition:opacity .2s} .race:hover .race-hint{opacity:1}
 
 
@@ -3292,6 +3309,11 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-sr.ik:not(.win):not(.ver) .awd-bar{background:var(--accent)}
 .awd-sv{font-family:var(--mono);font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .awd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.awd-groep+.awd-groep{margin-top:var(--s4)}
+.awd-gtitel{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;color:var(--fg-2);margin:0 0 8px;letter-spacing:.02em}
+.awd-gtitel::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.awd-t.gelijk{padding:10px 12px}
+.awd-grid>.awd-t:last-child:nth-child(odd){grid-column:1/-1}
 .awd-t{min-width:0;padding:12px 12px 10px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--ink-2);
   cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;outline:none}
 .awd-t:hover,.awd-t:focus-visible{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:var(--e2);transform:translateY(-1px)}
@@ -9575,6 +9597,10 @@ function awTeams(gw){
 }
 const AWCHIP={bboost:"BB",freehit:"FH",wildcard:"WC","3xc":"TC",manager:"AM"};
 let AWOPEN=null;
+/* Awards in drie groepen: wie het goed deed, wie het liet liggen, en hoe je team eruitziet. */
+const AWGROEP=[["Helden",["aanvoerder","gok","transfer","bonus","muur"]],
+               ["Drama",["bank","bandfout","nullen","spook"]],
+               ["Stijl",["meeloper","club","waarde"]]];
 function awDeelkaart(blok,gw){
   const T=awTeams(gw);
   const naam=e=>(T[e]||{}).team||e;
@@ -9647,7 +9673,10 @@ function awDeelkaart(blok,gw){
       <h3>Gameweek ${gw} <span>awards</span></h3>${ikPlek}
       ${blok.voorlopig?`<span class="awd-voorl">voorlopig</span>`:""}</header>
     ${weekscore}
-    <div class="awd-grid">${cats.filter(c=>c.sleutel!=="score").map(tegel).join("")}</div>
+    ${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
+      return cs.length?`<div class="awd-groep"><span class="awd-gtitel">${titel}</span><div class="awd-grid">${cs.map(tegel).join("")}</div></div>`:""; }).join("")}
+    ${(()=>{ const los=cats.filter(c=>c.sleutel!=="score"&&!AWGROEP.some(([,k])=>k.includes(c.sleutel)));
+      return los.length?`<div class="awd-grid">${los.map(tegel).join("")}</div>`:""; })()}
     ${paneel}
     <footer class="awd-voet"><span><i class="lg win"></i>wint <i class="lg ver"></i>laatste <i class="lg ik"></i>${esc(ikT||"jij")}</span>
       <span>FPL API · ${esc(datum)}</span></footer>
@@ -9710,7 +9739,7 @@ function puntenrace(){
   const top=g=>Math.max(...Object.values(ruw).map(p=>(p.find(q=>q[0]===g)||[0,0])[1]));
   const reeks={}; Object.entries(ruw).forEach(([t,p])=>{ reeks[t]=RACEMODUS==="gat"?p.map(([g,v])=>[g,v-top(g)]):p; });
   const ik=(R.find(r=>r.ik)||{}).team;
-  const W=760,H=270,ml=44,mr=160,mt=14,mb=24;
+  const W=640,H=300,ml=44,mr=14,mt=14,mb=24;
   const alle=Object.values(reeks).flat().map(p=>p[1]);
   const lo=Math.min(...alle), hi=Math.max(...alle);
   const x=g=>ml+(g-gws[0])/(gws[gws.length-1]-gws[0])*(W-ml-mr);
@@ -9727,9 +9756,12 @@ function puntenrace(){
     const [g,v]=p[p.length-1];
     if(mij) s+=`<circle cx="${x(g)}" cy="${y(v)}" r="4" fill="var(--accent)" stroke="var(--ink-2)" stroke-width="2"/>`;
     eind.push({t,v,y:y(v),mij,f}); });
-  eind.sort((a,b)=>a.y-b.y); for(let i=1;i<eind.length;i++) if(eind[i].y-eind[i-1].y<12.5) eind[i].y=eind[i-1].y+12.5;
-  eind.forEach(e=>{ s+=`<text class="rlbl${e.f?" focus":""}" data-team="${esc(e.t)}" x="${W-mr+10}" y="${e.y+3}" style="fill:${e.mij?"var(--accent)":"var(--fg-2)"};font-weight:${e.mij?700:400}">${esc(e.t.length>17?e.t.slice(0,16)+"…":e.t)}<tspan style="fill:var(--fg-3)"> ${RACEMODUS==="gat"?(e.v||"leider"):e.v}</tspan></text>`; });
   s+=`</svg>`;
+  /* namen in een eigen lijst naast de grafiek, gesorteerd op de stand van nu */
+  eind.sort((a,b)=>b.v-a.v);
+  const leg=`<ol class="race-leg">${eind.map((e,i)=>`<li><button class="race-pil${e.mij?" ik":""}${e.f?" focus":""}" data-team="${esc(e.t)}"
+      data-tip="${esc(e.t)}${e.mij?"":"<br>klik: naast jou zetten"}"><span class="rk">${i+1}</span><i class="sw"></i>
+      <span class="nm">${esc(e.t)}</span><b>${RACEMODUS==="gat"?(e.v?e.v:"leider"):e.v}</b></button></li>`).join("")}</ol>`;
   const ikNu=(reeks[ik]||[]).slice(-1)[0], ikMin=(reeks[ik]||[]).reduce((a,p)=>p[1]<a[1]?p:a,[0,1e9]);
   box.innerHTML=`<div class="hud ix race">
     <div class="ix-acties">
@@ -9739,12 +9771,15 @@ function puntenrace(){
     <div class="race-kpi"><span><b>${ikNu?(RACEMODUS==="gat"?ikNu[1]:ikNu[1]):"–"}</b>${RACEMODUS==="gat"?"achter nu":"punten nu"}</span>
       ${RACEMODUS==="gat"&&ikMin[0]?`<span><b>${ikMin[1]}</b>grootste gat · GW${ikMin[0]}</span>`:""}
 </div>
-    ${s}<p class="hud-noot race-hint">Wijs een gameweek aan voor de hele stand · klik een lijn of naam om die rivaal naast jou te zetten</p></div>`;
+    <div class="race-wrap"><div class="race-svg">${s}</div>${leg}</div><p class="hud-noot race-hint">Wijs een gameweek aan voor de hele stand · klik een lijn of naam om die rivaal naast jou te zetten</p></div>`;
   const svg=box.querySelector("svg");
   if(RACEFOCUS) svg.classList.add("focus");
   ixLijn(svg,{gws,x,y,reeksen:namen.map(t=>({naam:t,kleur:t===ik?"var(--accent)":t===RACEFOCUS?"var(--t-transfers)":"var(--fg-3)",punten:reeks[t],ik:t===ik})),
     fmt:v=>RACEMODUS==="gat"?(v?String(v):"leider"):String(v),titel:g=>`Gameweek ${g}`});
-  svg.querySelectorAll("[data-team]").forEach(el=>el.addEventListener("click",()=>{
+  box.querySelectorAll(".race-pil").forEach(b=>{
+    b.addEventListener("pointerenter",()=>{ svg.classList.add("hov"); svg.querySelectorAll(`polyline[data-team="${CSS.escape(b.dataset.team)}"]`).forEach(l=>l.classList.add("licht")); });
+    b.addEventListener("pointerleave",()=>{ svg.classList.remove("hov"); svg.querySelectorAll(".licht").forEach(l=>l.classList.remove("licht")); }); });
+  box.querySelectorAll("[data-team]").forEach(el=>el.addEventListener("click",()=>{
     const t=el.dataset.team; RACEFOCUS=(t===ik||t===RACEFOCUS)?null:t; puntenrace(); }));
   box.querySelectorAll("[data-race]").forEach(b=>b.onclick=()=>{ const m=b.dataset.race;
     if(m==="reset") RACEFOCUS=null; else RACEMODUS=m; puntenrace(); });

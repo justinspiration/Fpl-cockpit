@@ -29,6 +29,12 @@ Doel: elke tegel en grafiek leest in één oogopslag, je kunt bijna overal op kl
   - klik een andere speler uit de linie om die te vervangen.
 - Research-overzicht: spelernamen zijn klikbaar en de bronscore-grafiek heeft tooltips.
 
+### Fase 1b — gedaan
+- Puntenrace: namen staan in een gerangschikte lijst naast de grafiek (rang, kleur, naam, achterstand). Hover licht de lijn op, klik zet die rivaal naast jou. Op mobiel staat de lijst in twee kolommen onder de grafiek.
+- Awards in drie groepen: **Helden** (Aanvoerder, Beste gok, Transferslag, Bonuskoning, De Muur), **Drama** (Bankdrama, Verkeerde band, Nulliters, Spookelftal), **Stijl** (Meeloper, Clubverslaving, Teamwaarde).
+- Transferslag vervangt de oude transfer-award, die alleen strafpunten mat en dus altijd gelijk eindigde. Nieuw: punten van wie je kocht min punten van wie je verkocht, min strafpunten. Free Hit en Wildcard tellen niet mee.
+- Bron voor Bonuskoning, De Muur en Spookelftal: `state/historie.json` (puntenopbouw per speler per GW).
+
 ## Fase 2 — Codex-taken (één PR per taak, kopieer de prompt)
 Elke prompt is zelfstandig. Codex leest `AGENTS.md` automatisch.
 
