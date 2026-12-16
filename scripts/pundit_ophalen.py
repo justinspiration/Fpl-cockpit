@@ -73,7 +73,18 @@ def via_chrome():
         print("[pundit] Chrome mislukt: %s" % ex)
         return None
     html = r.stdout.decode("utf-8", "replace")
-    return html if len(html) > 50000 else None
+    if len(html) > 50000:
+        return html
+    # Laat zien wat Chrome wel kreeg, anders blijft de oorzaak een gok
+    # (botcheck-pagina, crash van Chrome, lege pagina).
+    import re
+    titel = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
+    print("[pundit] Chrome leverde te weinig op: exitcode %s, %d tekens, titel %r"
+          % (r.returncode, len(html), titel.group(1).strip()[:80] if titel else None))
+    fouten = r.stderr.decode("utf-8", "replace").strip().splitlines()
+    for regel in fouten[-5:]:
+        print("[pundit] Chrome stderr: %s" % regel[:200])
+    return None
 
 
 def _array_na(tekst, sleutel):
