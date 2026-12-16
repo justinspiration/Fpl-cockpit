@@ -5631,6 +5631,187 @@ body::after{ opacity:.06; }
   background:color-mix(in srgb,var(--tk,var(--accent)) 13%,transparent); }
 .snav button[aria-current="true"] .snik{ background:var(--tk,var(--accent)); color:var(--ink); }
 .snav .greep{ grid-row:1/3; }
+/* Mijn team — wedstrijdblad */
+body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),repeating-linear-gradient(124deg,transparent 0 42px,color-mix(in srgb,var(--fg) 2%,transparent) 43px 44px)}
+.weekbrief{margin:0 0 12px}
+.weekbrief>summary,.teamleg summary,.linies summary{cursor:pointer;color:var(--fg-2);font-size:13px;font-weight:600}
+.weekbrief>summary{padding:7px 3px}
+#teamkaart{--veld:#0e514a;--licht:#207763;--nacht:#102638;--krijt:#daf6de;--munt:#bdf9db}
+#teamkaart>h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-transform:none;letter-spacing:normal}
+.teamtitel{font-size:22px;font-weight:750;letter-spacing:-.04em;color:var(--fg)}
+#teamkaart #hz1{font-size:12px;letter-spacing:normal;text-transform:none}
+#teamkaart .plan,.weekstap,#teamkaart #weergave button,#toonchips,#resetBtn{display:flex;align-items:center}
+#teamkaart .plan{padding:0 0 10px;background:none;border:0;margin:0;gap:8px;flex-wrap:wrap}
+#teamkaart #weergave button,#toonchips{gap:6px}
+.weekstap,#toonchips,#teamkaart #resetBtn{border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--fg);height:36px}
+.weekstap button,#toonchips,#teamkaart #resetBtn{cursor:pointer;justify-content:center;padding:0 10px;font-size:13px;font-weight:600}
+.weekstap button{background:none;border:0;height:100%;color:inherit;display:grid;place-items:center}
+.weekstap button:disabled{opacity:.3;cursor:default}
+.weekstap button:first-child svg{transform:rotate(180deg)}
+#teamkaart #gwkeuze{max-width:170px;padding:4px;border:0;background:transparent;color:var(--fg);font-size:14px;font-weight:650}
+#gwkeuze option{background:var(--card)}
+#teamkaart #toonchips[aria-expanded=true]{color:var(--accent);border-color:currentColor}
+#teamkaart #chipbalk:not([hidden]){margin-bottom:10px}
+#teamkaart #saveBtn{height:36px}
+#teamkaart .pt{border:none;box-shadow:none;background:none;display:flex;flex-direction:column;overflow:visible}
+#teamkaart .linies{order:5;padding:10px 0}
+#teamkaart .pt-kop{padding:10px 0 14px;gap:18px;border:0;background:none;color:var(--fg)}
+#teamkaart .pt-kop .stat{background:none;box-shadow:none;padding:0;border:0;gap:3px}
+#teamkaart .stat b{font-weight:700;line-height:1.1;font-size:20px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#teamkaart .stat span{font-size:12px;letter-spacing:normal;color:var(--fg-2);text-transform:none}
+.formatie{background:var(--accent-dim);color:var(--accent);padding:9px 12px;border-radius:8px;font-size:16px;font-weight:750}
+.wedstrijdbord{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,28%);gap:22px;align-items:start}
+.tactiek{border-radius:18px;background:var(--nacht,#102638);overflow:hidden;min-width:0}
+.veldkeus{display:flex;gap:5px;align-items:center;padding:9px 14px;color:#d4e4eb;font-size:12px;scroll-margin-top:72px}
+.veldkeus span{margin-right:6px}
+.veldkeus button{display:inline-flex;align-items:center;padding:6px 11px;background:transparent;border:none;border-radius:7px;font:inherit;color:inherit;cursor:pointer}
+.veldkeus button[aria-pressed=true]{color:#102638;background:var(--munt,#bdf9db);font-weight:750}
+.veldkeus .wisduel{margin-left:auto;text-decoration:underline}
+.tactiek:not(:has(.speelt)) .wisduel{visibility:hidden}
+#teamkaart .grasmat{position:relative;padding:22px 10px 16px;display:grid;gap:14px;background:
+  repeating-linear-gradient(0deg,#fff0 0 8.33%,#ffffff08 8.33% 16.66%),
+  radial-gradient(ellipse at 45% 28%,var(--licht),var(--veld) 68%,#073639)}
+#teamkaart .grasmat:before,#teamkaart .grasmat:after{display:none}
+.krijt{position:absolute;inset:0;width:100%;height:100%;color:var(--krijt);opacity:.28;pointer-events:none}
+#teamkaart .linie{margin:0;gap:clamp(5px,1.8vw,22px);flex-wrap:nowrap}
+#teamkaart .sp{width:min(116px,18%);min-width:0;transition:opacity .16s ease,transform .18s ease;filter:none}
+#teamkaart .sp .shirt{height:79px;background:none!important;box-shadow:none;border:0;overflow:hidden;border-radius:0}
+#teamkaart .sp .foto{height:98px;animation:none;top:0}
+#teamkaart .sp .naam{color:#152435;background:#f7fbfa;box-shadow:0 4px 8px #051e2430;border:0;padding:4px 3px 6px;backdrop-filter:none}
+#teamkaart .sp .naam b{font:700 13px/1.3 var(--sans,Arial);letter-spacing:-.025em}
+#teamkaart .sp .duel{color:#47576c;font-size:10px}
+#teamkaart .sp .xp{top:58px;right:4px;background:#0a1a2e;color:white;font-size:12px;line-height:16px;padding:1px 5px;border-radius:5px;box-shadow:none;backdrop-filter:none}
+#teamkaart .sp:not(.metfoto) .shirt .nr{font-size:12px}
+#teamkaart .sp .band.c{background:#ffdf7b;color:#102638;box-shadow:0 0 0 2px #102638}
+#teamkaart .sp .band.v{background:#dce7f1;color:#102638}
+#teamkaart .sp.buiten{opacity:.38}
+#teamkaart .sp.speelt{outline:2px solid var(--munt);outline-offset:3px;border-radius:10px;transform:translateY(-3px)}
+#teamkaart .bankvak{margin:0;border:0;padding:16px 10px 12px;background:none;border-radius:0}
+#teamkaart .bankvak .titel{position:static;display:block;text-align:center;transform:none;padding:0;margin:0 0 16px;background:none;border:0;color:#d4e4eb;letter-spacing:.04em;text-transform:lowercase;font-size:12px}
+#teamkaart .bankrij2{gap:14px}
+#teamkaart .bankslot{width:min(104px,22%)}
+#teamkaart .bankslot .sp{width:100%}
+#teamkaart .bankslot{margin-top:7px}
+#teamkaart .plek{top:-20px;background:#213d53;color:#fff;pointer-events:none}
+#teamkaart .ptvoet{background:none;border:0;padding:14px 0;font-size:12px}
+.speellijst h3{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:17px;letter-spacing:-.035em}
+.speellijst h3 svg{color:var(--accent)}
+.speellijst button{display:grid;width:100%;grid-template-columns:1fr auto;align-items:center;text-align:left;background:none;color:var(--fg);font:inherit;border:0;border-top:1px solid var(--line);padding:12px 6px;cursor:pointer;gap:5px}
+.speellijst button>span{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px}
+.speellijst time,.speellijst small{font-size:12px;color:var(--fg-2);grid-column:1/-1}
+.speellijst time{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums}
+.speellijst button:is(:hover,[aria-pressed=true]){background:var(--accent-dim)}
+.speellijst button[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent)}
+.speellijst>small{display:block;margin:10px 6px}
+#teamkaart :is(button,.sp,summary):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#teamkaart .tactiek :focus-visible{outline-color:#ffdf7b}
+@media(min-width:901px){
+  #teamkaart>h2{padding-bottom:10px}
+  #teamkaart .plan .status{font-family:inherit}
+}
+@media(max-width:900px){
+  .wedstrijdbord{grid-template-columns:minmax(0,1fr);gap:12px}
+  #teamkaart .speellijst{max-height:300px;overflow:auto}
+}
+@media(max-width:640px){
+  #teamkaart>h2{gap:6px;padding:10px}
+  #teamkaart #hz1,.veldkeus span,#teamkaart .plan .status:empty{display:none}
+  #teamkaart .teamtitel{font-size:18px}
+  #teamkaart #weergave{margin-left:auto!important}
+  #teamkaart .plan{gap:5px;padding:0}
+  .weekstap button,#teamkaart #toonchips,#teamkaart #resetBtn,#teamkaart #saveBtn{padding:0 7px;font-size:11px}
+  #teamkaart #gwkeuze{max-width:104px;font-size:12px;padding:1px}
+  #teamkaart .plan .status{margin:0;line-height:1.3;font-size:11px}
+  #teamkaart .pt-kop{gap:9px 14px;padding:8px 0}
+  #teamkaart .stat b{font-size:17px}
+  #teamkaart .stat span{font-size:10px}
+  .formatie{padding:7px;font-size:13px}
+  #teamkaart .pt-kop .rechts{margin:0;width:100%}
+  #teamkaart .pt-kop .rechts button{flex:1;justify-content:center}
+  #teamkaart .tactiek{margin:0 -7px;border-radius:12px}
+  .veldkeus{padding:6px;gap:1px}
+  .veldkeus button{padding:7px 9px}
+  #teamkaart .grasmat{gap:14px;padding:16px 5px}
+  #teamkaart .linie,#teamkaart .bankrij2{gap:4px}
+  #teamkaart .linie :is(.sp,.leeg){width:calc(20% - 3.2px)}
+  #teamkaart .sp .shirt{height:60px}
+  #teamkaart .sp .foto{height:75px}
+  #teamkaart .sp .naam{padding:3px 1px 4px;line-height:1}
+  #teamkaart .sp .naam b{font-size:10px}
+  #teamkaart .sp .duel{font-size:9px}
+  #teamkaart .sp .xp{top:43px;right:2px;font-size:10px;padding:0 3px;line-height:15px}
+  #teamkaart .sp .nr{font-size:7px;left:2px;padding:1px 2px;bottom:2px}
+  #teamkaart .sp .strook{display:none}
+  #teamkaart .bankvak{padding:7px 4px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #teamkaart .sp,#teamkaart .sp .foto{transition:none!important}
+  #teamkaart .sp:is(:hover,.speelt){transform:none}
+  #teamkaart .sp:hover .foto{transform:translateX(-50%)}
+}
+.weekbrief>summary{display:flex;align-items:center;gap:8px;list-style:none;padding:10px 4px}
+.weekbrief>summary:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.weekbrief[open]>summary:before{transform:rotate(45deg)}
+#weekstand{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.weekbrief .brief{background:var(--card);border:1px solid var(--line)}
+#teamkaart .keurmeer{color:inherit;background:transparent;border:1px solid currentColor}
+#teamkaart .sp .shirt:before,#teamkaart .sp .shirt:after,#teamkaart .sp .nr,.clubshirt{display:none}
+#teamkaart .sp:not(.metfoto) .clubshirt{display:block;width:auto;height:100%;filter:drop-shadow(0 3px 3px #001c2570)}
+#teamkaart .sp .naam{position:relative;border-radius:6px;box-shadow:0 4px 8px #051e2430,inset 0 -3px var(--hoofd)}
+#teamkaart .sp .xp{right:1px;z-index:3;box-shadow:0 1px 3px #03161b44}
+#teamkaart .sp .rot{color:#fff;background:#5d395b;border:1px solid #ffffff50}
+#teamkaart .sp .merk{right:0;top:0;min-width:16px;text-align:center}
+#teamkaart .sp .band{left:0;top:0}
+#teamkaart .sp .band~.rot{top:26px}
+#teamkaart .sp:hover{box-shadow:none}
+#teamkaart .sp .duel{display:block}
+#teamkaart .sp .strook{margin-bottom:2px}
+#teamkaart .sp .naam b{font-family:inherit}
+#teamkaart .bankvak .titel{text-transform:none}
+#teamkaart .formatie+.stat b{color:var(--accent)}
+#teamkaart .sp.actief .naam{box-shadow:0 0 0 3px #ffdf7b}
+#teamkaart .sp.gewisseld .naam{outline:2px solid #6beaba}
+#teamkaart .sp.gewisseld .naam:after{content:"✓";position:absolute;right:2px;bottom:2px;color:#075b42}
+#teamkaart .sp .rot,#teamkaart .sp .merk{font-size:10px}
+#teamkaart .sp .xp{font-variant-numeric:tabular-nums}
+#teamkaart .speellijst button>span .ctegel{font-size:0;width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff42}
+#teamkaart .speellijst button>span .ctegel:first-child{margin-right:3px}
+#teamkaart .speellijst button>span .ctegel:last-child{margin-left:3px}
+#teamkaart .speellijst button>span{letter-spacing:.015em}
+#teamkaart .speellijst button>span i:not(.ctegel){color:var(--fg-3)}
+#teamkaart .speellijst button:focus-visible{outline-offset:-3px}
+#teamkaart .plan .status:empty{display:none}
+#teamkaart .pt-kop .stat b{font-family:inherit}
+#teamkaart .teamleg{margin-top:4px}
+#teamkaart .teamleg .legend{margin-top:8px}
+[data-paneel="team"]>.grid:first-child{margin-top:0}
+@media(min-width:1050px){
+  #teamkaart>h2{min-height:62px;padding-right:24px}
+  #teamkaart #hz1{display:none}
+  #teamkaart .plan{position:relative;margin:-68px 56px 10px 310px;min-height:48px;justify-content:flex-end;padding:0}
+  #teamkaart .plan .status{max-width:130px;line-height:1.2}
+  #teamkaart .plan:has(.status:not(:empty)){margin:0 0 8px;justify-content:flex-start}
+  #teamkaart .plan .status:not(:empty){max-width:none;flex:1}
+  #teamkaart .pt-kop{padding-top:12px;border-top:1px solid var(--line)}
+}
+@media(max-width:640px){
+  #teamkaart .sp .merk,#teamkaart .sp .rot{font-size:9px}
+  #teamkaart .plan{justify-content:space-between}
+  #teamkaart .speellijst button{min-height:54px}
+}
+@media(max-width:640px){
+  .weekbrief{margin-bottom:0}
+  #teamkaart .stat{min-width:0}
+  .weekbrief>summary{padding:9px 3px}
+  .wrap:has(#teamkaart) .tabpaneel[data-paneel="team"]{margin-top:0}
+  #teamkaart .sp .naam{padding-bottom:6px}
+  #teamkaart .sp .band~.rot{top:20px}
+  #teamkaart .sp .rot{top:0;left:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes teamkeuze{from{transform:translateY(4px);opacity:.2}to{transform:translateY(0);opacity:1}}
+  #teamkaart #chipbalk:not([hidden]),#teamkaart .speellijst button[aria-pressed=true] small{animation:teamkeuze .2s ease-out}
+}
 </style>
 
 
@@ -5667,9 +5848,9 @@ body::after{ opacity:.06; }
   </nav>
 
   <section class="kopblok" id="kopblok">
-    <section class="brief" id="brief"></section>
+    <details class="weekbrief"><summary>Weekoverzicht<span id="weekstand"></span></summary><section class="brief" id="brief"></section>
     <section class="hlbalk" id="highlights"></section>
-    <div class="kpis" id="kpis"></div>
+    <div class="kpis" id="kpis"></div></details>
   </section>
   <!-- De vraagbalk is verborgen tot er echt een taalmodel achter hangt.
        De opmaak blijft staan zodat aanzetten één regel werk is. -->
@@ -5692,8 +5873,8 @@ body::after{ opacity:.06; }
 
   <div class="tabpaneel actief" data-paneel="team">
   <div class="grid">
-    <section class="card">
-      <h2><span class="dot"></span>Mijn squad
+    <section class="card" id="teamkaart">
+      <h2><span class="teamtitel">Opstelling</span>
         <span class="seg" id="weergave" style="margin-left:10px">
           <button data-w="veld" aria-pressed="true">Veld</button>
           <button data-w="lijst" aria-pressed="false">Lijst</button>
@@ -5703,24 +5884,26 @@ body::after{ opacity:.06; }
           title="Meer acties">&#8942;</button></h2>
       <div class="body">
         <div class="plan">
-          <label class="lbl" for="gwkeuze" style="margin-right:2px">Gameweek</label>
+          <div class="weekstap"><button type="button" data-stap="-1" aria-label="Vorige gameweek"></button>
           <select id="gwkeuze" aria-label="Kies een gameweek"></select>
+          <button type="button" data-stap="1" aria-label="Volgende gameweek"></button></div>
+          <button id="toonchips" aria-expanded="false" aria-controls="chipbalk">Chips</button>
           <span class="gwsel" id="gwsel" hidden></span>
           <button class="save" id="saveBtn">Opslaan</button>
           <button class="reset" id="resetBtn">Terugzetten</button>
           <span class="status" id="planStatus"></span>
         </div>
-        <div id="chipbalk" style="margin-bottom:10px"></div>
+        <div id="chipbalk" hidden></div>
         <div class="plist" id="squad"></div>
         <div class="explain" id="squadex"></div>
-        <div class="legend">
-          <span><b>Proj</b> expected points van FPL Copilot</span>
+        <details class="teamleg"><summary>Uitleg en kleuren</summary><div class="legend">
+          <span><b>xP</b> gecombineerde verwachting</span>
           <span id="kleurlegenda"></span>
           <span><b>PEN</b> eerste penaltynemer</span>
           <span><b>PROM</b> promovendus, cijfers uit Championship</span>
-          <span>Gekleurde blokjes = komende 5 duels · <b>HOOFDLETTERS</b> = thuis, kleine letters = uit · groen is makkelijk (FPL-FDR)</span>
+          <span>T = thuis, U = uit. De blokjes tonen de moeilijkheid van de komende vijf duels (FPL-FDR).</span>
           <span>Klik een speler en kies <b>Hoe is dit cijfer opgebouwd?</b> voor de volledige berekening</span>
-        </div></div>
+        </div></details></div>
       <div class="src" id="src-squad"></div>
     </section>
   </div>
@@ -6766,8 +6949,7 @@ function briefing(){
   const rij=i=>`<div class="bi ${i.kl}"><span class="ic">${i.ic}</span>
     <span>${i.t}${i.s?`<small>${i.s}</small>`:""}</span></div>`;
 
-  box.innerHTML=`<div class="top"><span class="who">Je FPL-assistent</span>
-      <h3>${groet}, Justin — Gameweek ${g}</h3>
+  box.innerHTML=`<div class="top"><h3>Gameweek ${g}</h3>
       <span class="planmini">${planTekst}</span>
       ${verborgen>0||uitgeklapt?`<button class="briefmeer" id="briefmeer" aria-expanded="${uitgeklapt}">
         ${uitgeklapt?`Minder tonen`:`${verborgen} meer`} ${ik("chevron",12)}</button>`:""}</div>
@@ -12187,6 +12369,7 @@ function kpis(){
        ?D.budget_info.bank_nu:(D.entry.bank||0))).toFixed(1)+"m":"15 spelers"},
     {k:"FPL-managers",v:D.spelers_totaal?(D.spelers_totaal/1e6).toFixed(2)+"M":"—",m:"wereldwijd dit seizoen"},
     {k:"Spelers",v:D.db.length,m:"actuele prijzen"}];
+  $("#weekstand").textContent=[e.punten!=null?e.punten+" pt":"",e.rang?"Rang "+e.rang.toLocaleString("nl-NL"):""].filter(Boolean).join("  /  ");
   $("#kpis").innerHTML=k.map(x=>`<div class="kpi"><div class="lbl">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="m">${esc(x.m)}</div></div>`).join("");
 }
 
@@ -12666,6 +12849,24 @@ function tekenGWSelector(){
     const extra=[n?`${n} transfer${n>1?"s":""}`:"",w?`${w} wissel${w>1?"s":""}`:"",c?c:""].filter(Boolean).join(", ");
     return `<option value="${g}"${g===PLANGW?" selected":""}>Gameweek ${g}${extra?" — "+extra:""}</option>`;}).join("");
   sel.onchange=e=>{PLANGW=+e.target.value; tekenAlles();};
+  document.querySelectorAll(".weekstap button").forEach(b=>{
+    const i=sel.selectedIndex+Number(b.dataset.stap);
+    b.innerHTML=ik("chevron",16);
+    b.disabled=i<0||i>=sel.options.length;
+    b.onclick=()=>{sel.selectedIndex=i;sel.dispatchEvent(new Event("change"));};
+  });
+  const chips=$("#toonchips");
+  chips.innerHTML=ik("beker",15)+esc(PLAN.chips[PLANGW]||"Chips");
+  chips.onclick=()=>{
+    const vak=$("#chipbalk");
+    vak.hidden=!vak.hidden;
+    chips.setAttribute("aria-expanded",String(!vak.hidden));
+  };
+  $("#resetBtn").innerHTML=ik("terugdraai",16);
+  $("#resetBtn").setAttribute("aria-label","Plan terugzetten");
+  $("#resetBtn").title="Plan terugzetten";
+  $("#weergave [data-w=veld]").innerHTML=ik("halfvak",15)+"Veld";
+  $("#weergave [data-w=lijst]").innerHTML=ik("sorteer",15)+"Lijst";
 }
 function tekenChipbalk(){
   const namen=["Wildcard","Free Hit","Bench Boost","Triple Captain"];
@@ -13505,7 +13706,7 @@ function spelerKaart(p,opts){
   const g=PLANGW, o=opts||{};
   const kl=shirtKleur(p.t);
   const cel=((D.ticker.find(t=>t.team===p.t)||{}).cellen||{})[g]||[];
-  const duel=cel.length?cel.map(c=>(c.h?c.opp:c.opp.toLowerCase())+(c.h?"":"")).join("+"):"geen duel";
+  const duel=cel.length?cel.map(c=>c.opp+(c.h?" (T)":" (U)")).join(" + "):"Geen duel";
   const xp=projVanaf(p,g,ENKEL?1:HZ);
   const strook=D.alle_gws.filter(x=>x>=g).slice(0,5).map(gg=>{
     const cs=((D.ticker.find(t=>t.team===p.t)||{}).cellen||{})[gg]||[];
@@ -13516,15 +13717,22 @@ function spelerKaart(p,opts){
   else if(p.status==="d") merken.push(`<span class="merk" style="background:var(--warn);color:#000">?</span>`);
   else if(p.pen===1) merken.push(`<span class="merk" style="background:var(--good);color:#0A0818">P</span>`);
   const band=p.cap?'<span class="band c">C</span>':p.vice?'<span class="band v">V</span>':"";
-  return `<div class="sp${o.actief?" actief":""}${o.gewisseld?" gewisseld":""}${p.code?" metfoto":""}" data-pid="${p.id}"
-      style="--acc:${kl.acc};--tekst:${kl.tekst};--hoofd:${kl.hoofd}"
+  return `<div class="sp${o.actief?" actief":""}${o.gewisseld?" gewisseld":""}${p.code?" metfoto":""}" data-pid="${p.id}" tabindex="0" role="button" aria-haspopup="menu"
+      aria-label="${esc(p.n)}, ${esc(duel)}, ${xp.toFixed(1)} xP" style="--acc:${kl.acc};--tekst:${kl.tekst};--hoofd:${kl.hoofd}"
       title="${esc(p.n)} — ${esc(p.t)} · £${p.c.toFixed(1)}m · ${xp.toFixed(1)} punten${p.cpmin?" · "+p.cpmin+"' verwacht":""}${esc(bronTip(p,g))}">
     ${band}${merken.join("")}${rotatieMerk(p.t,g)}
-    <span class="xp" style="color:${xpKleur(xp,ENKEL?1:HZ)}">${xp.toFixed(1)}</span>
+    <span class="xp" data-xp="${xp.toFixed(1)}" data-prijs="£${p.c.toFixed(1)}" data-eig="${Number.isFinite(p.own)?p.own.toFixed(1)+"%":"—"}">${xp.toFixed(1)}</span>
     <div class="shirt" style="background:${kl.hoofd}">
       ${p.code?`<img class="foto" alt="" decoding="async" draggable="false"
         src="${spelerFoto(p)}" data-alt="${fotoAlt(p,spelerFoto(p))}" onerror="fotoFout(this)">`:""}
-      <span class="nr">${esc(p.t)}</span></div>
+      <svg class="clubshirt" viewBox="0 0 84 80" aria-hidden="true">
+        <path d="M29 5L15 10 2 28 15 38 21 32 19 74Q42 79 65 74L63 32 69 38 82 28 69 10 55 5Q42 12 29 5Z" fill="var(--hoofd)" stroke="#ffffff70"/>
+        <path d="M29 5Q42 12 55 5Q51 19 42 19T29 5M3 27L16 36M81 27L68 36" fill="#162137" stroke="var(--acc)" stroke-width="3"/>
+        <path d="M16 11L28 7 22 30 19 73 28 74 31 16 42 23 54 15 57 74 65 73 62 29 68 11 55 6Q42 33 29 6Z" fill="#ffffff1f"/>
+        <path d="M20 61L63 49 65 74Q42 79 19 74Z" fill="#00000016"/>
+        <path d="M49 24H56V29L52 32 49 29Z" fill="var(--acc)"/>
+        <text x="42" y="46" text-anchor="middle" fill="var(--tekst)" font-size="12" font-weight="800">${esc(p.t)}</text>
+      </svg><span class="nr">${esc(p.t)}</span></div>
     <div class="naam"><b>${esc(p.n)}</b><span class="duel">${esc(duel)}</span>
       <span class="strook">${strook}</span></div>
   </div>`;
@@ -13586,6 +13794,66 @@ function zetTerug(pid){
   const sp=D.db.find(x=>x.id===pid);
   statusUit(sp?`${sp.n} staat weer in je team`:"Teruggezet",true);
   tekenAlles();
+}
+let veldCijfer="xp";
+function wedstrijdLijst(lijst,g){
+  const duels=new Map();
+  for(const p of lijst){
+    for(const c of D.ticker.find(t=>t.team===p.t)?.cellen?.[g]||[]){
+      const [thuis,uit]=c.h?[p.t,c.opp]:[c.opp,p.t];
+      const id=[thuis,uit,c.kick].join("-");
+      if(!duels.has(id)) duels.set(id,{thuis,uit,kick:c.kick,spelers:[]});
+      duels.get(id).spelers.push(p);
+    }
+  }
+  const rijen=[...duels.values()].sort((a,b)=>(a.kick||"z").localeCompare(b.kick||"z"));
+  return `<aside class="speellijst"><h3>${ik("shirt",17)}Jouw wedstrijden</h3>
+    ${rijen.map(d=>`<button type="button" aria-pressed="false" data-duel="${d.spelers.map(p=>p.id).join(",")}">
+      <span>${clubTegel(d.thuis)}${esc(d.thuis)}<i>–</i>${esc(d.uit)}${clubTegel(d.uit)}</span>
+      <time>${esc(kickTijd(d.kick)||"Nog onbekend")}</time>
+      <small>${d.spelers.map(p=>esc(p.n)).join(", ")}</small></button>`).join("")||"Geen wedstrijden bekend"}
+    <small>FPL · GW${g} · ${esc(D.gegenereerd?.slice(0,10)||"datum onbekend")}</small></aside>`;
+}
+function veldInteracties(box){
+  const spelers=box.querySelectorAll(".sp[data-pid]");
+  spelers.forEach(el=>el.onkeydown=e=>{
+    if(["Enter"," "].includes(e.key)){e.preventDefault();el.click();}
+  });
+  const opties=box.querySelectorAll("[data-cijfer]");
+  function toon(k){
+    veldCijfer=k;
+    opties.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cijfer===k)));
+    spelers.forEach(el=>{
+      const cijfer=el.querySelector(".xp");
+      cijfer.textContent=cijfer.dataset[k];
+    });
+  }
+  opties.forEach(b=>b.onclick=()=>{
+    toon(b.dataset.cijfer);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      b.animate([{opacity:.55,transform:"translateY(2px)"},{opacity:1,transform:"none"}],{duration:160});
+  });
+  toon(veldCijfer);
+  const knoppen=box.querySelectorAll("[data-duel]");
+  function licht(b){
+    const ids=b?.dataset.duel.split(",");
+    spelers.forEach(el=>{
+      el.classList.toggle("buiten",!!ids&&!ids.includes(el.dataset.pid));
+      el.classList.toggle("speelt",!!ids&&ids.includes(el.dataset.pid));
+    });
+  }
+  knoppen.forEach(b=>{
+    b.onclick=()=>{
+      const aan=b.getAttribute("aria-pressed")!=="true";
+      knoppen.forEach(k=>k.setAttribute("aria-pressed",String(k===b&&aan)));
+      licht(aan?b:null);
+      if(aan&&matchMedia("(max-width:900px)").matches)
+        box.querySelector(".veldkeus").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    };
+    b.onpointerenter=e=>{if(e.pointerType==="mouse") licht(b);};
+    b.onpointerleave=()=>licht(box.querySelector('[data-duel][aria-pressed="true"]'));
+  });
+  box.querySelector(".wisduel").onclick=()=>{knoppen.forEach(k=>k.setAttribute("aria-pressed","false"));licht(null);};
 }
 function tekenVeld(box,lijst){
   const g=PLANGW;
@@ -13660,22 +13928,13 @@ ${combi?`<div class="combi">
         `<div class="bronlet">${ik("info",13)}<span>Je kijkt tot GW${Math.min(38,PLANGW+(ENKEL?0:HZ-1))},
           maar FPL Copilot reikt tot GW${D.copilot_grens}. Alles daarna komt uit het eigen model
           en is minder hard.</span></div>`:""}
-      <div class="ratingbalk" title="Hoe dicht je linies bij het maximum voor hun eigen budget zitten, over ${R.periode===1?"deze gameweek":R.periode+" gameweeks"}">
+      <details class="linies"><summary>Liniescores</summary><div class="ratingbalk" title="Hoe dicht je linies bij het maximum voor hun eigen budget zitten, over ${R.periode===1?"deze gameweek":R.periode+" gameweeks"}">
         ${cel("totaal",R.totaal)}${cel("keeper",R.GKP)}${cel("verdediging",R.DEF)}${cel("middenveld",R.MID)}${cel("aanval",R.FWD)}
         <button class="ratinguit" data-rating="1" title="Wat betekent dit?">?</button>
-      </div>`;})()}
+      </div></details>`;})()}
     <div class="pt-kop">
-      <span class="gwbadge" title="${(()=>{const k=eersteAftrap(g);
-        return k?`Eerste aftrap ${kickTijd(k,true)} — de deadline ligt anderhalf uur daarvoor`:`Gameweek ${g}`;})()}">GW${g}</span>
-      ${(()=>{const cel=p=>((D.ticker.find(t=>t.team===p.t)||{}).cellen||{})[g]||[];
-        const tj=lijst.filter(p=>p.slot<=11).map(p=>({p,k:(cel(p)[0]||{}).kick})).filter(x=>x.k)
-          .sort((a,b)=>a.k<b.k?-1:1);
-        if(!tj.length) return "";
-        const e=tj[0], l=tj[tj.length-1];
-        return `<span class="stat gwtijd" title="Je basiself speelt tussen deze twee momenten. Alles daarna ligt vast: de deadline is anderhalf uur vóór de eerste aftrap van de ronde.">
-          <b>${kickTijd(e.k)}</b><span>eerst: ${esc(e.p.n)}</span></span>
-        <span class="stat gwtijd"><b>${kickTijd(l.k)}</b><span>laatst: ${esc(l.p.n)}</span></span>`;})()}
-      <span class="stat"><b>${xiSom.toFixed(1)}</b><span>${ENKEL?"punten deze GW":`punten ${HZ} GW`}</span></span>
+      <span class="formatie">${df.length}–${md.length}–${fw.length}</span>
+      <span class="stat"><b>${xiSom.toFixed(1)}</b><span>${ENKEL?"xP incl. band":`xP · ${HZ} GW`}</span></span>
       ${bbActief?`<span class="stat"><b style="color:var(--good)">+${bankSom.toFixed(1)}</b><span>bank telt mee</span></span>`:""}
       ${tcActief&&band.cap?`<span class="stat"><b style="color:var(--good)">+${capX.toFixed(1)}</b><span>derde keer ${esc(band.cap.n)}</span></span>`:""}
       <span class="stat"><b style="color:${rest<-0.001?"var(--bad)":rest>0.05?"var(--good)":"inherit"}">${rest<0?"−":""}£${Math.abs(rest).toFixed(1)}m</b><span>in de bank</span></span>
@@ -13697,15 +13956,23 @@ ${combi?`<div class="combi">
         <button class="knop uit" id="autoBtn" title="Zet je sterkste elftal neer voor deze gameweek">${ik("vink",15)}Optimaliseer</button>
       </span>
     </div>
+    <div class="wedstrijdbord"><div class="tactiek">
+    <div class="veldkeus"><span>Op de kaart</span><button data-cijfer="xp">xP</button><button data-cijfer="prijs">Prijs</button><button data-cijfer="eig">Eigendom</button>
+    <button class="wisduel">Toon allen</button></div>
     <div class="grasmat">
+      <svg class="krijt" viewBox="0 0 760 540" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M12 12H748V528H12Z M12 270H748 M236 12V89H524V12 M304 12V40H456V12 M236 528V451H524V528 M304 528V500H456V528 M338 89Q380 132 422 89 M338 451Q380 408 422 451"/>
+        <circle cx="380" cy="270" r="68"/><circle cx="380" cy="270" r="3" fill="currentColor"/>
+      </svg>
       ${linie(fw)}${linie(md)}${linie(df)}${linie(gk)}
     </div>
-    <div class="bankvak"><span class="titel">BANK</span>
+    <div class="bankvak"><span class="titel">Wisselbank</span>
       <div class="bankrij2">${bn.map((p,i)=>`<div class="bankslot">
         <span class="plek">${p.p==="GKP"?"GK":i}</span>
         ${uitIds.has(p.id)?legeSlot(p):spelerKaart(p,{actief:WSEL===p.id,gewisseld:geplandeTransfers(g).some(t=>t["in"]===p.id)})}
       </div>`).join("")}</div>
     </div>
+    </div>${wedstrijdLijst(lijst.filter(p=>!uitIds.has(p.id)),g)}</div>
     <div class="ptvoet">
       <span>Formatie <b style="color:var(--fg)">${df.length}-${md.length}-${fw.length}</b>
         · waarde £${kosten.toFixed(1)}m
@@ -14125,7 +14392,7 @@ function squad(){
   const lijst=squadInGW(PLANGW);
   if(!lijst.length){box.innerHTML='<div class="empty">Nog geen squad ingelezen.</div>'; return;}
   box.className="";
-  if(WEERGAVE==="veld") tekenVeld(box,lijst);
+  if(WEERGAVE==="veld"){tekenVeld(box,lijst);veldInteracties(box);}
   else {
     const vrij=vrijeTransfers(PLANGW), hit=hitKosten(PLANGW), rest=budgetIn(PLANGW), chip=PLAN.chips[PLANGW];
     box.innerHTML=`<div class="pt-kop" style="border:1px solid var(--line);border-radius:14px 14px 0 0;margin-bottom:-1px">
@@ -14159,7 +14426,7 @@ function squad(){
   // elke kopie meteen meewerkt.
   bron("#src-squad",[
     {label:"squad",bron:D.picks_gw?"FPL API entry picks":"state/team.json",url:D.picks_gw?"https://fantasy.premierleague.com/api/bootstrap-static/":null},
-    {label:"expected points",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
+    {label:"Verwachte punten",bron:"Gecombineerde projecties · "+D.gegenereerd},
     {label:"xG en DefCon",bron:"Opta + FPL API",url:"https://theanalyst.com/competition/premier-league/stats"},
     {label:"planning",bron:"lokaal in je browser opgeslagen, verandert niets in FPL"},
     {label:"transferregels",bron:"officiële FPL-regels",url:"https://fantasy.premierleague.com/help/rules"}]);
@@ -17305,7 +17572,7 @@ $("#resetBtn").onclick=()=>{
                            :`Plan geladen van ${wanneer}`, !r.automatisch);
     if(r.automatisch){ vuil=true; if(typeof keurOpslaan==="function") keurOpslaan(); }
   }
-  else statusUit("Nog geen plan opgeslagen",false);})();
+  else statusUit("",false);})();
 bron("#src-db",[{label:"prijzen, minuten, set-pieces",bron:"FPL API bootstrap",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
   {label:"xG, G−xG, shots",bron:"Opta — PLAYERS > Attacking",url:"https://theanalyst.com/competition/premier-league/stats"},
   {label:"Proj",bron:"FPL Copilot waar beschikbaar, anders eigen model",url:"https://fplcopilot.com/expected-points"}]);
