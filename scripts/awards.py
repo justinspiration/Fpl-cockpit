@@ -47,7 +47,7 @@ CATEGORIEEN = [
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 8
+VERSIE = 9
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -77,7 +77,8 @@ def meting(gw, managers, vorige=None, live=None):
     def sp(p, pt=None):
         """De speler achter een award: id (voor naam, club en foto op de pagina) en punten."""
         return {"id": p["id"], "n": p["n"], "t": p.get("t"), "pt": p["pt"] if pt is None else pt} if p else None
-    uit["transfer"].update({"paren": {}, "straf": {}})
+    uit["transfer"].update({"paren": {}, "straf": {}, "onbekend": {}})
+    weekpunten = {p["id"]: p["pt"] for m in managers for p in m["picks"] if p.get("pt") is not None}
     for m in managers:
         e = str(m["entry"])
         xi = [p for p in m["picks"] if p["basis"]]
@@ -138,7 +139,9 @@ def meting(gw, managers, vorige=None, live=None):
             club, aantal = max(clubs.items(), key=lambda kv: kv[1])
             uit["club"]["waarden"][e] = aantal
             uit["club"]["detail"][e] = "%d uit %s" % (aantal, club)
-            uit["club"]["speler"][e] = {"id": None, "n": club, "t": club, "pt": aantal, "eenh": "spelers"}
+            uit["club"]["speler"][e] = [
+                {"id": None, "n": t, "t": t, "pt": v, "eenh": "spelers"}
+                for t, v in clubs.items() if v >= 3]
         else:
             uit["club"]["waarden"][e] = 0
             uit["club"]["detail"][e] = "—"
@@ -169,7 +172,7 @@ def meting(gw, managers, vorige=None, live=None):
             def ptv(p):
                 # None = onbekend (speler niet in historie.json); niet als 0 tellen
                 r = (((live or {}).get(str(p["id"])) or {}).get(str(gw)))
-                return None if r is None else (r.get("pt") or 0)
+                return r["pt"] if r and r.get("pt") is not None else weekpunten.get(p["id"])
             # FPL ruilt altijd binnen dezelfde positie, dus koppel per positie;
             # binnen een positie op volgorde in de selectie.
             paren = []
@@ -180,8 +183,12 @@ def meting(gw, managers, vorige=None, live=None):
                     paren.append({"in": a["n"], "in_pt": a["pt"], "in_club": a.get("t"), "in_id": a["id"],
                                   "uit": b["n"], "uit_pt": ptv(b), "uit_club": b.get("t"), "uit_id": b["id"],
                                   "pos": pos, "saldo": None if ptv(b) is None else a["pt"] - ptv(b)})
+            onb = [p["n"] for p in eruit if ptv(p) is None]
+            if onb:
+                uit["transfer"]["onbekend"][e] = onb
+                continue
             pt_in = sum(p["pt"] for p in erin)
-            pt_uit = sum(ptv(p) or 0 for p in eruit)
+            pt_uit = sum(ptv(p) for p in eruit)
             saldo = pt_in - pt_uit - straf
             if erin:
                 uit["transfer"]["waarden"][e] = saldo
@@ -190,9 +197,6 @@ def meting(gw, managers, vorige=None, live=None):
             uit["transfer"]["detail"][e] = ("%s erin (%d) voor %s (%d)%s" % (
                 ", ".join(p["n"] for p in erin[:2]), pt_in, ", ".join(p["n"] for p in eruit[:2]), pt_uit,
                 ", -%d hit" % straf if straf else "") if erin else "geen transfers")
-            onb = [p["n"] for p in eruit if ptv(p) is None]
-            if onb:
-                uit["transfer"]["detail"][e] += " (punten van %s onbekend)" % ", ".join(onb)
 
         # bonus, muur: uit de puntenopbouw per speler (FPL /event/{gw}/live/)
         def deel(p, *sleutels):
@@ -243,6 +247,9 @@ def uitslag(gw, managers, vorige=None, live=None):
     for sleutel, titel, uitlegtekst, hoog_is_goed in CATEGORIEEN:
         w = m3[sleutel]["waarden"]
         d = m3[sleutel]["detail"]
+        if not w and sleutel == "transfer" and m3[sleutel]["onbekend"]:
+            rijen.append(dict(sleutel=sleutel, titel=titel, uitleg=uitlegtekst,
+                              gelijk=True, alles={}, onbekend=m3[sleutel]["onbekend"]))
         if not w:
             continue
         hoogste, laagste = max(w.values()), min(w.values())
@@ -269,6 +276,7 @@ def uitslag(gw, managers, vorige=None, live=None):
                       for e in w},
         })
         if sleutel == "transfer":
+            rijen[-1]["onbekend"] = m3[sleutel]["onbekend"]
             # losse ruilen over de hele league: de beste en de slechtste van de week
             alle = [dict(r, entry=e, team=naam[e]) for e, rs in m3[sleutel]["paren"].items()
                     for r in rs if r["saldo"] is not None]
