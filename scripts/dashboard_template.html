@@ -3219,6 +3219,10 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .ix-lijn polyline.focus{stroke:var(--t-transfers)!important;stroke-opacity:1!important;stroke-width:2.5!important}
 .ix-lijn text.focus{fill:var(--t-transfers)!important;font-weight:700}
 .ix-lijn .rlbl{cursor:pointer}
+.bs-groep th[scope=row]{text-align:left;font-family:var(--mono);font-size:11px;color:var(--fg-2)}
+.bs-groep tr.bs-scheid>*{border-top:2px solid var(--line)}
+.bs-best{font-weight:700;color:var(--good,#1f8a5b)}
+@media(max-width:520px){.race .race-kpi{margin-top:30px}}
 .race-kpi{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin:0 0 8px;font-size:11px;color:var(--fg-3)}
 .race-kpi b{font-family:var(--mono);font-size:20px;color:var(--fg);margin-right:6px;letter-spacing:-.03em}
 .race-wrap{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:var(--s4);align-items:start}
@@ -8170,7 +8174,7 @@ function teamscore(){
   </div>
   <div class="tsuitleg">Zwakste onderdeel: <b>${esc(zwak.n)}</b> — ${esc(zwak.c)}.
     Daar zit je grootste winst. De score verandert live mee met je wissels, transfers en aanvoerderskeuze
-    in deze gameweek. Alle zeven onderdelen komen uit data die je hierboven kunt narekenen;
+    in deze gameweek. Alle zes onderdelen komen uit data die je hierboven kunt narekenen;
     de weging is mijn keuze, de cijfers zijn dat niet.</div>`;
 }
 
@@ -9086,16 +9090,24 @@ function researchHud(){
       ${gws.map(g=>`<tr><td>${g}</td>${reeks.map(([k])=>`<td class="n">${f2((bs.per_gw[g][k]||{}).mae)}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
   }
   const groepen=bs.groepen||{};
-  const groepenBronnen=Object.keys(bs.totaal||{});
+  /* Zelfde volgorde als de legenda erboven, zodat een kolom altijd dezelfde bron is. */
+  const groepenBronnen=Object.keys(bs.totaal||{}).sort((a,b)=>{
+    const i=k=>{ const j=reeks.findIndex(r=>r[0]===k); return j<0?99:j; }; return i(a)-i(b); });
   if(Object.keys(groepen).length){
     const labels=["GKP","DEF","MID","FWD","< £5m","£5–<7m","£7–<9m","≥ £9m"];
-    score+=`<h4>Gemiddelde afwijking in punten</h4>
-      <div class="scroll"><table><thead><tr><th>Groep</th>${groepenBronnen.map(k=>`<th class="n">${esc(reeks.find(r=>r[0]===k)?.[1]||k)}</th>`).join("")}</tr></thead>
-      <tbody>${labels.map((naam,i)=>`<tr><th scope="row" style="text-align:left;${i===4?"border-top:2px solid var(--line)":""}">${esc(naam)}</th>${groepenBronnen.map(k=>{
+    /* Per rij is de laagste fout vet en groen: zo zie je in één blik of een
+       bron vooral bij een bepaalde positie of prijsklasse beter is. */
+    score+=`<h4>Fout per positie en prijsklasse</h4>
+      <div class="scroll"><table class="bs-groep"><thead><tr><th>Groep</th>${groepenBronnen.map(k=>`<th class="n">${esc(reeks.find(r=>r[0]===k)?.[1]||k)}</th>`).join("")}</tr></thead>
+      <tbody>${labels.filter(naam=>groepen[naam]).map((naam,i,rij)=>{
+        const mae=groepenBronnen.map(k=>groepen[naam]?.[k]?.mae).filter(v=>v!=null);
+        const best=mae.length>1?Math.min(...mae):null;
+        const scheiding=naam.startsWith("<")&&i>0;
+        return `<tr${scheiding?' class="bs-scheid"':""}><th scope="row">${esc(naam)}</th>${groepenBronnen.map(k=>{
         const m=groepen[naam]?.[k];
-        return m?`<td class="n" data-tip="${m.n} voorspellingen · afwijking met teken ${f2(m.bias)} pt">${f2(m.mae)}</td>`:'<td class="n">—</td>';
-      }).join("")}</tr>`).join("")}</tbody></table></div>
-      <small>FPL en bronarchief · prijs bij voorspelling · lager is beter · ${esc(bs.gemaakt?.slice(0,10)||"datum onbekend")}</small>`;
+        return m?`<td class="n${m.mae===best?" bs-best":""}" data-tip="${m.n} voorspellingen · gemiddeld ${f2(Math.abs(m.bias))} pt te ${m.bias>0?"hoog":"laag"} voorspeld">${f2(m.mae)}</td>`:'<td class="n">—</td>';
+      }).join("")}</tr>`;}).join("")}</tbody></table></div>
+      <small>Gemiddelde fout in punten per speler · <b class="bs-best">vet</b> = beste bron in die rij · prijs op het moment van voorspellen · bron: FPL en bronarchief, ${esc(bs.gemaakt?.slice(0,10)||"datum onbekend")}</small>`;
   }else score+=leeg("Nog geen afgerekende voorspellingen met positie en prijs.");
   const keur=(D.bronkeuring||[]).map(k=>`<span>${esc(k.bron)}</span>
     <span class="${k.ok?"ok":"nee"}">${k.ok?"✓ in gebruik":"✕ geweigerd"}</span>
@@ -9937,10 +9949,12 @@ function awDeelkaart(blok,gw){
     .filter(x=>Number.isFinite(x.v)).sort((a,b)=>c.hoog_is_goed?b.v-a.v:a.v-b.v);
   const soortVan=(c,e)=>c.winnaar&&c.winnaar.entries.map(String).includes(e)?"win":
     c.verliezer&&c.verliezer.entries.map(String).includes(e)?"ver":"";
+  /* Gelijke waarde, gelijke plek: twee keer 61 punten is twee keer 3e, niet 3e en 4e. */
+  const plek=(s,i)=>s.findIndex(x=>x.v===s[i].v)+1;
   /* jouw plek in de weekscore */
   let ikPlek="";
   if(score&&ikE){ const s=stand(score), i=s.findIndex(x=>x.e===ikE);
-    if(i>=0) ikPlek=`<span class="awd-ik" data-tip="Jouw weekscore en plek in de league">${esc(ikT)} · ${i+1}e · ${s[i].v} pt</span>`; }
+    if(i>=0) ikPlek=`<span class="awd-ik" data-tip="Jouw weekscore en plek in de league">${esc(ikT)} · ${plek(s,i)}e · ${s[i].v} pt</span>`; }
   /* weekscore: rij per manager */
   let weekscore="";
   if(score&&score.alles){
@@ -9950,8 +9964,8 @@ function awDeelkaart(blok,gw){
       <div class="awd-heroregel"><b>${kort(score.winnaar.teams)}</b><span class="awd-big">${score.winnaar.waarde}</span><span class="awd-unit">punten</span></div>
       <div class="awd-score">${s.map((x,i)=>{const chip=(T[x.e]||{}).chip, so=soortVan(score,x.e);
         return `<div class="awd-sr ${so}${x.e===ikE?" ik":""}" data-tip="<b>${esc(naam(x.e))}</b><br>${esc(x.d)}">
-          <span class="awd-rk">${i+1}</span><span class="awd-st">${esc(naam(x.e))}${chip?` <em class="awd-chip">${AWCHIP[chip]||esc(chip)}</em>`:""}</span>
-          <span class="awd-baan"><span class="awd-bar" style="width:${Math.max(3,x.v/max*100)}%"></span></span>
+          <span class="awd-rk">${plek(s,i)}</span><span class="awd-st">${esc(naam(x.e))}${chip?` <em class="awd-chip">${AWCHIP[chip]||esc(chip)}</em>`:""}</span>
+          <span class="awd-baan"><span class="awd-bar" style="width:${max>0?Math.max(3,x.v/max*100):3}%"></span></span>
           <span class="awd-sv">${x.v}</span></div>`;}).join("")}</div></div>`;
   }
   /* Stippenstrook: iedereen op één lijn, beter staat altijd rechts.
@@ -9971,7 +9985,7 @@ function awDeelkaart(blok,gw){
   /* volledige stand, uitgeklapt in de tegel zelf */
   const lijst=c=>{ const s=stand(c), vs=s.map(x=>x.v), lo=Math.min(...vs), hi=Math.max(...vs), f=AWEENH[c.sleutel];
     return `<div class="awd-uit">${s.map((x,i)=>`<div class="awd-ur ${soortVan(c,x.e)}${x.e===ikE?" ik":""}">
-      <span class="awd-rk">${i+1}</span><span class="awd-st">${esc(naam(x.e))}</span>
+      <span class="awd-rk">${plek(s,i)}</span><span class="awd-st">${esc(naam(x.e))}</span>
       <span class="awd-baan"><span class="awd-bar" style="width:${hi===lo?100:Math.max(4,(c.hoog_is_goed?(x.v-lo):(hi-x.v))/(hi-lo)*100)}%"></span></span>
       <span class="awd-sv">${f?esc(f(x.v)):""}</span><span class="awd-sd">${esc(x.d)}</span></div>`).join("")}</div>`; };
   const tegel=c=>{
@@ -10102,7 +10116,12 @@ function puntenrace(){
   const top=g=>Math.max(...Object.values(ruw).map(p=>(p.find(q=>q[0]===g)||[0,0])[1]));
   const reeks={}; Object.entries(ruw).forEach(([t,p])=>{ reeks[t]=RACEMODUS==="gat"?p.map(([g,v])=>[g,v-top(g)]):p; });
   const ik=(R.find(r=>r.ik)||{}).team;
-  const W=Math.max(520,gws.length*28+58),H=270,ml=44,mr=14,mt=14,mb=24;
+  /* Teken op ware grootte: de breedte van de viewBox is de breedte in pixels.
+     Zo blijven letters 11px en lijnen dun, ook op een breed scherm. Op een smal
+     scherm wordt de grafiek breder dan het vak en schuif je horizontaal. */
+  if(!box.querySelector(".race-svg .grafrol")) box.innerHTML='<div class="hud ix race"><div class="race-wrap"><div class="race-svg"><div class="grafrol"></div></div></div></div>';
+  const vak=box.querySelector(".race-svg .grafrol").clientWidth||520;
+  const W=Math.max(vak,gws.length*20+58),H=Math.round(Math.min(300,Math.max(220,W*.36))),ml=44,mr=14,mt=14,mb=24;
   const alle=Object.values(reeks).flat().map(p=>p[1]);
   const lo=Math.min(...alle), hi=Math.max(...alle);
   const x=g=>ml+(g-gws[0])/(gws[gws.length-1]-gws[0])*(W-ml-mr);
@@ -10136,8 +10155,16 @@ function puntenrace(){
 </div>
     <div class="race-wrap"><div class="race-svg"><small>Gameweek · ${RACEMODUS==="gat"?"verschil met koploper":"totaal"} in punten</small><div class="grafrol">${s}</div></div>${leg}</div><p class="hud-noot race-hint">Wijs een gameweek aan voor de hele stand · klik een lijn of naam om die rivaal naast jou te zetten</p></div>`;
   const svg=box.querySelector("svg");
-  svg.style.minWidth=W+"px";
+  svg.setAttribute("width",W); svg.setAttribute("height",H);
+  svg.style.width=W+"px"; svg.style.maxWidth="none"; svg.style.height=H+"px";
   requestAnimationFrame(()=>svg.parentElement.scrollLeft=W);
+  /* Opnieuw tekenen als het vak een andere breedte krijgt: bij draaien of
+     schalen van het venster, en wanneer het tabblad Leagues pas later opent. */
+  puntenrace.vak=vak;
+  if(!puntenrace.ro&&window.ResizeObserver){ let t;
+    puntenrace.ro=new ResizeObserver(()=>{ clearTimeout(t); t=setTimeout(()=>{
+      const g=$("#racebox .race-svg .grafrol"); if(g&&g.clientWidth&&Math.abs(g.clientWidth-puntenrace.vak)>8) puntenrace(); },120); });
+    puntenrace.ro.observe(box); }
   if(RACEFOCUS) svg.classList.add("focus");
   ixLijn(svg,{gws,x,y,reeksen:namen.map(t=>({naam:t,kleur:t===ik?"var(--accent)":t===RACEFOCUS?"var(--t-transfers)":"var(--fg-3)",punten:reeks[t],ik:t===ik})),
     fmt:v=>RACEMODUS==="gat"?(v?String(v):"leider"):String(v)+" pt",titel:g=>`Gameweek ${g} · punten`});
@@ -10850,16 +10877,19 @@ function profielIn(box,p){
     const C=100,R=68,n=assenRadar.length;
     const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n; return [C+Math.cos(a)*r,C+Math.sin(a)*r];};
     const ring=f=>assenRadar.map((_,i)=>pt(i,R*f).map(v=>v.toFixed(1)).join(",")).join(" ");
-    const vals=assenRadar.map(([,r])=>r?r.pct/100:0);
-    const poly=assenRadar.map((_,i)=>pt(i,Math.max(0.04,vals[i])*R).map(v=>v.toFixed(1)).join(",")).join(" ");
+    /* Een as zonder meting telt niet als nul: de veelhoek slaat hem over en de
+       as zelf wordt gestippeld, met een streepje als waarde. */
+    const vals=assenRadar.map(([,r])=>r?r.pct/100:null);
+    const heb=vals.map((v,i)=>v==null?null:i).filter(i=>i!=null);
+    const poly=heb.map(i=>pt(i,Math.max(0.04,vals[i])*R).map(v=>v.toFixed(1)).join(",")).join(" ");
     const labels=assenRadar.map(([lbl,r,tip],i)=>{const [x,y]=pt(i,R+20); const anchor=x<C-5?"end":x>C+5?"start":"middle";
       return `<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="${anchor}" class="pfr-lbl"><title>${esc(tip)}</title>${esc(lbl)}<tspan class="pfr-pct${r&&r.pct>=75?" hoog":r&&r.pct<30?" laag":""}" x="${x.toFixed(1)}" dy="12">${r?r.pct:"\u2014"}</tspan></text>`;}).join("");
     return `<div class="pfhero-radar">
       <svg viewBox="-22 -16 244 232" aria-label="Profiel van ${esc(p.n)} in zes assen">
         ${[.25,.5,.75,1].map(f=>`<polygon points="${ring(f)}" class="pfr-ring${f===1?" buiten":""}"/>`).join("")}
-        ${assenRadar.map((_,i)=>{const [x,y]=pt(i,R); return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="pfr-as"/>`;}).join("")}
-        <polygon points="${poly}" class="pfr-vlak"/>
-        ${assenRadar.map((_,i)=>{const [x,y]=pt(i,Math.max(0.04,vals[i])*R); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" class="pfr-punt"/>`;}).join("")}
+        ${assenRadar.map((_,i)=>{const [x,y]=pt(i,R); return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="pfr-as"${vals[i]==null?' stroke-dasharray="2 3"':""}/>`;}).join("")}
+        ${heb.length>=3?`<polygon points="${poly}" class="pfr-vlak"/>`:""}
+        ${heb.map(i=>{const [x,y]=pt(i,Math.max(0.04,vals[i])*R); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" class="pfr-punt"/>`;}).join("")}
         ${labels}
       </svg><span class="pfr-onder">percentiel binnen ${GR.n} ${(POSMV[p.p]||p.p).toLowerCase()}</span></div>`;
   })();
@@ -14229,9 +14259,11 @@ function terugblikPaneel(){
      vlek eronder, de hoogste van de week als open ring. Aanwijzen geeft per
      gameweek een kaartje met de exacte cijfers. */
   const X=i=>oplopend.length===1?W/2:x(i);
-  const curve=pts=>{ if(pts.length<2) return ""; let d=`M${pts[0][0]},${pts[0][1]}`;
-    for(let i=1;i<pts.length;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i]; const c=(x1-x0)/2.2;
-      d+=` C${x0+c},${y0} ${x1-c},${y1} ${x1},${y1}`; } return d; };
+  /* Rechte stukken tussen de gameweeks: een vloeiende curve schiet boven en
+     onder de echte gemiddelden uit en suggereert waarden tussen twee weken. */
+  const curve=pts=>pts.length<2?"":pts.map((q,i)=>(i?"L":"M")+q[0]+","+q[1]).join(" ");
+  const stap=maxP>200?50:maxP>80?25:maxP>40?10:5;
+  const ticks=[]; for(let v=stap;v<=maxP;v+=stap) ticks.push(v);
   const gemPts=oplopend.map((r,i)=>{const L=leagueVan(r.gw);return L?[X(i),y(L.gem),L]:null;}).filter(Boolean);
   const bw=Math.min(64,kol*.5);
   const grafiek=`<div class="tbscroll"><svg class="tbgrafiek" style="min-width:${W}px" viewBox="0 0 ${W} ${H}" role="group" aria-label="Punten per gameweek">
@@ -14240,8 +14272,8 @@ function terugblikPaneel(){
       <linearGradient id="tbBeste" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe3b0"/><stop offset="1" stop-color="var(--good)"/></linearGradient>
       <linearGradient id="tbVlek" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--warn)" stop-opacity=".22"/><stop offset="1" stop-color="var(--warn)" stop-opacity="0"/></linearGradient>
     </defs>
-    ${[0.25,0.5,0.75,1].map(f=>`<line x1="${PAD}" x2="${W-PAD}" y1="${y(maxP*f)}" y2="${y(maxP*f)}" class="tbgrid"/>
-      <text x="${PAD-6}" y="${y(maxP*f)+3}" class="tbas">${Math.round(maxP*f)}</text>`).join("")}
+    ${ticks.map(v=>`<line x1="${PAD}" x2="${W-PAD}" y1="${y(v)}" y2="${y(v)}" class="tbgrid"/>
+      <text x="${PAD-6}" y="${y(v)+3}" class="tbas">${v}</text>`).join("")}
     ${gemPts.length>1?`<path d="${curve(gemPts)} L${gemPts[gemPts.length-1][0]},${H-40} L${gemPts[0][0]},${H-40} Z" class="tbvlek"/>`:""}
     ${oplopend.map((r,i)=>{const cx=X(i), top=y(r.punten||0), best=beste&&beste.gw===r.gw;
       return `<g class="tbkol" data-i="${i}" role="button" tabindex="0" aria-label="GW${r.gw}, ${r.punten} punten" aria-controls="tbkeuze">
@@ -14323,7 +14355,7 @@ function terugblikPaneel(){
         ${eruit.length?`<span class="tbspot uit"><i>Niet gespeeld</i><b>${eruit.map(p=>esc(p.n)).join(", ")}</b><span>vervangen door ${erin.map(p=>esc(p.n)).join(", ")||"niemand"}</span></span>`:""}
       </div>
       <div class="tbveld">
-        ${linie(perPos("GKP"))}${linie(perPos("DEF"))}${linie(perPos("MID"))}${linie(perPos("FWD"))}
+        ${linie(perPos("FWD"))}${linie(perPos("MID"))}${linie(perPos("DEF"))}${linie(perPos("GKP"))}
       </div>
       ${echteBank.length?`<div class="tbbank">
         <span class="tbbanklabel">Bank</span>
@@ -17519,7 +17551,7 @@ bron("#src-tscore",[
   {label:"projectie basiself en bank",bron:"FPL Copilot waar beschikbaar, anders eigen model",url:"https://fplcopilot.com/expected-points"},
   {label:"template-elf als ijkpunt",bron:"FPL Focal",url:"https://fpl.page/"},
   {label:"FDR, verwachte minuten, blessurestatus",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
-  {label:"weging van de zeven onderdelen",bron:"eigen keuze — de onderliggende cijfers niet",calc:1}]);
+  {label:"weging van de zes onderdelen",bron:"eigen keuze — de onderliggende cijfers niet",calc:1}]);
 bron("#src-radar",[
   {label:"eigendom wereldwijd",bron:"FPL API selected_by_percent",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
   {label:"effectief eigendom in je league",bron:"FPL API picks van elke manager",url:"https://fantasy.premierleague.com/api/leagues-classic/81158/standings/"},
