@@ -1,8 +1,8 @@
 {
  "_bron": "FPL Copilot — https://fplcopilot.com/expected-points",
- "_opgehaald": "2026-12-16 11:43:51",
- "_copilot_bijgewerkt": "Updated 5 hours ago",
- "_copilot_moment": "2026-12-16 06:43:51",
+ "_opgehaald": "2026-12-16 12:53:21",
+ "_copilot_bijgewerkt": "Updated just now",
+ "_copilot_moment": null,
  "_start_gw": 16,
  "_horizon": 8,
  "_overgeslagen": [
@@ -419,15 +419,15 @@
    "pos": "MID"
   },
   {
+   "n": "Ajer",
+   "pos": "MID"
+  },
+  {
    "n": "Kelleher",
    "pos": "MID"
   },
   {
    "n": "Petrović",
-   "pos": "MID"
-  },
-  {
-   "n": "Ajer",
    "pos": "MID"
   },
   {
@@ -631,6 +631,10 @@
    "pos": "MID"
   },
   {
+   "n": "Konsa",
+   "pos": "MID"
+  },
+  {
    "n": "White",
    "pos": "MID"
   },
@@ -752,10 +756,6 @@
   },
   {
    "n": "Collins",
-   "pos": "MID"
-  },
-  {
-   "n": "Konsa",
    "pos": "MID"
   },
   {
@@ -1727,6 +1727,10 @@
    "pos": "FWD"
   },
   {
+   "n": "Ajer",
+   "pos": "FWD"
+  },
+  {
    "n": "Kelleher",
    "pos": "FWD"
   },
@@ -1736,10 +1740,6 @@
   },
   {
    "n": "Petrović",
-   "pos": "FWD"
-  },
-  {
-   "n": "Ajer",
    "pos": "FWD"
   },
   {
@@ -2075,6 +2075,10 @@
    "pos": "FWD"
   },
   {
+   "n": "Konsa",
+   "pos": "FWD"
+  },
+  {
    "n": "Belloumi",
    "pos": "FWD"
   },
@@ -2404,10 +2408,6 @@
   },
   {
    "n": "Collins",
-   "pos": "FWD"
-  },
-  {
-   "n": "Konsa",
    "pos": "FWD"
   },
   {
@@ -6465,7 +6465,7 @@
    "t": "BRE",
    "p": "DEF",
    "gw": [
-    3,
+    3.3,
     3.6,
     3.9,
     4.1,
@@ -6475,7 +6475,7 @@
     3.5
    ],
    "mn": [
-    70,
+    76,
     79,
     88,
     88,
@@ -7485,6 +7485,31 @@
     83
    ]
   },
+  "31": {
+   "n": "Konsa",
+   "t": "ARS",
+   "p": "DEF",
+   "gw": [
+    2.7,
+    2.8,
+    2.8,
+    3.3,
+    2.8,
+    3.1,
+    2.9,
+    2.2
+   ],
+   "mn": [
+    52,
+    53,
+    54,
+    55,
+    55,
+    56,
+    56,
+    56
+   ]
+  },
   "10": {
    "n": "White",
    "t": "ARS",
@@ -8185,31 +8210,6 @@
     55
    ]
   },
-  "31": {
-   "n": "Konsa",
-   "t": "ARS",
-   "p": "DEF",
-   "gw": [
-    1.8,
-    1.9,
-    1.9,
-    2.2,
-    1.9,
-    2.2,
-    2.1,
-    1.6
-   ],
-   "mn": [
-    33,
-    36,
-    38,
-    39,
-    40,
-    40,
-    40,
-    40
-   ]
-  },
   "588": {
    "n": "Khalaili",
    "t": "CRY",
@@ -8715,7 +8715,7 @@
    "t": "BRE",
    "p": "DEF",
    "gw": [
-    1.5,
+    1.4,
     1.6,
     1.5,
     1.6,
@@ -8725,7 +8725,7 @@
     1.5
    ],
    "mn": [
-    31,
+    29,
     33,
     30,
     32,
