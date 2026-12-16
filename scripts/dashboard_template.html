@@ -3793,6 +3793,61 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .aw-win-w{font-weight:800}
 .aw-win-pt b{font-weight:800}
 @media(max-width:520px){.awd-kop h3{font-size:28px}.awd-tabs button{font-size:14.5px}}
+/* Banner: gameweek in PL-stijl. Donker vlak links voor de tekst, clubvlak van de
+   weekwinnaar rechts met de top 3 ervoor. Zelfde vlakken en krijtstreep als de matchday. */
+.awd-ban{display:block;margin-bottom:var(--s5)}
+.awd-ban::after{display:none}
+.awd-ban .awd-league{display:block;min-height:28px;padding-right:250px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.awd-ban-p{position:relative;height:250px;margin-top:6px;border-radius:var(--r3,18px);overflow:hidden;isolation:isolate;color:#fff;container-type:inline-size}
+.awd-ban-bg{position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(80% 120% at 0% 0%,rgba(255,255,255,.07),transparent 60%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px),
+    linear-gradient(115deg,#140F2B 0 50%,transparent 50%),
+    linear-gradient(115deg,transparent 50%,var(--a) 50%,var(--a) 51.2%,transparent 51.2%),
+    linear-gradient(115deg,transparent 51.2%,var(--v) 51.2%,var(--v) 74%,var(--b) 100%)}
+.awd-ban-t{position:absolute;left:28px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:10px;z-index:2;max-width:48%}
+.awd-ban h3{margin:0;display:grid;grid-template-columns:auto auto;align-items:end;justify-content:start;column-gap:12px;font-family:var(--kop);text-transform:uppercase;line-height:.8;color:#fff}
+.awd-ban-w{grid-column:1/3;font-size:24px;font-weight:800;font-style:italic;letter-spacing:.06em;color:rgba(255,255,255,.72);margin-bottom:6px}
+.awd-ban-n{font-size:112px;font-weight:800;font-style:italic;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.awd-ban-a{align-self:end;margin-bottom:10px;padding:5px 10px 4px;font-size:15px;font-weight:800;font-style:italic;letter-spacing:.04em;color:#140F2B;background:#fff;transform:skewX(-14deg)}
+.awd-ban-m{display:flex;flex-wrap:wrap;gap:8px;min-height:0}
+.awd-ban-m:empty{display:none}
+.awd-ban .awd-ik{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.awd-ban .awd-voorl{color:#FFD27A}
+.awd-ban-f{position:absolute;right:0;top:0;bottom:0;width:52%}
+.awd-ban-s{position:absolute;bottom:0;height:100%;width:34%}
+.awd-ban-s.p1{left:33%;width:36%;z-index:2}
+.awd-ban-s.p2{left:6%;z-index:1} .awd-ban-s.p3{left:62%;z-index:1}
+.awd-ban-foto{position:absolute;left:50%;top:7%;height:165%;aspect-ratio:760/1100;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.awd-ban-s.p1 .awd-ban-foto{top:2%;height:190%}
+.awd-ban-s:not(.p1) .awd-ban-foto{filter:brightness(.78) saturate(.85) drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.awd-ban-foto img{width:100%;height:100%}
+.awd-ban-l{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;white-space:nowrap;padding:4px 10px;border-radius:8px;
+  background:rgba(10,8,22,.62);backdrop-filter:blur(6px);font-size:12.5px;font-weight:650}
+.awd-ban-l b{font-family:var(--kop);font-style:italic;font-weight:800;font-size:14px}
+.awd-ban-l small{font-family:var(--kop);font-weight:800;font-size:13px;opacity:.85}
+.awd-ban-s.p1 .awd-ban-l{bottom:14px;background:var(--a);color:#140F2B;font-size:13.5px}
+@media(max-width:700px){
+  .awd-ban .awd-league{padding-right:200px;font-size:9.5px}
+  .awd-ban-p{height:180px}
+  .awd-ban-t{left:16px;max-width:50%}
+  .awd-ban-w{font-size:15px}
+  .awd-ban-n{font-size:78px}
+  .awd-ban-a{font-size:11.5px;padding:4px 7px 3px;margin-bottom:6px}
+  .awd-ban-f{width:56%}
+  .awd-ban-l{font-size:10.5px;padding:3px 6px;gap:4px;bottom:6px}
+  .awd-ban-l b,.awd-ban-l small{font-size:11px}
+  .awd-ban-s.p1 .awd-ban-l{bottom:8px;font-size:11px}
+  .awd-ban-s:not(.p1) .awd-ban-l{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .awd-ban.in .awd-ban-n,.awd-ban.in .awd-ban-w{animation:awBanIn .7s cubic-bezier(.2,.8,.2,1) both}
+  .awd-ban.in .awd-ban-a{animation:awBanFade .6s .25s ease both}
+  .awd-ban.in .awd-ban-s{animation:awBanOp .8s cubic-bezier(.2,.8,.2,1) both}
+  .awd-ban.in .awd-ban-s.p1{animation-delay:.1s} .awd-ban.in .awd-ban-s.p2{animation-delay:.2s} .awd-ban.in .awd-ban-s.p3{animation-delay:.28s}}
+@keyframes awBanFade{from{opacity:0}to{opacity:1}}
+@keyframes awBanIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes awBanOp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 /* Onderling: historie van een matchup */
 .ar-dr{display:block;padding:0}
 .ar-drb{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:9px 6px;cursor:pointer;border-radius:8px;min-height:40px}
@@ -3837,12 +3892,15 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
     linear-gradient(115deg,var(--aa) 0 50%,var(--ab) 50% 100%)}
 .md-naad{position:absolute;left:0;right:0;bottom:0;top:15%;z-index:-1;border-radius:var(--r3,18px);overflow:hidden;pointer-events:none;
   background:linear-gradient(115deg,transparent calc(50% - 1px),rgba(0,0,0,.35) calc(50% - 1px),rgba(0,0,0,.35) calc(50% + 1px),transparent calc(50% + 1px))}
-.md-kop{position:absolute;left:24px;top:calc(15% + 18px);display:flex;flex-direction:column;line-height:1;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.md-kop b{font-family:var(--kop,inherit);font-weight:800;font-style:italic;text-transform:uppercase;font-size:22px;letter-spacing:.01em}
-.md-kop span{font-size:12px;opacity:.85;margin-top:3px}
+/* "MATCHDAY 16" als enorme achtergrondletters: achter de foto's, voor het clubvlak */
+.md-hero{container-type:inline-size}
+.md-groot{position:absolute;left:0;right:0;top:calc(15% + 2cqw);z-index:-1;text-align:center;white-space:nowrap;pointer-events:none;
+  font-family:var(--kop,inherit);font-weight:800;font-style:italic;text-transform:uppercase;font-size:13.4cqw;line-height:.82;letter-spacing:-.015em;
+  color:rgba(255,255,255,.17);-webkit-text-stroke:1px rgba(255,255,255,.28)}
 .md-kant{position:absolute;top:0;bottom:0;width:50%;clip-path:inset(-40px -40px 0 -40px round 0 0 var(--r3,18px) var(--r3,18px))}
 .md-kant.l{left:0} .md-kant.r{right:0}
-.md-foto{position:absolute;top:0;height:calc(var(--h) * 1.3);aspect-ratio:760/1100;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
+/* 1.42: ook de kortste uitsnede (lijf eindigt op 807 van 1100) loopt door tot de onderrand */
+.md-foto{position:absolute;top:0;height:calc(var(--h) * 1.42);aspect-ratio:760/1100;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
 .md-kant.l .md-foto{left:50%;transform:translateX(-62%)}
 .md-kant.r .md-foto{right:50%;transform:translateX(62%)}
 .md-kant.ver .md-foto{filter:grayscale(.55) brightness(.72) drop-shadow(0 12px 24px rgba(0,0,0,.35))}
@@ -3882,11 +3940,12 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 @media(max-width:900px){.md-hero{--h:380px}.md-vn{font-size:34px}.md-vs{font-size:60px}.md-score{font-size:62px}.md-rij{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.md-mini{scroll-snap-align:start}}
 @media(max-width:560px){.md-hero{--h:300px}.md-vn{font-size:24px}.md-team{font-size:11.5px}.md-plaat{bottom:14px;max-width:46%}.md-kant.l .md-plaat{left:14px}.md-kant.r .md-plaat{right:14px}
   .md-vs{font-size:44px}.md-score{font-size:46px;gap:8px}.md-score i{width:12px;height:4px}.md-uit{font-size:12.5px}.md-uit small{font-size:11px}.md-info{display:none}
-  .md-kop{left:14px;top:calc(15% + 12px)}.md-kop b{font-size:16px}.md-mid{width:36%}.md-rij{grid-auto-columns:62%}}
+  .md-groot{top:15%;font-size:15cqw;color:rgba(255,255,255,.26);-webkit-text-stroke:1px rgba(255,255,255,.4)}
+  .md-mid{width:36%}.md-rij{grid-auto-columns:62%}}
 /* winnaarskaart: foto staat vóór het clubvlak */
 .aw-win{overflow:visible;margin-top:clamp(40px,14cqw,90px)}
 .aw-win-vlak,.aw-win-streep{border-radius:var(--r2)}
-.aw-win-foto{position:absolute;right:0;top:-30%;height:170%;aspect-ratio:760/1100;clip-path:inset(-60px -60px 23.5% -60px);filter:drop-shadow(0 10px 20px rgba(0,0,0,.35));z-index:1}
+.aw-win-foto{position:absolute;right:0;top:-32%;height:185%;aspect-ratio:760/1100;clip-path:inset(-60px -60px 28.6% -60px);filter:drop-shadow(0 10px 20px rgba(0,0,0,.35));z-index:1}
 .aw-win-foto img{width:100%;height:100%}
 .aw-win-tekst,.aw-win-pt{z-index:2}
 .aw-win .aw-win-pt{position:static;flex-direction:row;align-items:baseline;gap:6px;margin-top:auto}
@@ -10670,6 +10729,7 @@ const AWMAN={"258669":["Justin","mci"],"7783945":["Aron","mci"],"217359":["Jarno
 /* [basis, vlak, accent] */
 const AWCLUBKL={mci:["#1C2C5B","#6CABDD","#FFFFFF"],liv:["#5E0B15","#C8102E","#F6EB61"],mun:["#141414","#DA291C","#FBE122"],
   che:["#0A1F44","#034694","#DBA111"],ars:["#8E0000","#EF0107","#FFFFFF"],tot:["#0B1437","#2B3D82","#FFFFFF"]};
+let AWBANGW=null; /* banner animeert alleen bij een nieuwe gameweek, niet bij elke tabwissel */
 function awDeelkaart(blok,gw){
   const T=awTeams(gw);
   const naam=e=>(T[e]||{}).team||e;
@@ -10967,6 +11027,23 @@ function awDeelkaart(blok,gw){
       <button class="aw-win-deel" data-awwindeel aria-label="Deel de winnaarskaart"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5l3-3 3 3M3 9v4h10V9"/></svg></button>
     </figure>`;
   };
+  /* Banner bovenaan: gameweek in PL-stijl, clubkleuren van de weekwinnaar, top 3 van de week in beeld. */
+  const banner=()=>{
+    const s=score?stand(score):[], top=s.slice(0,3);
+    const w=top.length?top[0].e:null, club=w?(AWMAN[w]||[])[1]:null;
+    const [basis,vlak,acc]=AWCLUBKL[club]||["#1B1830","#5B4BC4","#FFFFFF"];
+    const volg=[1,0,2].filter(i=>top[i]);
+    const nieuw=AWBANGW!==gw; AWBANGW=gw;
+    return `<header class="awd-kop awd-ban${nieuw?" in":""}" style="--b:${basis};--v:${vlak};--a:${acc}">
+      <span class="awd-league">${esc((D.league||{}).naam||"")}</span>
+      <div class="awd-ban-p">
+        <span class="awd-ban-bg" aria-hidden="true"></span>
+        <div class="awd-ban-t"><h3><span class="awd-ban-w">Gameweek</span><b class="awd-ban-n">${gw}</b><span class="awd-ban-a">Awards</span></h3>
+          <span class="awd-ban-m">${blok.voorlopig?`<span class="awd-voorl">voorlopig</span>`:""}${AWALLEEN?"":ikPlek}</span></div>
+        ${top.length?`<div class="awd-ban-f" role="img" aria-label="Top 3 van de week: ${esc(top.map((x,i)=>`${plek(s,i)}. ${(AWMAN[x.e]||[naam(x.e)])[0]} ${x.v} punten`).join(", "))}">
+          ${volg.map(i=>`<span class="awd-ban-s p${i+1}">${awFoto(top[i].e,"awd-ban-foto")}<span class="awd-ban-l"><b>${plek(s,i)}</b>${esc((AWMAN[top[i].e]||[naam(top[i].e)])[0])}<small>${top[i].v}</small></span></span>`).join("")}</div>`:""}
+      </div></header>`;
+  };
   const arenaBlad=()=>{
     const A=D.arena||{};
     if(!(A.tabel||[]).length) return `<div class="ar-leeg" role="tabpanel">De Arena heeft nog geen gespeelde duels.</div>`;
@@ -11085,7 +11162,7 @@ function awDeelkaart(blok,gw){
           <span class="md-mn l">${esc(vnaam(d.a))}</span><span class="md-mmid">${gesp?`${d.sa}<i></i>${d.sb}`:"VS"}</span><span class="md-mn r">${esc(vnaam(d.b))}</span></button>`;
       return `<figure class="md-hero" id="mdhero" style="--ba:${ba};--va:${va};--aa:${aa};--bb:${bb};--vb:${vb};--ab:${ab}" aria-label="${esc(label)}">
         <span class="md-bg" aria-hidden="true"></span><span class="md-naad" aria-hidden="true"></span>
-        <span class="md-kop"><b>Matchday ${mdgw}</b><span>De FPL-Arena</span></span>
+        <span class="md-groot" aria-hidden="true">Matchday ${mdgw}</span>
         ${kant(d.a,false)}${kant(d.b,true)}
         <figcaption class="md-mid">${midden}
           ${gesp?`<span class="md-uit">${d.winnaar?`${esc(vnaam(d.winnaar))} wint`:"Gelijkspel"}${d.verschilmaker&&d.verschilmaker.n?`<small>Verschilmaker ${esc(d.verschilmaker.n)}, ${d.verschilmaker.pt} pt</small>`:""}</span>`
@@ -11110,9 +11187,7 @@ function awDeelkaart(blok,gw){
       <button data-awgw="${volgende||""}"${volgende?"":" disabled"} aria-label="Volgende gameweek">GW${volgende||"–"} ›</button>
       <button id="awikknop" aria-pressed="${!AWIK}" data-tip="Zet jouw markering uit voor je de kaart deelt">${AWIK?"Verberg mij":"Toon mij"}</button>
       <button class="prim" id="awdeelknop">Deel</button></div>
-    <header class="awd-kop"><span class="awd-league">${esc((D.league||{}).naam||"")}</span>
-      <h3>Gameweek ${gw} <span>awards</span></h3>${AWALLEEN?"":ikPlek}
-      ${blok.voorlopig?`<span class="awd-voorl">voorlopig</span>`:""}</header>${wie}
+    ${banner()}${wie}
     <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
     ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${winnaarKaart()}${weekscore}</div><div class="awd-rechts">
       <div class="awd-ov">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
