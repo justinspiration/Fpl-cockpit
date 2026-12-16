@@ -2057,8 +2057,10 @@ if __name__ == "__main__":
         web = "<!doctype html>\n" + render_web(data)
         open(os.path.join(a.web, "index.html"), "w", encoding="utf-8").write(web)
         # awards.html: dezelfde pagina, maar toont alleen de awards (deelbare link voor de league)
+        # De cockpit blijft onzichtbaar tot de awards zijn verplaatst: geen flits van het team.
         aw = web.replace("<!doctype html>\n", "<!doctype html>\n<script>document.documentElement"
-                         ".dataset.alleen='awards'</script>\n", 1)
+                         ".dataset.alleen='awards'</script>\n<style>html[data-alleen=awards] body>*"
+                         ":not(#awalleen):not(#laadscherm){visibility:hidden!important}</style>\n", 1)
         open(os.path.join(a.web, "awards.html"), "w", encoding="utf-8").write(aw)
         djson = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(a.web, "data", "dashboard.json"), "w", encoding="utf-8").write(djson)
