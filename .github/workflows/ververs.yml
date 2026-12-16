@@ -275,6 +275,7 @@ jobs:
           echo "6/9  league-archief"
           T 2m "league-archief" python3 archief.py || echo "::warning::archief mislukt of over tijd"
           T 2m "awards berekenen" python3 awards.py || echo "::warning::awards berekenen mislukt ‚Äî vorige uitslagen blijven staan"
+          T 1m "arena berekenen" python3 arena.py || echo "::warning::arena berekenen mislukt, vorige stand blijft staan"
           echo "7/9  dashboard bouwen"
           # Ruim: de chipteams (Wildcard/Free Hit) rekenen hier voor het eerst
           # echt mee, en dat kost lokaal al ruim zes minuten zonder cache.
