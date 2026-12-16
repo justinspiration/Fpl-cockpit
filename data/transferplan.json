@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-16T13:11:48+00:00",
- "bron": "data/dashboard.json van 2026-12-16T13:11:27+00:00",
+ "gemaakt": "2026-12-16T17:55:13+00:00",
+ "bron": "data/dashboard.json van 2026-12-16T17:54:50+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,16 +8,16 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Mbeumo, Egan eruit, Muharemović, Groß erin (+4.4 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 4.36,
+ "advies": "Wissel nu: Mbeumo, Van Hecke eruit, Muharemović, Groß erin (+4.7 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 4.7,
  "beste": {
-  "waarde": 302.65,
+  "waarde": 303.1,
   "plan": [
    {
     "gw": 16,
     "uit": [
      "Mbeumo",
-     "Egan"
+     "Van Hecke"
     ],
     "in": [
      "Muharemović",
@@ -26,7 +26,86 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
+    "bank": 1.5
+   },
+   {
+    "gw": 17,
+    "uit": [
+     "Evanilson"
+    ],
+    "in": [
+     "Calvert-Lewin"
+    ],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 2,
+    "bank": 1.8
+   },
+   {
+    "gw": 18,
+    "uit": [
+     "De Cuyper",
+     "Wirtz"
+    ],
+    "in": [
+     "Gabriel",
+     "Barnes"
+    ],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.8
+   },
+   {
+    "gw": 19,
+    "uit": [],
+    "in": [],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.8
+   },
+   {
+    "gw": 20,
+    "uit": [
+     "Egan",
+     "Muharemović"
+    ],
+    "in": [
+     "Muñoz",
+     "N.Williams"
+    ],
+    "aanvoerder": "Gibbs-White",
+    "hits": 0,
+    "vrij": 2,
     "bank": 0.1
+   },
+   {
+    "gw": 21,
+    "uit": [
+     "Gibbs-White"
+    ],
+    "in": [
+     "Tavernier"
+    ],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 1,
+    "bank": 1.2
+   }
+  ]
+ },
+ "wachten": {
+  "waarde": 298.4,
+  "plan": [
+   {
+    "gw": 16,
+    "uit": [],
+    "in": [],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 3,
+    "bank": 0.3
    },
    {
     "gw": 17,
@@ -40,87 +119,8 @@
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.5
-   },
-   {
-    "gw": 18,
-    "uit": [
-     "Groß"
-    ],
-    "in": [
-     "Barnes"
-    ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.3
-   },
-   {
-    "gw": 19,
-    "uit": [],
-    "in": [],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.3
-   },
-   {
-    "gw": 20,
-    "uit": [
-     "Muharemović"
-    ],
-    "in": [
-     "Muñoz"
-    ],
-    "aanvoerder": "Gibbs-White",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.5
-   },
-   {
-    "gw": 21,
-    "uit": [
-     "Gibbs-White",
-     "Muñoz"
-    ],
-    "in": [
-     "Silva",
-     "Tavernier"
-    ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 1.6
-   }
-  ]
- },
- "wachten": {
-  "waarde": 298.29,
-  "plan": [
-   {
-    "gw": 16,
-    "uit": [],
-    "in": [],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 3,
-    "bank": 0.3
-   },
-   {
-    "gw": 17,
-    "uit": [
-     "Evanilson",
-     "Van Hecke"
-    ],
-    "in": [
-     "Branthwaite",
-     "Calvert-Lewin"
-    ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
     "vrij": 4,
-    "bank": 0.4
+    "bank": 0.7
    },
    {
     "gw": 18,
@@ -135,13 +135,13 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0
+    "bank": 0.3
    },
    {
     "gw": 19,
     "uit": [
-     "Palmer",
-     "Branthwaite"
+     "De Cuyper",
+     "Palmer"
     ],
     "in": [
      "Gabriel",
@@ -150,7 +150,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.1
+    "bank": 0.6
    },
    {
     "gw": 20,
@@ -163,7 +163,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.3
+    "bank": 0.8
    },
    {
     "gw": 21,
@@ -176,7 +176,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.4
+    "bank": 1.9
    }
   ]
  }

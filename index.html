@@ -6072,6 +6072,101 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
   @keyframes teamkeuze{from{transform:translateY(4px);opacity:.2}to{transform:translateY(0);opacity:1}}
   #teamkaart #chipbalk:not([hidden]),#teamkaart .speellijst button[aria-pressed=true] small{animation:teamkeuze .2s ease-out}
 }
+/* ══ VISUELE LAAG 11: Mijn team en Transfers in de stijl van de opstelling ══
+   Eén rustige taal voor beide pagina's: de kaarttitel valt op (groot, vet,
+   gewone letters), de rest is klein en grijs. Cijfers staan los, zonder
+   kader, met een korte uitleg eronder. Kleur alleen waar het iets betekent. */
+:is([data-paneel="team"],[data-paneel="transfers"]) .card:not(#teamkaart)>h2{
+  font-size:20px;font-weight:750;letter-spacing:-.035em;text-transform:none;color:var(--fg);
+  padding:var(--s4) var(--s5) var(--s2);gap:10px;line-height:1.2}
+:is([data-paneel="team"],[data-paneel="transfers"]) .card>h2 .dot{display:none}
+:is([data-paneel="team"],[data-paneel="transfers"]) .card>h2 .tag{
+  font-family:inherit;font-size:12px;font-weight:500;letter-spacing:normal;color:var(--fg-3)}
+:is([data-paneel="team"],[data-paneel="transfers"]) .card>h2 :is(.lbl,select,.seg){letter-spacing:normal;font-weight:600}
+:is([data-paneel="team"],[data-paneel="transfers"]) .card>h2 .lbl{font-size:12px;text-transform:none;color:var(--fg-3)}
+:is([data-paneel="team"],[data-paneel="transfers"]) .card>.body{padding-top:var(--s2)}
+
+/* het vinkje bij een binnengehaalde speler: een klein rondje in de hoek van
+   het naamkaartje, zodat naam, club en programma leesbaar blijven */
+#teamkaart .sp.gewisseld .naam{outline:2px solid #6beaba;outline-offset:0}
+#teamkaart .sp.gewisseld .naam::after{content:"✓";position:absolute;left:auto;right:-5px;top:-7px;bottom:auto;
+  transform:none;width:15px;height:15px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:#6beaba;color:#073d2d;font:800 9px/1 var(--sans,Arial);letter-spacing:0;box-shadow:0 1px 3px #0003}
+.lrij.gewisseld{background:color-mix(in srgb,var(--good) 5%,transparent)}
+
+/* Terugblik: cijfers als in de opstellingskop */
+[data-paneel="team"] .tbtegels{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px 18px;
+  padding:2px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+[data-paneel="team"] .tbtegel{background:none;border:0;box-shadow:none;padding:0;gap:3px}
+[data-paneel="team"] .tbtegel b{font-family:inherit;font-size:20px;font-weight:700;letter-spacing:-.035em;
+  line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg)}
+[data-paneel="team"] .tbtegel i{font-size:12px;letter-spacing:normal;text-transform:none;color:var(--fg-2)}
+[data-paneel="team"] .tbtegel:first-child b{color:var(--accent)}
+[data-paneel="team"] .tbtegel.goed b,[data-paneel="team"] .tbtegel.warn b,[data-paneel="team"] .tbtegel.slecht b{color:var(--fg)}
+
+/* Teamscore en Seizoensdoel: zelfde koppen en cijfers */
+[data-paneel="team"] .dk{background:none;box-shadow:none}
+[data-paneel="team"] .dk h5{font-size:12px;letter-spacing:normal;text-transform:none;color:var(--fg-2);font-weight:600}
+[data-paneel="team"] .dk .dgr{font-family:inherit;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--fg)}
+[data-paneel="team"] .tscore .ring .mid em{text-transform:none;letter-spacing:normal;font-style:normal;color:var(--fg-2)}
+
+/* gekozen gameweek in de terugblik: zelfde cijferblok, geen hoofdletters */
+[data-paneel="team"] .tbgwnr{background:var(--accent-dim);color:var(--accent);font-family:inherit;letter-spacing:normal}
+[data-paneel="team"] :is(.tbgwpt,.tbgwpos,.tbgwmeta) b{font-family:inherit;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+[data-paneel="team"] .tbgwpt b{font-size:20px;font-weight:700}
+[data-paneel="team"] :is(.tbgwpt,.tbgwpos,.tbgwmeta,.tbspot) i{font-size:12px;letter-spacing:normal;text-transform:none;color:var(--fg-2)}
+[data-paneel="team"] .dkoers,[data-paneel="team"] .dk{border-color:var(--line)}
+
+/* ── Transfers ─────────────────────────────────────────────────────────── */
+/* de drie onderdelen als rustige knoppenrij, net als Veld/Lijst */
+#trkeus{background:none;border:0;padding:0;gap:6px;margin:var(--s3) 0}
+#trkeus button{flex:0 1 auto;min-height:40px;border:1px solid var(--line);background:var(--card);
+  border-radius:10px;flex-direction:row;gap:8px;padding:0 14px;color:var(--fg-2)}
+#trkeus button b{font-size:14px;font-weight:650}
+#trkeus button span{font-size:12px}
+#trkeus button[aria-pressed="true"]{background:var(--accent-dim);color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:none}
+#trkeus button[aria-pressed="true"] span{color:color-mix(in srgb,var(--accent) 70%,var(--fg-2))}
+
+/* tussenkoppen in de voorstellen: allemaal dezelfde maat */
+[data-paneel="transfers"] :is(.routeskop b,.adviesh4,.kansen h4){font-size:17px;font-weight:700;
+  letter-spacing:-.03em;color:var(--fg);text-transform:none}
+[data-paneel="transfers"] .kansen h4::before{display:none}
+[data-paneel="transfers"] .routeskop span{font-size:12px;color:var(--fg-2)}
+[data-paneel="transfers"] :is(.awd-cat,.dwkop,.dwclub){font-size:12px;letter-spacing:normal;text-transform:none;font-weight:650}
+[data-paneel="transfers"] .awd-cat{color:var(--fg-2)}
+[data-paneel="transfers"] .dwkop::before{animation:none;box-shadow:none;width:7px;height:7px}
+
+/* het transferdoelwit: minder schreeuwerig, zelfde cijferblok als de opstelling */
+[data-paneel="transfers"] .dwnaam{font-size:clamp(24px,3vw,34px);text-transform:none;letter-spacing:-.04em;
+  background:none;color:var(--fg);-webkit-background-clip:border-box;background-clip:border-box}
+[data-paneel="transfers"] .dwwater{display:none}
+[data-paneel="transfers"] .dwcijfers{gap:18px}
+[data-paneel="transfers"] .dwcijfers b{font-family:inherit;font-size:20px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+[data-paneel="transfers"] .dwcijfers i,[data-paneel="transfers"] .dwmt i,[data-paneel="transfers"] .dwwt i{
+  font-size:12px;letter-spacing:normal;text-transform:none;color:var(--fg-2)}
+[data-paneel="transfers"] .dwmini{background:var(--card)}
+
+/* routes: winst als gewoon cijfer, groen alleen in de tekst */
+[data-paneel="transfers"] .rtwinst{background:none;border:0;padding:0;font-family:inherit;font-weight:750;letter-spacing:-.035em}
+[data-paneel="transfers"] .rtwinst small{font-size:11px;letter-spacing:normal;text-transform:none;font-weight:500}
+[data-paneel="transfers"] .route{background-image:none}
+[data-paneel="transfers"] .rtnaam b{font-size:15px}
+[data-paneel="transfers"] .trow .best{background:none;border:0;box-shadow:none;padding:0 4px;font-family:inherit;font-size:17px;font-weight:750;letter-spacing:-.035em}
+[data-paneel="transfers"] .trow .best small{font-size:11px;letter-spacing:normal;text-transform:none;font-weight:500;color:var(--fg-3)}
+[data-paneel="transfers"] .ln-uit{background:color-mix(in srgb,var(--fg) 3%,var(--card));border:1px solid var(--line)}
+
+@media(max-width:640px){
+  :is([data-paneel="team"],[data-paneel="transfers"]) .card:not(#teamkaart)>h2{font-size:18px;padding:12px 12px 6px}
+  :is([data-paneel="team"],[data-paneel="transfers"]) .card>h2 .tag{flex-basis:100%;margin-left:0}
+  [data-paneel="team"] .tbtegels{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  [data-paneel="team"] .tbtegel b{font-size:17px}
+  [data-paneel="team"] .tbtegel i{font-size:11px}
+  #trkeus{flex-wrap:nowrap}
+  #trkeus button{flex:1;min-width:0;padding:0 8px}
+  #trkeus button b{font-size:13px}
+  [data-paneel="transfers"] .dwcijfers b{font-size:17px}
+}
 </style>
 
 
@@ -9145,7 +9240,7 @@ function doel(){
 
   let h=`<div class="doel2">
     <div class="dk">
-      <h5 style="color:var(--warn)">Titel verdedigen</h5>
+      <h5>Titel verdedigen</h5>
       <div class="dgr">${ik>=0?`${ik+1}<span>e van ${T.league_deelnemers||10}</span>`
         :`—<span>na de deadline</span>`}</div>
       <div class="dond">${esc(T.league_naam||"je mini-league")} · pot van &euro;${T.pot_euro||250}</div>
@@ -9156,7 +9251,7 @@ function doel(){
           Zodra dat zo is, staat hier live je positie en je achterstand op de koploper.</div>`}
     </div>
     <div class="dk">
-      <h5 style="color:var(--accent)">Wereldrang</h5>
+      <h5>Wereldrang</h5>
       <div class="dgr">${rang?rang.toLocaleString("nl-NL"):`—<span>nog geen rang</span>`}</div>
       <div class="dond">vorig seizoen ${(T.vorig_rang||0).toLocaleString("nl-NL")} met ${T.vorig_punten} punten</div>
       ${rang?`<div class="drij"><span>Tegenover vorig jaar</span>
