@@ -3558,6 +3558,7 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-grm{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
 .awd-grm.ik span:first-of-type{font-weight:650}
 .awd-grd{color:var(--fg-3);font-size:12px;text-align:right}
+.awd-meel{display:block;font-size:12.5px;color:var(--fg-3);margin:-4px 0 10px}
 .awd-heel{margin-top:12px}
 .awd-heel>summary{display:inline-flex;align-items:center;min-height:36px;font-size:12.5px;color:var(--fg-3);cursor:pointer;list-style:none;padding:0 2px}
 .awd-heel>summary::-webkit-details-marker{display:none}
@@ -10208,7 +10209,7 @@ const AWUITLEG={score:"Meeste punten deze gameweek",
   bank:"Punten op je bank · minder wint",
   bandfout:"Gemist door de verkeerde aanvoerder · minder wint",
   nullen:"Basisspelers met ≤2 punten · minder wint",
-  meeloper:"Hoeveel je team op de rest lijkt · minder wint",
+  meeloper:"Minst gelijk aan de rest van de league · de laatste is de Meeloper",
   club:"Meeste spelers uit één club · minder wint",
   waarde:"Waarde van je selectie"};
 /* Awards in drie groepen: wie het goed deed, wie het liet liggen, en hoe je team eruitziet. */
@@ -10337,7 +10338,7 @@ function awDeelkaart(blok,gw){
       <div class="awd-wr"><b class="awd-w">${kort(c.winnaar.teams)}</b>${f?`<span class="awd-wv">${esc(f(c.winnaar.waarde))}</span>`:""}</div>
       ${strook(c,s)}
       ${spelers(c)}
-      <span class="awd-l">laatste: <span>${kort(c.verliezer.teams)}</span>${f?` · ${esc(f(c.verliezer.waarde))}`:""}</span>
+      <span class="awd-l">${c.sleutel==="meeloper"?"Meeloper":"laatste"}: <span>${kort(c.verliezer.teams)}</span>${f?` · ${esc(f(c.verliezer.waarde))}`:""}</span>
       ${ikI>=0?`<span class="awd-jij${so?" "+so:""}">jij ${ikI+1}e</span>`:""}
       ${open?lijst(c):""}
     </div>`;
@@ -10402,6 +10403,7 @@ function awDeelkaart(blok,gw){
     return `<div class="awd-t awd-gt" data-awcat-g="${c.sleutel}">
       <span class="awd-cat">${esc(c.titel)}</span><span class="awd-u">${esc(uitleg(c))}</span>
       ${kop}
+      ${c.sleutel==="meeloper"&&c.verliezer?`<span class="awd-meel">Meeloper: ${kort(c.verliezer.teams)} · ${esc(AWEENH.meeloper(c.verliezer.waarde))} gedeeld</span>`:""}
       ${groepen.length?`<div class="awd-grs">${groepen.slice(0,MAXG).map(rij).join("")}</div>${groepen.length>MAXG?`<span class="awd-l">${groepen.length-MAXG} andere ${groepen.length-MAXG===1?"keuze":"keuzes"} in de hele stand</span>`:""}`:""}
       ${zonder.length&&groepen.length?`<span class="awd-l">${zonder.length} zonder speler hier</span>`:""}
       <details class="awd-heel"><summary>Hele stand</summary>${lijst(c)}</details>
@@ -10448,7 +10450,7 @@ function awDeelkaart(blok,gw){
               const lsp=tr?(c.slechtste_ruil?{id:c.slechtste_ruil.in_id,t:c.slechtste_ruil.in_club}:null):c.verliezer?spVan(c,String(c.verliezer.entries[0])):null;
               const lt=tr?(c.slechtste_ruil?[c.slechtste_ruil.team]:[]):(c.verliezer||{}).teams||[];
               return `<span class="awd-ovwin">${sp?spFoto(sp):""}<span><span class="awd-ovn">${tr?mnaam(c.beste_ruil.team):kort(c.winnaar.teams)}</span>${sp&&sp.n?`<small>${esc(sp.n)}</small>`:""}</span></span>
-                ${lt.length?`<span class="awd-ovlast">${lsp?spFoto(lsp):""}<span>laatste: ${lt.length>=3?lt.length+" managers":lt.map(esc).join(" & ")}</span></span>`:""}`; })()}</span>
+                ${lt.length?`<span class="awd-ovlast">${lsp?spFoto(lsp):""}<span>${c.sleutel==="meeloper"?"Meeloper":"laatste"}: ${lt.length>=3?lt.length+" managers":lt.map(esc).join(" & ")}</span></span>`:""}`; })()}</span>
             <span class="awd-ovv">${c.gelijk?"":c.sleutel==="transfer"&&c.beste_ruil?esc(AWEENH.transfer(c.beste_ruil.saldo)):f?esc(f(c.winnaar.waarde)):""}</span></button>`; }).join("")}</div>`:""; }).join("")}</div>
     </div></div>`:(()=>{ const g=AWGROEP.find(([t])=>t===AWBLAD)||AWGROEP[0];
       const cs=g[1].map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);

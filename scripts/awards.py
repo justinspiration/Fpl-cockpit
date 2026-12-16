@@ -37,7 +37,7 @@ CATEGORIEEN = [
     ("aanvoerder", "Aanvoerder",      "wat je aanvoerder opleverde (dubbel geteld)", True),
     ("bank",       "Bankdrama",       "punten die op je bank bleven liggen", False),
     ("gok",        "Beste gok",       "je best scorende speler die bijna niemand had", True),
-    ("meeloper",   "Meeloper",        "hoeveel je selectie op de rest lijkt", False),
+    ("meeloper",   "Einzelgänger",    "hoe weinig je selectie op de rest lijkt; de laatste is de Meeloper", False),
     ("club",       "Clubverslaving",  "spelers uit één club in je basiself", False),
     ("nullen",     "Nulliters",       "basisspelers die 2 punten of minder haalden", False),
     ("transfer",   "Transferslag",    "punten van je nieuwe spelers min die van wie je verkocht, min strafpunten", True),
@@ -47,7 +47,7 @@ CATEGORIEEN = [
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 10
+VERSIE = 11
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
