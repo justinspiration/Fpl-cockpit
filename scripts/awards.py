@@ -47,7 +47,7 @@ CATEGORIEEN = [
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 9
+VERSIE = 10
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -231,6 +231,9 @@ def meting(gw, managers, vorige=None, live=None):
             else "%s (%d) i.p.v. %s (%d)" % (beste["n"], beste["pt"], cap["n"] if cap else "geen", capp))
         if mis > 0:
             uit["bandfout"]["speler"][e] = dict(sp(beste), cap=sp(cap))
+        elif cap:
+            # raak: de aanvoerder was zelf de beste; toon hem toch, zodat elke rij een speler heeft
+            uit["bandfout"]["speler"][e] = dict(sp(cap), cap=sp(cap), raak=True)
 
         # 9. teamwaarde
         uit["waarde"]["waarden"][e] = m.get("waarde") or 0
