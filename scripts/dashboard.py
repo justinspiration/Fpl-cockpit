@@ -2056,6 +2056,10 @@ if __name__ == "__main__":
         os.makedirs(os.path.join(a.web, "data"), exist_ok=True)
         web = "<!doctype html>\n" + render_web(data)
         open(os.path.join(a.web, "index.html"), "w", encoding="utf-8").write(web)
+        # awards.html: dezelfde pagina, maar toont alleen de awards (deelbare link voor de league)
+        aw = web.replace("<!doctype html>\n", "<!doctype html>\n<script>document.documentElement"
+                         ".dataset.alleen='awards'</script>\n", 1)
+        open(os.path.join(a.web, "awards.html"), "w", encoding="utf-8").write(aw)
         djson = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(a.web, "data", "dashboard.json"), "w", encoding="utf-8").write(djson)
         n_s, n_d = sync_scripts(a.web)
