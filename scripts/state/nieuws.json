@@ -1,6 +1,6 @@
 {
  "_bron": "publieke RSS-feeds",
- "_beeld": "Uit de feed waar die het meegeeft, aangevuld met de og:image van het artikel zelf. De afbeeldingen zijn verkleind en in de pagina ingebakken als data-URI, omdat een gepubliceerd artifact geen externe hosts mag laden. Deze keer 10 extra gevonden, 13 ingebakken (510 KB).",
+ "_beeld": "Uit de feed waar die het meegeeft, aangevuld met de og:image van het artikel zelf. De afbeeldingen zijn verkleind en in de pagina ingebakken als data-URI, omdat een gepubliceerd artifact geen externe hosts mag laden. Deze keer 10 extra gevonden, 14 ingebakken (521 KB).",
  "_feeds": [
   {
    "naam": "Fantasy Football Scout",
@@ -33,7 +33,7 @@
    "soort": "nl"
   }
  ],
- "_opgehaald": "2026-12-16T06:22:45+00:00",
+ "_opgehaald": "2026-12-16T07:03:18+00:00",
  "_methode": "Berichten uit de laatste 10 dagen, gescoord op blessure- en opstellingswoorden, op vermelde spelers (zwaarder als ze in de selectie zitten) en op versheid. Onder de 5 punten valt af.",
  "_mislukt": [],
  "_aantal": 78,
@@ -46,7 +46,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-15T12:00:00+00:00",
-   "score": 35.9,
+   "score": 35.8,
    "signalen": [
     "injury",
     "team news"
@@ -77,7 +77,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-15T06:00:00+00:00",
-   "score": 30.9,
+   "score": 30.8,
    "signalen": [
     "ban",
     "return",
@@ -98,7 +98,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-15T15:00:00+00:00",
-   "score": 27.4,
+   "score": 27.3,
    "signalen": [
     "press conference",
     "team news"
@@ -129,7 +129,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-12-14T22:32:57+00:00",
-   "score": 25.7,
+   "score": 25.6,
    "signalen": [
     "penalty"
    ],
@@ -163,7 +163,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-14T19:15:00+00:00",
-   "score": 24.1,
+   "score": 24.0,
    "signalen": [
     "team news"
    ],
@@ -187,7 +187,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-15T09:00:00+00:00",
-   "score": 22.4,
+   "score": 22.3,
    "signalen": [
     "team news"
    ],
@@ -206,6 +206,25 @@
     }
    ],
    "beeld_bron": "https://cdn.fantasyfootballscout.co.uk/wp-content/uploads/2026/09/fpl-notes-isak-brace-iraola-on-gakpo-barcola-debut.jpg",
+   "beeld_breedte": 340,
+   "beeld_scherp": true
+  },
+  {
+   "titel": "Cummins ruled out of second New Zealand Test with shoulder injury",
+   "link": "https://www.skysports.com/cricket/news/12040/13624275/australia-captain-pat-cummins-ruled-out-of-second-test-against-new-zealand-after-suffering-shoulder-injury",
+   "beeld": "data:image/jpeg;base64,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",
+   "samenvatting": "Australia captain Pat Cummins will miss the second Test against New Zealand after suffering a rotator cuff muscle strain in his right bowling shoulder.",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-12-16T06:30:00+00:00",
+   "score": 20.9,
+   "signalen": [
+    "captain",
+    "injury",
+    "ruled out"
+   ],
+   "spelers": [],
+   "beeld_bron": "https://e1.365dm.com/26/12/1920x1080/skysports-pat-cummins-australia_7434183.jpg?20261215234233",
    "beeld_breedte": 340,
    "beeld_scherp": true
   },
@@ -249,7 +268,7 @@
    "bron": "Voetbal International",
    "soort": "nl",
    "datum": "2026-12-16T07:05:00+01:00",
-   "score": 20.0,
+   "score": 19.8,
    "signalen": [],
    "spelers": [
     {
@@ -271,7 +290,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-14T15:15:00+00:00",
-   "score": 19.5,
+   "score": 19.4,
    "signalen": [
     "rotation",
     "team news"
@@ -296,7 +315,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-12-14T18:13:44+00:00",
-   "score": 18.0,
+   "score": 17.9,
    "signalen": [],
    "spelers": [
     {
@@ -324,7 +343,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-15T21:00:00+00:00",
-   "score": 16.4,
+   "score": 16.3,
    "signalen": [
     "team news"
    ],
@@ -341,7 +360,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T19:00:00+00:00",
-   "score": 16.1,
+   "score": 16.0,
    "signalen": [
     "captain"
    ],
@@ -399,7 +418,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-15T18:00:00+00:00",
-   "score": 15.9,
+   "score": 15.8,
    "signalen": [
     "team news"
    ],
@@ -416,7 +435,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T22:14:00+00:00",
-   "score": 14.6,
+   "score": 14.5,
    "signalen": [],
    "spelers": [
     {
@@ -444,7 +463,7 @@
    "bron": "The Guardian",
    "soort": "algemeen",
    "datum": "2026-12-14T22:08:00+00:00",
-   "score": 14.6,
+   "score": 14.5,
    "signalen": [],
    "spelers": [
     {
@@ -464,7 +483,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-14T20:00:00+00:00",
-   "score": 14.3,
+   "score": 14.2,
    "signalen": [
     "captain",
     "team news"
@@ -521,22 +540,6 @@
    "beeld_bron": "https://i.guim.co.uk/img/media/39d1eadc42a152cf4d8888ddae3e0b14dd1256a7/0_480_3517_2814/master/3517.jpg?width=140&quality=85&auto=format&fit=max&s=f53bfe041179d6e51d52a7b3a003c1d8"
   },
   {
-   "titel": "Blessurezorgen bij Liverpool: 'Spelers moeten één maand vakantie krijgen'",
-   "link": "https://www.vi.nl/video/blessurezorgen-bij-liverpool-spelers-moeten-een-maand-vakantie-krijgen",
-   "beeld": "",
-   "samenvatting": "De winterstop komt eraan in enkele landen van Europa, zoals Nederland, maar in Engeland gaat het voetbal vrolijk door. Liverpool-manager Andoni Iraola had liever gezien dat zijn spelers een maand vrijaf kregen, in plaats daarvan worden er nog vier wedstrijden ",
-   "bron": "Voetbal International",
-   "soort": "nl",
-   "datum": "2026-12-15T18:51:48+01:00",
-   "score": 12.9,
-   "signalen": [
-    "blessure",
-    "manager"
-   ],
-   "spelers": [],
-   "beeld_bron": "https://images.performgroup.com/transcoded/20261215/151226_EN_SPN_LIVERPOOL_IROLA_READY_1797352680864-1_2847_1.jpeg"
-  },
-  {
    "titel": "FPL Gameweek 16 early Scout Picks: Three triple-ups",
    "link": "https://www.fantasyfootballscout.co.uk/2026/12/14/fpl-gameweek-16-early-scout-picks-three-double-ups",
    "beeld": "",
@@ -544,7 +547,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-14T22:25:00+00:00",
-   "score": 12.7,
+   "score": 12.6,
    "signalen": [
     "team news"
    ],
@@ -558,7 +561,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-14T22:00:00+00:00",
-   "score": 12.6,
+   "score": 12.5,
    "signalen": [
     "team news"
    ],
@@ -616,6 +619,26 @@
    ]
   },
   {
+   "titel": "Cherki maakt veel indruk in bekerduel City: 'Is hij de nieuwe Cantona?'",
+   "link": "https://www.vi.nl/nieuws/cherki-maakt-veel-indruk-in-bekerduel-city-is-hij-de-nieuwe-cantona",
+   "beeld": "",
+   "samenvatting": "Rayan Cherki was dinsdagavond de grote man bij de bekeroverwinning van Manchester City op Bradford City en werd na afloop geprezen in en door Engelse media. Met name Sky Sports-analist Shay Given was lovend over de Fransman.",
+   "bron": "Voetbal International",
+   "soort": "nl",
+   "datum": "2026-12-16T07:58:00+01:00",
+   "score": 12.0,
+   "signalen": [],
+   "spelers": [
+    {
+     "n": "Cherki",
+     "t": "MCI",
+     "p": "MID",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://webp.vi.cdn.pxr.nl/news/2026/12/16/dda031f7c9c301d092f3821ec8c2b9ef0f509eeb.jpg?width=1200"
+  },
+  {
    "titel": "Who has the best fixtures from FPL Gameweek 16?",
    "link": "https://www.fantasyfootballscout.co.uk/2026/12/14/who-has-the-best-fixtures-from-fpl-gameweek-16",
    "beeld": "",
@@ -623,7 +646,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-14T16:45:00+00:00",
-   "score": 11.7,
+   "score": 11.6,
    "signalen": [
     "team news"
    ],
@@ -637,31 +660,11 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-12-15T16:29:10+00:00",
-   "score": 11.7,
+   "score": 11.6,
    "signalen": [
     "team news"
    ],
    "spelers": []
-  },
-  {
-   "titel": "Man City latest: 'Cherki could be new Cantona - but has problem in a Maresca side'",
-   "link": "https://www.skysports.com/football/live-blog/12040/13025499/man-city-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-   "beeld": "",
-   "samenvatting": "",
-   "bron": "Sky Sports",
-   "soort": "algemeen",
-   "datum": "2026-12-15T22:57:00+00:00",
-   "score": 10.8,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "Cherki",
-     "t": "MCI",
-     "p": "MID",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://e1.365dm.com/26/08/1920x1080/skysports-man-city-club-blog_7326702.jpg?20260820165453"
   },
   {
    "titel": "'He's top of their wish list' - Ornstein provides update on Arsenal's Nusa pursuit",
@@ -671,7 +674,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T23:13:00+00:00",
-   "score": 10.8,
+   "score": 10.7,
    "signalen": [],
    "spelers": [
     {
@@ -684,6 +687,26 @@
    "beeld_bron": "https://e0.365dm.com/26/12/1920x1080/skysports-nusa-arsenal_7434189.jpg?20261215235958"
   },
   {
+   "titel": "Man City latest: 'Cherki could be new Cantona - but has problem in a Maresca side'",
+   "link": "https://www.skysports.com/football/live-blog/12040/13025499/man-city-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+   "beeld": "",
+   "samenvatting": "",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-12-15T22:57:00+00:00",
+   "score": 10.6,
+   "signalen": [],
+   "spelers": [
+    {
+     "n": "Cherki",
+     "t": "MCI",
+     "p": "MID",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://e1.365dm.com/26/08/1920x1080/skysports-man-city-club-blog_7326702.jpg?20260820165453"
+  },
+  {
    "titel": "Voetbalhumor in optima forma bij Hull: 'Ik ben nog nooit zo beroemd geweest'",
    "link": "https://www.vi.nl/nieuws/voetbalhumor-in-optima-forma-bij-hull-ik-ben-nog-nooit-zo-beroemd-geweest",
    "beeld": "",
@@ -691,7 +714,7 @@
    "bron": "Voetbal International",
    "soort": "nl",
    "datum": "2026-12-15T23:21:33+01:00",
-   "score": 10.7,
+   "score": 10.6,
    "signalen": [],
    "spelers": [
     {
@@ -711,7 +734,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T22:00:00+00:00",
-   "score": 10.6,
+   "score": 10.5,
    "signalen": [],
    "spelers": [
     {
@@ -731,7 +754,7 @@
    "bron": "Voetbal International",
    "soort": "nl",
    "datum": "2026-12-15T22:54:00+01:00",
-   "score": 10.6,
+   "score": 10.5,
    "signalen": [],
    "spelers": [
     {
@@ -751,7 +774,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-12-15T14:56:49+00:00",
-   "score": 10.4,
+   "score": 10.3,
    "signalen": [
     "loan",
     "signing"
@@ -794,7 +817,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T19:30:00+00:00",
-   "score": 9.2,
+   "score": 9.1,
    "signalen": [
     "penalty"
    ],
@@ -809,7 +832,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-12-15T12:08:58+00:00",
-   "score": 9.0,
+   "score": 8.8,
    "signalen": [],
    "spelers": [
     {
@@ -822,20 +845,6 @@
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/62ce/live/02cdc600-f878-11f1-8602-43a0ec90194e.jpg"
   },
   {
-   "titel": "Manchester United announce signing of 16-year-old England youth international",
-   "link": "https://talksport.com/football/4770128/man-united-transfer-tyler-adjei-reading-england/",
-   "beeld": "",
-   "samenvatting": "",
-   "bron": "talkSPORT",
-   "soort": "geruchten",
-   "datum": "2026-12-15T16:18:33+00:00",
-   "score": 8.7,
-   "signalen": [
-    "signing"
-   ],
-   "spelers": []
-  },
-  {
    "titel": "Papers: Man Utd ponder £70m move for Championship striker",
    "link": "https://www.skysports.com/football/news/12040/13624147/man-utd-transfer-news-middlesbrough-striker-will-lankshear-monitored-ahead-of-70m-january-move-paper-talk",
    "beeld": "",
@@ -843,12 +852,26 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T16:13:00+00:00",
-   "score": 8.6,
+   "score": 8.5,
    "signalen": [
     "transfer"
    ],
    "spelers": [],
    "beeld_bron": "https://e2.365dm.com/26/08/1920x1080/skysports-paper-talk-football_7317647.jpg?20260809160824"
+  },
+  {
+   "titel": "Manchester United announce signing of 16-year-old England youth international",
+   "link": "https://talksport.com/football/4770128/man-united-transfer-tyler-adjei-reading-england/",
+   "beeld": "",
+   "samenvatting": "",
+   "bron": "talkSPORT",
+   "soort": "geruchten",
+   "datum": "2026-12-15T16:18:33+00:00",
+   "score": 8.5,
+   "signalen": [
+    "signing"
+   ],
+   "spelers": []
   },
   {
    "titel": "Arsenal told to consider re-signing former star as January transfer priority named",
@@ -858,7 +881,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-12-14T22:04:07+00:00",
-   "score": 8.6,
+   "score": 8.5,
    "signalen": [
     "signing",
     "transfer"
@@ -873,7 +896,7 @@
    "bron": "The Guardian",
    "soort": "algemeen",
    "datum": "2026-12-14T08:00:28+00:00",
-   "score": 8.3,
+   "score": 8.2,
    "signalen": [],
    "spelers": [
     {
@@ -899,26 +922,11 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-12-15T14:02:43+00:00",
-   "score": 8.3,
+   "score": 8.2,
    "signalen": [
     "transfer"
    ],
    "spelers": []
-  },
-  {
-   "titel": "Nicolson extends MVP deal as she looks to win undisputed glory",
-   "link": "https://www.skysports.com/boxing/news/12040/13624111/skye-nicolson-extends-deal-with-jake-pauls-most-valuable-promotions-as-she-looks-to-chase-undisputed-championship-glory",
-   "beeld": "",
-   "samenvatting": "Skye Nicolson, the two-weight world champion and Tokyo Olympian, has agreed a multi-year extension to her deal with Jake Paul's Most Valuable Promotions (MVP).",
-   "bron": "Sky Sports",
-   "soort": "algemeen",
-   "datum": "2026-12-15T19:00:00+00:00",
-   "score": 8.1,
-   "signalen": [
-    "deal"
-   ],
-   "spelers": [],
-   "beeld_bron": "https://e1.365dm.com/26/08/1920x1080/skysports-skye-nicolson-boxing_7314358.png?20260805103230"
   },
   {
    "titel": "Brentford move into top four with comfortable win at Fulham",
@@ -945,6 +953,21 @@
     }
    ],
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/fa26/live/1522ce30-f65d-11f1-a11e-7d1d67700488.jpg"
+  },
+  {
+   "titel": "Nicolson extends MVP deal as she looks to win undisputed glory",
+   "link": "https://www.skysports.com/boxing/news/12040/13624111/skye-nicolson-extends-deal-with-jake-pauls-most-valuable-promotions-as-she-looks-to-chase-undisputed-championship-glory",
+   "beeld": "",
+   "samenvatting": "Skye Nicolson, the two-weight world champion and Tokyo Olympian, has agreed a multi-year extension to her deal with Jake Paul's Most Valuable Promotions (MVP).",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-12-15T19:00:00+00:00",
+   "score": 8.0,
+   "signalen": [
+    "deal"
+   ],
+   "spelers": [],
+   "beeld_bron": "https://e1.365dm.com/26/08/1920x1080/skysports-skye-nicolson-boxing_7314358.png?20260805103230"
   },
   {
    "titel": "O’Nien earns point for Sunderland against Nottingham Forest after Delap delivers",
@@ -1002,7 +1025,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-12-15T16:58:53+00:00",
-   "score": 7.8,
+   "score": 7.7,
    "signalen": [
     "rest"
    ],
@@ -1017,7 +1040,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-16T05:00:00+00:00",
-   "score": 7.8,
+   "score": 7.7,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://e0.365dm.com/26/11/1920x1080/skysports-sky-sports-advent_7420573.jpg?20261130141114"
@@ -1030,7 +1053,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-12-14T10:58:21+00:00",
-   "score": 7.8,
+   "score": 7.7,
    "signalen": [
     "transfer"
    ],
@@ -1086,6 +1109,19 @@
    ]
   },
   {
+   "titel": "Clayton crashes out as teenager Self makes stunning Ally Pally debut",
+   "link": "https://www.skysports.com/darts/news/12040/13624075/world-darts-championship-jonny-clayton-crashes-out-as-teenager-archie-self-makes-stunning-alexandra-palace-debut",
+   "beeld": "",
+   "samenvatting": "A new star was born on the Alexandra Palace stage as 17-year-old Archie Self pulled off a 3-1 win over Cristo Reyes in the first round of the World Darts Championship - while fifth seed Jonny Clayton suffered a shock 3-2 loss to Joe Hunt.",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-12-15T23:46:00+00:00",
+   "score": 6.8,
+   "signalen": [],
+   "spelers": [],
+   "beeld_bron": "https://e1.365dm.com/26/12/1920x1080/skysports-archie-self-darts_7434024.jpg?20261215201832"
+  },
+  {
    "titel": "Hunt produces biggest upset so far as fifth seed Clayton tumbles out",
    "link": "https://www.skysports.com/watch/video/13624267/jonny-clayton-vs-joe-hunt-world-darts-championship-highlights",
    "beeld": "",
@@ -1093,7 +1129,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T22:38:00+00:00",
-   "score": 6.7,
+   "score": 6.6,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://e2.365dm.com/26/12/1920x1080/skysports-hunt-darts_7434151.jpg?20261215224036"
@@ -1106,7 +1142,7 @@
    "bron": "talkSPORT",
    "soort": "geruchten",
    "datum": "2026-12-15T21:53:50+00:00",
-   "score": 6.6,
+   "score": 6.5,
    "signalen": [],
    "spelers": []
   },
@@ -1118,7 +1154,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T21:30:00+00:00",
-   "score": 6.5,
+   "score": 6.4,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://e0.365dm.com/26/12/1920x1080/skysports-man-city-carobao-cup_7434013.jpg?20261215200925"
@@ -1131,7 +1167,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-12-15T20:35:36+00:00",
-   "score": 6.4,
+   "score": 6.3,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3f96/live/58f8d650-f8c3-11f1-a579-c307dab33d90.jpg"
@@ -1144,7 +1180,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T20:36:00+00:00",
-   "score": 6.4,
+   "score": 6.3,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://e1.365dm.com/26/12/1920x1080/skysports-archie-self-darts_7434182.jpg?20261215234105"
@@ -1157,7 +1193,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T21:00:00+00:00",
-   "score": 6.4,
+   "score": 6.3,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://e2.365dm.com/26/10/1920x1080/skysports-chelsea-transfer_7378358.jpg?20261016150829"
@@ -1170,7 +1206,7 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T20:00:00+00:00",
-   "score": 6.3,
+   "score": 6.2,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://e2.365dm.com/25/11/1920x1080/skysports-ivan-toney-saudi-pro-league_7078985.jpg?20251111105917"
@@ -1183,35 +1219,10 @@
    "bron": "Sky Sports",
    "soort": "algemeen",
    "datum": "2026-12-15T20:14:00+00:00",
-   "score": 6.3,
+   "score": 6.2,
    "signalen": [],
    "spelers": [],
    "beeld_bron": "https://e2.365dm.com/26/12/1920x1080/skysports-self-darts_7434031.jpg?20261215202126"
-  },
-  {
-   "titel": "Simon Jordan outlines full ramifications of Man United relegation",
-   "link": "https://talksport.com/football/4770332/simon-jordan-man-united-relegation-warning/",
-   "beeld": "",
-   "samenvatting": "",
-   "bron": "talkSPORT",
-   "soort": "geruchten",
-   "datum": "2026-12-15T19:19:43+00:00",
-   "score": 6.2,
-   "signalen": [],
-   "spelers": []
-  },
-  {
-   "titel": "Rooney kraakt oudgedienden van Man Utd",
-   "link": "https://www.vi.nl/nieuws/rooney-kraakt-oudgedienden-van-man-utd",
-   "beeld": "",
-   "samenvatting": "Wayne Rooney is zijn scherpe mening niet verloren na zijn avontuur in de Australische jungle . De oud-voetballer van onder meer Manchester United is zeer kritisch op de club waar hij topscorer aller tijden is.",
-   "bron": "Voetbal International",
-   "soort": "nl",
-   "datum": "2026-12-15T19:45:28+01:00",
-   "score": 6.1,
-   "signalen": [],
-   "spelers": [],
-   "beeld_bron": "https://webp.vi.cdn.pxr.nl/news/2026/12/15/a6b3645ea305145d21d2436308fa4991ed773d98.jpg?width=1200"
   },
   {
    "titel": "O'Nien gets first Premier League goal as Sunderland draw with Forest",
