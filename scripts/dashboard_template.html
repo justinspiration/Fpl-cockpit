@@ -18056,6 +18056,6 @@ bron("#src-db",[{label:"prijzen, minuten, set-pieces",bron:"FPL API bootstrap",u
       if(rk){ const g=document.createElement("div"); g.className="grid awrace"; g.appendChild(rk); w.appendChild(g); }
       document.body.appendChild(w);
       document.body.classList.add("alleen-aw"); document.title="Awards"; }
-    if(n>150) clearInterval(t); },100);
+    if(n>150){ clearInterval(t); document.documentElement.removeAttribute("data-alleen"); } },100);
 })();
 </script>
