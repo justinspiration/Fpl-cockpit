@@ -3584,6 +3584,20 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-ovg .awd-ovr:last-child{border-bottom-color:color-mix(in srgb,var(--fg) 14%,transparent)}
 .awd-ovr.mijn .awd-ovwin .awd-spf{box-shadow:0 0 0 2px var(--ink-2),0 0 0 4px var(--ik),0 0 14px var(--ik)}
 .awd-ovr.mijn{background:color-mix(in srgb,var(--ik) 7%,transparent)}
+/* Losse award-tegel boven het overzicht */
+.awd-venster{border:0;padding:0;background:transparent;max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 48px);overflow:visible;color:var(--fg)}
+.awd-venster::backdrop{background:color-mix(in srgb,#05040c 55%,transparent);backdrop-filter:blur(3px);animation:awvIn .2s ease-out}
+.awd-venster[open]{animation:awvOp .22s cubic-bezier(.16,1,.3,1)}
+.awd-venster.uit{animation:awvAf .16s ease-in forwards}.awd-venster.uit::backdrop{animation:awvUit .16s ease-in forwards}
+.awd-vinh{max-height:calc(100dvh - 48px);overflow:auto;border-radius:14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45)}
+.awd-vinh>.awd-t{margin:0;padding:22px;border-radius:14px;background:var(--card,var(--ink-2))}
+.awd-vinh>.awd-t .ix-acties{display:none}
+.awd-sluit{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line-2);background:var(--card,var(--ink-2));color:var(--fg-2);cursor:pointer}
+.awd-sluit:hover{color:var(--fg);border-color:var(--line)}
+.awd-sluit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes awvIn{from{opacity:0}}@keyframes awvUit{to{opacity:0}}
+@keyframes awvOp{from{opacity:0;transform:translateY(8px) scale(.985)}}@keyframes awvAf{to{opacity:0;transform:translateY(6px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.awd-venster,.awd-venster::backdrop{animation:none!important}}
 /* Deelpagina: Wie ben jij? en Jouw week */
 .awd-wie.mijn{display:block}
 .awd-wiekop{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -10466,10 +10480,12 @@ function awDeelkaart(blok,gw){
               return `<span class="awd-ovwin">${sp?spFoto(sp):""}<span><span class="awd-ovn">${tr?mnaam(c.beste_ruil.team):kort(c.winnaar.teams)}</span>${sp&&sp.n?`<small>${esc(sp.n)}</small>`:""}</span></span>
                 ${lt.length?`<span class="awd-ovlast">${lsp?spFoto(lsp):""}<span>${c.sleutel==="meeloper"?"Meeloper":"laatste"}: ${lt.length>=3?lt.length+" managers":lt.map(esc).join(" & ")}</span></span>`:""}`; })()}</span>
             <span class="awd-ovv">${c.gelijk?"":c.sleutel==="transfer"&&c.beste_ruil?esc(AWEENH.transfer(c.beste_ruil.saldo)):f?esc(f(c.winnaar.waarde)):""}</span></button>`; }).join("")}</div>`:""; }).join("")}</div>
-    </div></div>`:(()=>{ const g=AWGROEP.find(([t])=>t===AWBLAD)||AWGROEP[0];
+    </div></div>
+    ${cats.filter(c=>c.sleutel!=="score").map(c=>`<template data-awdet="${c.sleutel}">${c.sleutel==="transfer"?tegel(c):groepTegel(c)}</template>`).join("")}
+    <dialog class="awd-venster" aria-label="Award in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog>`:(()=>{ const g=AWGROEP.find(([t])=>t===AWBLAD)||AWGROEP[0];
       const cs=g[1].map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
       return `<div class="awd-tabgrid" role="tabpanel" data-n="${cs.length}">${cs.map(c=>c.sleutel==="transfer"?tegel(c):groepTegel(c)).join("")}</div>`; })()}
-    <footer class="awd-voet"><span>${AWBLAD==="overzicht"?"Klik een award voor alle details":"Klik een speler om te zien wie hem had"}</span>
+    <footer class="awd-voet"><span>${AWBLAD==="overzicht"?"Klik een award voor meer details":"Klik een speler om te zien wie hem had"}</span>
       <span>FPL API · ${esc(datum)}</span></footer>
   </div><span class="awd-status" id="awdeelstatus"></span>`;
 }
@@ -10479,7 +10495,18 @@ function awBind(){
     awardsPaneel(); const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
     else kk.querySelector('[role="tab"][aria-selected="true"]')?.focus(); };
-  k.querySelectorAll("[data-awblad]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); zetBlad(b.dataset.awblad,b.dataset.awnaar); });
+  k.querySelectorAll("[data-awblad]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
+    /* Vanuit het overzicht opent de award als losse tegel boven een vervaagde achtergrond. */
+    const v=k.querySelector(".awd-venster"), tpl=b.dataset.awnaar&&k.querySelector(`template[data-awdet="${b.dataset.awnaar}"]`);
+    if(v&&tpl&&v.showModal){ const inh=v.querySelector(".awd-vinh"); inh.innerHTML=""; inh.appendChild(tpl.content.cloneNode(true));
+      v._terug=b; v.showModal(); v.querySelector(".awd-sluit").focus(); return; }
+    zetBlad(b.dataset.awblad,b.dataset.awnaar); });
+  const ven=k.querySelector(".awd-venster");
+  if(ven){ const dicht=()=>{ ven.classList.add("uit"); setTimeout(()=>{ ven.classList.remove("uit"); ven.close(); },160); };
+    ven.querySelector(".awd-sluit").onclick=e=>{ e.stopPropagation(); dicht(); };
+    ven.addEventListener("cancel",e=>{ e.preventDefault(); dicht(); });
+    ven.addEventListener("click",e=>{ if(e.target===ven) dicht(); });
+    ven.addEventListener("close",()=>{ ven._terug&&ven._terug.focus(); }); }
   const tabs=[...k.querySelectorAll('[role="tab"]')];
   tabs.forEach((b,i)=>b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!d) return; e.preventDefault();
     zetBlad(tabs[(i+d+tabs.length)%tabs.length].dataset.awblad); });
