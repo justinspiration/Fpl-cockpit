@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-16T17:55:13+00:00",
- "bron": "data/dashboard.json van 2026-12-16T17:54:50+00:00",
+ "gemaakt": "2026-12-16T19:11:46+00:00",
+ "bron": "data/dashboard.json van 2026-12-16T19:11:14+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -9,7 +9,7 @@
   "max 2 keepers/verdedigers per club"
  ],
  "advies": "Wissel nu: Mbeumo, Van Hecke eruit, Muharemović, Groß erin (+4.7 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 4.7,
+ "verschil_vs_wachten": 4.68,
  "beste": {
   "waarde": 303.1,
   "plan": [
@@ -96,7 +96,7 @@
   ]
  },
  "wachten": {
-  "waarde": 298.4,
+  "waarde": 298.42,
   "plan": [
    {
     "gw": 16,
@@ -114,13 +114,13 @@
      "Van Hecke"
     ],
     "in": [
-     "Jacquet",
+     "Branthwaite",
      "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 4,
-    "bank": 0.7
+    "bank": 0.4
    },
    {
     "gw": 18,
@@ -135,13 +135,13 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.3
+    "bank": 0
    },
    {
     "gw": 19,
     "uit": [
-     "De Cuyper",
-     "Palmer"
+     "Palmer",
+     "Branthwaite"
     ],
     "in": [
      "Gabriel",
@@ -150,7 +150,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.6
+    "bank": 0.1
    },
    {
     "gw": 20,
@@ -163,7 +163,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.8
+    "bank": 0.3
    },
    {
     "gw": 21,
@@ -176,7 +176,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.9
+    "bank": 1.4
    }
   ]
  }
