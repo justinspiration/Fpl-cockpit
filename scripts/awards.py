@@ -47,7 +47,7 @@ CATEGORIEEN = [
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 11
+VERSIE = 12
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -78,6 +78,7 @@ def meting(gw, managers, vorige=None, live=None):
         """De speler achter een award: id (voor naam, club en foto op de pagina) en punten."""
         return {"id": p["id"], "n": p["n"], "t": p.get("t"), "pt": p["pt"] if pt is None else pt} if p else None
     uit["transfer"].update({"paren": {}, "straf": {}, "onbekend": {}})
+    uit["muur"]["linie"] = {}
     weekpunten = {p["id"]: p["pt"] for m in managers for p in m["picks"] if p.get("pt") is not None}
     for m in managers:
         e = str(m["entry"])
@@ -215,6 +216,8 @@ def meting(gw, managers, vorige=None, live=None):
                 for p in speelde if p["p"] in ("GKP", "DEF")]
         muur_tot = sum(v for v, _ in muur)
         uit["muur"]["waarden"][e] = muur_tot
+        # de hele achterhoede met wat elke speler bijdroeg, hoogste eerst
+        uit["muur"]["linie"][e] = [sp(p, v) for v, p in sorted(muur, key=lambda x: -x[0])]
         topm = max(muur, key=lambda x: x[0], default=(0, None))
         if topm[1] is not None and topm[0] > 0:
             uit["muur"]["speler"][e] = sp(topm[1], topm[0])
@@ -278,6 +281,10 @@ def uitslag(gw, managers, vorige=None, live=None):
                               **({"speler": m3[sleutel]["speler"][e]} if m3[sleutel]["speler"].get(e) else {}))
                       for e in w},
         })
+        if sleutel == "muur":
+            for e, lijn in m3[sleutel].get("linie", {}).items():
+                if e in rijen[-1]["alles"]:
+                    rijen[-1]["alles"][e]["linie"] = lijn
         if sleutel == "transfer":
             rijen[-1]["onbekend"] = m3[sleutel]["onbekend"]
             # losse ruilen over de hele league: de beste en de slechtste van de week
