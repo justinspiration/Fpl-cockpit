@@ -3505,6 +3505,19 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 @media(max-width:520px){.awd{padding:var(--s5) var(--s4) var(--s3);border-radius:var(--r3)}
   .awd-kop h3{font-size:26px}.awd-sr{grid-template-columns:14px 8px minmax(0,1fr) 64px 26px}
   .awd-grid{gap:8px}.awd-t{padding:10px}.awd-stand .awd-sr{grid-template-columns:14px 96px 52px 1fr}}
+
+/* Deelpagina: Wie ben jij? en Jouw week */
+.awd-wie{margin:4px 0 16px;padding:14px 16px;border:1px solid var(--line-2);border-radius:10px;background:var(--ink-2)}
+.awd-wie>b{font-size:15px;font-weight:700}
+.awd-wiek{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.awd-wiek button,.awd-wie.mijn>button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line-2);background:transparent;color:var(--fg);cursor:pointer}
+.awd-wiek button:hover,.awd-wiek button.on{border-color:var(--fg-3)}
+.awd-wie.mijn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.awd-wiet{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700}
+.awd-wied{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--fg-2);flex:1}
+.awd-wied b{color:var(--fg);font-weight:650;font-family:var(--mono)} .awd-wied em{font-style:normal;color:var(--fg-3)}
+.awd-wied b.neg{color:var(--bad)} .awd-wied b.pos{color:var(--good)}
+.awd-wie.mijn>button{margin-left:auto;color:var(--fg-3)}
 /* VISUELE LAAG awards-9: rust en structuur.
    Tegeltitel vet en leesbaar, winnaar normaal gewicht, één randstijl, geen zweef-effecten.
    Drie secties met eigen kop: Uitblinkers, Keuzes, Pech en profiel. */
@@ -10131,11 +10144,15 @@ function ixLijn(svg,{gws,x,y,reeksen,fmt,titel}){
    zien waar iedereen stond, niet alleen wie won. */
 function awTeams(gw){
   const m={}; const g=((D.archief||{}).gameweeks||{})[String(gw)];
-  (g?g.managers:[]).forEach(x=>{ m[String(x.entry)]={team:x.team,ik:x.ik,chip:x.chip}; });
+  (g?g.managers:[]).forEach(x=>{ m[String(x.entry)]={team:x.team,ik:AWALLEEN?String(x.entry)===AWWIE:x.ik,chip:x.chip}; });
   return m;
 }
 const AWCHIP={bboost:"BB",freehit:"FH",wildcard:"WC","3xc":"TC",manager:"AM"};
 let AWOPEN=null;
+/* Deelpagina (awards.html): de bezoeker kiest zelf welk team hij is; dat onthoudt de browser. */
+const AWALLEEN=document.documentElement.dataset.alleen==="awards";
+let AWWIE=(()=>{ try{ return localStorage.getItem("awWie")||""; }catch(e){ return ""; } })();
+let AWKIES=false;
 /* "Jij" uit: geen paars, geen eigen plek. Voor het delen in de groepsapp. */
 let AWIK=(()=>{ try{ return localStorage.getItem("awIk")!=="uit"; }catch(e){ return true; } })();
 /* eenheid per categorie; gok is een samengestelde score, daar geen getal */
@@ -10197,6 +10214,28 @@ function awDeelkaart(blok,gw){
   let ikPlek="";
   if(score&&ikE){ const s=stand(score), i=s.findIndex(x=>x.e===ikE);
     if(i>=0) ikPlek=`<span class="awd-ik" data-tip="Jouw weekscore en plek in de league">${esc(ikT)} · ${plek(s,i)}e · ${s[i].v} pt</span>`; }
+  /* Deelpagina: eerst kiezen wie je bent, daarna jouw week in één regel. */
+  let wie="";
+  if(AWALLEEN){
+    const lijstT=Object.keys(T).sort((a,b)=>naam(a).localeCompare(naam(b)));
+    if(!ikE||AWKIES){
+      wie=`<div class="awd-wie"><b>Wie ben jij?</b><span class="awd-u">Kies je team, dan zie je de week vanuit jouw kant.</span>
+        <div class="awd-wiek">${lijstT.map(e=>`<button data-awwie="${e}"${e===ikE?' class="on"':""}><i class="awd-sw" style="background:${kl(e)}"></i>${esc(naam(e))}</button>`).join("")}</div></div>`;
+    } else {
+      const s=score?stand(score):[], i=s.findIndex(x=>x.e===ikE);
+      const won=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.winnaar&&c.winnaar.entries.map(String).includes(ikE)).map(c=>c.titel);
+      const laatst=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.verliezer&&c.verliezer.entries.map(String).includes(ikE)).map(c=>c.titel);
+      const bf=((cats.find(c=>c.sleutel==="bandfout")||{}).alles||{})[ikE], tr=((cats.find(c=>c.sleutel==="transfer")||{}).alles||{})[ikE];
+      const deel=[];
+      if(i>=0) deel.push(`<span><b>${plek(s,i)}e</b> van ${s.length}</span>`,`<span><b>${s[i].v}</b> punten</span>`);
+      deel.push(`<span><b>${won.length}</b> ${won.length===1?"award":"awards"}${won.length?` <em>${esc(won.join(", "))}</em>`:""}</span>`);
+      if(laatst.length) deel.push(`<span>laatste bij <em>${esc(laatst.join(", "))}</em></span>`);
+      if(bf&&bf.waarde>0) deel.push(`<span>band kostte <b class="neg">${bf.waarde} pt</b></span>`);
+      if(tr) deel.push(`<span>transfers <b class="${tr.waarde>0?"pos":tr.waarde<0?"neg":""}">${tr.waarde>0?"+":""}${tr.waarde} pt</b></span>`);
+      wie=`<div class="awd-wie mijn"><span class="awd-wiet"><i class="awd-sw" style="background:${kl(ikE)}"></i>Jouw week, ${esc(ikT)}</span>
+        <div class="awd-wied">${deel.join("")}</div><button data-awwie="">Ander team</button></div>`;
+    }
+  }
   /* weekscore: rij per manager */
   let weekscore="";
   if(score&&score.alles){
@@ -10331,8 +10370,8 @@ function awDeelkaart(blok,gw){
       <button id="awikknop" aria-pressed="${!AWIK}" data-tip="Zet jouw markering uit voor je de kaart deelt">${AWIK?"Verberg mij":"Toon mij"}</button>
       <button class="prim" id="awdeelknop">Deel</button></div>
     <header class="awd-kop"><span class="awd-league">${esc((D.league||{}).naam||"")}</span>
-      <h3>Gameweek ${gw} <span>awards</span></h3>${ikPlek}
-      ${blok.voorlopig?`<span class="awd-voorl">voorlopig</span>`:""}</header>
+      <h3>Gameweek ${gw} <span>awards</span></h3>${AWALLEEN?"":ikPlek}
+      ${blok.voorlopig?`<span class="awd-voorl">voorlopig</span>`:""}</header>${wie}
     <div class="awd-body"><div class="awd-links">${weekscore}</div><div class="awd-rechts">
     ${AWGROEP.map(([titel,keys],gi)=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
       return cs.length?`<div class="awd-groep"><span class="awd-gtitel">${titel}</span><div class="awd-grid">${cs.map(c=>tegel(c).replace('class="awd-t','data-groep="'+titel+'" class="awd-t g'+gi)).join("")}</div></div>`:""; }).join("")}
@@ -10345,6 +10384,8 @@ function awDeelkaart(blok,gw){
 }
 function awBind(){
   const k=$("#awdeel"); if(!k) return;
+  k.querySelectorAll("[data-awwie]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.awwie;
+    if(!v){ AWKIES=true; } else { AWWIE=v; AWKIES=false; try{ localStorage.setItem("awWie",v); }catch(_){}} awardsPaneel(); });
   k.querySelectorAll("[data-awgw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.awgw){ AWGW=+b.dataset.awgw; awardsPaneel(); }});
   const open=s=>{ AWOPEN=AWOPEN===s?null:s; awardsPaneel();
     requestAnimationFrame(()=>$(".awd-t.open")?.scrollIntoView({behavior:"smooth",block:"nearest"})); };
