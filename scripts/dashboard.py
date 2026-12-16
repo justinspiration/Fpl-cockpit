@@ -1814,6 +1814,7 @@ def build():
         "concept": _concept,
         "budget_info": budget_info,
         "awards": _lees("awards_historie.json", {}) or {},
+        "arena": _lees("arena.json", {}) or {},
         "terugblik": terugblik,
         "historie": _lees("historie.json", {}) or {},
         "copilot_meta": {"aantal": len(copilot.get("spelers", {})),
