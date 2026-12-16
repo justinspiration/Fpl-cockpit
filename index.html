@@ -3173,6 +3173,61 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .drmu{font-size:var(--t-xs);color:var(--fg-3)}
 .drmuit{margin:var(--s2) 0 0;font-size:var(--t-xs);color:var(--fg-3);line-height:1.6}
 
+/* ══ Research-HUD ════════════════════════════════════════════════════
+   Eén scherm met wat telt voor de volgende transfer. Elke tegel noemt zijn
+   bron; ontbreekt een bron, dan zegt de tegel dat in plaats van te gokken.
+   Reekskleuren: referentiepalet slots 1-4 (gevalideerd, lijnen = buren). */
+.hud{--s-1:#257de0;--s-2:#f47230;--s-3:#00b894;--s-4:#f2a600}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .hud{
+  --s-1:#338ced;--s-2:#e76624;--s-3:#00a888;--s-4:#d28e05}}
+:root[data-theme="dark"] .hud{--s-1:#338ced;--s-2:#e76624;--s-3:#00a888;--s-4:#d28e05}
+.hud-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+@media(max-width:900px){.hud-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hud-kpis .kpi .l{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+.hud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);margin-top:var(--s4)}
+@media(max-width:900px){.hud-grid{grid-template-columns:1fr}}
+.hud-grid .breed{grid-column:1/-1}
+.hud .hud-noot{color:var(--fg-3);font-size:var(--t-sm);padding:var(--s3) 0}
+.hud-plan{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.hud-plan .w{flex:1 0 108px;border:1px solid var(--line);border-radius:var(--r1);padding:8px 9px;
+  background:var(--ink-2);font-size:var(--t-xs);line-height:1.45}
+.hud-plan .w.nu{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.hud-plan .w b{display:block;font-family:var(--mono);font-size:var(--t-sm);margin-bottom:3px}
+.hud-plan .uit{color:var(--bad)} .hud-plan .in{color:var(--good)} .hud-plan .rust{color:var(--fg-3)}
+.hud-advies{font-size:var(--t-lg);font-weight:600;line-height:1.35;margin:0 0 var(--s3)}
+.hud-sub{font-size:var(--t-xs);color:var(--fg-3);margin:var(--s3) 0 6px;letter-spacing:.06em;text-transform:uppercase}
+.hud svg{display:block;width:100%;height:auto;overflow:visible}
+.hud svg text{font-family:var(--mono);font-size:10px;fill:var(--fg-3)}
+.hud svg .as{stroke:var(--line);stroke-width:1}
+.hud-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t-xs);color:var(--fg-2);margin-bottom:6px}
+.hud-leg i{display:inline-block;width:12px;height:2px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.hud table{width:100%;border-collapse:collapse;font-size:var(--t-xs);font-variant-numeric:tabular-nums}
+.hud th{text-align:left;color:var(--fg-3);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+.hud td{padding:4px 6px;border-bottom:1px solid var(--line-2)}
+.hud td.n,.hud th.n{text-align:right;font-family:var(--mono)}
+.hud details summary{cursor:pointer;font-size:var(--t-xs);color:var(--fg-2);margin-top:8px}
+.hud-st{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:var(--t-sm);align-items:center}
+.hud-st .ok{color:var(--good)} .hud-st .nee{color:var(--bad)}
+.hud-st .tag2{font-family:var(--mono);font-size:var(--t-xs);color:var(--fg-3);text-align:right}
+.hud-rij{display:grid;grid-template-columns:118px 1fr 34px 44px;gap:8px;align-items:center;
+  font-size:var(--t-sm);padding:3px 0}
+.hud-rij .bar{height:8px;border-radius:0 4px 4px 0;background:var(--accent);min-width:2px}
+.hud-rij .baan{background:var(--line-2);border-radius:0 4px 4px 0}
+.hud-rij .n{font-family:var(--mono);font-size:var(--t-xs);color:var(--fg-2);text-align:right}
+.hud-rij .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-rij .nm small{color:var(--fg-3);margin-left:4px}
+.hud-elo{display:grid;grid-template-columns:42px repeat(6,minmax(0,1fr)) 46px;gap:2px;font-size:var(--t-xs)}
+.hud-elo div{padding:5px 2px;text-align:center;border-radius:3px;font-family:var(--mono)}
+.hud-elo .k{color:var(--fg-3);background:none}
+.hud-elo .c{font-weight:600;text-align:left;background:none;color:var(--fg)}
+.hud-elo .mijn{outline:1px solid var(--accent);outline-offset:-1px}
+.hud-pos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+@media(max-width:900px){.hud-pos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hud-sp{display:grid;grid-template-columns:1fr 46px 34px;gap:6px;align-items:center;font-size:var(--t-sm);padding:3px 0}
+.hud-sp .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-sp .nm.mijn{font-weight:700}
+.hud-sp .n{font-family:var(--mono);font-size:var(--t-xs);text-align:right}
+
 /* ══ Research ══════════════════════════════════════════════════════════ */
 .rezoek{margin-bottom:var(--s3)}
 .rezoek input{width:100%;min-height:44px;font-size:var(--t-md)}
@@ -5550,6 +5605,7 @@ body::after{ opacity:.06; }
   </div>
   <div class="tabpaneel" data-paneel="research">
     <div class="subkeus" id="rekeus" role="tablist"></div>
+    <div class="subvak" data-sub="hud" hidden><div id="hudbox"></div></div>
     <div class="subvak" data-sub="speler" hidden>
 <div class="grid"><section class="card">
       <h2><span class="dot"></span>Spelerpagina
@@ -8507,6 +8563,158 @@ const BRONNEN=[
   ]],
 ];
 let REQ="";
+/* ══ Research-HUD ════════════════════════════════════════════════════
+   Alles op één scherm voor de transferbeslissing. Elke tegel leest één veld
+   uit D; ontbreekt dat veld, dan zegt de tegel dat. Niets wordt bijgeschat. */
+function researchHud(){
+  const box=$("#hudbox"); if(!box) return;
+  const f1=v=>v==null?"–":(+v).toFixed(1).replace(".",",");
+  const f2=v=>v==null?"–":(+v).toFixed(2).replace(".",",");
+  const leeg=t=>`<p class="hud-noot">${esc(t)}</p>`;
+  const G=(D.alle_gws||[]).filter(g=>g>=D.gw).slice(0,6);
+  const xp6=p=>G.reduce((a,g)=>a+(+((p.gw||{})[g])||0),0);
+  const mijnIds=new Set((D.squad||[]).map(p=>p.id));
+
+  /* 1 — stand en middelen */
+  const rijen=(D.league&&D.league.rijen)||[];
+  const ik=rijen.find(r=>r.ik);
+  const boven=ik?rijen.find(r=>r.rank===ik.rank-1):null;
+  const kop=rijen[0];
+  const dl=D.deadline_utc?new Date(D.deadline_utc):null;
+  const uren=dl?Math.max(0,(dl-Date.now())/36e5):null;
+  const kpi=(l,v,m)=>`<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${v}</div><div class="m">${m}</div></div>`;
+  const kpis=`<div class="hud-kpis">
+    ${kpi("League",ik?`${ik.rank}<small style="font-size:.5em;color:var(--fg-3)">/${rijen.length}</small>`:"–",esc(D.league?D.league.naam:"geen league"))}
+    ${kpi("Achter op #1",ik&&kop?(ik.totaal-kop.totaal):"–",kop?esc(kop.team):"")}
+    ${kpi("Naar plek erboven",ik&&boven?(ik.totaal-boven.totaal):"–",boven?esc(boven.team):"je staat bovenaan")}
+    ${kpi("Vrije transfers",D.entry&&D.entry.vrij!=null?D.entry.vrij:"–",
+          "bank £"+f1(D.budget_info&&D.budget_info.bank_nu!=null?D.budget_info.bank_nu:(D.entry||{}).bank)+"m")}
+    ${kpi("Deadline GW"+D.gw,uren==null?"–":(uren>=48?Math.floor(uren/24)+"d":Math.floor(uren)+"u"),esc(D.deadline_nl||""))}
+  </div>`;
+
+  /* 2 — transferbesluit uit scripts/transferplan.py */
+  const tp=D.transferplan||{};
+  let plan;
+  if(!tp.beste){ plan=leeg("Nog geen transferplan: scripts/transferplan.py heeft niet gedraaid."); }
+  else{
+    const wk=tp.beste.plan.map((r,i)=>`<div class="w${i===0?" nu":""}"><b>GW${r.gw}</b>${
+      r.in.length?r.uit.map((u,j)=>`<span class="uit">${esc(u)}</span> → <span class="in">${esc(r.in[j]||"")}</span>`).join("<br>")
+                 :`<span class="rust">rollen</span>`}
+      <div style="color:var(--fg-3);margin-top:3px">C ${esc(r.aanvoerder)}${r.hits?` · −${r.hits*4}`:""} · £${f1(r.bank)}m</div></div>`).join("");
+    plan=`<p class="hud-advies">${esc(tp.advies)}</p>
+      <div class="hud-plan">${wk}</div>
+      <p class="hud-noot" style="padding-bottom:0">Verschil met deze week rollen: <b style="color:var(--fg)">${tp.verschil_vs_wachten>=0?"+":""}${f1(tp.verschil_vs_wachten)}</b> gewogen punten over ${tp.horizon} GW's
+      (latere weken ×${String(tp.verval).replace(".",",")} per week). Aannames: ${esc((tp.aannames||[]).join("; "))}.</p>`;
+  }
+
+  /* 3 — hoe goed voorspelde elke bron? (scripts/voorspellingen.py) */
+  const bs=D.bronscore||{};
+  const reeks=[["gecombineerd (dashboard)","Dashboard","--s-1"],["FPL Copilot","Copilot","--s-2"],
+               ["Pundit","Pundit","--s-3"],["eigen model","Eigen model","--s-4"]];
+  const gws=Object.keys(bs.per_gw||{}).map(Number).sort((a,b)=>a-b);
+  let score;
+  if(gws.length<2){ score=leeg("Nog te weinig afgerekende gameweeks om bronnen te vergelijken."); }
+  else{
+    const W=560,H=190,ml=34,mr=86,mt=10,mb=22;
+    const alle=gws.flatMap(g=>reeks.map(([k])=>(bs.per_gw[g][k]||{}).mae).filter(v=>v!=null));
+    const lo=Math.floor(Math.min(...alle)*10)/10-0.1, hi=Math.ceil(Math.max(...alle)*10)/10+0.1;
+    const x=g=>ml+(g-gws[0])/(gws[gws.length-1]-gws[0])*(W-ml-mr);
+    const y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
+    let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gemiddelde fout per bron per gameweek">`;
+    for(let t=Math.ceil(lo*4)/4;t<=hi;t+=0.25){
+      svg+=`<line class="as" x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke-dasharray="2 3"/><text x="${ml-6}" y="${y(t)+3}" text-anchor="end">${f2(t)}</text>`;}
+    gws.forEach(g=>{ svg+=`<text x="${x(g)}" y="${H-6}" text-anchor="middle">${g}</text>`; });
+    const eind=[];
+    reeks.forEach(([k,naam,kl])=>{
+      const pt=gws.filter(g=>bs.per_gw[g][k]).map(g=>[g,bs.per_gw[g][k].mae]);
+      if(!pt.length) return;
+      svg+=`<polyline fill="none" stroke="var(${kl})" stroke-width="2" stroke-linejoin="round" points="${pt.map(([g,v])=>x(g)+","+y(v)).join(" ")}"/>`;
+      pt.forEach(([g,v])=>{ svg+=`<circle cx="${x(g)}" cy="${y(v)}" r="9" fill="transparent"><title>${naam} · GW${g}: gemiddeld ${f2(v)} punt ernaast</title></circle><circle cx="${x(g)}" cy="${y(v)}" r="2.5" fill="var(${kl})" stroke="var(--card)" stroke-width="1" pointer-events="none"/>`; });
+      const [lg,lv]=pt[pt.length-1]; eind.push({naam,kl,x:x(lg),y:y(lv)});
+    });
+    eind.sort((a,b)=>a.y-b.y); for(let i=1;i<eind.length;i++) if(eind[i].y-eind[i-1].y<11) eind[i].y=eind[i-1].y+11;
+    eind.forEach(e=>{ svg+=`<text x="${W-mr+8}" y="${e.y+3}" style="fill:var(--fg-2)">${esc(e.naam)}</text>`; });
+    svg+=`</svg>`;
+    const tot=Object.entries(bs.totaal||{}).sort((a,b)=>a[1].mae-b[1].mae);
+    const naamVan=k=>(reeks.find(r=>r[0]===k)||[k,k])[1];
+    score=`<div class="hud-leg">${reeks.filter(([k])=>bs.totaal&&bs.totaal[k]).map(([k,n,kl])=>`<span><i style="background:var(${kl})"></i>${esc(n)}</span>`).join("")}</div>
+      ${svg}
+      <table style="margin-top:8px"><thead><tr><th>Bron</th><th class="n">Ernaast</th><th class="n">Scheef</th><th class="n">Top-20 raak</th><th class="n">GW's</th></tr></thead><tbody>
+      ${tot.map(([k,t],i)=>`<tr><td>${i===0?"<b>":""}${esc(naamVan(k))}${i===0?"</b>":""}</td><td class="n">${f2(t.mae)}</td><td class="n">${t.bias>0?"+":""}${f2(t.bias)}</td><td class="n">${f1(t.top20_gem)} / 20</td><td class="n">${t.gws}</td></tr>`).join("")}
+      </tbody></table>
+      <details><summary>Wat betekenen deze kolommen</summary><p class="hud-noot">
+      <b>Ernaast</b>: gemiddeld aantal punten dat de voorspelling per speler naast de uitslag zat (lager is beter).
+      <b>Scheef</b>: negatief = de bron voorspelt structureel te laag. <b>Top-20 raak</b>: van de twintig hoogst voorspelde spelers,
+      hoeveel er bij de twintig hoogste scorers zaten. Voorspelling = de laatste stand vóór de deadline, uit de geschiedenis van deze repository.</p>
+      <table><thead><tr><th>GW</th>${reeks.map(r=>`<th class="n">${esc(r[1])}</th>`).join("")}</tr></thead><tbody>
+      ${gws.map(g=>`<tr><td>${g}</td>${reeks.map(([k])=>`<td class="n">${f2((bs.per_gw[g][k]||{}).mae)}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+  }
+  const keur=(D.bronkeuring||[]).map(k=>`<span>${esc(k.bron)}</span>
+    <span class="${k.ok?"ok":"nee"}">${k.ok?"✓ in gebruik":"✕ geweigerd"}</span>
+    <span class="tag2">${k.leeftijd_uur==null?"–":k.leeftijd_uur<48?Math.round(k.leeftijd_uur)+" u oud":Math.round(k.leeftijd_uur/24)+" d oud"}</span>`).join("");
+
+  /* 4 — rivalen: waar ben je ingedekt, waar wijk je af */
+  const riv=rijen.filter(r=>!r.ik), nR=riv.length;
+  const tel={}; riv.forEach(r=>(r.squad||[]).forEach(p=>{ if(!p.bank) tel[p.n]=(tel[p.n]||0)+1; }));
+  const dbN={}; (D.db||[]).forEach(p=>{ if(!dbN[p.n]||mijnIds.has(p.id)) dbN[p.n]=p; });
+  const mijnN=new Set((D.squad||[]).map(p=>p.n));
+  const rij=(n,c,mijn)=>{ const p=dbN[n]; return `<div class="hud-rij"><span class="nm">${esc(n)}<small>${p?esc(p.t):""}</small></span>
+    <span class="baan"><span class="bar" style="display:block;width:${c/nR*100}%;${mijn?"":"background:var(--bad)"}"></span></span>
+    <span class="n">${c}/${nR}</span><span class="n">${p?f1(xp6(p)):"–"}</span></div>`; };
+  const gevaar=Object.entries(tel).filter(([n,c])=>!mijnN.has(n)&&c>=Math.ceil(nR/3)).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const troef=[...(D.squad||[])].filter(p=>p.slot<=11).map(p=>[p.n,tel[p.n]||0]).sort((a,b)=>a[1]-b[1]).slice(0,7);
+  const rivalen=!nR?leeg("Geen leaguegegevens."):`
+    <div class="hud-sub">Gevaar — veel rivalen starten hem, jij niet</div>
+    ${gevaar.length?gevaar.map(([n,c])=>rij(n,c,false)).join(""):leeg("Geen speler die bij een derde van je rivalen start en bij jou niet.")}
+    <div class="hud-sub">Jouw verschil — jij start hem, weinig rivalen</div>
+    ${troef.map(([n,c])=>rij(n,c,true)).join("")}
+    <p class="hud-noot" style="padding-bottom:0">Balk = aantal rivalen dat hem in de basis heeft. Laatste kolom = verwachte punten GW${G[0]}–${G[G.length-1]}.
+    Met een achterstand win je terrein met spelers uit het onderste blok, niet door het bovenste blok te kopiëren.</p>`;
+
+  /* 5 — programma volgens ClubElo */
+  const ce=(D.clubelo||{}).per_club||null;
+  let elo;
+  if(!ce){ elo=leeg("ClubElo is nog niet opgehaald. Na de eerste run met scripts/clubelo_ophalen.py staat hier het programma op teamsterkte."); }
+  else{
+    const vals=Object.values(ce), emin=Math.min(...vals), emax=Math.max(...vals);
+    const clubs=(D.ticker||[]).map(t=>{
+      const cel=G.map(g=>((t.cellen||{})[g]||[]).map(m=>({opp:m.opp,h:m.h,e:ce[m.opp]})));
+      const ev=cel.flat().filter(m=>m.e!=null);
+      return {team:t.team,cel,gem:ev.length?ev.reduce((a,m)=>a+m.e,0)/ev.length:null};
+    }).filter(c=>c.gem!=null).sort((a,b)=>a.gem-b.gem);
+    const mijnClubs=new Set((D.squad||[]).map(p=>p.t));
+    const kleur=e=>`background:color-mix(in srgb,var(--t-fixture) ${Math.round(8+(e-emin)/(emax-emin)*52)}%,transparent)`;
+    elo=`<div class="hud-elo"><div class="k">club</div>${G.map(g=>`<div class="k">GW${g}</div>`).join("")}<div class="k">gem.</div>
+      ${clubs.map(c=>`<div class="c${mijnClubs.has(c.team)?" mijn":""}">${esc(c.team)}</div>${c.cel.map(ms=>`<div style="${ms.length&&ms[0].e!=null?kleur(ms.reduce((a,m)=>a+(m.e||0),0)/ms.length):""}" title="${ms.map(m=>`${m.opp} (${m.h?"thuis":"uit"}) Elo ${m.e==null?"?":Math.round(m.e)}`).join(" + ")||"geen wedstrijd"}">${ms.length?ms.map(m=>m.h?m.opp:m.opp.toLowerCase()).join("+"):"—"}</div>`).join("")}<div class="k">${Math.round(c.gem)}</div>`).join("")}
+    </div><p class="hud-noot" style="padding-bottom:0">Gesorteerd van makkelijk naar zwaar op de gemiddelde Elo van de tegenstanders. Donkerder = sterkere tegenstander.
+    HOOFDLETTERS = thuis. Omrande clubs: daar heb je spelers van. Bron: ${esc((D.clubelo||{}).bron||"ClubElo")}.</p>`;
+  }
+
+  /* 6 — waar zitten de punten: top per positie */
+  const pos=[["GKP","Keepers"],["DEF","Verdedigers"],["MID","Middenvelders"],["FWD","Aanvallers"]];
+  const top=`<div class="hud-pos">${pos.map(([k,n])=>{
+    const l=(D.db||[]).filter(p=>p.p===k&&p.status!=="u").sort((a,b)=>xp6(b)-xp6(a)).slice(0,8);
+    return `<div><div class="hud-sub" style="margin-top:0">${n}</div>${l.map(p=>`<div class="hud-sp"><span class="nm${mijnIds.has(p.id)?" mijn":""}" title="${esc(p.n)} · ${esc(p.t)} · £${f1(p.c)}m">${esc(p.n)} <small style="color:var(--fg-3)">${esc(p.t)}</small></span>${spark(G.map(g=>+((p.gw||{})[g])||0))}<span class="n">${f1(xp6(p))}</span></div>`).join("")}</div>`;}).join("")}</div>
+    <p class="hud-noot" style="padding-bottom:0">Verwachte punten GW${G[0]}–${G[G.length-1]}, bronnen gecombineerd. Vet = in jouw team.</p>`;
+
+  box.innerHTML=`<div class="hud">${kpis}<div class="hud-grid">
+    <section class="card breed"><h2><span class="dot"></span>Transferbesluit<span class="tag">transferplan.py · ${esc(tp.gemaakt?new Date(tp.gemaakt).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"}):"—")}</span></h2><div class="body">${plan}</div></section>
+    <section class="card"><h2><span class="dot"></span>Hoe goed voorspellen de bronnen<span class="tag">afgerekend tegen echte punten</span></h2><div class="body">${score}</div></section>
+    <section class="card"><h2><span class="dot"></span>Bronnen nu<span class="tag">keuring van deze bouw</span></h2><div class="body"><div class="hud-st">${keur||leeg("Geen keuring beschikbaar.")}</div>
+      <p class="hud-noot" style="padding-bottom:0">Een geweigerde bron telt niet mee in de projecties. Hoe minder bronnen, hoe minder kruiscontrole.</p></div></section>
+    <section class="card"><h2><span class="dot"></span>Rivalen<span class="tag">${esc(D.league?D.league.naam:"")}</span></h2><div class="body">${rivalen}</div></section>
+    <section class="card"><h2><span class="dot"></span>Programma op teamsterkte<span class="tag">ClubElo</span></h2><div class="body">${elo}</div></section>
+    <section class="card breed"><h2><span class="dot"></span>Waar zitten de punten<span class="tag">top 8 per positie</span></h2><div class="body">${top}</div></section>
+  </div></div>`;
+}
+/* kleine kolomgrafiek: verwachte punten per gameweek, zelfde schaal voor iedereen */
+function spark(v){
+  const W=46,H=16,b=W/v.length;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:46px;height:16px" aria-hidden="true">${v.map((w,i)=>{
+    const h=Math.max(1,Math.min(10,w)/10*H);
+    return `<rect x="${i*b+1}" y="${H-h}" width="${b-2}" height="${h}" rx="1" fill="var(--accent)" opacity=".75"/>`;}).join("")}</svg>`;
+}
+
 function research(){
   const box=$("#researchbox"); if(!box) return;
   const club=c=>({ARS:"Arsenal",AVL:"Aston Villa",BOU:"Bournemouth",BRE:"Brentford",
@@ -11727,6 +11935,8 @@ function idsInGW(g){
   const ids=new Set(basisSelectie().map(p=>p.id));
   for(const gg of D.alle_gws){
     if(gg>g) break;
+    // een geplande Free Hit geldt alleen in die gameweek; daarna je gewone team
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;
     (PLAN.transfers[gg]||[]).forEach(t=>{
       if(ids.has(t.uit)){ ids.delete(t.uit); ids.add(t["in"]); }});
   }
@@ -11767,6 +11977,9 @@ function squadInGW(g){
   let lijst=basisSelectie().map(p=>({...p}));
   for(const gg of D.alle_gws){
     if(gg>g) break;
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;   // Free Hit-team keert terug na die GW
+    // een geplande Free Hit geldt alleen in die gameweek; daarna je gewone team
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;
     (PLAN.transfers[gg]||[]).forEach(t=>{
       const i=lijst.findIndex(x=>x.id===t.uit);
       const nieuw=D.db.find(x=>x.id===t["in"]);
@@ -11919,7 +12132,7 @@ function paneelTekenen(t){
   if(t==="assistent"){ tekenSub("assistent");
     analist(); captain(); droomelftal(); ideaal(); chips(); chipteams(); }
   else if(t==="research"){ tekenSub("research");
-    profiel(); research(); notities(); standPaneel(); clubs(); dbDraw(); vergelijk(); inzichten(); radar(); signalen(); herkomst();
+    researchHud(); profiel(); research(); notities(); standPaneel(); clubs(); dbDraw(); vergelijk(); inzichten(); radar(); signalen(); herkomst();
     ticker(); rotatiePaneel(); }
   else if(t==="overzicht") nieuws();
   else if(t==="leagues"){ tekenSub("leagues"); rivalenPaneel(); leagues(); live(); awards(); awardsPaneel(); leagueArchief(); }
@@ -12050,7 +12263,7 @@ function sleepbaar(el,houder,soort){
    vier kaarten te scrollen om bij de vijfde te komen. Welke open stond
    blijft bewaard. */
 const SUBS="fplcockpit_sub_v1";
-let SUBKEUS={assistent:"nu", research:"speler", leagues:"stand", transfers:"advies"};
+let SUBKEUS={assistent:"nu", research:"hud", leagues:"stand", transfers:"advies"};
 try{ Object.assign(SUBKEUS, JSON.parse(localStorage.getItem(SUBS)||"{}")); }catch(e){}
 /* Wat er bewaard was kan naar een subtabblad wijzen dat niet meer bestaat --
    bij het verplaatsen van de spelerpagina verschoof de hele lijst. Dan valt hij
@@ -12068,7 +12281,7 @@ const SUBTABS={
   /* Speler en Vergelijken staan vooraan: dat zijn de twee waar je het vaakst
      bent. De spelerpagina was een eigen hoofdtabblad, maar dat kostte een van de
      elf plekken in de balk voor iets dat inhoudelijk research is. */
-  research:[["speler","Speler","één dossier"],["vgl","Vergelijken","twee naast elkaar"],
+  research:[["hud","Overzicht","alles voor je transfer"],["speler","Speler","één dossier"],["vgl","Vergelijken","twee naast elkaar"],
             ["fixtures","Fixtures","programma & moeilijkheid"],
             ["clubs","Clubs","twintig dossiers"],["stand","Stand","de competitie"],
             ["zoek","Zoeken","buiten het dashboard"],
@@ -12109,7 +12322,7 @@ function vrijeTransfers(g){
     if(gg>=g) break;
     const gebruikt=(PLAN.transfers[gg]||[]).length;
     const chip=PLAN.chips[gg];
-    if(chip==="Wildcard"||chip==="Free Hit") continue;   // kosten niets, sparen niet op
+    if(chip==="Wildcard"||chip==="Free Hit"){ vrij=Math.min(5,vrij+1); continue; } // gratis, +1 loopt door
     vrij=Math.min(5, vrij-gebruikt+1);
     if(vrij<1) vrij=1;
   }
@@ -12133,6 +12346,8 @@ function transferSaldo(g){
   let saldo=0;
   for(const gg of D.alle_gws){
     if(gg>g) break;
+    // een geplande Free Hit geldt alleen in die gameweek; daarna je gewone team
+    if(PLAN.chips[gg]==="Free Hit"&&gg<g) continue;
     (PLAN.transfers[gg]||[]).forEach(t=>{
       const nieuw=D.db.find(x=>x.id===t["in"]);
       if(!ids.has(t.uit)||!nieuw) return;

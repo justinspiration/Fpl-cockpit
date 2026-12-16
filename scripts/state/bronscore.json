@@ -1,5 +1,5 @@
 {
- "gemaakt": "2026-12-15T16:49:06+00:00",
+ "gemaakt": "2026-12-16T06:23:24+00:00",
  "bron": "voorspelling: laatste dashboard.json vóór de deadline; uitkomst: FPL API /event/{gw}/live/",
  "per_gw": {
   "1": {
@@ -372,24 +372,47 @@
     "mae_speelde": 2.32,
     "top20": 2
    }
+  },
+  "15": {
+   "gecombineerd (dashboard)": {
+    "n": 283,
+    "mae": 2.195,
+    "bias": -0.587,
+    "mae_speelde": 2.195,
+    "top20": 2
+   },
+   "FPL Copilot": {
+    "n": 282,
+    "mae": 2.204,
+    "bias": -0.562,
+    "mae_speelde": 2.204,
+    "top20": 2
+   },
+   "eigen model": {
+    "n": 282,
+    "mae": 2.229,
+    "bias": -0.659,
+    "mae_speelde": 2.229,
+    "top20": 2
+   }
   }
  },
  "totaal": {
   "gecombineerd (dashboard)": {
-   "n": 4106,
-   "gws": 14,
-   "mae": 2.003,
-   "bias": -0.448,
-   "mae_speelde": 2.003,
-   "top20_gem": 3.6
+   "n": 4389,
+   "gws": 15,
+   "mae": 2.016,
+   "bias": -0.457,
+   "mae_speelde": 2.016,
+   "top20_gem": 3.5
   },
   "FPL Copilot": {
-   "n": 3165,
-   "gws": 11,
-   "mae": 1.969,
-   "bias": -0.486,
-   "mae_speelde": 1.969,
-   "top20_gem": 3.4
+   "n": 3447,
+   "gws": 12,
+   "mae": 1.988,
+   "bias": -0.492,
+   "mae_speelde": 1.988,
+   "top20_gem": 3.2
   },
   "Pundit": {
    "n": 3328,
@@ -400,12 +423,12 @@
    "top20_gem": 3.3
   },
   "eigen model": {
-   "n": 3495,
-   "gws": 12,
-   "mae": 2.048,
-   "bias": -0.559,
-   "mae_speelde": 2.048,
-   "top20_gem": 3.3
+   "n": 3777,
+   "gws": 13,
+   "mae": 2.061,
+   "bias": -0.566,
+   "mae_speelde": 2.061,
+   "top20_gem": 3.2
   }
  }
 }
