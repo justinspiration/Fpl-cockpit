@@ -10403,6 +10403,7 @@ function awDeelkaart(blok,gw){
     return `<div class="awd-t awd-gt" data-awcat-g="${c.sleutel}">
       <span class="awd-cat">${esc(c.titel)}</span><span class="awd-u">${esc(uitleg(c))}</span>
       ${kop}
+      ${s.length>2?strook(c,s):""}
       ${c.sleutel==="meeloper"&&c.verliezer?`<span class="awd-meel">Meeloper: ${kort(c.verliezer.teams)} · ${esc(AWEENH.meeloper(c.verliezer.waarde))} gedeeld</span>`:""}
       ${groepen.length?`<div class="awd-grs">${groepen.slice(0,MAXG).map(rij).join("")}</div>${groepen.length>MAXG?`<span class="awd-l">${groepen.length-MAXG} andere ${groepen.length-MAXG===1?"keuze":"keuzes"} in de hele stand</span>`:""}`:""}
       ${zonder.length&&groepen.length?`<span class="awd-l">${zonder.length} zonder speler hier</span>`:""}
@@ -10470,7 +10471,7 @@ function awBind(){
   tabs.forEach((b,i)=>b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!d) return; e.preventDefault();
     zetBlad(tabs[(i+d+tabs.length)%tabs.length].dataset.awblad); });
   k.querySelectorAll("[data-awwie]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.awwie;
-    if(!v){ AWKIES=true; } else { AWWIE=v; AWKIES=false; try{ localStorage.setItem("awWie",v); }catch(_){}} awardsPaneel(); });
+    if(!v){ AWKIES=true; } else { AWWIE=v; AWKIES=false; try{ localStorage.setItem("awWie",v); }catch(_){}} awardsPaneel(); if(AWALLEEN&&typeof puntenrace==="function") puntenrace(); });
   k.querySelectorAll("[data-awgw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.awgw){ AWGW=+b.dataset.awgw; awardsPaneel(); }});
   const open=s=>{ AWOPEN=AWOPEN===s?null:s; awardsPaneel();
     requestAnimationFrame(()=>$(".awd-t.open")?.scrollIntoView({behavior:"smooth",block:"nearest"})); };
@@ -10530,7 +10531,8 @@ function puntenrace(){
   if(nu&&nu>laatste){ R.forEach(r=>{ if(ruw[r.team]) ruw[r.team].push([nu,r.totaal]); }); gws.push(nu); }
   const top=g=>Math.max(...Object.values(ruw).map(p=>(p.find(q=>q[0]===g)||[0,0])[1]));
   const reeks={}; Object.entries(ruw).forEach(([t,p])=>{ reeks[t]=RACEMODUS==="gat"?p.map(([g,v])=>[g,v-top(g)]):p; });
-  const ik=(R.find(r=>r.ik)||{}).team;
+  /* Op de deelpagina is "jij" het team dat de bezoeker koos. */
+  const ik=AWALLEEN?(()=>{ if(!AWWIE) return null; for(const g of gws){ const m=(A[g].managers||[]).find(x=>String(x.entry)===AWWIE); if(m) return m.team; } return null; })():(R.find(r=>r.ik)||{}).team;
   /* Teken op ware grootte: de breedte van de viewBox is de breedte in pixels.
      Zo blijven letters 11px en lijnen dun, ook op een breed scherm. Op een smal
      scherm wordt de grafiek breder dan het vak en schuif je horizontaal. */
@@ -18027,7 +18029,7 @@ bron("#src-db",[{label:"prijzen, minuten, set-pieces",bron:"FPL API bootstrap",u
 /* awards.html: alleen de awards, zonder menu naar de rest van de cockpit. */
 (function(){ if(document.documentElement.dataset.alleen!=="awards") return;
   const st=document.createElement("style");
-  st.textContent="body.alleen-aw>*:not(#awalleen){display:none!important}#awalleen{max-width:1480px;margin:0 auto;padding:16px}#awikknop{display:none}";
+  st.textContent="body.alleen-aw>*:not(#awalleen){display:none!important}#awalleen{max-width:1480px;margin:0 auto;padding:16px}#awalleen .awrace{margin-top:20px}#awikknop{display:none}";
   document.head.appendChild(st);
   let n=0; const t=setInterval(()=>{ n++;
     const lt=document.querySelector('.tabs button[data-tab="leagues"]'); if(lt&&!lt.dataset.awk){ lt.dataset.awk=1; lt.click(); }
@@ -18035,7 +18037,11 @@ bron("#src-db",[{label:"prijzen, minuten, set-pieces",bron:"FPL API bootstrap",u
     if(ab&&!ab.dataset.awk){ ab.dataset.awk=1; ab.click(); }
     const box=document.getElementById("awseizoenbox");
     if(box&&box.querySelector("#awdeel")){ clearInterval(t);
-      const w=document.createElement("div"); w.id="awalleen"; w.appendChild(box); document.body.appendChild(w);
+      const w=document.createElement("div"); w.id="awalleen"; w.appendChild(box);
+      /* De puntenrace (achterstand op nummer 1 per gameweek) hoort bij het verhaal van de league. */
+      const race=document.getElementById("racebox"); const rk=race&&race.closest("section");
+      if(rk){ const g=document.createElement("div"); g.className="grid awrace"; g.appendChild(rk); w.appendChild(g); }
+      document.body.appendChild(w);
       document.body.classList.add("alleen-aw"); document.title="Awards"; }
     if(n>150) clearInterval(t); },100);
 })();
