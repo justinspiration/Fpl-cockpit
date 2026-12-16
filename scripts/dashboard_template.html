@@ -3580,6 +3580,10 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-ovlast .awd-spf{width:20px;height:20px;flex:none;opacity:.8}
 @media (prefers-reduced-motion:reduce){.awd-gr,.awd-grp{transition:none}}
 @media(max-width:520px){.awd-gr>summary{grid-template-columns:28px minmax(0,1fr) 44px 14px}.awd-gr .awd-spf{width:28px;height:28px}.awd-grw{grid-column:2/4;grid-row:2;flex-direction:row;align-items:center;gap:8px}.awd-grl{padding-left:10px}}
+.awd-ovr{border-top-color:color-mix(in srgb,var(--fg) 14%,transparent)}
+.awd-ovg .awd-ovr:last-child{border-bottom-color:color-mix(in srgb,var(--fg) 14%,transparent)}
+.awd-ovr.mijn .awd-ovwin .awd-spf{box-shadow:0 0 0 2px var(--ink-2),0 0 0 4px var(--ik),0 0 14px var(--ik)}
+.awd-ovr.mijn{background:color-mix(in srgb,var(--ik) 7%,transparent)}
 /* Deelpagina: Wie ben jij? en Jouw week */
 .awd-wie.mijn{display:block}
 .awd-wiekop{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -10452,7 +10456,8 @@ function awDeelkaart(blok,gw){
     ${AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${weekscore}</div><div class="awd-rechts">
       <div class="awd-ov">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
         return cs.length?`<div class="awd-ovg"><h4>${esc(titel)}</h4>${cs.map(c=>{ const f=AWEENH[c.sleutel];
-          return `<button class="awd-ovr" data-awblad="${esc(titel)}" data-awnaar="${c.sleutel}">
+          const ikWint=ikE&&!c.gelijk&&(c.sleutel==="transfer"&&c.beste_ruil?String(c.beste_ruil.entry)===ikE:c.winnaar.entries.map(String).includes(ikE));
+          return `<button class="awd-ovr${ikWint?" mijn":""}"${ikWint?` style="--ik:${kl(ikE)}"`:""} data-awblad="${esc(titel)}" data-awnaar="${c.sleutel}">
             <span class="awd-ovt">${esc(c.titel)}<small>${esc(uitleg(c))}</small></span>
             <span class="awd-ovw">${(()=>{ if(c.gelijk) return "Iedereen gelijk";
               const tr=c.sleutel==="transfer"&&c.beste_ruil, sp=tr?{id:c.beste_ruil.in_id,t:c.beste_ruil.in_club,n:c.beste_ruil.in}:spVan(c,String(c.winnaar.entries[0]));
