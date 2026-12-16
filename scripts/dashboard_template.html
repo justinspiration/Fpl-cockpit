@@ -3559,6 +3559,12 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-grm.ik span:first-of-type{font-weight:650}
 .awd-grd{color:var(--fg-3);font-size:12px;text-align:right}
 .awd-meel{display:block;font-size:12.5px;color:var(--fg-3);margin:-4px 0 10px}
+.awd-linie{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.awd-lin{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;text-align:center}
+.awd-lin .awd-spf{width:36px;height:36px}
+.awd-linn{font-size:11.5px;color:var(--fg-2);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.awd-lin b{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.awd-lin.nul{opacity:.5}
 .awd-heel{margin-top:12px}
 .awd-heel>summary{display:inline-flex;align-items:center;min-height:36px;font-size:12.5px;color:var(--fg-3);cursor:pointer;list-style:none;padding:0 2px}
 .awd-heel>summary::-webkit-details-marker{display:none}
@@ -10390,19 +10396,21 @@ function awDeelkaart(blok,gw){
     const eenh=gr=>gr.sp.eenh||"pt";
     const MAXG=4;
     const wsp=spVan(c,String(c.winnaar.entries[0]));
-    const kop=`<div class="awd-gk">${wsp?spFoto(wsp):""}<div class="awd-gkt"><span class="awd-w">${kort(c.winnaar.teams)}</span>${wsp?`<span class="awd-gks">${esc(wsp.n)}${wsp.cap&&!wsp.raak?` in plaats van ${esc(wsp.cap.n)}`:""}</span>`:""}</div>${f?`<span class="awd-wv">${esc(f(c.winnaar.waarde))}</span>`:""}</div>`;
+    const kop=`<div class="awd-gk">${wsp&&c.sleutel!=="muur"?spFoto(wsp):""}<div class="awd-gkt"><span class="awd-w">${kort(c.winnaar.teams)}</span>${wsp&&c.sleutel!=="muur"?`<span class="awd-gks">${esc(wsp.n)}${wsp.cap&&!wsp.raak?` in plaats van ${esc(wsp.cap.n)}`:""}</span>`:""}</div>${f?`<span class="awd-wv">${esc(f(c.winnaar.waarde))}</span>`:""}</div>`;
     const rij=gr=>{ const mijn=ikE&&gr.wie.some(x=>x.e===ikE);
       const naamSp=gr.sp.cap&&!gr.sp.raak&&c.sleutel==="bandfout"?`${esc(gr.sp.cap.n)} <em>${gr.sp.cap.pt}</em> → ${esc(gr.sp.n)}`:esc(gr.sp.n);
       return `<details class="awd-gr${mijn?" mijn":""}"${mijn?` style="--ik:${kl(ikE)}"`:""}>
         <summary>${spFoto(gr.sp)}<span class="awd-grn">${naamSp}</span>
           <span class="awd-grw">${gr.wie.length>=3?`${gr.wie.length} managers`:gr.wie.map(x=>esc(naam(x.e))).join(" & ")}<span class="awd-spw">${gr.wie.map(x=>`<i data-e="${x.e}" style="background:${kl(x.e)}"></i>`).join("")}</span></span>
           <span class="awd-grv${c.sleutel==="bandfout"&&gr.wie[0].v>0?" neg":""}">${pt(gr)}<small> ${eenh(gr)}</small></span><i class="awd-grp" aria-hidden="true"></i></summary>
-        <div class="awd-grl">${gr.wie.map(x=>`<div class="awd-grm${x.e===ikE?" ik":""}" data-e="${x.e}"><i class="awd-sw" style="background:${kl(x.e)}"></i><span>${esc(naam(x.e))}</span>${new Set(gr.wie.map(y=>y.d)).size>1?`<span class="awd-grd">${esc(x.d)}</span>`:""}</div>`).join("")}</div>
+        <div class="awd-grl">${gr.wie.map(x=>`<div class="awd-grm${x.e===ikE?" ik":""}" data-e="${x.e}"><i class="awd-sw" style="background:${kl(x.e)}"></i><span>${esc(naam(x.e))}</span>${(c.alles[x.e]||{}).linie?`<span class="awd-grd">${c.alles[x.e].linie.map(sp=>esc(sp.n)+" "+sp.pt).join(" · ")}</span>`:new Set(gr.wie.map(y=>y.d)).size>1?`<span class="awd-grd">${esc(x.d)}</span>`:""}</div>`).join("")}</div>
       </details>`; };
     const zonder=s.filter(x=>!(c.alles[x.e]||{}).speler);
     return `<div class="awd-t awd-gt" data-awcat-g="${c.sleutel}">
       <span class="awd-cat">${esc(c.titel)}</span><span class="awd-u">${esc(uitleg(c))}</span>
       ${kop}
+      ${(()=>{ const l=((c.alles||{})[String(c.winnaar.entries[0])]||{}).linie; if(!l||!l.length) return "";
+        return `<div class="awd-linie">${l.map(sp=>`<div class="awd-lin${sp.pt>0?"":" nul"}">${spFoto(sp)}<span class="awd-linn">${esc(sp.n)}</span><b>${sp.pt}</b></div>`).join("")}</div>`; })()}
       ${s.length>2?strook(c,s):""}
       ${c.sleutel==="meeloper"&&c.verliezer?`<span class="awd-meel">Meeloper: ${kort(c.verliezer.teams)} · ${esc(AWEENH.meeloper(c.verliezer.waarde))} gedeeld</span>`:""}
       ${groepen.length?`<div class="awd-grs">${groepen.slice(0,MAXG).map(rij).join("")}</div>${groepen.length>MAXG?`<span class="awd-l">${groepen.length-MAXG} andere ${groepen.length-MAXG===1?"keuze":"keuzes"} in de hele stand</span>`:""}`:""}
