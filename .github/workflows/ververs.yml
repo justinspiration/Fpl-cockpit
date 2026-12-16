@@ -237,7 +237,7 @@ jobs:
             echo "::warning::GoalIQ ophalen mislukt ‚Äî vorige cijfers blijven staan"
             cp /tmp/gq_terugval.json state/goaliq.json 2>/dev/null || true
           fi
-          T 1m "ClubElo" python3 clubelo_ophalen.py || echo "::warning::ClubElo ophalen mislukt - vorige ratings blijven staan"
+          T 2m "ClubElo" python3 clubelo_ophalen.py || echo "::warning::ClubElo ophalen mislukt - vorige ratings blijven staan"
           T 2m "Wedstrijdhistorie" python3 historie_ophalen.py || echo "::warning::historie ophalen mislukt ‚Äî terugblik blijft op de vorige stand"
           echo "2/9  bookmakersodds"
           # Odds: eerst de API, dan pas de scraper.
