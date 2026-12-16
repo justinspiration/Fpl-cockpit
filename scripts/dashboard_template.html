@@ -3369,7 +3369,7 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-rn .awd-spf{width:22px;height:22px;flex:none}
 .awd-rr{grid-template-columns:minmax(0,140px) 1fr 22px!important}
 .awd-m{white-space:nowrap} .awd-m .awd-sw{margin-right:4px}
-.awd-w .awd-m{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.awd-w .awd-m{white-space:normal}
 .awd-rn em{font-style:normal;font-size:9.5px;color:var(--fg-3);margin-left:5px;text-transform:uppercase;letter-spacing:.08em}
 .awd-rr.uit .awd-rn{color:var(--fg-3);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--fg-3) 50%,transparent)}
 .awd-rr.uit .awd-bar{background:color-mix(in srgb,var(--fg-3) 40%,transparent)}
@@ -3459,6 +3459,44 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
   .awd-t.g2>.awd-cat::before{content:"Stijl · ";opacity:.7}
 }
 @media(min-width:1360px){.awd-rechts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Rust: één tekstkleur voor alles behalve de winnaar. Kleur alleen voor managers
+   (bolletjes) en voor plus/min bij transfers. Geen gekleurde balken of kaders. */
+.awd .awd-cat{color:var(--fg-3)!important;font-size:10px}
+.awd .awd-cat::before{content:none!important}
+.awd-u{font-size:11px;color:var(--fg-3)}
+.awd-wr{margin-top:6px}
+.awd-w{font-size:14px;font-weight:700;color:var(--fg)}
+.awd .awd-wv,.awd .awd-big{color:var(--fg)!important;font-size:14px;font-weight:700}
+.awd .awd-big{font-size:22px}
+.awd-heroregel b{font-size:16px}
+.awd-hero{background:none;padding:0}
+.awd-sr .awd-bar,.awd-ur .awd-bar{background:color-mix(in srgb,var(--fg-3) 35%,transparent)!important}
+.awd-sr.ik .awd-bar,.awd-ur.ik .awd-bar{background:var(--accent)!important}
+.awd-sr.win .awd-st{font-weight:700;color:var(--fg)}
+.awd-schaal{font-size:9.5px;margin-bottom:6px}
+.awd-sps{gap:2px;margin:0 0 6px}
+.awd-sp{background:none;padding:2px 0;grid-template-columns:22px minmax(0,1fr) auto;column-gap:7px}
+.awd-sp:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.awd-spf{width:22px;height:22px}
+.awd-spn{font-size:11.5px;font-weight:500;color:var(--fg-2)}
+.awd-spv{font-size:11px;font-weight:500;color:var(--fg-3)}
+.awd-spv small{display:none}
+.awd-spw i{width:7px;height:7px}
+.awd .awd-l{display:block;font-size:11px;color:var(--fg-3);padding-right:44px} .awd-l .awd-m{color:var(--fg-2);font-weight:400}
+.awd-jij{color:var(--fg-3)!important;font-weight:500}
+.awd-dot.ik{box-shadow:0 0 0 1.5px var(--ink-2),0 0 0 2.5px var(--fg)}
+.awd-t{border-color:var(--line-2);box-shadow:none}
+.awd-ruil{background:none;border-left:0;padding:6px 0}
+.awd-ruil .awd-delta{font-size:16px}
+.awd-ruil.ik{box-shadow:none}
+.awd-rteam{font-size:12px;margin:0 0 4px}
+.awd-rr .awd-bar{background:color-mix(in srgb,var(--fg-3) 35%,transparent)!important}
+.awd-rr .awd-sv{font-weight:500;color:var(--fg-2)}
+.awd-netto{color:var(--fg-3)} .awd-netto b{font-weight:600}
+.awd .awd-wv.ver,.awd .awd-netto .awd-wv.ver{color:var(--bad)!important}
+.awd .awd-netto .awd-wv:not(.ver):not(.nul){color:var(--good)!important}
+.awd-ruil.neg .awd-delta{color:var(--bad)} .awd-ruil.pos .awd-delta{color:var(--good)}
+.awd-kop h3{font-size:26px}
 .awd-status{display:block;text-align:center;font-size:var(--t-xs);color:var(--fg-3);margin-top:6px}
 @media(max-width:520px){.awd{padding:var(--s5) var(--s4) var(--s3);border-radius:var(--r3)}
   .awd-kop h3{font-size:26px}.awd-sr{grid-template-columns:14px 8px minmax(0,1fr) 64px 26px}
@@ -10045,7 +10083,7 @@ function awDeelkaart(blok,gw){
   if(score&&score.alles){
     const s=stand(score), max=s[0].v;
     weekscore=`<div class="awd-hero">
-      <div class="awd-herokop"><span class="awd-cat">Weekscore</span><span class="awd-u">${esc(uitleg(score))} · kleur = manager</span></div>
+      <div class="awd-herokop"><span class="awd-cat">Weekscore</span><span class="awd-u">${esc(uitleg(score))}</span></div>
       <div class="awd-heroregel"><b>${kort(score.winnaar.teams)}</b><span class="awd-big">${score.winnaar.waarde}</span><span class="awd-unit">punten</span></div>
       <div class="awd-score">${s.map((x,i)=>{const chip=(T[x.e]||{}).chip, so=soortVan(score,x.e);
         return `<div class="awd-sr ${so}${x.e===ikE?" ik":""}" data-e="${x.e}" data-tip="<b>${esc(naam(x.e))}</b><br>${esc(x.d)}">
@@ -10083,11 +10121,11 @@ function awDeelkaart(blok,gw){
     /* Bij Aanvoerder telt de band mee: toon wat hij opleverde (×2, of ×3 bij Triple Captain). */
     const pt=({sp,wie})=>c.sleutel==="aanvoerder"?(c.alles[wie[0]]||{}).waarde:sp.pt;
     if(!rij.length) return "";
-    return `<div class="awd-sps">${rij.slice(0,max).map(({sp,wie})=>`<div class="awd-sp"${sp.id!=null?` data-sp="${sp.id}"`:""} data-tip="<b>${esc(sp.n)}</b> · ${pt({sp,wie})} ${sp.eenh||"pt"}<br>${wie.map(e=>esc(naam(e))).join(", ")}">
+    return `<div class="awd-sps">${rij.slice(0,max).map(({sp,wie})=>`<div class="awd-sp"${sp.id!=null?` data-sp="${sp.id}"`:""} data-tip="<b>${esc(sp.n)}</b> · ${pt({sp,wie})} ${sp.eenh||"pt"}${sp.cap?` (i.p.v. ${esc(sp.cap.n)}, ${sp.cap.pt})`:sp.bezit?` · ${sp.bezit} van de ${s.length} had hem`:""}<br>${wie.map(e=>esc(naam(e))).join(", ")}">
       ${spFoto(sp)}<span class="awd-spn">${esc(sp.n)}</span>
       <span class="awd-spv">${pt({sp,wie})}<small>${sp.eenh?" "+sp.eenh:"pt"}</small></span>
-      <span class="awd-spw">${wie.map(e=>`<i data-e="${e}" style="background:${kl(e)}"></i>`).join("")}${sp.cap?`<em>i.p.v. ${esc(sp.cap.n)} (${sp.cap.pt})</em>`:sp.bezit?`<em>${sp.bezit} van de ${s.length} had hem</em>`:""}</span></div>`).join("")}
-      ${rij.length>max?`<span class="awd-spm">+${rij.length-max} andere spelers · klik voor de hele stand</span>`:""}</div>`; };
+      <span class="awd-spw">${wie.map(e=>`<i data-e="${e}" style="background:${kl(e)}"></i>`).join("")}</span></div>`).join("")}
+</div>`; };
   /* volledige stand, uitgeklapt in de tegel zelf */
   const lijst=c=>{ const s=stand(c), vs=s.map(x=>x.v), lo=Math.min(...vs), hi=Math.max(...vs), f=AWEENH[c.sleutel];
     return `<div class="awd-uit">${s.map((x,i)=>`<div class="awd-ur ${soortVan(c,x.e)}${x.e===ikE?" ik":""}">
@@ -10105,10 +10143,9 @@ function awDeelkaart(blok,gw){
       <div class="ix-acties"><button data-awstand="${c.sleutel}">${open?"Inklappen":"Stand"}</button></div>
       <span class="awd-cat">${esc(c.titel)}</span><span class="awd-u">${esc(uitleg(c))}</span>
       <div class="awd-wr"><b class="awd-w">${kort(c.winnaar.teams)}</b>${f?`<span class="awd-wv">${esc(f(c.winnaar.waarde))}</span>`:""}</div>
-      ${c.sleutel==="waarde"?"":`<span class="awd-d">${esc(c.winnaar.detail)}</span>`}
       ${strook(c,s)}
       ${spelers(c)}
-      <span class="awd-l"><em class="awd-lk">laatste</em><span>${kort(c.verliezer.teams)}</span><span class="awd-lw">${esc(c.verliezer.detail)}</span></span>
+      <span class="awd-l">laatste: <span>${kort(c.verliezer.teams)}</span>${f?` · ${esc(f(c.verliezer.waarde))}`:""}</span>
       ${ikI>=0?`<span class="awd-jij${so?" "+so:""}">jij ${ikI+1}e</span>`:""}
       ${open?lijst(c):""}
     </div>`;
@@ -10138,7 +10175,7 @@ function awDeelkaart(blok,gw){
         <span class="awd-sv ${x.v>0?"pos":x.v<0?"neg":""}">${x.v>0?"+":""}${x.v}</span></div>`; }).join("")}</div>`:"";
     return `<div class="awd-t ix breed${open?" open":""}" data-awcat="transfer" tabindex="0" role="button" aria-expanded="${open}" aria-label="Transfers: ${open?"inklappen":"alle ruilen"}">
       <div class="ix-acties"><button data-awstand="transfer">${open?"Inklappen":"Alle ruilen"}</button></div>
-      <span class="awd-cat">Transfers</span><span class="awd-u">${esc(uitleg(c))} · ${Object.keys(c.alles||{}).length} van de ${Object.keys(T).length} deden transfers · Free Hit en Wildcard tellen niet mee</span>
+      <span class="awd-cat">Transfers</span><span class="awd-u">${esc(uitleg(c))} · ${Object.keys(c.alles||{}).length} van de ${Object.keys(T).length} deden transfers</span>
       <div class="awd-ruilgrid">${ruil(c.beste_ruil,"win")}${c.slechtste_ruil&&c.slechtste_ruil.saldo<c.beste_ruil.saldo?ruil(c.slechtste_ruil,"ver"):""}</div>
       ${c.gelijk?"":`<div class="awd-netto"><span>Beste netto</span><b>${kort(c.winnaar.teams)}</b><span class="awd-wv${c.winnaar.waarde<0?" ver":c.winnaar.waarde===0?" nul":""}">${esc(AWEENH.transfer(c.winnaar.waarde))}</span>
         <span class="awd-sep"></span><span>Slechtste netto</span><b>${kort(c.verliezer.teams)}</b><span class="awd-wv${c.verliezer.waarde<0?" ver":c.verliezer.waarde===0?" nul":""}">${esc(AWEENH.transfer(c.verliezer.waarde))}</span></div>`}
@@ -10163,7 +10200,7 @@ function awDeelkaart(blok,gw){
     ${(()=>{ const los=cats.filter(c=>c.sleutel!=="score"&&!AWGROEP.some(([,k])=>k.includes(c.sleutel)));
       return los.length?`<div class="awd-grid">${los.map(tegel).join("")}</div>`:""; })()}
     </div></div>
-    <footer class="awd-voet"><span>Elke stip is een manager, in de kleur uit de Weekscore · rechts is beter · wijs een naam aan om iemand overal op te lichten</span>
+    <footer class="awd-voet"><span>Kleur = manager (zie Weekscore) · rechts is beter</span>
       <span>FPL API · ${esc(datum)}</span></footer>
   </div><span class="awd-status" id="awdeelstatus"></span>`;
 }
