@@ -1,5 +1,8 @@
 <meta charset="utf-8">
 <title>Reijning Champion — FPL Cockpit</title>
+<!-- Barlow: vrije koppenletter voor de awards (sportuitzending-gevoel); de rest blijft de systeemletter. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,600;0,700;0,800;1,800&display=swap">
 <script>
 (function(){ if(!document.querySelector('meta[name=viewport]')){
   var m=document.createElement('meta'); m.name='viewport';
@@ -3765,6 +3768,31 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 @media(hover:none){.aw-win-deel{opacity:1}}
 .aw-win.mijn{box-shadow:0 0 0 2px var(--ink-2),0 0 0 4px var(--ik,var(--accent))}
 
+/* PL-sfeer op de awards: Barlow voor koppen en grote cijfers, hoofdletters alleen
+   voor de paginakop en de winnaarskaart, schuine lijn als accent. Merk, managerkleuren
+   en gloed blijven zoals ze zijn. Zonder Barlow (offline, artifact) valt alles terug
+   op de systeemletter. */
+.awd{--kop:"Barlow",var(--sans)}
+.awd-kop h3{font-family:var(--kop);font-weight:800;text-transform:uppercase;letter-spacing:-.005em;font-size:34px;line-height:.95}
+.awd-kop h3 span{font-weight:600;color:var(--fg-3)}
+.awd-kop{position:relative}
+.awd-kop::after{content:"";position:absolute;left:0;bottom:-10px;width:64px;height:4px;background:var(--accent);transform:skewX(-24deg);transform-origin:left;border-radius:1px}
+.awd-tabs button{font-family:var(--kop);font-size:15.5px;font-weight:600;letter-spacing:.005em}
+.awd-tabs button[aria-selected="true"]{font-weight:700;border-bottom-color:transparent;position:relative}
+.awd-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;background:var(--fg);transform:skewX(-24deg)}
+.awd .awd-cat,.ar-kop h4,.awd-ovg h4,.awd-ovt,.awd-wiet,.awd-wie>b{font-family:var(--kop)}
+.awd .awd-cat,.ar-kop h4{font-size:16.5px;font-weight:700;letter-spacing:0}
+.awd-ovt{font-size:15.5px}
+.awd-ovt small{font-family:var(--sans)}
+.awd-ovg h4{font-size:14px;font-weight:700;color:var(--fg-2)}
+.awd .awd-big,.awd-ws b,.ar-ks,.ar-kt b,.ar-tabel td.ar-pt,.aw-win,.ar-som{font-family:var(--kop)}
+.awd-ws b{font-weight:700;font-size:30px;letter-spacing:-.01em}
+.ar-ks{font-size:40px;font-weight:800}
+.ar-tabel td.ar-pt{font-size:16px;font-weight:800}
+.awd .awd-big{font-size:26px;font-weight:800}
+.aw-win-w{font-weight:800}
+.aw-win-pt b{font-weight:800}
+@media(max-width:520px){.awd-kop h3{font-size:28px}.awd-tabs button{font-size:14.5px}}
 /* Deelpagina: Wie ben jij? en Jouw week */
 .awd-wie.mijn{display:block}
 .awd-wiekop{display:flex;align-items:center;justify-content:space-between;gap:12px}
