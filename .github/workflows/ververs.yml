@@ -234,6 +234,7 @@ jobs:
             echo "::warning::GoalIQ ophalen mislukt ‚Äî vorige cijfers blijven staan"
             cp /tmp/gq_terugval.json state/goaliq.json 2>/dev/null || true
           fi
+          T 1m "ClubElo" python3 clubelo_ophalen.py || echo "::warning::ClubElo ophalen mislukt - vorige ratings blijven staan"
           T 2m "Wedstrijdhistorie" python3 historie_ophalen.py || echo "::warning::historie ophalen mislukt ‚Äî terugblik blijft op de vorige stand"
           echo "2/9  bookmakersodds"
           # Odds: eerst de API, dan pas de scraper.
@@ -286,6 +287,7 @@ jobs:
             echo "::error::Herbouw met het nieuws erin mislukte (stap 9)."
             exit 1
           fi
+          T 1m "bronscore" python3 voorspellingen.py || echo "::warning::bronscore mislukt"
           T 4m "transferplan" python3 transferplan.py || echo "::warning::transferplan mislukt - vorig plan blijft staan"
           echo "einde: $(date -u '+%H:%M:%S') UTC, totaal ${SECONDS}s"
           echo "Klaar. Projecties: $(python3 -c "import json;d=json.load(open('../data/dashboard.json'));from collections import Counter;c=Counter(p.get('projbron') for p in d['db']);print(', '.join('%s: %d'%kv for kv in c.items()))")"
