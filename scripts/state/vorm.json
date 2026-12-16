@@ -2,7 +2,7 @@
  "_bron": "Wikipedia, seizoensartikel per club, sjabloon {{football box collapsible}}",
  "_methode": "Per club het artikel '2026–27 <club> F.C. season' opgehaald en elke wedstrijd met een ingevulde eindstand eruit gehaald. De laatste vijf gespeelde duels vormen de vorm, oefenwedstrijden meegeteld en apart gemarkeerd.",
  "_waarschuwing": "Wikipedia wordt door mensen bijgehouden: een uitslag kan later ingevuld staan of een fout bevatten. Daarom wordt dit alleen voor de VORM gebruikt. De competitiestand komt uit de FPL-API en blijft leidend, en geen enkele puntenprojectie rekent hiermee.",
- "_opgehaald": "2026-12-16T20:05:36+00:00",
+ "_opgehaald": "2026-12-16T21:58:34+00:00",
  "_mislukt": [],
  "clubs": {
   "ARS": {
@@ -142,18 +142,8 @@
   "BOU": {
    "artikel": "2026–27 AFC Bournemouth season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_AFC_Bournemouth_season",
-   "gespeeld": 28,
+   "gespeeld": 29,
    "laatste5": [
-    {
-     "datum": "2026-11-29",
-     "opp": "Fulham",
-     "thuis": false,
-     "voor": 2,
-     "tegen": 1,
-     "uit": "W",
-     "soort": "officieel",
-     "toernooi": "12"
-    },
     {
      "datum": "2026-12-02",
      "opp": "Brighton & Hove Albion",
@@ -193,16 +183,26 @@
      "uit": "V",
      "soort": "officieel",
      "toernooi": "15"
+    },
+    {
+     "datum": "2026-12-16",
+     "opp": "Liverpool",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 4,
+     "uit": "V",
+     "soort": "officieel",
+     "toernooi": "Quarter-finals"
     }
    ],
    "vorm": [
-    "W",
     "G",
+    "V",
     "V",
     "V",
     "V"
    ],
-   "vormpunten": 4,
+   "vormpunten": 1,
    "vormmax": 15,
    "oefen": 0
   },
@@ -477,18 +477,8 @@
   "CRY": {
    "artikel": "2026–27 Crystal Palace F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Crystal_Palace_F.C._season",
-   "gespeeld": 31,
+   "gespeeld": 32,
    "laatste5": [
-    {
-     "datum": "2026-11-29",
-     "opp": "Hull City",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 3,
-     "uit": "V",
-     "soort": "officieel",
-     "toernooi": "12"
-    },
     {
      "datum": "2026-12-02",
      "opp": "Chelsea",
@@ -528,16 +518,26 @@
      "uit": "W",
      "soort": "officieel",
      "toernooi": "15"
+    },
+    {
+     "datum": "2026-12-16",
+     "opp": "Sunderland",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 0,
+     "uit": "W",
+     "soort": "officieel",
+     "toernooi": "Quarter-finals"
     }
    ],
    "vorm": [
     "V",
-    "V",
     "G",
     "G",
+    "W",
     "W"
    ],
-   "vormpunten": 5,
+   "vormpunten": 8,
    "vormmax": 15,
    "oefen": 0
   },
@@ -879,18 +879,8 @@
   "LIV": {
    "artikel": "2026–27 Liverpool F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Liverpool_F.C._season",
-   "gespeeld": 29,
+   "gespeeld": 30,
    "laatste5": [
-    {
-     "datum": "2026-11-29",
-     "opp": "Everton",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 1,
-     "uit": "G",
-     "soort": "officieel",
-     "toernooi": "12"
-    },
     {
      "datum": "2026-12-02",
      "opp": "Sunderland",
@@ -930,16 +920,26 @@
      "uit": "G",
      "soort": "officieel",
      "toernooi": "15"
+    },
+    {
+     "datum": "2026-12-16",
+     "opp": "Bournemouth",
+     "thuis": true,
+     "voor": 4,
+     "tegen": 2,
+     "uit": "W",
+     "soort": "officieel",
+     "toernooi": "Quarter-finals"
     }
    ],
    "vorm": [
-    "G",
     "W",
     "V",
     "V",
-    "G"
+    "G",
+    "W"
    ],
-   "vormpunten": 5,
+   "vormpunten": 7,
    "vormmax": 15,
    "oefen": 0
   },
@@ -1286,18 +1286,8 @@
   "SUN": {
    "artikel": "2026–27 Sunderland A.F.C. season",
    "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Sunderland_A.F.C._season",
-   "gespeeld": 28,
+   "gespeeld": 29,
    "laatste5": [
-    {
-     "datum": "2026-11-29",
-     "opp": "Tottenham Hotspur",
-     "thuis": true,
-     "voor": 0,
-     "tegen": 2,
-     "uit": "V",
-     "soort": "officieel",
-     "toernooi": "12"
-    },
     {
      "datum": "2026-12-02",
      "opp": "Liverpool",
@@ -1337,14 +1327,24 @@
      "uit": "G",
      "soort": "officieel",
      "toernooi": "15"
+    },
+    {
+     "datum": "2026-12-16",
+     "opp": "Crystal Palace",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 1,
+     "uit": "V",
+     "soort": "officieel",
+     "toernooi": "Quarter-finals"
     }
    ],
    "vorm": [
     "V",
-    "V",
     "W",
     "V",
-    "G"
+    "G",
+    "V"
    ],
    "vormpunten": 4,
    "vormmax": 15,
