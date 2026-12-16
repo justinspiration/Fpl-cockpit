@@ -55,6 +55,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Controleer FPL-regels
+        run: node --test tests/test_regels.mjs
+
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
 

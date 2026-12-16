@@ -1833,6 +1833,34 @@ def build():
     }
 
 
+def prijsverloop(data, map_data):
+    """Eén FPL-prijsmeting per UTC-dag. Bewaar ook dagen zonder wijziging."""
+    pad = os.path.join(map_data, "prijzen.json")
+    try:
+        with open(pad, encoding="utf-8") as f:
+            dagen = json.load(f)
+    except FileNotFoundError:
+        dagen = {}
+    tijd = data["gegenereerd"]
+    dag = tijd[:10]
+    # FPL-id's zijn alleen binnen hetzelfde seizoen vergelijkbaar.
+    begin = int(dag[:4]) - int(dag[5:7] < "07")
+    waarden = {str(p["id"]): p["c"] for p in data["db"] if p.get("c")}
+    if waarden and tijd >= dagen.get(dag, {}).get("tijd", ""):
+        dagen[dag] = {"tijd": tijd, "waarden": waarden}
+        with open(pad + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(dagen, f, sort_keys=True, separators=(",", ":"))
+        os.replace(pad + ".tmp", pad)
+    tijden, spelers = [], defaultdict(list)
+    for datum, meting in sorted(dagen.items()):
+        if not f"{begin}-07-01" <= datum <= dag:
+            continue
+        tijden.append(meting["tijd"])
+        for pid, waarde in meting["waarden"].items():
+            spelers[pid].append([len(tijden)-1, waarde])
+    return {"tijden": tijden, "spelers": spelers}
+
+
 def render(d):
     """Artifactversie: alle data in de pagina gebakken."""
     tpl = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
@@ -2014,6 +2042,12 @@ if __name__ == "__main__":
                     help="schrijf ook een webversie: index.html plus data/dashboard.json")
     a = ap.parse_args()
     data = build()
+    if a.web:
+        os.makedirs(os.path.join(a.web, "data"), exist_ok=True)
+        try:
+            data["prijshistorie"] = prijsverloop(data, os.path.join(a.web, "data"))
+        except (OSError, ValueError, TypeError, AttributeError, KeyError) as fout:
+            print("::warning::Prijshistorie niet beschikbaar:", fout)
     html = render(data)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     open(a.out, "w", encoding="utf-8").write(html)
