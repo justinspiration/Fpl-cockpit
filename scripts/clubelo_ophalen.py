@@ -36,16 +36,20 @@ NAMEN = {
 }
 
 
-def haal(datum, pogingen=3):
-    url = "http://api.clubelo.com/%s" % datum
+def haal(datum, pogingen=2):
+    # Per poging kort wachten: de stap krijgt in de workflow 2 minuten, en 3 keer
+    # 45 seconden paste daar nooit in. Eerst https, dan het gewone http-adres.
     fout = None
     for p in range(1, pogingen + 1):
-        try:
-            with urllib.request.urlopen(url, timeout=45) as r:
-                return r.read().decode("utf-8", "replace"), url
-        except Exception as ex:
-            fout = ex
-            time.sleep(3 * p)
+        for schema in ("https", "http"):
+            url = "%s://api.clubelo.com/%s" % (schema, datum)
+            try:
+                with urllib.request.urlopen(url, timeout=20) as r:
+                    return r.read().decode("utf-8", "replace"), url
+            except Exception as ex:
+                fout = ex
+                print("[clubelo] poging %d via %s mislukt: %s" % (p, schema, ex))
+        time.sleep(3 * p)
     raise SystemExit("[clubelo] MISLUKT: %s" % fout)
 
 
