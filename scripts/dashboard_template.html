@@ -4578,6 +4578,8 @@ body > header{ z-index:60; }
 
 /* ── PRIJZEN ────────────────────────────────────────────────────────── */
 #prijzen table{ border-collapse:separate; border-spacing:0 4px; }
+#prijzen tbody tr[data-sp]{cursor:pointer;text-decoration:none}
+#prijzen tbody tr:hover td{background:var(--accent-dim)}
 #prijzen tbody tr td{ background:color-mix(in srgb,var(--fg) 2.5%,transparent); border:0; padding:9px 10px; }
 #prijzen tbody tr td:first-child{ border-radius:10px 0 0 10px; }
 #prijzen tbody tr td:last-child{ border-radius:0 10px 10px 0; }
@@ -7624,6 +7626,22 @@ function beurtTekst(m){
   return `volgende verwerking over ${u}u ${mi}m (02:30 Nederlandse tijd)`;
 }
 
+function prijsLijn(p){
+  const h=D.prijshistorie, rij=h?.spelers?.[p.id];
+  if(!rij||rij.length<2) return '<small>Te weinig historie</small>';
+  const dagen=h.tijden.map(t=>Date.parse(t.slice(0,10))/86400000);
+  const x=i=>3+98*(dagen[i]-dagen[0])/Math.max(1,dagen.at(-1)-dagen[0]);
+  const waarden=rij.map(a=>a[1]), lo=Math.min(...waarden), hi=Math.max(...waarden);
+  const y=v=>hi===lo?14:25-22*(v-lo)/(hi-lo);
+  const [i,a]=rij[0], [j,b]=rij.at(-1), delta=b-a;
+  const tekst=`FPL · ${h.tijden[i].slice(0,10)} £${a.toFixed(1)}m → ${h.tijden[j].slice(0,10)} £${b.toFixed(1)}m`;
+  const kleur=delta>0?"var(--good)":delta<0?"var(--bad)":"var(--fg-2)";
+  const pad=rij.map(([k,v],n)=>`${n&&dagen[k]-dagen[rij[n-1][0]]===1?"L":"M"}${x(k)} ${y(v)}`).join(" ");
+  return `<span data-tip="${esc(tekst)}" style="display:inline-flex;align-items:center;gap:6px;color:${kleur}">
+    <svg width="104" height="28" role="img" aria-label="${esc(tekst)}"><path d="${pad}" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    ${rij.map(([k,v],n)=>`<circle cx="${x(k)}" cy="${y(v)}" r="${n===rij.length-1?2.5:1}" fill="currentColor"/>`).join("")}</svg>
+    ${delta>0?"+":""}${delta.toFixed(1)}</span>`;
+}
 function prijzen(){
   VLAK="prijzen";
   const box=$("#prijzen");
@@ -7651,17 +7669,17 @@ function prijzen(){
     verwerkt FPL de transfers van die dag.</p></div>`;
   h+=`<div class="scroll"><table><thead><tr>
       <th>Speler</th><th>Club</th><th style="text-align:right">Prijs</th>
-      <th style="text-align:right">Netto transfers</th><th style="text-align:right">Druk</th>
+      <th>Verloop (£m)</th><th style="text-align:right">Netto transfers</th><th style="text-align:right">Druk</th>
       <th style="min-width:132px">FPL-meter</th><th style="text-align:right">Eigendom</th></tr></thead><tbody>`;
   top.forEach(m=>{
     // De kleur volgt de officiele meter zodra die beweegt; staat die op nul,
     // dan zegt alleen de richting van de netto transfers nog iets.
     const kl=m.pcp>0||(!m.pcp&&m.druk>0)?"var(--good)"
             :m.pcp<0||(!m.pcp&&m.druk<0)?"var(--bad)":"var(--fg-3)";
-    h+=`<tr${mijn.has(m.p.id)?' style="background:var(--accent-dim)"':""}>
+    h+=`<tr data-sp="${m.p.id}"${mijn.has(m.p.id)?' style="background:var(--accent-dim)"':""}>
       <td>${spnm(m.p)}${mijn.has(m.p.id)?' <span class="badge b-c">JIJ</span>':""}</td>
       <td class="club">${esc(m.p.t)}</td>
-      <td class="n">£${m.p.c.toFixed(1)}</td>
+      <td class="n">£${m.p.c.toFixed(1)}</td><td>${prijsLijn(m.p)}</td>
       <td class="n">${m.netto>0?"+":""}${m.netto.toLocaleString("nl-NL")}</td>
       <td class="n" style="color:${kl}">${m.druk>0?"+":""}${m.druk.toFixed(1)}%</td>
       <td>${(()=>{const mm=prijsMeter(m.p);
