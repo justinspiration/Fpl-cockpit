@@ -3379,13 +3379,16 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-netto{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:10px;font-size:11px;color:var(--fg-3)}
 .awd-netto b{color:var(--fg);font-size:12px} .awd-netto .awd-wv{font-size:12px}
 .awd-sep{width:1px;height:10px;background:var(--line);margin:0 6px}
-.awd-tr{display:grid;grid-template-columns:16px 130px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:12px;padding:4px 6px;border-radius:6px}
+.awd-trlijst{display:flex;flex-direction:column;gap:2px;margin-top:10px;border-top:1px solid var(--line-2);padding-top:8px}
+.awd-tr{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:12px;padding:4px 6px;border-radius:6px}
 .awd-ruilen{display:flex;flex-wrap:wrap;gap:4px}
+.awd-sv.neg{color:var(--neg,#e5484d)}.awd-sv.pos{color:var(--pos,#30a46c)}
+.awd-tr.on{background:var(--line-2)}
 .awd-pr{font-size:10.5px;padding:1px 7px;border-radius:99px;border:1px solid var(--line-2);color:var(--fg-2);white-space:nowrap}
 .awd-pr.win{border-color:color-mix(in srgb,var(--good) 45%,transparent)} .awd-pr.ver{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
 .awd-sv.pos{color:var(--good)} .awd-sv.neg{color:var(--bad)}
 @media(max-width:520px){.awd-ruilgrid{grid-template-columns:1fr}.awd-wr{flex-direction:column-reverse;gap:0}.awd-wv{font-size:13px}.awd-ur{grid-template-columns:14px 100px 1fr 52px}.awd-ur .awd-sd{grid-column:2/-1;margin-top:-3px}
-  .awd-tr{grid-template-columns:14px 1fr 36px}.awd-tr .awd-ruilen{grid-column:2/-1;order:9}}
+  .awd-tr{grid-template-columns:1fr 36px}.awd-tr .awd-ruilen{grid-column:1/-1;order:9}}
 .awd-kol{display:flex;align-items:flex-end;gap:3px;height:30px;margin:10px 0 8px}
 .awd-kol span{flex:1;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--fg-3) 30%,transparent);
   transition:background .15s,transform .15s;transform-origin:bottom}
@@ -6495,6 +6498,27 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
 </div>
 <script>
 const D = /*__DATA__*/null;
+/* Alleen de weergave aanpassen. Sommige samenvattingen hebben geen entry-ID. */
+function toonLeagueNamen(data){
+  const id="7783945", naam="Aron Knibbe";
+  const archief=Object.values(data.archief?.gameweeks||{}).flatMap(g=>g.managers||[]);
+  const live=[...(data.league?.rijen||[]),...(data.league?.deelnemers||[])];
+  const isAron=r=>r.entry!=null?String(r.entry)===id:r.manager===naam;
+  const teams=[...archief,...live];
+  const oudeNamen=new Set(teams.filter(isAron).map(r=>r.team).filter(Boolean));
+  // Een gedeelde teamnaam is zonder ID niet betrouwbaar te koppelen.
+  teams.filter(r=>!isAron(r)).forEach(r=>oudeNamen.delete(r.team));
+  for(const r of teams) if(isAron(r)) r.team=naam;
+  function prijzen(r){
+    if(!r||typeof r!=="object") return;
+    if(r.team&&(isAron(r)||(r.entry==null&&!r.manager&&oudeNamen.has(r.team)))) r.team=naam;
+    if(Array.isArray(r.teams)) r.teams=r.teams.map((t,i)=>
+      (r.entries?.[i]!=null?String(r.entries[i])===id:oudeNamen.has(t))?naam:t);
+    Object.values(r).forEach(prijzen);
+  }
+  prijzen(data.awards);
+}
+if(D) toonLeagueNamen(D);
 const $=s=>document.querySelector(s);
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -10037,17 +10061,17 @@ function awKleuren(T){
 }
 /* Wat elke award meet, in één regel. Staat zichtbaar onder de titel. */
 const AWUITLEG={score:"Meeste punten deze gameweek",
-  aanvoerder:"Punten van je aanvoerder, dubbel geteld",
-  gok:"Je beste scorer (6+ pt) die bijna niemand anders had",
-  bonus:"Bonuspunten van je basiself bij elkaar",
-  muur:"Punten van keeper en verdedigers uit clean sheets, reddingen en verdedigend werk",
-  transfer:"Punten van je nieuwe spelers min die van wie eruit ging, min hits",
-  bank:"Punten die op je bank bleven liggen · minder wint",
-  bandfout:"Punten gemist omdat je beste speler niet de band had · minder wint",
-  nullen:"Basisspelers met 2 punten of minder · minder wint",
-  meeloper:"Deel van je selectie dat de rest ook heeft · minder wint",
-  club:"Meeste basisspelers uit één club · minder wint",
-  waarde:"Wat je hele selectie nu waard is"};
+  aanvoerder:"Punten van je aanvoerder (×2)",
+  gok:"Beste scorer die bijna niemand had",
+  bonus:"Bonuspunten van je basiself",
+  muur:"Punten van keeper en verdedigers",
+  transfer:"Punten erin min punten eruit, min hits",
+  bank:"Punten op je bank · minder wint",
+  bandfout:"Gemist door de verkeerde aanvoerder · minder wint",
+  nullen:"Basisspelers met ≤2 punten · minder wint",
+  meeloper:"Hoeveel je team op de rest lijkt · minder wint",
+  club:"Meeste spelers uit één club · minder wint",
+  waarde:"Waarde van je selectie"};
 /* Awards in drie groepen: wie het goed deed, wie het liet liggen, en hoe je team eruitziet. */
 const AWGROEP=[["Helden",["aanvoerder","gok","bonus","muur","transfer"]],
                ["Drama",["bank","bandfout","nullen"]],
@@ -10066,6 +10090,7 @@ function awDeelkaart(blok,gw){
   const eVan={}; Object.keys(T).forEach(e=>eVan[T[e].team]=e);
   const mnaam=t=>{ const e=eVan[t]; return e?`<span class="awd-m" data-e="${e}"><i class="awd-sw" style="background:${(awKleuren(T))[e]}"></i>${esc(t)}</span>`:esc(t); };
   const kort=l=>{ const t=[...l].sort((a,b)=>(b===ikT)-(a===ikT));
+    if(t.length>=3) return `<span class="awd-veel" data-tip="${esc(t.join(", "))}">${t.length} managers <span class="awd-spw">${t.map(n=>eVan[n]?`<i data-e="${eVan[n]}" style="background:${kl(eVan[n])}"></i>`:"").join("")}</span></span>`;
     return t.length<=2?t.map(mnaam).join(" & "):`${t.slice(0,2).map(mnaam).join(", ")} <span class="awd-plus" data-tip="${esc(t.join(", "))}">+${t.length-2}</span>`; };
   /* gesorteerde ranglijst voor een categorie, beste eerst */
   const stand=c=>Object.entries(c.alles||{}).map(([e,v])=>({e,v:+v.waarde,d:v.detail}))
@@ -10096,11 +10121,13 @@ function awDeelkaart(blok,gw){
   const strook=(c,s)=>{
     const vs=s.map(x=>x.v), lo=Math.min(...vs), hi=Math.max(...vs), f=AWEENH[c.sleutel];
     const pos=v=>hi===lo?50:(c.hoog_is_goed?(v-lo):(hi-v))/(hi-lo)*100;
-    const st={}; s.forEach(x=>{ const k=Math.round(pos(x.v)); st[k]=(st[k]||0)+1; });
-    const top=Math.max(...Object.values(st)), stap=top>4?Math.max(5,27/(top-1)):9, tel={};
-    const dots=s.slice().reverse().map(x=>{ const k=Math.round(pos(x.v)); const n=tel[k]=(tel[k]||0)+1;
-      return `<i class="awd-dot${x.e===ikE?" ik":""}" data-e="${x.e}" style="--k:${kl(x.e)};left:${pos(x.v)}%;bottom:${(n-1)*stap}px"
-        data-tip="<b>${esc(naam(x.e))}</b><br>${esc(x.d)}"></i>`; }).join("");
+    /* Gelijke waarden liggen naast elkaar op de lijn (naar binnen toe), niet in
+       een toren: de strook blijft één regel hoog, hoeveel managers ook gelijk staan. */
+    const tel={};
+    const dots=s.map(x=>{ const p=pos(x.v), k=Math.round(p); const n=tel[k]=(tel[k]||0)+1;
+      const dx=(n-1)*7*(p>50?-1:1);
+      return `<i class="awd-dot${x.e===ikE?" ik":""}" data-e="${x.e}" style="--k:${kl(x.e)};left:calc(${p}% + ${dx}px);bottom:0"
+        data-tip="<b>${esc(naam(x.e))}</b><br>${esc(x.d)}"></i>`; }).join(""), top=1, stap=0;
     const slecht=c.hoog_is_goed?lo:hi, goed=c.hoog_is_goed?hi:lo;
     return `<div class="awd-strook" style="height:${14+(top-1)*stap}px"><span class="awd-as"></span>${dots}</div>
       <div class="awd-schaal"><span>${f?esc(f(slecht)):"minder"}</span><span>${f?esc(f(goed)):"beter"} →</span></div>`;
@@ -10165,21 +10192,21 @@ function awDeelkaart(blok,gw){
         <span class="awd-baan"><span class="awd-bar" style="width:${Math.max(3,r.in_pt/m*100)}%"></span></span><span class="awd-sv">${r.in_pt}</span></div>
     </div>`; };
   const transferTegel=c=>{
-    const open=AWOPEN==="transfer";
     if(!c.beste_ruil) return `<div class="awd-t gelijk breed"><span class="awd-cat">Transfers</span>
-      <b class="awd-w">Geen transfers om te vergelijken</b></div>`;
+      <b class="awd-w">Geen transfers om te vergelijken</b>${c.onbekend&&Object.keys(c.onbekend).length?`<span class="awd-u">Punten van een verkochte speler zijn nog onbekend</span>`:""}</div>`;
+    /* Iedereen die transfers deed staat er altijd, met al zijn ruilen: niet alleen de winnaar. */
     const s=stand(c).filter(x=>(c.alles[x.e].paren||[]).length);
-    const det=open?`<div class="awd-uit">${s.map((x,i)=>{ const a=c.alles[x.e];
-      return `<div class="awd-tr${x.e===ikE?" ik":""}"><span class="awd-rk">${i+1}</span><span class="awd-st"><i class="awd-sw" style="background:${kl(x.e)}"></i>${esc(naam(x.e))}</span>
+    const zelfde=c.slechtste_ruil&&c.slechtste_ruil.entry===c.beste_ruil.entry&&c.slechtste_ruil.in===c.beste_ruil.in&&c.slechtste_ruil.uit===c.beste_ruil.uit;
+    const rijen=s.map(x=>{ const a=c.alles[x.e];
+      return `<div class="awd-tr${x.e===ikE?" ik":""}" data-e="${x.e}"><span class="awd-st"><i class="awd-sw" style="background:${kl(x.e)}"></i>${esc(naam(x.e))}</span>
         <span class="awd-ruilen">${a.paren.map(r=>`<span class="awd-pr ${r.saldo==null?"":r.saldo>0?"win":r.saldo<0?"ver":""}">${esc(r.uit)} ${r.uit_pt??"?"} → ${esc(r.in)} ${r.in_pt}</span>`).join("")}${a.straf?`<span class="awd-pr ver">hit −${a.straf}</span>`:""}</span>
-        <span class="awd-sv ${x.v>0?"pos":x.v<0?"neg":""}">${x.v>0?"+":""}${x.v}</span></div>`; }).join("")}</div>`:"";
-    return `<div class="awd-t ix breed${open?" open":""}" data-awcat="transfer" tabindex="0" role="button" aria-expanded="${open}" aria-label="Transfers: ${open?"inklappen":"alle ruilen"}">
-      <div class="ix-acties"><button data-awstand="transfer">${open?"Inklappen":"Alle ruilen"}</button></div>
-      <span class="awd-cat">Transfers</span><span class="awd-u">${esc(uitleg(c))} · ${Object.keys(c.alles||{}).length} van de ${Object.keys(T).length} deden transfers</span>
-      <div class="awd-ruilgrid">${ruil(c.beste_ruil,"win")}${c.slechtste_ruil&&c.slechtste_ruil.saldo<c.beste_ruil.saldo?ruil(c.slechtste_ruil,"ver"):""}</div>
-      ${c.gelijk?"":`<div class="awd-netto"><span>Beste netto</span><b>${kort(c.winnaar.teams)}</b><span class="awd-wv${c.winnaar.waarde<0?" ver":c.winnaar.waarde===0?" nul":""}">${esc(AWEENH.transfer(c.winnaar.waarde))}</span>
-        <span class="awd-sep"></span><span>Slechtste netto</span><b>${kort(c.verliezer.teams)}</b><span class="awd-wv${c.verliezer.waarde<0?" ver":c.verliezer.waarde===0?" nul":""}">${esc(AWEENH.transfer(c.verliezer.waarde))}</span></div>`}
-      ${det}
+        <span class="awd-sv ${x.v>0?"pos":x.v<0?"neg":""}">${x.v>0?"+":""}${x.v}</span></div>`; }).join("");
+    const onb=Object.keys(c.onbekend||{}).filter(e=>!(c.alles||{})[e]);
+    return `<div class="awd-t breed awd-transfers" data-groep="Transfers">
+      <span class="awd-cat">Transfers</span><span class="awd-u">${esc(uitleg(c))} · ${s.length} van de ${Object.keys(T).length} deden transfers</span>
+      <div class="awd-ruilgrid">${ruil(c.beste_ruil,"win")}${c.slechtste_ruil&&!zelfde?ruil(c.slechtste_ruil,"ver"):""}</div>
+      <div class="awd-trlijst">${rijen}</div>
+      ${onb.length?`<span class="awd-l">Nog onbekend: ${onb.map(e=>esc(naam(e))).join(", ")}</span>`:""}
     </div>`;
   };
   const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
