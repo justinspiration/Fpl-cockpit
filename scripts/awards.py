@@ -47,7 +47,7 @@ CATEGORIEEN = [
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 5
+VERSIE = 8
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -72,7 +72,11 @@ def meting(gw, managers, vorige=None, live=None):
         for p in m["picks"]:
             tel[p["id"]] += 1
 
-    uit = {k: {"waarden": {}, "detail": {}} for k, _, _, _ in CATEGORIEEN}
+    uit = {k: {"waarden": {}, "detail": {}, "speler": {}} for k, _, _, _ in CATEGORIEEN}
+
+    def sp(p, pt=None):
+        """De speler achter een award: id (voor naam, club en foto op de pagina) en punten."""
+        return {"id": p["id"], "n": p["n"], "t": p.get("t"), "pt": p["pt"] if pt is None else pt} if p else None
     uit["transfer"].update({"paren": {}, "straf": {}})
     for m in managers:
         e = str(m["entry"])
@@ -94,6 +98,7 @@ def meting(gw, managers, vorige=None, live=None):
         uit["aanvoerder"]["detail"][e] = ("%s, %d punt%s%s" %
             (cap["n"] if cap else "geen", capp, "" if capp == 1 else "en",
              " x3 door Triple Captain" if chip == "3xc" else " x2"))
+        uit["aanvoerder"]["speler"][e] = sp(cap)
 
         # 3. bankdrama — bij een Bench Boost telde de bank gewoon mee, dus dan
         #    is er niets blijven liggen en hoort dit op nul
@@ -103,6 +108,8 @@ def meting(gw, managers, vorige=None, live=None):
         uit["bank"]["detail"][e] = ("Bench Boost, alles telde mee" if chip == "bboost"
             else "%d punten, waarvan %s %d" % (bankp, beste_bank["n"], beste_bank["pt"])
                  if beste_bank else "%d punten" % bankp)
+        if chip != "bboost" and beste_bank and beste_bank["pt"] > 0:
+            uit["bank"]["speler"][e] = sp(beste_bank)
 
         # 4. beste gok: laagst bezeten basisspeler die toch scoorde
         kans = [(tel[p["id"]], p) for p in xi if p["pt"] >= 6]
@@ -112,6 +119,7 @@ def meting(gw, managers, vorige=None, live=None):
             uit["gok"]["waarden"][e] = p["pt"] * (n - bez + 1)
             uit["gok"]["detail"][e] = ("%s, %d punten, en %d van de %d had hem"
                                        % (p["n"], p["pt"], bez, n))
+            uit["gok"]["speler"][e] = dict(sp(p), bezit=bez)
         else:
             uit["gok"]["waarden"][e] = 0
             uit["gok"]["detail"][e] = "geen speler boven 5 punten"
@@ -130,6 +138,7 @@ def meting(gw, managers, vorige=None, live=None):
             club, aantal = max(clubs.items(), key=lambda kv: kv[1])
             uit["club"]["waarden"][e] = aantal
             uit["club"]["detail"][e] = "%d uit %s" % (aantal, club)
+            uit["club"]["speler"][e] = {"id": None, "n": club, "t": club, "pt": aantal, "eenh": "spelers"}
         else:
             uit["club"]["waarden"][e] = 0
             uit["club"]["detail"][e] = "—"
@@ -139,6 +148,8 @@ def meting(gw, managers, vorige=None, live=None):
         uit["nullen"]["waarden"][e] = len(nul)
         uit["nullen"]["detail"][e] = ("%d spelers: %s" % (len(nul),
             ", ".join(p["n"] for p in nul[:4])) if nul else "geen")
+        if nul:
+            uit["nullen"]["speler"][e] = [sp(p) for p in nul]
 
         # 8. transferslag: wat de nieuwe spelers deze week scoorden tegenover
         #    wat de verkochte spelers die week scoorden (uit /event/{gw}/live/),
@@ -146,9 +157,11 @@ def meting(gw, managers, vorige=None, live=None):
         #    daardoor bijna elke week voor iedereen op nul.
         straf = m.get("straf") or 0
         oud = (vorige or {}).get(e)
+        # Alleen wie echt transfers deed, doet mee. Wie niets deed stond op 0 en
+        # "won" daarmee zodra de rest minpunten draaide (GW15: 8 managers zonder
+        # transfers wonnen met 0, terwijl alleen er twee iets hadden gedaan).
         if oud is None or chip in ("freehit", "wildcard"):
-            uit["transfer"]["waarden"][e] = 0
-            uit["transfer"]["detail"][e] = (CHIPNAAM[chip] + ", telt niet mee") if chip in ("freehit", "wildcard") else "geen vorige week"
+            pass
         else:
             nu_ids = {p["id"]: p for p in m["picks"]}
             erin = [p for i, p in nu_ids.items() if i not in oud]
@@ -164,13 +177,14 @@ def meting(gw, managers, vorige=None, live=None):
                 pi = [p for p in erin if p.get("p") == pos]
                 po = [p for p in eruit if p.get("p") == pos]
                 for a, b in zip(pi, po):
-                    paren.append({"in": a["n"], "in_pt": a["pt"], "in_club": a.get("t"),
-                                  "uit": b["n"], "uit_pt": ptv(b), "uit_club": b.get("t"),
+                    paren.append({"in": a["n"], "in_pt": a["pt"], "in_club": a.get("t"), "in_id": a["id"],
+                                  "uit": b["n"], "uit_pt": ptv(b), "uit_club": b.get("t"), "uit_id": b["id"],
                                   "pos": pos, "saldo": None if ptv(b) is None else a["pt"] - ptv(b)})
             pt_in = sum(p["pt"] for p in erin)
             pt_uit = sum(ptv(p) or 0 for p in eruit)
             saldo = pt_in - pt_uit - straf
-            uit["transfer"]["waarden"][e] = saldo if erin else 0
+            if erin:
+                uit["transfer"]["waarden"][e] = saldo
             uit["transfer"]["paren"][e] = paren
             uit["transfer"]["straf"][e] = straf
             uit["transfer"]["detail"][e] = ("%s erin (%d) voor %s (%d)%s" % (
@@ -191,10 +205,15 @@ def meting(gw, managers, vorige=None, live=None):
         uit["bonus"]["waarden"][e] = bon_tot
         uit["bonus"]["detail"][e] = ("%d bonuspunten, meeste van %s (%d)" % (bon_tot, topb[1]["n"], topb[0])
                                      if bon_tot else "geen bonuspunten")
+        if bon_tot:
+            uit["bonus"]["speler"][e] = sp(topb[1], topb[0])
         muur = [(deel(p, "clean_sheets", "saves", "defensive_contribution", "penalties_saved"), p)
                 for p in speelde if p["p"] in ("GKP", "DEF")]
         muur_tot = sum(v for v, _ in muur)
         uit["muur"]["waarden"][e] = muur_tot
+        topm = max(muur, key=lambda x: x[0], default=(0, None))
+        if topm[1] is not None and topm[0] > 0:
+            uit["muur"]["speler"][e] = sp(topm[1], topm[0])
         uit["muur"]["detail"][e] = ("%d punt%s, %d clean sheet%s" % (muur_tot, "" if muur_tot == 1 else "en",
             sum(1 for _, p in muur if deel(p, "clean_sheets") > 0),
             "" if sum(1 for _, p in muur if deel(p, "clean_sheets") > 0) == 1 else "s")) if muur else "geen achterhoede gespeeld"
@@ -206,6 +225,8 @@ def meting(gw, managers, vorige=None, live=None):
         uit["bandfout"]["waarden"][e] = max(0, mis)
         uit["bandfout"]["detail"][e] = ("raak: %s was je beste" % (cap["n"] if cap else "—") if mis <= 0
             else "%s (%d) i.p.v. %s (%d)" % (beste["n"], beste["pt"], cap["n"] if cap else "geen", capp))
+        if mis > 0:
+            uit["bandfout"]["speler"][e] = dict(sp(beste), cap=sp(cap))
 
         # 9. teamwaarde
         uit["waarde"]["waarden"][e] = m.get("waarde") or 0
@@ -243,13 +264,17 @@ def uitslag(gw, managers, vorige=None, live=None):
                 "entries": verliezers, "teams": [naam[e] for e in verliezers],
                 "managers": [wie[e] for e in verliezers],
                 "waarde": bodem, "detail": d.get(verliezers[0], "")},
-            "alles": {e: {"waarde": w[e], "detail": d.get(e, "")} for e in w},
+            "alles": {e: dict({"waarde": w[e], "detail": d.get(e, "")},
+                              **({"speler": m3[sleutel]["speler"][e]} if m3[sleutel]["speler"].get(e) else {}))
+                      for e in w},
         })
         if sleutel == "transfer":
             # losse ruilen over de hele league: de beste en de slechtste van de week
             alle = [dict(r, entry=e, team=naam[e]) for e, rs in m3[sleutel]["paren"].items()
                     for r in rs if r["saldo"] is not None]
             for e, rs in m3[sleutel]["paren"].items():
+                if e not in rijen[-1]["alles"]:
+                    continue
                 rijen[-1]["alles"][e]["paren"] = rs
                 rijen[-1]["alles"][e]["straf"] = m3[sleutel]["straf"].get(e, 0)
             if alle:
