@@ -29,10 +29,8 @@
    er niets verspringt als de data er is. Geen draaiend wiel: het vlak licht één
    keer per 1,6 s zacht op. Met minder-beweging staat het stil. */
 .sk{display:block;border-radius:8px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
-.sk-kop{display:grid;align-content:start;gap:18px;height:88px;margin-bottom:16px}
+.sk-kop{display:flex;align-items:center;height:40px;margin-bottom:16px}
 .sk-kop>div{display:flex;align-items:center;gap:14px}
-/* Vanaf 761 px staat de echte kop op één regel (zie .awkop in de cockpit-CSS). */
-@media (min-width:761px){.sk-kop{display:flex;align-items:center;justify-content:space-between;height:40px}}
 .sk-ban .awd-ban-bg{--a:rgba(255,255,255,.18);--v:#2A2350;--b:#1B1830}
 .sk-ban .sk-gw{position:absolute;left:28px;top:50%;transform:translateY(-50%);display:grid;gap:12px}
 .sk-ban .sk-gw i{display:block;height:14px;width:120px;border-radius:3px;background:rgba(255,255,255,.14);transform:skewX(-14deg)}
@@ -57,7 +55,6 @@
 <div id="awalleen">
   <div class="body" id="awseizoenbox" aria-busy="true">
     <div class="sk-kop" aria-hidden="true">
-      <div><span class="sk" style="width:76px;height:14px"></span><span class="sk" style="width:122px;height:36px;border-radius:10px"></span></div>
       <div><span class="sk" style="width:42px;height:24px;border-radius:99px"></span><span class="sk" style="width:130px;height:14px"></span></div>
     </div>
     <div class="awd" aria-hidden="true">
