@@ -119,3 +119,5 @@
 .stemnamen .aw-av{width:24px;height:24px;box-shadow:none}
 .stemnamen:empty{display:none}
 @media(min-width:840px){.stemvak details[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}.stemvak summary{grid-column:1/-1}}
+.vs-eigen{grid-column:1/-1;text-align:center;font-size:13px;font-weight:650;color:var(--fg-2);padding:6px 0}
+.vs-r.mijn .vs-k:disabled{opacity:.68;cursor:not-allowed}

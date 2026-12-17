@@ -21,8 +21,8 @@ test("Alleen bevestigde stemmen verschijnen per duel na serverdeadline",async t=
   let dicht=false;
   globalThis.fetch=async url=>{
     if(url==='./index.html')return new Response('window.FPL_SYNC={url:"https://test.supabase.co",anon:"test"}');
-    const eigen={entry:'1',paar:'1-2',keuze:'1'}, ander={entry:'2',paar:'1-2',keuze:'g'};
-    return Response.json({entry:'1',nu:'2026-12-19T10:59:59Z',rondes:[{gw:16,deadline:'2026-12-19T11:00:00Z',
+    const eigen={entry:'3',paar:'1-2',keuze:'1'}, ander={entry:'4',paar:'1-2',keuze:'g'};
+    return Response.json({entry:'3',nu:'2026-12-19T10:59:59Z',rondes:[{gw:16,deadline:'2026-12-19T11:00:00Z',
       duels:{'1-2':['1','2','g']},dicht,stemmen:dicht?[eigen,ander]:[eigen]}]});
   };
   const api=maak();
@@ -37,7 +37,7 @@ test("Alleen bevestigde stemmen verschijnen per duel na serverdeadline",async t=
 
 test("Percentage per duel telt de laatste keuze van elke stemmer en ook gelijk",()=>{
   const r={duels:{"1-2":["1","2","g"]},stemmen:[
-    {entry:"a",paar:"1-2",keuze:"2"},{entry:"a",paar:"1-2",keuze:"1"},
+    {entry:"1",paar:"1-2",keuze:"g"},{entry:"2",paar:"1-2",keuze:"1"},{entry:"a",paar:"1-2",keuze:"2"},{entry:"a",paar:"1-2",keuze:"1"},
     {entry:"b",paar:"1-2",keuze:"g"},{entry:"c",paar:"3-4",keuze:"3"},
     {entry:"d",paar:"1-2",keuze:"1"},{entry:"e",paar:"1-2",keuze:"3"}]};
   assert.equal(peiling(r,"1-2"),null);

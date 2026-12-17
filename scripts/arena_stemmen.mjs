@@ -25,7 +25,7 @@ async function vraag(pad,data,token){
     if(r.status===401) throw Error("Log opnieuw in om te stemmen.");
     if(d?.code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
     if(r.status===429) throw Error("Te veel aanvragen. Probeer het later opnieuw.");
-    if(["Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel"].includes(d?.message)) throw Error(d.message);
+    if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel"].includes(d?.message)) throw Error(d.message);
     throw Error("De server kon dit niet bevestigen. Probeer opnieuw.");
   }
   return d;
@@ -56,7 +56,7 @@ export function peiling(ronde,paar){
   if(ronde?.dicht!==true||!Array.isArray(opties))return null;
   const keuzes=new Map();
   for(const s of ronde.stemmen){
-    if(s.paar===paar&&opties.includes(s.keuze))keuzes.set(s.entry,s.keuze);
+    if(s.paar===paar&&!opties.slice(0,2).includes(String(s.entry))&&opties.includes(s.keuze))keuzes.set(s.entry,s.keuze);
   }
   const totaal=keuzes.size;
   const [a,b]=opties;
@@ -67,7 +67,7 @@ export function peiling(ronde,paar){
   return {totaal,groepen};
 }
 
-export function maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar=()=>"",koppel=()=>{},inArena}){
+export function maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,stemEigen=()=>false,awAvatar=()=>"",koppel=()=>{},inArena}){
 /* Bevestigde stemmen zijn accountgebonden. Lokale voorspellingen blijven privé. */
 let STEMDATA=null, STEMFOUT="", STEMBEZIG=false, STEMKLOK, STEMSTART=false;
 function stemRonde(g){ return STEMDATA?.rondes?.find(r=>r.gw===+g); }
@@ -77,6 +77,7 @@ function stemKeuzes(){
   for(const r of STEMDATA?.rondes||[]){
     v[r.gw]=Object.fromEntries(r.stemmen.filter(s=>s.entry===STEMDATA.entry).map(s=>[s.paar,s.keuze]));
   }
+  for(const r of Object.values(v))if(r&&typeof r==="object")for(const k of Object.keys(r))if(stemEigen(k))delete r[k];
   return v;
 }
 async function stemVraag(opt={}){
@@ -177,6 +178,6 @@ function stemBind(k){
   });
 }
 
-  return {stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
+  return {entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
     wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG};
 }
