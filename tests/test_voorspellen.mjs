@@ -1,10 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 // Zelfde aanpak als test_regels.mjs: alleen de pure functies uit de template laden.
-const html = readFileSync(new URL('../scripts/dashboard_template.html', import.meta.url), 'utf8');
+import html from './sjabloon.mjs';
 const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 const namen = ['vsPaar','vsOpSlot','vsUitkomst','vsScore','vsAftel','vsVorige','awDeelWeg'];
 const code = namen.map(naam=>{

@@ -1862,9 +1862,232 @@ def prijsverloop(data, map_data):
     return {"tijden": tijden, "spelers": spelers}
 
 
+def module_delen():
+    """Het CSS- en het JS-deel van scripts/awards_module.html, als (css, js)."""
+    m = open(os.path.join(HERE, "awards_module.html"), encoding="utf-8").read()
+    css = re.search(r"^<style>\n(.*?)\n</style>$", m, re.S | re.M)
+    js = re.search(r"^<script>\n(.*)\n</script>\s*\Z", m, re.S | re.M)
+    if not css or not js:
+        raise SystemExit("awards_module.html: <style>- of <script>-deel niet gevonden")
+    return css.group(1), js.group(1)
+
+
+def sjabloon():
+    """dashboard_template.html met de awardsmodule op zijn vaste plek.
+
+    De awardscode staat in een eigen bestand zodat awards.html er een kleine
+    pagina van kan bouwen; de cockpit krijgt hem hier terug op precies dezelfde
+    plek, dus voor de cockpit verandert er niets."""
+    tpl = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
+    css, js = module_delen()
+    for merk, deel in (("/*@@AWARDS_CSS@@*/", css), ("/*@@AWARDS_JS@@*/", js)):
+        if tpl.count(merk) != 1:
+            raise SystemExit("Markering %s niet precies één keer in de template" % merk)
+        tpl = tpl.replace(merk, deel)
+    return tpl
+
+
+def _speler_ids(x, uit):
+    """Speler-id's in awards/archief/arena: dicts met een int-id en een naam (n) of club (t)."""
+    if isinstance(x, dict):
+        if isinstance(x.get("id"), int) and ("n" in x or "t" in x):
+            uit.add(x["id"])
+        for v in x.values():
+            _speler_ids(v, uit)
+    elif isinstance(x, list):
+        for v in x:
+            _speler_ids(v, uit)
+    return uit
+
+
+def awards_data(d):
+    """Alleen wat awards.html leest: ~1/10 van dashboard.json.
+
+    De spelersdatabase gaat mee voor de foto's en shirtkleuren, maar alleen de
+    spelers die in de awards, het archief of de Arena voorkomen, en alleen de
+    velden die spelerFoto/fotoAlt/shirtKleur lezen."""
+    ids = _speler_ids({k: d.get(k) for k in ("awards", "archief", "arena")}, set())
+    db = [{k: p[k] for k in ("id", "n", "t", "code") if k in p}
+          for p in d.get("db") or [] if p.get("id") in ids]
+    return {
+        "gw": d.get("gw"), "gw_naam": d.get("gw_naam"),
+        "deadline_utc": d.get("deadline_utc"), "deadline_nl": d.get("deadline_nl"),
+        "gegenereerd": d.get("gegenereerd"), "picks_gw": d.get("picks_gw"),
+        "entry": {"naam": (d.get("entry") or {}).get("naam")},
+        "league": d.get("league"), "awards": d.get("awards"), "archief": d.get("archief"),
+        "arena": d.get("arena"), "clubkleur": d.get("clubkleur"), "db": db,
+    }
+
+
+# ── awards.html: de kleine pagina ─────────────────────────────────────────
+# Hulpjes die de awardsmodule uit de cockpit gebruikt. Ze blijven op hun plek in
+# de template staan en worden bij het bouwen op naam opgehaald.
+# tests/test_awardspagina.py (test_bundel_compleet) faalt als hier een naam ontbreekt.
+AWARDS_HULP = ["toonLeagueNamen", "$", "esc", "gen", "ago", "fcls", "fword", "bron",
+               "shirtKleur", "fotoAlt", "spelerFoto", "fotoFout"]
+
+
+def _top_decl(js, naam):
+    """Een top-level declaratie op kolom 0: `function x(`, `const x=`, `let x=` of
+    `window.x=`. Loopt tot het eerste regeleinde waar alle haakjes weer dicht
+    zijn; strings, template literals en commentaar tellen niet mee."""
+    e = re.escape(naam)
+    m = re.search(r"^(?:(?:async )?function %s\(|(?:const|let|var) %s\s*=|window\.%s\s*=)" % (e, e, e), js, re.M)
+    if not m:
+        raise SystemExit("awards: hulpje %s niet gevonden in de template" % naam)
+    i, n, diep, sjabloon = m.start(), len(js), 0, []   # sjabloon: diepte bij elke ${
+    vorige = "="                                       # laatste teken dat geen spatie was
+    while i < n:
+        c = js[i]
+        if c == "/" and vorige in "(,=:[!&|?{};+-*%<>~^" and not js.startswith(("//", "/*"), i):
+            j, klasse = i + 1, False                   # regex-literal: /[&<>"]/g
+            while j < n and (js[j] != "/" or klasse):
+                if js[j] == "\\":
+                    j += 1
+                elif js[j] == "[":
+                    klasse = True
+                elif js[j] == "]":
+                    klasse = False
+                j += 1
+            i = j + 1; vorige = "0"; continue
+        if not c.isspace():
+            vorige = c
+        if js.startswith("//", i) and not sjabloon:
+            i = js.find("\n", i); i = n if i < 0 else i; continue
+        if js.startswith("/*", i):
+            i = js.find("*/", i + 2) + 2; continue
+        if c in "'\"":
+            j = i + 1
+            while j < n and js[j] != c:
+                j += 2 if js[j] == "\\" else 1
+            i = j + 1; continue
+        if c == "`" or (c == "}" and sjabloon and sjabloon[-1] == diep):
+            if c == "}":
+                sjabloon.pop()
+            j = i + 1
+            while j < n and js[j] != "`" and not js.startswith("${", j):
+                j += 2 if js[j] == "\\" else 1
+            if js.startswith("${", j):
+                sjabloon.append(diep); i = j + 2; continue
+            i = j + 1; continue
+        if c in "({[":
+            diep += 1
+        elif c in ")}]":
+            diep -= 1
+        elif c == "\n" and diep == 0:
+            return js[m.start():i].rstrip()
+        i += 1
+    return js[m.start():].rstrip()
+
+
+def _selectors(sel):
+    """Splits een selectorlijst op komma's die niet tussen haakjes staan."""
+    delen, diep, begin = [], 0, 0
+    for i, c in enumerate(sel):
+        if c in "([":
+            diep += 1
+        elif c in ")]":
+            diep -= 1
+        elif c == "," and diep == 0:
+            delen.append(sel[begin:i]); begin = i + 1
+    delen.append(sel[begin:])
+    return [d.strip() for d in delen if d.strip()]
+
+
+def css_voor(css, tokens):
+    """Alleen de CSS-regels die op de awardspagina kunnen gelden.
+
+    Een selector blijft als elke klasse- en id-naam erin voorkomt in `tokens`
+    (de woorden uit de schil, de module en de hulpjes). Namen binnen :not(),
+    :where(), :is() en attribuutselectors tellen niet mee: die maken een regel
+    niet afhankelijk van een element. Klassen die in de code met een
+    voorvoegsel worden samengesteld (`"f"+n`, `ar-${x}`) blijven ook staan: een
+    naam telt als hij begint met een token dat op '-' eindigt, of als hij zonder
+    cijfers aan het eind een token is. @keyframes, @font-face en :root gaan
+    altijd mee; @media en @supports houden hun gefilterde inhoud."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    voor = tuple(t for t in tokens if t.endswith("-"))
+
+    def naam_ok(n):
+        return n in tokens or n.rstrip("0123456789") in tokens or n.startswith(voor)
+
+    def sel_ok(sel):
+        kaal = re.sub(r":(?:not|where|is|has)\((?:[^()]|\([^()]*\))*\)", "", sel)
+        kaal = re.sub(r"\[[^\]]*\]", "", kaal)
+        namen = re.findall(r"[.#](-?[A-Za-z_][\w-]*)", kaal)
+        return all(naam_ok(n) for n in namen)
+
+    def blok(tekst):
+        uit, i, n = [], 0, len(tekst)
+        while i < n:
+            open_ = tekst.find("{", i)
+            if open_ < 0:
+                break
+            kop = tekst[i:open_].strip()
+            diep, j = 1, open_ + 1
+            while j < n and diep:
+                diep += {"{": 1, "}": -1}.get(tekst[j], 0); j += 1
+            inhoud = tekst[open_ + 1:j - 1]
+            i = j
+            # losse @-regels zonder blok (@import, @charset) staan vóór de kop
+            while kop.startswith("@") and ";" in kop and not kop.startswith(("@media", "@supports", "@container", "@layer")):
+                stuk, kop = kop.split(";", 1); uit.append(stuk.strip() + ";"); kop = kop.strip()
+            if kop.startswith(("@keyframes", "@-webkit-keyframes", "@font-face", "@property", "@page")):
+                uit.append(kop + "{" + inhoud + "}")
+            elif kop.startswith(("@media", "@supports", "@container", "@layer")):
+                binnen = blok(inhoud)
+                if binnen:
+                    uit.append(kop + "{" + binnen + "}")
+            else:
+                goed = [x for x in _selectors(kop) if sel_ok(x)]
+                if goed:
+                    uit.append(",".join(goed) + "{" + inhoud.strip() + "}")
+        return "\n".join(uit)
+    return blok(css)
+
+
+def awards_pagina(repo):
+    """awards.html: schil + kopscript + gefilterde CSS + hulpjes + awardsmodule.
+
+    Zonder de rest van de cockpit en met data/awards.json in plaats van het
+    volledige dashboard.json: ~10x minder om te laden en te draaien."""
+    tpl = sjabloon()
+    schil = open(os.path.join(HERE, "awards_schil.html"), encoding="utf-8").read()
+    kop_eind = tpl.index("</script>") + len("</script>")
+    kopscript = tpl[tpl.index("<script>"):kop_eind]
+    css_alles = tpl[tpl.index("<style>", kop_eind) + len("<style>"):tpl.index("</style>", kop_eind)]
+    hoofd = tpl[tpl.index("<script>\nconst D = "):]
+    _, module_js = module_delen()
+    hulp = "\n".join(_top_decl(hoofd, n) for n in AWARDS_HULP)
+    js = hulp + "\ntoonLeagueNamen(D);\n" + module_js + "\nawardsPaneel();\npuntenrace();\n"
+    tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js))
+    for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", css_voor(css_alles, tokens)),
+                       ("/*@@JS@@*/", js), ("__REPO__", repo)):
+        if schil.count(merk) != 1:
+            raise SystemExit("awards_schil.html: markering %s niet precies één keer" % merk)
+        schil = schil.replace(merk, deel)
+    return schil
+
+
+def schrijf_awards(web, data, repo):
+    """data/awards.json en awards.html: de deelbare awardspagina.
+
+    Mislukt dit, dan geeft het een waarschuwing en blijft de vorige awards.html
+    staan. De verversing van de cockpit mag nooit stranden op de awardspagina."""
+    try:
+        ajson = json.dumps(awards_data(data), ensure_ascii=False, separators=(",", ":"))
+        open(os.path.join(web, "data", "awards.json"), "w", encoding="utf-8").write(ajson)
+        aw = awards_pagina(repo)
+    except (Exception, SystemExit) as fout:  # noqa: BLE001 — bewust breed, zie hierboven
+        print("::warning::awards.html niet gebouwd, de vorige blijft staan:", fout)
+        return False
+    open(os.path.join(web, "awards.html"), "w", encoding="utf-8").write(aw)
+    return True
+
+
 def render(d):
     """Artifactversie: alle data in de pagina gebakken."""
-    tpl = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
+    tpl = sjabloon()
     return tpl.replace("/*__DATA__*/null",
                        json.dumps(d, ensure_ascii=False, separators=(",", ":")))
 
@@ -1882,7 +2105,7 @@ def render_web(d):
     wachten. Dat kan veilig: de pagina gebruikt geen inline onclick-handlers
     die van de globale scope afhangen.
     """
-    tpl = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
+    tpl = sjabloon()
     merk = "<script>\nconst D = /*__DATA__*/null;"
     if merk not in tpl:
         raise SystemExit("Kon het scriptbegin niet vinden in het sjabloon")
@@ -1967,7 +2190,7 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "vorm.py",
@@ -2057,14 +2280,9 @@ if __name__ == "__main__":
         os.makedirs(os.path.join(a.web, "data"), exist_ok=True)
         web = "<!doctype html>\n" + render_web(data)
         open(os.path.join(a.web, "index.html"), "w", encoding="utf-8").write(web)
-        # awards.html: dezelfde pagina, maar toont alleen de awards (deelbare link voor de league)
-        # De cockpit blijft onzichtbaar tot de awards zijn verplaatst: geen flits van het team.
-        aw = web.replace("<!doctype html>\n", "<!doctype html>\n<script>document.documentElement"
-                         ".dataset.alleen='awards'</script>\n<style>html[data-alleen=awards] body>*"
-                         ":not(#awalleen):not(#laadscherm){visibility:hidden!important}</style>\n", 1)
-        open(os.path.join(a.web, "awards.html"), "w", encoding="utf-8").write(aw)
         djson = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(a.web, "data", "dashboard.json"), "w", encoding="utf-8").write(djson)
+        schrijf_awards(a.web, data, (_lees("ids.json", {}) or {}).get("github_repo") or "justinspiration/Fpl-cockpit")
         n_s, n_d = sync_scripts(a.web)
         print("Webversie:  %s/index.html (%.0f KB) + data/dashboard.json (%.0f KB)"
               % (a.web, len(web) / 1024.0, len(djson) / 1024.0))

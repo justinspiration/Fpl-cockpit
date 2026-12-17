@@ -1,0 +1,209 @@
+"""Tests voor de losse awardspagina (dashboard.py). Draaien: python3 -m unittest tests/test_awardspagina.py"""
+import json, os, re, sys, unittest
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HIER, "..", "scripts"))
+import dashboard  # noqa: E402
+
+
+class Module(unittest.TestCase):
+    def test_module_bestaat(self):
+        css, js = dashboard.module_delen()
+        self.assertIn(".awd{", css)
+        self.assertIn("function awardsPaneel(", js)
+        self.assertNotIn("<script", js)
+
+    def test_sjabloon_vult_markeringen(self):
+        t = dashboard.sjabloon()
+        self.assertNotIn("/*@@AWARDS_", t)
+        self.assertIn("function awardsPaneel(", t)
+        self.assertEqual(t.count("<script>"), 2)  # kop-script + hoofdscript, nooit een derde
+
+
+def _data():
+    return json.load(open(os.path.join(HIER, "..", "data", "dashboard.json"), encoding="utf-8"))
+
+
+def _spelers(x, uit):
+    """Alle speler-id's: dicts met een int-id en een naam (n) of club (t)."""
+    if isinstance(x, dict):
+        if isinstance(x.get("id"), int) and ("n" in x or "t" in x):
+            uit.add(x["id"])
+        for v in x.values():
+            _spelers(v, uit)
+    elif isinstance(x, list):
+        for v in x:
+            _spelers(v, uit)
+    return uit
+
+
+class AwardsData(unittest.TestCase):
+    SLEUTELS = {"gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
+                "league", "awards", "archief", "arena", "clubkleur", "db"}
+
+    def test_awards_data(self):
+        d = _data()
+        a = dashboard.awards_data(d)
+        self.assertEqual(set(a), self.SLEUTELS)
+        self.assertEqual(set(a["entry"]), {"naam"})
+        nodig = _spelers({k: d.get(k) for k in ("awards", "archief", "arena")}, set())
+        self.assertTrue(nodig)
+        self.assertEqual({p["id"] for p in a["db"]}, nodig & {p["id"] for p in d["db"]})
+        self.assertTrue(all(set(p) <= {"id", "n", "t", "code"} for p in a["db"]))
+        groot = len(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+        self.assertLess(len(json.dumps(a, ensure_ascii=False, separators=(",", ":"))) * 5, groot)
+
+    def test_awards_data_zonder_arena(self):
+        d = _data(); d.pop("arena", None); d.pop("archief", None)
+        a = dashboard.awards_data(d)
+        self.assertIsNone(a["arena"])
+
+
+def _alleen_code(js):
+    """JS zonder commentaar, strings, regexen en de tekst van template literals
+    (de ${...}-delen blijven). Grof maar genoeg om namen in code te vinden."""
+    uit, i, n, stapel = [], 0, len(js), []   # stapel: diepte van { binnen ${ }
+    vorige = ""
+    while i < n:
+        c = js[i]
+        if js.startswith("//", i):
+            i = js.find("\n", i); i = n if i < 0 else i; continue
+        if js.startswith("/*", i):
+            i = js.find("*/", i + 2) + 2; continue
+        if c in "\"'":
+            j = i + 1
+            while j < n and js[j] != c:
+                j += 2 if js[j] == "\\" else 1
+            uit.append(" 0 "); i = j + 1; vorige = "0"; continue
+        if c == "`" or (c == "}" and stapel and stapel[-1] == 0):
+            if c == "}":
+                stapel.pop()
+            j = i + 1
+            while j < n and js[j] != "`" and not js.startswith("${", j):
+                j += 2 if js[j] == "\\" else 1
+            if js.startswith("${", j):
+                stapel.append(0); uit.append(" 0+("); i = j + 2; vorige = "("; continue
+            uit.append(" 0 "); i = j + 1; vorige = "0"; continue
+        if c == "/" and (not vorige or vorige in "(,=:[!&|?{};+-*%<>~^" or vorige.endswith("return")):
+            j, klas = i + 1, False
+            while j < n and (js[j] != "/" or klas):
+                if js[j] == "\\": j += 1
+                elif js[j] == "[": klas = True
+                elif js[j] == "]": klas = False
+                j += 1
+            j += 1
+            while j < n and js[j].isalpha(): j += 1
+            uit.append(" 0 "); i = j; vorige = "0"; continue
+        if stapel:
+            if c == "{": stapel[-1] += 1
+            elif c == "}": stapel[-1] -= 1
+        uit.append(c)
+        if not c.isspace():
+            vorige = c if not (c.isalnum() or c in "_$") else (vorige + c if vorige and (vorige[-1].isalnum() or vorige[-1] in "_$") else c)
+        i += 1
+    return "".join(uit)
+
+
+class AwardsPagina(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = dashboard.awards_pagina("justinspiration/Fpl-cockpit")
+        cls.js = re.search(r"<script>\n\(async function\(\)\{(.*)\}\)\(\);\n</script>", cls.html, re.S).group(1)
+
+    def test_een_hoofdscript(self):
+        # themascript in de kop + één hoofdscript; nooit meer
+        self.assertEqual(self.html.count("<script"), 2)
+
+    def test_awards_klein(self):
+        import gzip
+        cockpit = dashboard.render_web(_data())
+        self.assertLess(len(gzip.compress(self.html.encode())) * 5, len(gzip.compress(cockpit.encode())))
+
+    def test_bronvolgorde(self):
+        eigen, raw = self.html.find('"data/awards.json"'), self.html.find("raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json")
+        self.assertTrue(0 < eigen < raw)
+
+    def test_geen_sync(self):
+        self.assertNotIn("FPL_SYNC", self.html)
+        self.assertNotIn("supabase", self.html.lower())
+
+    # Lokale namen die toevallig ook top-level in de template bestaan; in de bundel
+    # zijn ze telkens een parameter of lokale variabele (zelfde naam, andere waarde).
+    LOKAAL = {
+        "openCtx",  # cockpit-spelermenu: alleen aangeroepen na `typeof openCtx==="function"`
+    }
+
+    def test_bundel_compleet(self):
+        """Elke top-level naam uit de template die de bundel noemt, staat ook in de bundel.
+        Anders volgt een ReferenceError op awards.html, vaak pas bij een klik."""
+        tpl = dashboard.sjabloon()
+        hoofd = tpl[tpl.index("<script>\nconst D = "):]
+        top = set(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", hoofd, re.M))
+        for m in re.finditer(r"^(?:const|let|var) ([^=;]+)", hoofd, re.M):
+            top |= set(re.findall(r"[A-Za-z_$][\w$]*", m.group(1).split("=")[0]))
+        top |= set(re.findall(r"^window\.([A-Za-z_$][\w$]*)=", hoofd, re.M))
+        js = _alleen_code(self.js)
+        js = re.sub(r"\btypeof\s+[A-Za-z_$][\w$]*", " ", js)  # `typeof x==="function"` is een bewuste controle
+        gebruikt = set(re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)(?!\s*:(?!:))", js))
+        eigen = set(re.findall(r"^\s*(?:async )?function ([A-Za-z_$][\w$]*)\(", js, re.M))
+        for m in re.finditer(r"^\s*(?:const|let|var) ([^=;]+)", js, re.M):
+            eigen |= set(re.findall(r"[A-Za-z_$][\w$]*", m.group(1).split("=")[0]))
+        eigen |= set(re.findall(r"window\.([A-Za-z_$][\w$]*)=", js))
+        mist = sorted((gebruikt & top) - eigen - self.LOKAAL - {"D"})
+        self.assertEqual(mist, [])
+
+    def test_geen_dubbele_declaraties(self):
+        """Een hulpje dat twee keer in de bundel staat werkt voor functies toevallig,
+        maar een dubbele const/let maakt het hele script dood (skelet blijft staan)."""
+        namen = re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", self.js, re.M)
+        namen += re.findall(r"^(?:const|let|var) ([A-Za-z_$][\w$]*)", self.js, re.M)
+        dubbel = sorted({n for n in namen if namen.count(n) > 1})
+        self.assertEqual(dubbel, [])
+
+    def test_bundel_parset(self):
+        import shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node ontbreekt")
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            f.write("(async function(){" + self.js + "})();")
+        try:
+            r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+        finally:
+            os.unlink(f.name)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+
+    def test_renderfout_toont_foutscherm(self):
+        """Gooit het tekenen een fout, dan geen eeuwig skelet maar het foutscherm."""
+        schil = open(os.path.join(HIER, "..", "scripts", "awards_schil.html"), encoding="utf-8").read()
+        self.assertRegex(schil, r"try\s*\{\s*\n/\*@@JS@@\*/\n[\s\S]*?\}\s*catch\s*\(")
+        self.assertIn("#awalleen [data-sp]{cursor:auto", schil)
+
+    def test_inline_handlers_bestaan(self):
+        """onerror="fotoFout(this)" in een string zoekt fotoFout op window: dat moet er zijn."""
+        namen = set(re.findall(r'\bon[a-z]+=\\?"([A-Za-z_$][\w$]*)\(', self.js))
+        self.assertIn("fotoFout", namen)
+        for n in namen:
+            self.assertRegex(self.js, r"window\.%s\s*=" % re.escape(n))
+
+
+class SchrijfAwards(unittest.TestCase):
+    def test_mislukte_bouw_stopt_de_verversing_niet(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as map_:
+            os.makedirs(os.path.join(map_, "data"))
+            open(os.path.join(map_, "awards.html"), "w", encoding="utf-8").write("vorige")
+            echt = dashboard.awards_pagina
+            def kapot(repo):
+                raise SystemExit("awards: hulpje x niet gevonden in de template")
+            dashboard.awards_pagina = kapot
+            try:
+                ok = dashboard.schrijf_awards(map_, _data(), "a/b")
+            finally:
+                dashboard.awards_pagina = echt
+            self.assertFalse(ok)
+            self.assertEqual(open(os.path.join(map_, "awards.html"), encoding="utf-8").read(), "vorige")
+            self.assertTrue(os.path.exists(os.path.join(map_, "data", "awards.json")))
+
+
+if __name__ == "__main__":
+    unittest.main()
