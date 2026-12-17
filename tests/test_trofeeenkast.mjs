@@ -11,7 +11,7 @@ const code = ['awTrofeeStand','awHalf','awKastZin'].map(naam=>{
   const regel = js.slice(start,js.indexOf('\n',start)).trimEnd();
   return regel.endsWith('}') ? regel : js.slice(start,js.indexOf('\n}',start)+2);
 }).join('\n');
-const c = vm.createContext({AWTROFEE:{score:['Weekkoning','De Rode Lantaarn'],gok:['De Gouden Gok','Kuddedier'],bonus:['Bonusbaron','Bonusloos']}});
+const c = vm.createContext({AWTROFEE:{transfer:['Gouden Handel','Miskoop'],score:['Weekkoning','De Rode Lantaarn'],gok:['De Gouden Gok','Kuddedier'],bonus:['Bonusbaron','Bonusloos']}});
 vm.runInContext(code,c);
 const gewoon = x => JSON.parse(JSON.stringify(x));
 test('profiel opent de gekozen plank, overzicht herstelt de vitrine', ()=>{
@@ -55,9 +55,9 @@ test('gelijk aantal: wie hem het laatst pakte houdt hem', ()=>{
   const s = gewoon(c.awTrofeeStand({1:{categorieen:[cat('bonus',[5],[6])]},2:{categorieen:[cat('bonus',[4],[6])]}}));
   assert.deepEqual(s.k.bonus.w.map(r=>r.e),['4','5']);
 });
-test('halven', ()=>{
+test('aandelen per week blijven te onderscheiden', ()=>{
   assert.equal(c.awHalf(4.5),'4½'); assert.equal(c.awHalf(0.5),'½'); assert.equal(c.awHalf(3),'3');
-  assert.equal(c.awHalf(1/3),'½'); assert.equal(c.awHalf(2.8),'3'); assert.equal(c.awHalf(1/9),'½');
+  assert.equal(c.awHalf(1/3),'0,33'); assert.equal(c.awHalf(2.8),'2,8'); assert.equal(c.awHalf(1/9),'0,11');
 });
 test('verhaalzin', ()=>{
   const naam = e=>e, t = sl=>({score:'Weekkoning',bonus:'Bonusbaron',gok:'De Gouden Gok'})[sl];
@@ -66,4 +66,11 @@ test('verhaalzin', ()=>{
   assert.equal(c.awKastZin({score:'A',gok:'B',bonus:null},'C',naam,t,12),'A en B houden er elk 1 van de 12 vast. Jij hebt er nog geen.');
   assert.equal(c.awKastZin({score:'A',bonus:'A',gok:'B'},null,naam,t,12),'A houdt 2 van de 12 trofeeën vast.');
   assert.equal(c.awKastZin({score:null},null,naam,t,12),'');
+});
+
+test('alleen winst voor Gouden Handel, alleen verlies voor Miskoop',()=>{
+  const gw=(a,b)=>({categorieen:[{sleutel:'transfer',winnaar:{entries:[1],waarde:a},verliezer:{entries:[2],waarde:b}}]});
+  const t=gewoon(c.awTrofeeStand({1:gw(6,2),2:gw(3,0),3:gw(0,-2),4:gw(-1,-3)})).k.transfer;
+  assert.deepEqual(t.w[0].gws,[1,2]);
+  assert.deepEqual(t.v[0].gws,[3,4]);
 });

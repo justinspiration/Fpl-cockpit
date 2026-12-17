@@ -2094,7 +2094,8 @@ def awards_pagina(repo):
     kopscript = tpl[tpl.index("<script>"):kop_eind]
     css_alles = tpl[tpl.index("<style>", kop_eind) + len("<style>"):tpl.index("</style>", kop_eind)]
     js = zonder_inspringing(awards_js(tpl))
-    tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js))
+    with open(os.path.join(HERE, "awards_trofeeen.js"), encoding="utf-8") as kast:
+        tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js + kast.read()))
     for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", zonder_inspringing(css_voor(zonder_cockpitdelen(css_alles), tokens))),
                        ("/*@@JS@@*/", js), ("__REPO__", repo)):
         if schil.count(merk) != 1:
@@ -2224,7 +2225,7 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "vorm.py",

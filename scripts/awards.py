@@ -47,7 +47,7 @@ CATEGORIEEN = [
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 12
+VERSIE = 13
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -87,9 +87,9 @@ def meting(gw, managers, vorige=None, live=None):
         chip = m.get("chip")
 
         # 1. weekscore, na aftrek van strafpunten
-        uit["score"]["waarden"][e] = (m.get("punten") or 0)
+        uit["score"]["waarden"][e] = m["punten"] - (m.get("straf") or 0)
         uit["score"]["detail"][e] = ("%d punten%s" %
-            ((m.get("punten") or 0),
+            (uit["score"]["waarden"][e],
              (" met %s" % CHIPNAAM.get(chip, chip)) if chip else ""))
 
         # 2. aanvoerder: wat hij dubbel geteld opleverde
@@ -187,17 +187,17 @@ def meting(gw, managers, vorige=None, live=None):
             onb = [p["n"] for p in eruit if ptv(p) is None]
             if onb:
                 uit["transfer"]["onbekend"][e] = onb
-                continue
-            pt_in = sum(p["pt"] for p in erin)
-            pt_uit = sum(ptv(p) for p in eruit)
-            saldo = pt_in - pt_uit - straf
-            if erin:
-                uit["transfer"]["waarden"][e] = saldo
-            uit["transfer"]["paren"][e] = paren
-            uit["transfer"]["straf"][e] = straf
-            uit["transfer"]["detail"][e] = ("%s erin (%d) voor %s (%d)%s" % (
-                ", ".join(p["n"] for p in erin[:2]), pt_in, ", ".join(p["n"] for p in eruit[:2]), pt_uit,
-                ", -%d hit" % straf if straf else "") if erin else "geen transfers")
+            else:  # Alleen het transfersaldo kan ontbreken. Bereken de overige prijzen altijd.
+                pt_in = sum(p["pt"] for p in erin)
+                pt_uit = sum(ptv(p) for p in eruit)
+                saldo = pt_in - pt_uit - straf
+                if erin:
+                    uit["transfer"]["waarden"][e] = saldo
+                uit["transfer"]["paren"][e] = paren
+                uit["transfer"]["straf"][e] = straf
+                uit["transfer"]["detail"][e] = ("%s erin (%d) voor %s (%d)%s" % (
+                    ", ".join(p["n"] for p in erin[:2]), pt_in, ", ".join(p["n"] for p in eruit[:2]), pt_uit,
+                    ", -%d hit" % straf if straf else "") if erin else "geen transfers")
 
         # bonus, muur: uit de puntenopbouw per speler (FPL /event/{gw}/live/)
         def deel(p, *sleutels):
@@ -239,7 +239,8 @@ def meting(gw, managers, vorige=None, live=None):
             uit["bandfout"]["speler"][e] = dict(sp(cap), cap=sp(cap), raak=True)
 
         # 9. teamwaarde
-        uit["waarde"]["waarden"][e] = m.get("waarde") or 0
+        if m.get("waarde"):
+            uit["waarde"]["waarden"][e] = m["waarde"]
         uit["waarde"]["detail"][e] = "£%.1fm" % (m.get("waarde") or 0)
     return uit
 
@@ -310,13 +311,15 @@ def seizoenstand(historie):
     records = {}
     for gw, blok in sorted(historie.items(), key=lambda kv: int(kv[0])):
         for r in blok["categorieen"]:
-            if r["gelijk"]:
+            if blok.get("voorlopig") or r["gelijk"]:
                 continue
             for e, t in zip(r["winnaar"]["entries"], r["winnaar"]["teams"]):
-                gewonnen[e][r["sleutel"]] += 1
+                if r["sleutel"] != "transfer" or r["winnaar"]["waarde"] > 0:
+                    gewonnen[e][r["sleutel"]] += 1
                 namen[e] = t
             for e, t in zip(r["verliezer"]["entries"], r["verliezer"]["teams"]):
-                verloren[e][r["sleutel"]] += 1
+                if r["sleutel"] != "transfer" or r["verliezer"]["waarde"] < 0:
+                    verloren[e][r["sleutel"]] += 1
                 namen[e] = t
             # Records over het hele seizoen.
             # Let op de kant: bij Bankdrama is een LAGE waarde juist goed. Ze
@@ -420,6 +423,7 @@ def main():
         stempel = blok.get("opgehaald")
         if (gw in historie and historie[gw].get("managers") == len(managers)
                 and historie[gw].get("opgehaald") == stempel
+                and bool(historie[gw].get("voorlopig")) == bool(blok.get("voorlopig"))
                 and historie[gw].get("versie") == VERSIE):
             continue                       # al gedaan en niets veranderd
         # vorige selectie per manager; na een Free Hit telt de week daarvóór,
