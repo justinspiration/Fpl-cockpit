@@ -65,6 +65,8 @@ Volgorde van PR's:
 - De kaarten zijn altijd hun wereld (donker paars of Arena-zwart), in lichte én donkere modus. De paginaachtergrond volgt licht/donker; de kaarten zweven erop.
 - Teamkleuren verdwijnen uit achtergronden; ze bestaan alleen nog op de shirts in de foto's. Vaste managerkleur-stipjes vervallen in de nieuwe onderdelen (identiteit = foto + naam).
 
+- **Sheets en vensters** (teamkeuze, award-detailvenster, trofeevenster) krijgen dezelfde stijl als de nieuwe tegels van hun wereld: PL-paars met scherf, witte tekst, foto-avatars in plaats van kleurstipjes, jouw keuze licht violet (wens Justin tijdens PR 5). De teamkeuze gaat mee in PR 5; het award-detailvenster in de PR van de prijzenwand; het trofeevenster in de PR van de trofeeënkast.
+
 ### 5.2 Kaartdiepte ("eruitspringen")
 - Donkere pagina, showmoment: `0 0 0 1px rgba(184,107,255,.35), inset 0 2px 0 rgba(255,255,255,.08), 0 36px 60px -20px rgba(0,0,0,.95), 0 26px 90px -6px rgba(150,60,255,.75), 0 0 40px rgba(150,60,255,.25)`.
 - Lichte pagina, showmoment: `0 0 0 1px rgba(55,0,60,.25), 0 30px 50px -20px rgba(55,0,60,.6), 0 12px 24px -10px rgba(55,0,60,.35)`.

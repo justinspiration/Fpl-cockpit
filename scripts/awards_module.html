@@ -923,24 +923,31 @@
 /* Deelpagina: Wie ben jij? en Jouw week */
 .awd-wie.mijn{display:block}
 /* ── Telefoonbasis (PR 3) ── */
-.aw-sheet-l button:focus-visible,.aw-onder button:focus-visible,.aw-gwknop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.aw-sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:86vh;padding:6px 16px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:var(--ink-2);color:var(--fg);box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.aw-onder button:focus-visible,.aw-gwknop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Teamkeuze: Premier League-wereld, zoals de kop waar hij uit opent. Foto's in plaats van kleurstipjes. */
+.aw-sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:86vh;padding:6px 14px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;isolation:isolate;
+  background:radial-gradient(ellipse 120% 60% at 50% 0%,var(--pl-3,#5a0a66) 0%,var(--pl,#37003C) 55%,var(--pl-2,#22002A) 100%);color:#fff;box-shadow:var(--diepte-show,0 -12px 40px rgba(0,0,0,.3))}
+.aw-sheet::before{content:"";position:absolute;right:0;top:0;width:46%;height:120px;z-index:-1;pointer-events:none;
+  background:linear-gradient(160deg,rgba(150,60,255,.55),rgba(150,60,255,0) 70%);clip-path:polygon(40% 0,100% 0,100% 60%,0 18%)}
 .aw-sheet[open]{animation:awSheetIn .26s cubic-bezier(.16,1,.3,1)}
-.aw-sheet::backdrop{background:rgba(8,8,16,.55)}
+.aw-sheet::backdrop{background:rgba(12,4,16,.62)}
 @keyframes awSheetIn{from{transform:translateY(40px);opacity:.4}}
 @media(min-width:769px){.aw-sheet{margin:auto;max-width:440px;padding-top:18px;border-radius:16px}.aw-greep{display:none}
   .aw-sheet[open]{animation-name:awSheetMidden}}
 @keyframes awSheetMidden{from{transform:scale(.97);opacity:0}}
-.aw-greep{width:38px;height:4px;border-radius:2px;background:var(--fg-3);opacity:.35;margin:4px auto 12px}
-.aw-sheet h3{outline:0;margin:0;font-family:"Barlow",var(--sans);font-size:24px;font-weight:800;font-style:italic;letter-spacing:-.01em}
-.aw-sheet p{margin:2px 0 10px;font-size:13.5px;color:var(--fg-3)}
-.aw-sheet-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 4px;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--fg);font:inherit;font-size:15.5px;text-align:left;cursor:pointer}
-.aw-sheet-l button:last-child{border-bottom:0}
-.aw-sheet-l .awd-sw{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 10px color-mix(in srgb,var(--g) 60%,transparent)}
-.aw-sheet-l span{flex:1;min-width:0;display:flex;flex-direction:column}
-.aw-sheet-l b{font-weight:600} .aw-sheet-l button[aria-pressed="true"] b{font-weight:800}
-.aw-sheet-l small{font-size:12.5px;color:var(--fg-3)}
-.aw-vink{color:var(--accent)}
+.aw-greep{width:38px;height:4px;border-radius:2px;background:#fff;opacity:.35;margin:4px auto 12px}
+.aw-sheet h3{outline:0;margin:2px 0 0;font:900 italic 30px/1 var(--f-kop,"Barlow");text-transform:uppercase;letter-spacing:.01em}
+.aw-sheet p{margin:4px 0 12px;font-size:13.5px;color:rgba(255,255,255,.65)}
+.aw-sheet-l{display:flex;flex-direction:column;gap:4px}
+.aw-sheet-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 12px 0 8px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:15.5px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aw-sheet-l button:hover{background:rgba(255,255,255,.1)}
+.aw-sheet-l button[aria-pressed="true"]{background:linear-gradient(90deg,rgba(184,107,255,.5),rgba(150,60,255,.18));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.aw-sheet-l .aw-av{width:40px;height:40px}
+.aw-sheet-l button>span:not(.aw-av){flex:1;min-width:0;display:flex;flex-direction:column}
+.aw-sheet-l b{font-weight:700} .aw-sheet-l button[aria-pressed="true"] b{font-weight:800}
+.aw-sheet-l small{font-size:12.5px;color:rgba(255,255,255,.6)}
+.aw-sheet-l button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.aw-vink{color:#fff}
 .aw-onder,.aw-gwknop{display:none}
 /* Puntenrace op smal scherm: de keuze Achterstand/Totaal staat boven de cijfers, niet eroverheen. */
 @media(max-width:520px){.race>.ix-acties{position:static;justify-content:flex-end;margin:0 0 10px;opacity:1;transform:none;pointer-events:auto}.race .race-kpi{margin-top:0}}
@@ -1298,7 +1305,7 @@ function awDeelkaart(blok,gw){
     /* De knop om te kiezen zit in de compacte kop (awKop); de keuzelijst hoort bij elke tab. */
     sheet=`<dialog class="aw-sheet" aria-labelledby="awsheetkop"><div class="aw-greep" aria-hidden="true"></div>
         <h3 id="awsheetkop" tabindex="-1" autofocus>Wie ben jij?</h3><p>Dan zie je de week vanuit jouw kant.</p>
-        <div class="aw-sheet-l">${lijstT.map(e=>`<button data-awwie="${e}" aria-pressed="${e===ikE}"><i class="awd-sw" style="background:${kl(e)};--g:${kl(e)}"></i>
+        <div class="aw-sheet-l">${lijstT.map(e=>`<button data-awwie="${e}" aria-pressed="${e===ikE}">${awAvatar(e)}
           <span><b>${esc(naam(e))}</b>${AWMAN[e]?`<small>${esc(AWMAN[e][0])}</small>`:""}</span>${e===ikE?vink:""}</button>`).join("")}</div></dialog>`;
     if(ikE){
       const s=score?stand(score):[], i=s.findIndex(x=>x.e===ikE);
