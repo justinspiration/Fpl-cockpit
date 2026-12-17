@@ -180,6 +180,18 @@ class AwardsPagina(unittest.TestCase):
         i = self.html.index("<style"); j = self.html.index("#awalleen{max-width", i)  # alleen de ingevoegde CSS
         self.assertNotRegex(self.html[i:j], r"\n[ \t]+\S")
 
+    def test_trofeeenkast_alleen_awards(self):
+        # Vitrine/Schandkast/Eregalerij op awards.html; de cockpit houdt de oude kast (JS en CSS)
+        for sel in (":root[data-alleen] .tk-vak{", ":root[data-alleen] .tk-schand .tk-tr{", ":root[data-alleen] .tk-plank{"):
+            self.assertIn(sel, self.html)
+        self.assertIn("const tkKast=", self.js)
+        self.assertNotIn("const kastKaart=", self.js)
+        self.assertNotIn(".ar-kastkies{", self.html)
+        cockpit = dashboard.render_web(_data())
+        self.assertIn("const kastKaart=", cockpit)
+        self.assertIn(".ar-kastkies{", cockpit)
+        self.assertNotIn("\n.tk-vak", cockpit)
+
     def test_prijzenwand_alleen_awards(self):
         # tegels en schuifvenster op awards.html; de prijzentabs hebben ook het venster (niet alleen het overzicht)
         for sel in (":root[data-alleen] .pw-wand{", ":root[data-alleen] .pw-t.pech", ":root[data-alleen] .awd-vinh{", ":root[data-alleen] .pw-stand{"):

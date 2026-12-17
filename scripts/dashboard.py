@@ -2095,7 +2095,7 @@ def awards_pagina(repo):
     css_alles = tpl[tpl.index("<style>", kop_eind) + len("<style>"):tpl.index("</style>", kop_eind)]
     js = zonder_inspringing(awards_js(tpl))
     tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js))
-    for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", zonder_inspringing(css_voor(css_alles, tokens))),
+    for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", zonder_inspringing(css_voor(zonder_cockpitdelen(css_alles), tokens))),
                        ("/*@@JS@@*/", js), ("__REPO__", repo)):
         if schil.count(merk) != 1:
             raise SystemExit("awards_schil.html: markering %s niet precies één keer" % merk)
