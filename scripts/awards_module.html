@@ -1241,6 +1241,16 @@ function awDeelWeg(n){
   return k.contains("ix-acties")||k.contains("aw-kop")||k.contains("aw-win-deel")||k.contains("md-deel")||k.contains("vs-strook")||n.id==="arvoorsp";
 }
 const VSNU=()=>Date.now();
+/* Versus-poster: de laatste gespeelde gameweek uit het archief, als weekscore min hits per entry. */
+function mdVorigeGw(archief){
+  const G=(archief||{}).gameweeks||{}, gws=Object.keys(G).map(Number).filter(Number.isFinite);
+  if(!gws.length) return null;
+  const gw=Math.max(...gws), sc={};
+  ((G[String(gw)]||{}).managers||[]).forEach(m=>{ sc[String(m.entry)]=(m.punten||0)-(m.straf||0); });
+  return {gw,sc};
+}
+/* Lengte van beide voornamen: de poster maakt de namen kleiner naarmate ze samen langer zijn. */
+function mdNaamTekens(a,b){ return String(a||"").length+String(b||"").length; }
 /* Paginaopbouw: banner, deadlinestrook en "Jouw week" alleen op Overzicht van awards.html; de cockpit houdt ze overal. */
 function awBovenblok(blad,alleen){ return !alleen||blad==="overzicht"; }
 /* Compacte kop (awards.html): jouw plek in de league op totaalpunten. Gelijke punten = gelijke rank (API). */
