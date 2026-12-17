@@ -1112,6 +1112,116 @@ html[data-alleen] .awkeuze{display:none}
 .awsr{display:grid;grid-template-columns:132px 1fr 30px;gap:8px;align-items:center;font-size:12px;padding:2px 0}
 .awsr .awd-st{color:var(--fg-2)} .awsr.ik .awd-st{color:var(--fg);font-weight:700}
 .awsr .awd-sv{font-family:var(--mono);font-size:11.5px;text-align:right}
+/* Stand op awards.html. Dezelfde ranglijst in twee werelden. */
+.tv-stand{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;margin:16px 0;border-radius:20px;
+ padding:15px 10px;color:white;font:600 14px/1.2 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ background:radial-gradient(ellipse 95% 55% at 58% 0%,var(--pl-3),var(--pl) 52%,var(--pl-2))}
+.tv-stand:not(.tv-arena):before{content:"";position:absolute;inset:0 0 auto auto;width:42%;height:25%;z-index:-1;
+ background:linear-gradient(245deg,#963cff99,transparent 65%);clip-path:polygon(5% 25%,100% 0,100% 48%,0 100%,69% 13%)}
+.tv-stand button{scroll-margin-block:85px 145px;border:0;background:none;color:white;padding:0;box-shadow:none;font:inherit;cursor:pointer;min-height:44px;white-space:normal}
+.tv-stand button:focus-visible{outline:2px solid white;outline-offset:-3px}
+.tv-kop{display:flex;align-items:baseline;gap:12px;padding:2px 6px 12px}
+.tv-stand .tv-kop h3{margin:0;color:white;font:italic 900 34px/1 var(--f-kop);text-transform:uppercase;letter-spacing:-.02em}
+.tv-kop span,.tv-stand>small,.tv-stand small,.tv-week{color:#ffffffbd;font-size:12px}
+.tv-kies{display:flex;max-width:max-content;border-radius:30px;background:#12001c66;padding:3px;margin:0 4px 14px}
+.tv-kies button{padding:0 14px;border-radius:24px;color:#ffffffce;font-size:14px;font-weight:700}
+.tv-kies button[aria-pressed=true]{color:var(--pl);background:white}
+.tv-podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:4px;align-items:end;margin:16px 0 10px}
+.tv-stand .tv-top{display:block;min-width:0;align-self:end;text-align:center;overflow-wrap:anywhere}
+.tv-top:first-child{grid-column:2;grid-row:1}
+.tv-top:nth-child(2){grid-column:1;grid-row:1}
+.tv-foto{display:flex;align-items:flex-end;justify-content:center;height:clamp(94px,30cqi,145px);overflow:hidden}
+.tv-foto img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 0 12px #bb67ff66)}
+.tv-foto img[hidden]{display:none}
+.tv-foto span,.tv-init{font:900 italic 30px/2 var(--f-kop)}
+.tv-top:first-child .tv-foto{height:clamp(114px,37cqi,177px)}
+.tv-sokkel{position:relative;display:block;padding:14px 2px 8px;min-height:103px;border-top:3px solid #ffffff40;border-radius:13px;
+ background:linear-gradient(#1b0024,transparent)}
+.tv-top:first-child .tv-sokkel{min-height:120px;background:linear-gradient(#5f2194,transparent);border-color:white;padding-top:20px}
+.tv-stand .tv-top.eigen .tv-sokkel{background:linear-gradient(#893dd2,#43126a);border-color:white}
+.tv-nr{font:italic 900 21px/1 var(--f-kop)}
+.tv-sokkel .tv-nr{position:absolute;top:-13px;left:calc(50% - 12px);width:24px;line-height:24px;border-radius:50%;background:white;color:var(--pl);font-size:16px}
+.tv-naam,.tv-naam small,.tv-stand strong,.tv-stand strong small{display:block;min-width:0}
+.tv-naam{overflow-wrap:anywhere}
+.tv-naam b{font-size:15px;font-weight:700}
+.tv-sokkel .tv-naam b{font:900 italic 21px/1 var(--f-kop);text-transform:uppercase}
+.tv-top:first-child .tv-naam b{font-size:26px}
+.tv-sokkel small{font-size:11px;margin:3px auto 6px}
+.tv-naam em{font:700 10px/1 Barlow,sans-serif;padding:1px 3px;border:1px solid #ffffff85;border-radius:4px;margin-left:4px}
+.tv-stand strong{color:white;font:italic 900 23px/1 var(--f-kop)}
+.tv-pijl,.tv-week{font-size:12px;margin-left:4px;font-weight:700;white-space:nowrap}
+.tv-pijl i{font-style:normal}
+.tv-pijl .op{color:var(--ar-groen)}
+.tv-pijl .neer{color:#ff77ac}
+.tv-stand .tv-rij{display:flex;align-items:center;text-align:left;width:100%;gap:7px;min-height:54px;margin-top:5px;position:relative;
+ isolation:isolate;padding:0 14px 0 0}
+.tv-rij:before,.tv-rij .tv-nr{clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.tv-rij:before{content:"";position:absolute;inset:0;z-index:-1;background:#ffffff0b}
+.tv-rij.eigen:before{background:linear-gradient(100deg,#6a28ad,#47146c)}
+.tv-rij:is(:hover,[aria-expanded=true]):before{box-shadow:inset 0 0 0 2px #ffffff77}
+.tv-rij .tv-nr{flex:none;align-self:stretch;display:grid;place-items:center;width:39px;background:linear-gradient(120deg,var(--vi),#6b21c9)}
+.tv-rij .tv-naam{flex:1}
+.tv-rij .aw-av{box-shadow:none;background:#ffffff18}
+.tv-rij strong{min-width:38px;text-align:right}
+.tv-rij strong small{font:600 11px/1.3 Barlow,sans-serif}
+.tv-detail{scroll-margin-block:85px 145px;padding:12px;border-radius:10px;background:#190123;font-size:13px}
+.tv-detail div{display:flex;gap:6px;margin:6px 0 10px}
+.tv-detail span{flex:1;padding:5px 0;background:#ffffff18;text-align:center;border-radius:6px;font-size:11px}
+.tv-detail span b{display:block;font-size:16px}
+.tv-arena{background:radial-gradient(ellipse at 0 12%,#00ff8526,transparent 45%),radial-gradient(ellipse at 100% 16%,#ff28823d,transparent 42%),var(--ar);
+ box-shadow:-14px 18px 60px -24px #00ff8559,14px 18px 60px -24px #ff288266}
+.tv-arena .tv-kop i,.tv-kamp em{display:inline-block;background:white;color:var(--ar);transform:skewX(-14deg);font:900 14px/1 Barlow,sans-serif;padding:5px 9px;vertical-align:middle}
+.tv-arena .tv-kies{background:#ffffff12}
+.tv-arena .tv-nr{background:repeating-linear-gradient(135deg,#ffffff15 0 2px,#ffffff05 2px 5px)}
+.tv-arena .tv-rij.eigen:before{background:linear-gradient(100deg,#00ff8533,#ff288233)}
+.tv-rij.eigen .tv-nr{background:white;color:var(--pl)}
+.tv-arena>small{display:block;margin:12px 6px 0}
+.tv-arena>p{margin:16px 6px;color:white}
+.tv-arena .ar-tijd button{min-width:44px;color:white}
+.tv-arena .ar-tijdgw{color:white}
+.tv-arena .tv-kamp{display:grid;align-items:end;grid-template-columns:48% 52%;text-align:left;width:100%;
+ background:radial-gradient(ellipse at bottom,#ffffff29,transparent 46%);margin:10px 0;overflow:hidden}
+.tv-kamp>span:first-child{padding:14px 0 17px 10px;align-self:center}
+.tv-kamp em{font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+.tv-kamp b{display:block;font:italic 900 clamp(32px,11cqi,60px)/1 var(--f-kop);text-transform:uppercase;overflow-wrap:anywhere;margin:10px 0}
+.tv-kamp strong{font-size:27px;margin-bottom:8px}
+.tv-kamp .tv-foto{height:clamp(190px,65cqi,300px)}
+.tv-kamp img{filter:drop-shadow(0 0 15px #ff288266)}
+.tv-vorm{display:flex;gap:3px}
+.tv-kamp .tv-vorm{margin-top:9px}
+.tv-vorm i{width:16px;text-align:center;border-radius:3px;border:1px solid #ffffff77;font:900 italic 10px/15px Barlow,sans-serif}
+.tv-vorm .tv-W{background:white;color:var(--ar)}
+.tv-vorm .tv-G{background:#ffffff55}
+.tv-stand .ar-profi{color:var(--fg)}
+.tv-stand .ar-profi button{color:var(--fg)}
+.tv-stand .ar-profi .ar-pfv{background:var(--ar)}
+.tv-stand .ar-profi .awd-sw{display:none}
+.tv-kamp.eigen{box-shadow:inset 4px 0 white}
+@media(max-width:520px){
+ [data-alleen] .awd-links>.tv-stand{margin-inline:-22px}
+ [data-alleen] .ar-links>.tv-stand{margin-inline:-18px}
+}
+@container(max-width:335px){
+ .tv-sokkel .tv-naam b{font-size:17px}
+ .tv-top:first-child .tv-naam b{font-size:21px}
+ .tv-kop{gap:8px}
+ .tv-stand .tv-rij{gap:4px;padding-right:10px}
+ .tv-rij .tv-nr{width:32px;font-size:18px}
+ .tv-rij .aw-av{width:26px;height:26px}
+ .tv-rij .tv-naam small{font-size:11px}
+ .tv-kies button{padding:0 9px;font-size:13px}
+ .tv-vorm{gap:1px}
+}
+@container(min-width:480px){
+ .tv-stand .tv-rij{gap:14px}
+ .tv-rij .tv-nr{width:54px}
+ .tv-rij strong{font-size:27px}
+ .tv-sokkel small,.tv-naam small{font-size:13px}
+}
+@media(min-width:1100px){
+ [data-alleen] .awd-body:has(.tv-stand){grid-template-columns:minmax(380px,42%) minmax(0,1fr)}
+ [data-alleen] .awd-links:has(.tv-stand){position:static}
+}
 </style>
 <script>
 /* ---- awards: per gameweek en over het seizoen ----
@@ -1353,6 +1463,91 @@ function vsBewaar(gw,paar,keuze){
   if(keuze) v[g][paar]=keuze; else delete v[g][paar];
   try{ localStorage.setItem("awVoorsp",JSON.stringify(v)); }catch(e){}
 }
+/* De league-API geeft niet altijd een entry mee. Koppel alleen unieke combinaties.
+   De totaalstand is een momentopname, de weekstand volgt de gekozen archiefweek. */
+function tvRijen(league,archief,gw,week){
+  const rondes=archief?.gameweeks||{}, leden=rondes[gw]?.managers||[];
+  const uniek=lijst=>lijst.length===1?lijst[0]:null;
+  const match=(r,lijst)=>uniek(lijst.filter(m=>r.entry!=null&&m.entry!=null
+    ?String(m.entry)===String(r.entry):r.team===m.team&&(!r.manager||!m.manager||m.manager===r.manager)));
+  const bron=week?leden:(league?.rijen||[]);
+  const rijen=bron.map(r=>{
+    const m=week?r:match(r,leden), d=week?null:match(r,league.deelnemers||[]);
+    const id=m?.entry??r.entry??d?.entry;
+    const punten=week?r.punten:r.totaal;
+    const voor=d?.vorige_rang;
+    return {e:id==null?null:String(id),team:r.team,manager:r.manager,chip:m?.chip??r.chip,
+      punten,plek:week?null:r.rank,week:week?null:r.gw,verschil:id!=null&&voor>0&&r.rank>0?voor-r.rank:null};
+  }).filter(r=>Number.isFinite(r.punten));
+  rijen.sort((a,b)=>week?b.punten-a.punten:a.plek-b.plek);
+  if(week) rijen.forEach(r=>r.plek=1+rijen.findIndex(x=>x.punten===r.punten));
+  return rijen;
+}
+let TVKEUZE="totaal", TVOPEN=null;
+const tvNaam=r=>AWMAN[r.e]?.[0]||r.manager?.split(" ")[0]||r.team||"—";
+const tvTeam=r=>r.e==="7783945"?"Aron Knibbe":r.team||"—";
+const tvPlus=n=>Number.isFinite(n)?(n>0?"+":"")+n:"—";
+function tvFoto(r,groot=false,juich=false){
+  const ini=esc(tvNaam(r).slice(0,1));
+  if(!r.e) return `<span class="tv-init">${ini}</span>`;
+  if(!groot) return awAvatar(r.e,"",true);
+  return `<span class="tv-foto" aria-hidden="true"><img src="img/${juich?"juich":"staand"}/${r.e}.webp" alt="" loading="lazy"
+    onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>${ini}</span></span>`;
+}
+function tvKop(arena,tekst,kies){
+  return `<div class="tv-kop"><h3>${arena?'<i>VS</i> Arena':'Stand'}</h3><span>${esc(tekst)}</span></div>
+    ${kies?`<div class="tv-kies" role="group" aria-label="Stand kiezen">${[["totaal","Totaal"],["week","Deze week"],["arena","Arena"]].map(([k,t])=>
+      `<button data-tvkeuze="${k}" aria-pressed="${TVKEUZE===k}">${t}</button>`).join("")}</div>`:""}`;
+}
+function tvDetails(e,gw){
+  const weken=Object.entries(D.archief.gameweeks).filter(([g])=>+g<=gw).sort(([a],[b])=>a-b).slice(-5);
+  const speler=w=>w?.managers?.find(m=>String(m.entry)===e);
+  const m=speler(D.archief.gameweeks[gw]);
+  const cap=m?.picks?.find(p=>p.id===m.cap||p.cap);
+  return `<div class="tv-detail">Laatste gameweeks<div>${weken.map(([g,w])=>
+    `<span>GW${g} <b>${speler(w)?.punten??"—"}</b></span>`).join("")}</div>
+    Aanvoerder GW${gw} <b>${esc(cap?.n||"—")}</b></div>`;
+}
+function tvLeague(gw,ik){
+  const week=TVKEUZE==="week", g=week?gw:D.league?.awards_gw;
+  const rijen=tvRijen(D.league,D.archief,g,week);
+  const label=g?(D.archief?.gameweeks?.[g]?.voorlopig?`GW${g} voorlopig`:week?`GW${g}`:`na GW${g}`):"Totaal";
+  const tegel=(r,i)=>{
+    const top=i<3, mijn=ik&&r.e===ik, open=r.e&&r.e===TVOPEN&&D.archief?.gameweeks?.[g];
+    const v=r.verschil, pijl=v==null?"":`<span class="tv-pijl">${v===0?"–":`<i class="${v>0?"op":"neer"}">${v>0?"▲":"▼"}${Math.abs(v)}</i>`}</span>`;
+    const chip=r.chip?`<em>${esc(AWCHIP[r.chip]||r.chip)}</em>`:"";
+    const naam=`<span class="tv-naam"><b>${esc(tvNaam(r))}</b>${chip}<small>${esc(tvTeam(r))}</small></span>`;
+    const extra=week?"":`<span class="tv-week">${tvPlus(r.week)}</span>`;
+    const plek=`<span class="tv-nr">${r.plek??"–"}</span>`;
+    return `<button class="${top?"tv-top":"tv-rij"}${mijn?" eigen":""}" ${r.e&&D.archief?.gameweeks?.[g]?`data-tvopen="${r.e}" aria-expanded="${!!open}"`:"disabled"}>
+      ${top?`${tvFoto(r,true)}<span class="tv-sokkel">${plek}${naam}<strong>${r.punten}</strong>${extra}${pijl}</span>`:
+        `${plek}${tvFoto(r)}${naam}${pijl}${extra}<strong>${r.punten}<small>${tvPlus(r.punten-rijen[0].punten)}</small></strong>`}
+    </button>${open&&!top?tvDetails(r.e,g):""}`;
+  };
+  const top=rijen.slice(0,3);
+  return `<section class="tv-stand aw-show" aria-label="League-stand">${tvKop(false,label,true)}
+    ${rijen.length?`<div class="tv-podium">${top.map(tegel).join("")}</div>
+    ${TVOPEN&&D.archief?.gameweeks?.[g]&&top.some(r=>r.e===TVOPEN)?tvDetails(TVOPEN,g):""}
+    ${rijen.slice(3).map((r,i)=>tegel(r,i+3)).join("")}`:"Geen stand beschikbaar voor deze gameweek."}</section>`;
+}
+function tvArena(tab,start,g,ik,kies,tijd,tekenProfiel){
+  const gestart=g>=start&&tab.some(r=>r.gespeeld>0);
+  const vorm=r=>`<span class="tv-vorm">${(r.vorm||[]).slice(-4).map(u=>`<i class="tv-${u}">${u}</i>`).join("")}</span>`;
+  return `<section class="tv-stand tv-arena ar-stand" aria-label="Arena-stand">
+    ${tvKop(true,gestart?`na ronde ${g-start+1}`:"",kies)}
+    ${gestart?tijd:`<p>Ronde 1 begint in GW${start}</p>`}
+    ${tab.map((r,i)=>{
+      const e=String(r.entry), m={...r,e}, naam=esc(tvNaam(m)), record=`${r.w}–${r.g}–${r.v}`;
+      const eerste=gestart&&i===0, open=ARRIJ===e;
+      return `<div data-arflip="${e}"><button data-arrij="${e}" aria-expanded="${open}" class="${eerste?"tv-kamp":"tv-rij"}${ik===e?" eigen":""}">
+        ${eerste?`<span><em>Kampioen</em><b>${naam}</b><strong>${record}</strong>${r.punten} punten${vorm(r)}</span>${tvFoto(m,true,true)}`:
+          `<span class="tv-nr">${gestart?r.plek:"–"}</span>${tvFoto(m)}<span class="tv-naam"><b>${naam}</b>
+          <small>${gestart?record+"　"+tvPlus(r.saldo):esc(tvTeam(m))}</small></span>${vorm(r)}<strong>${r.punten}<small>ptn</small></strong>`}
+        </button>${open?tekenProfiel(e):""}</div>`;
+    }).join("")}
+    <small>Winst 3 punten, gelijk 1. Bij gelijke stand tellen saldo, punten voor en daarna het onderlinge duel.</small></section>`;
+}
+
 function awDeelkaart(blok,gw){
   const T=awTeams(gw);
   const naam=e=>(T[e]||{}).team||e;
@@ -1669,9 +1864,9 @@ function awDeelkaart(blok,gw){
           ${volg.map(i=>`<span class="awd-ban-s p${i+1}">${awFoto(top[i].e,"awd-ban-foto")}<span class="awd-ban-l"><b>${plek(s,i)}</b>${esc((AWMAN[top[i].e]||[naam(top[i].e)])[0])}<small>${top[i].v}</small></span></span>`).join("")}</div>`:""}
       </div></header>`;
   };
-  const arenaBlad=()=>{
+  const arenaBlad=(alleenStand=false)=>{
     const A=D.arena||{};
-    if(!(A.tabel||[]).length) return `<div class="ar-leeg" role="tabpanel">De Arena heeft nog geen gespeelde duels.</div>`;
+    if(!(A.tabel||[]).length) return alleenStand?`<section class="tv-stand tv-arena">${tvKop(true,"",true)}Geen Arena-stand beschikbaar.</section>`:`<div class="ar-leeg" role="tabpanel">De Arena heeft nog geen gespeelde duels.</div>`;
     const anaam=e=>(T[e]||{}).team||(A.namen||{})[e]||e;
     const sw=e=>`<i class="awd-sw" style="background:${kl(e)}"></i>`;
     const UIT={W:"gewonnen",G:"gelijk",V:"verloren"};
@@ -1704,8 +1899,8 @@ function awDeelkaart(blok,gw){
         <td class="ar-c ar-pt">${r.punten}</td>
         <td class="ar-vm"><span class="ar-vorm" aria-label="Laatste ${r.vorm.length}: ${r.vorm.map(u=>UIT[u]).join(", ")}">${r.vorm.map(blok).join("")}</span></td></tr>${open?prof(r.entry):""}`; }).join("");
     /* Profiel onder een rij: foto in clubkleur, record, uitschieters, laatste duels en door naar matchday of kast. */
-    const prof=e=>{ const r=A.tabel.find(x=>x.entry===e)||{};
-      const dl=Object.keys(A.duels||{}).map(Number).sort((a,b)=>a-b).flatMap(g=>(A.duels[g]||[]).filter(d=>d.gespeeld&&!d.voorlopig&&d.b&&(d.a===e||d.b===e))
+    const prof=e=>{ const r=(AWALLEEN?tab:A.tabel).find(x=>x.entry===e)||{};
+      const dl=Object.keys(A.duels||{}).map(Number).filter(g=>!AWALLEEN||g<=SG).sort((a,b)=>a-b).flatMap(g=>(A.duels[g]||[]).filter(d=>d.gespeeld&&!d.voorlopig&&d.b&&(d.a===e||d.b===e))
         .map(d=>{ const t=d.a===e; return {g,tg:t?d.b:d.a,v:t?d.sa:d.sb,t:t?d.sb:d.sa,u:d.winnaar===e?"W":d.winnaar?"V":"G"}; }));
       const beste=dl.filter(x=>x.u==="W").sort((a,b)=>(b.v-b.t)-(a.v-a.t))[0], zwaar=dl.filter(x=>x.u==="V").sort((a,b)=>(a.v-a.t)-(b.v-b.t))[0];
       const gem=dl.length?dl.reduce((s,x)=>s+x.v,0)/dl.length:0;
@@ -1719,14 +1914,15 @@ function awDeelkaart(blok,gw){
           <ol class="ar-pfl" aria-label="Laatste duels">${dl.slice(-5).reverse().map(x=>`<li><span class="ar-ondg">GW${x.g}</span>${blok(x.u)}<span class="ar-pft">${sw(x.tg)}${esc(anaam(x.tg))}</span><b>${x.v}–${x.t}</b></li>`).join("")}</ol>
           <div class="ar-pfb">${vtg?`<button class="ar-jknop" data-arnaarmd="${vp.a}-${vp.b}">Volgende: tegen ${esc(vnaam(vtg))} →</button>`:""}<button class="ar-jknop" data-arnaarkast="${e}">Trofeeënkast</button></div>
         </div></div></td></tr>`; };
-    const tabelF=()=>`<section class="ar-kaart ar-stand" aria-labelledby="ar-h-stand">
-      <div class="ar-kop"><h4 id="ar-h-stand">Stand</h4>
-        ${!begonnen?`<span class="ar-tag">start in GW${START} · iedereen op 0</span>`:`<div class="ar-tijd" role="group" aria-label="Stand na gameweek">
+    const tijdKnoppen=()=>`<div class="ar-tijd" role="group" aria-label="Stand na gameweek">
           <button data-arsg="-1" aria-label="Stand een gameweek eerder"${SG<=START?" disabled":""}><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M6.3 2.5L3.8 5L6.3 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <span class="ar-tijdgw" aria-live="polite">na GW${SG}</span>
           <button data-arsg="1" aria-label="Stand een gameweek later"${SG>=A.laatste_gw?" disabled":""}><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M3.7 2.5L6.2 5L3.7 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="ar-speel" data-arspeel aria-pressed="${!!ARSPEEL}">${ARSPEEL?`<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M3 2v6M7 2v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Pauze`:`<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M3 1.8L8.2 5L3 8.2Z" fill="currentColor"/></svg>Speel af`}</button>
-        </div>`}</div>
+        </div>`;
+    const tabelF=()=>`<section class="ar-kaart ar-stand" aria-labelledby="ar-h-stand">
+      <div class="ar-kop"><h4 id="ar-h-stand">Stand</h4>
+        ${!begonnen?`<span class="ar-tag">start in GW${START} · iedereen op 0</span>`:tijdKnoppen()}</div>
       ${begonnen?`<div class="ar-tijdbalk" aria-hidden="true"><i style="width:${((SG-START+1)/(A.laatste_gw-START+1)*100).toFixed(1)}%"></i></div>`:""}
       <div class="ar-scroll"><table class="ar-tabel">
         <thead><tr><th scope="col" class="ar-nr"><span class="sr">Plek</span></th><th scope="col" class="ar-mv"><span class="sr">Verschil</span></th><th scope="col" class="ar-man">Manager</th>
@@ -1907,7 +2103,10 @@ function awDeelkaart(blok,gw){
       <p class="ar-noot">${vsSlot?(vsAantal?`Op slot sinds de deadline. Na de gameweek zie je hoeveel je goed had.`:`Je hebt voor GW${vsGw} niets voorspeld.`)
         :`${vsAantal} van ${paren.length} voorspeld. Tik nog eens op je keuze om hem te wissen. Alleen op deze telefoon bewaard.`}${vsVor?` GW${vsVor.gw}: <b>${vsVor.goed} van ${vsVor.totaal}</b> goed.`:""}${vsSeizoen.totaal>(vsVor?vsVor.totaal:0)?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
     </section>`:"";
-    return `${matchday}${vsSlot?"":voorsp}<div class="ar${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${kastKaart(anaam,sw)}</div>`;
+    const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
+      begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld.</div>`);
+    if(alleenStand) return arenaStand();
+    return `${matchday}${vsSlot?"":voorsp}<div class="ar${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${kastKaart(anaam,sw)}</div>`;
   };
   /* Deadline-strook (alleen awards.html): hoe lang nog, wie je treft, en één knop naar het voorspellen. */
   const vsStrook=()=>{ if(!AWALLEEN) return "";
@@ -1934,7 +2133,7 @@ function awDeelkaart(blok,gw){
       <button class="prim" id="awdeelknop">Deel</button></div>
     ${awBovenblok(AWBLAD,AWALLEEN)?banner()+vsStrook()+wie:""}
     <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
-    ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${winnaarKaart()}${weekscore}</div><div class="awd-rechts">
+    ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE)):weekscore}</div><div class="awd-rechts">
       <div class="awd-ov">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
         return cs.length?`<div class="awd-ovg"><h4>${esc(titel)}</h4>${cs.map(c=>{ const f=AWEENH[c.sleutel];
           const ikWint=ikE&&!c.gelijk&&(c.sleutel==="transfer"&&c.beste_ruil?String(c.beste_ruil.entry)===ikE:c.winnaar.entries.map(String).includes(ikE));
@@ -1976,9 +2175,9 @@ function awOnder(gw,vorige,volgende){
 const arRustig=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function arHerteken(soort){
   const voor={}, flip=soort==="tabel"&&!arRustig();
-  if(flip) document.querySelectorAll("#awdeel .ar-tabel tbody tr[data-arflip]").forEach(r=>voor[r.dataset.arflip]=r.getBoundingClientRect().top);
+  if(flip) document.querySelectorAll("#awdeel [data-arflip]").forEach(r=>voor[r.dataset.arflip]=r.getBoundingClientRect().top);
   ARANIM=soort; try{ awardsPaneel(); } finally { ARANIM=null; }
-  if(flip) document.querySelectorAll("#awdeel .ar-tabel tbody tr[data-arflip]").forEach(r=>{ const v=voor[r.dataset.arflip]; if(v==null) return;
+  if(flip) document.querySelectorAll("#awdeel [data-arflip]").forEach(r=>{ const v=voor[r.dataset.arflip]; if(v==null) return;
     const d=v-r.getBoundingClientRect().top; if(Math.abs(d)<1) return;
     /* stijgers schuiven over de dalers heen; een dekkende achtergrond voorkomt dubbele tekst */
     r.classList.add("beweeg",d>0?"stijgt":"daalt");
@@ -1986,8 +2185,8 @@ function arHerteken(soort){
 }
 function arStop(){ if(ARSPEEL){ clearTimeout(ARSPEEL); ARSPEEL=null; } }
 function arStap(){
-  const A=D.arena||{}, k=$("#awdeel .ar-tabel");
-  if(!k||AWBLAD!=="arena"){ arStop(); return; }
+  const A=D.arena||{}, k=$("#awdeel .ar-tabel,#awdeel .tv-arena");
+  if(!k||(AWBLAD!=="arena"&&!(AWBLAD==="overzicht"&&TVKEUZE==="arena"))){ arStop(); return; }
   const nu=ARSTANDGW||A.laatste_gw;
   if(A.laatste_gw<(A.start_gw||1)){ arStop(); return; }
   if(nu>=A.laatste_gw){ ARSTANDGW=null; ARSPEEL=null; arHerteken("tabel"); return; }
@@ -1995,6 +2194,16 @@ function arStap(){
 }
 function awBind(){
   const k=$("#awdeel"); if(!k) return;
+  k.querySelectorAll("[data-tvkeuze],[data-tvopen]").forEach(b=>b.onclick=()=>{
+    arStop();
+    const {tvkeuze,tvopen}=b.dataset;
+    if(tvkeuze){ TVKEUZE=tvkeuze; TVOPEN=null; ARRIJ=null; ARSTANDGW=null; }
+    else TVOPEN=TVOPEN===tvopen?null:tvopen;
+    awardsPaneel();
+    const terug=document.querySelector(tvkeuze?`[data-tvkeuze="${tvkeuze}"]`:`[data-tvopen="${tvopen}"]`);
+    terug?.focus({preventScroll:true});
+    if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
+  });
   const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -2082,8 +2291,8 @@ function awBind(){
     const t=vsAftel(D.deadline_utc,VSNU()); if(!t){ clearInterval(VSTIK); VSTIK=null; awardsPaneel(); return; }
     els.forEach(el=>el.textContent=t); },30000);
   const zacht=el=>el&&el.scrollIntoView({behavior:arRustig()?"auto":"smooth",block:"nearest"});
-  k.querySelectorAll("[data-arnaarmd]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARMDMODUS="volgende"; ARMD=b.dataset.arnaarmd; arHerteken("md"); zacht($("#mdhero")); });
-  k.querySelectorAll("[data-arnaarkast]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARKAST=b.dataset.arnaarkast; arHerteken("kast"); zacht($("#arkast")); });
+  k.querySelectorAll("[data-arnaarmd]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARMDMODUS="volgende"; ARMD=b.dataset.arnaarmd; if(AWBLAD!=="arena") zetBlad("arena"); else arHerteken("md"); zacht($("#mdhero")); });
+  k.querySelectorAll("[data-arnaarkast]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARKAST=b.dataset.arnaarkast; if(AWBLAD!=="arena") zetBlad("arena"); else arHerteken("kast"); zacht($("#arkast")); });
   const wd=k.querySelector("[data-awwindeel]"); if(wd) wd.onclick=e=>{ e.stopPropagation(); awDeel(AWGW,"#awwinkaart",`winnaar-gw${AWGW}`); };
   const dk=$("#awdeelknop"); if(dk) dk.onclick=e=>{ e.stopPropagation(); awDeel(AWGW); };
   const ib=$("#awikknop"); if(ib) ib.onclick=e=>{ e.stopPropagation(); AWIK=!AWIK;
