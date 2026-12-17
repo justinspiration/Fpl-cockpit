@@ -98,3 +98,35 @@
 #racebox .race-wrap{display:block}
 #racebox .race-leg[hidden]{display:none}
 #racebox .race-wrap select{width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--ink-2);color:var(--fg);font:inherit}
+
+.os-lijst{container-type:inline-size;color:var(--fg);background:var(--ink-2);border-radius:16px;overflow:hidden}
+.os-lijst h4{margin:0;padding:12px 16px;background:var(--pl);color:#fff;font:800 21px/1.1 var(--f-kop)}
+.os-lijst button{width:100%;display:grid;grid-template-columns:34% 1fr;align-items:center;text-align:left;gap:6px 12px;border:0;border-bottom:1px solid var(--line-2);background:transparent;padding:12px 16px;color:inherit;font:inherit;cursor:pointer}
+.os-lijst button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.os-lijst button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.os-lijst button>b{font:750 18px/1.15 var(--f-kop);overflow-wrap:anywhere}
+.os-rij{grid-column:2;display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--fg-2)}
+.os-rij strong{margin-left:auto;color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+.os-rij .aw-av{width:26px;height:26px;box-shadow:none}
+.os-rij+.os-rij{border-top:1px solid var(--line-2);padding-top:8px}
+@container(max-width:500px){.os-lijst button{grid-template-columns:1fr;padding:12px}.os-rij{grid-column:1}.os-lijst button>b{font-size:17px}}
+#awdeel .awd-wied{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
+#awdeel .awd-ws b{font:800 25px/1.05 var(--f-kop);font-variant-numeric:tabular-nums}
+#awdeel .awd-ws span{font-size:13px;color:var(--fg-2)}
+#awdeel .awd-wiet{font:800 20px/1.15 var(--f-kop)}
+#awdeel .awd-wiekop button{min-height:40px;color:var(--fg)}
+#awdeel .awd-wie.mijn{container-type:inline-size}
+@container(max-width:600px){
+  #awdeel .awd-wied{grid-template-columns:repeat(6,1fr);gap:10px 6px}
+  #awdeel .awd-ws{grid-column:span 2}
+  #awdeel .awd-ws:nth-child(-n+2){grid-column:span 3}
+  #awdeel .awd-ws:nth-child(n+3){border-top:1px solid var(--line-2);padding-top:8px}
+  #awdeel .awd-ws:nth-child(n+3) b{font-size:20px}
+  #awdeel .awd-ws span{font-size:12px;overflow-wrap:anywhere}
+  #awdeel .awd-wiet{font-size:16px}
+}
+.os-mijn{margin-top:8px;font-size:13px;color:var(--fg-2)}
+.os-mijn summary{cursor:pointer;line-height:38px;width:fit-content;font-weight:650}
+.os-mijn p{max-width:70ch;margin:4px 0;line-height:1.55}
+.os-mijn b{display:block;color:var(--fg)}
+#awdeel .awd-wie.mijn:has(.os-mijn){padding-bottom:6px}

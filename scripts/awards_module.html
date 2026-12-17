@@ -581,9 +581,6 @@
 /* Jouw kast in het Wie ben jij-blok */
 .awd-kastr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--fg-3)}
 .awd-kastr b{color:var(--fg);font-weight:650}
-.awd-kastic{display:inline-flex;gap:6px;color:var(--warn)}
-.awd-kastic span{display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums;color:var(--fg-2)}
-.awd-kastic .aw-ic{width:18px;height:18px;color:var(--warn)}
 .awd-wie.mijn .awd-kastr button{margin-left:auto}
 /* GW-winnaarskaart: vlakken in clubkleuren, geen logo */
 .aw-win{position:relative;margin:0 0 16px;aspect-ratio:16/9;width:100%;container-type:inline-size;overflow:hidden;border-radius:var(--r2);background:var(--b);color:#fff;isolation:isolate}
@@ -1656,22 +1653,17 @@ function awDeelkaart(blok,gw){
     if(ikE){
       const s=score?stand(score):[], i=s.findIndex(x=>x.e===ikE);
       const won=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.winnaar&&c.winnaar.entries.map(String).includes(ikE)).map(c=>c.titel);
-      const laatst=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.verliezer&&c.verliezer.entries.map(String).includes(ikE)).map(c=>c.titel);
       const bf=((cats.find(c=>c.sleutel==="bandfout")||{}).alles||{})[ikE], tr=((cats.find(c=>c.sleutel==="transfer")||{}).alles||{})[ikE];
       /* Groot getal, korte uitleg eronder; kleur alleen bij verlies of winst. */
       const st=(v,l,cls="")=>`<div class="awd-ws"><b class="${cls}">${v}</b><span>${l}</span></div>`;
       const deel=[];
-      if(i>=0) deel.push(st(`${plek(s,i)}e`,`van ${s.length} in de week`),st(s[i].v,"punten"));
-      deel.push(st(won.length,won.length?esc(won.join(", ")):"awards gewonnen"));
-      if(bf) deel.push(st(bf.waarde>0?"−"+bf.waarde:"0","gemist door je band",bf.waarde>0?"neg":""));
-      if(tr) deel.push(st((tr.waarde>0?"+":"")+tr.waarde,"punten uit transfers",tr.waarde>0?"pos":tr.waarde<0?"neg":""));
-      wie+=`<div class="awd-wie mijn"><div class="awd-wiekop"><span class="awd-wiet"><i class="awd-sw" style="background:${kl(ikE)}"></i>Jouw week, ${esc(ikT)}</span></div>
-        <div class="awd-wied">${deel.join("")}</div>${laatst.length?`<span class="awd-wiel">Laatste bij ${esc(laatst.join(", "))}</span>`:""}${(()=>{
-          const {k:K2}=awKast(), mk=K2[ikE]||{}; let w=0,v=0; Object.values(mk).forEach(t=>{ w+=t.w; v+=t.v; });
-          const top=Object.keys(mk).filter(c=>mk[c].w).sort((a,b)=>mk[b].w-mk[a].w).slice(0,4);
-          return `<div class="awd-kastr"><span>Weekprijzen: <b>${w}</b> gewonnen, <b>${v}</b> pechprijzen</span>
-            ${top.length?`<span class="awd-kastic">${top.map(c=>`<span title="${esc(AWTROFEE[c][0])}">${awIcoon(c)}${mk[c].w}</span>`).join("")}</span>`:""}
-            <button data-arnaarkast="${ikE}">Bekijk je kast</button></div>`; })()}</div>`;
+      if(i>=0&&Number.isFinite(score.alles[ikE]?.waarde)) deel.push(st(`${plek(s,i)}e`,`van ${s.length} deze week`),st(s[i].v,"punten"));
+      deel.push(st(won.length,"gewonnen"));
+      if(Number.isFinite(bf?.waarde)) deel.push(st(bf.waarde>0?"−"+bf.waarde:"0","gemist via captain",bf.waarde>0?"neg":""));
+      if(Number.isFinite(tr?.waarde)) deel.push(st((tr.waarde>0?"+":"")+tr.waarde,"transfers",tr.waarde>0?"pos":tr.waarde<0?"neg":""));
+      wie+=`<div class="awd-wie mijn"><div class="awd-wiekop"><span class="awd-wiet">Jouw week</span>
+        <button data-arnaarkast="${ikE}">Trofeeënkast</button></div>
+        <div class="awd-wied">${deel.join("")}</div>${AWEXTRA?.weekdetails?.(cats,ikE,esc)||""}</div>`;
     }
   }
   /* weekscore: rij per manager */
@@ -2209,7 +2201,7 @@ function awDeelkaart(blok,gw){
     ${awBovenblok(AWBLAD,AWALLEEN)?(AWALLEEN?weekBanner():banner())+wie:""}
     <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
     ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE))+arenaBlad("poster"):weekscore}</div><div class="awd-rechts">
-      <div class="awd-ov">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
+      ${AWALLEEN&&AWEXTRA?.overzicht?AWEXTRA.overzicht(cats,AWGROEP,{esc,naam:e=>AWMAN[e]?.[0]||naam(e),foto:tvFoto,avatar:awAvatar,eenheid:AWEENH,ik:ikE,gw}):`      <div class="awd-ov">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
         return cs.length?`<div class="awd-ovg"><h4>${esc(titel)}</h4>${cs.map(c=>{ const f=AWEENH[c.sleutel];
           const ikWint=ikE&&!c.gelijk&&(c.sleutel==="transfer"&&c.beste_ruil?String(c.beste_ruil.entry)===ikE:c.winnaar.entries.map(String).includes(ikE));
           return `<button class="awd-ovr${ikWint?" mijn":""}"${ikWint?` style="--ik:${kl(ikE)}"`:""} data-awblad="${esc(titel)}" data-awnaar="${c.sleutel}">
@@ -2221,8 +2213,9 @@ function awDeelkaart(blok,gw){
               return `<span class="awd-ovwin">${sp?spFoto(sp):""}<span><span class="awd-ovn">${tr?mnaam(c.beste_ruil.team):kort(c.winnaar.teams)}</span>${sp&&sp.n?`<small>${esc(sp.n)}</small>`:""}</span></span>
                 ${lt.length?`<span class="awd-ovlast">${lsp?spFoto(lsp):""}<span>${c.sleutel==="meeloper"?"Meeloper":"laatste"}: ${lt.length>=3?lt.length+" managers":lt.map(esc).join(" & ")}</span></span>`:""}`; })()}</span>
             <span class="awd-ovv">${c.gelijk?"":c.sleutel==="transfer"&&c.beste_ruil?esc(AWEENH.transfer(c.beste_ruil.saldo)):f?esc(f(c.winnaar.waarde)):""}</span></button>`; }).join("")}</div>`:""; }).join("")}</div>
+`}
     </div></div>
-    ${cats.filter(c=>c.sleutel!=="score").map(c=>`<template data-awdet="${c.sleutel}">${c.sleutel==="transfer"?tegel(c):groepTegel(c)}</template>`).join("")}
+    ${AWALLEEN&&AWEXTRA?.overzicht?"":cats.filter(c=>c.sleutel!=="score").map(c=>`<template data-awdet="${c.sleutel}">${c.sleutel==="transfer"?tegel(c):groepTegel(c)}</template>`).join("")}
     <dialog class="awd-venster" aria-label="Award in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog>`:(()=>{ const g=AWGROEP.find(([t])=>t===AWBLAD)||AWGROEP[0];
       const cs=g[1].map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
       if(AWALLEEN&&AWEXTRA) return AWEXTRA.wand(cs,{esc,naam:e=>AWMAN[e]?.[0]||naam(e),foto:tvFoto,avatar:awAvatar,eenheid:AWEENH,ik:ikE});
