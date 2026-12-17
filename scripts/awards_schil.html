@@ -50,6 +50,7 @@
 .sk-fout code{display:block;margin-top:4px;font-size:11.5px;word-break:break-all;text-align:left}
 @media (prefers-reduced-motion:reduce){.sk-glans{animation:none;opacity:0}}
 </style>
+<link rel="stylesheet" href="scripts/awards_extra.css">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -76,6 +77,7 @@
      verbinding), dan raw.githubusercontent.com als terugval. "no-cache" vraagt
      de server of het bestand nog klopt; is het niet veranderd, dan komt er
      alleen een korte 304 terug. */
+  const extraLaden=import("./scripts/awards_extra.mjs").catch(()=>null);
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/__REPO__/main/data/awards.json"];
   let D = null, gebruikt = null;
   const fouten = [];
@@ -100,6 +102,7 @@
     toonFout("De awards laden niet", "Waarschijnlijk is je verbinding even weg. Probeer het zo nog een keer.");
     return;
   }
+  const AWEXTRA=await extraLaden;
   window.__DATABRON = gebruikt;
   try {
 /*@@JS@@*/
