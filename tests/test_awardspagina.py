@@ -132,6 +132,22 @@ class AwardsPagina(unittest.TestCase):
         # de tokens hangen aan :root[data-alleen]; de cockpit zet dat attribuut nooit
         self.assertNotRegex(dashboard.sjabloon(), r"<html[^>]*data-alleen")
 
+    def test_awards_zonder_commentaarregels(self):
+        # hele regels commentaar in de JS gaan er bij het bouwen uit (scheelt ~8% gzip); code blijft staan
+        # (het commentaar van de schil zelf staat buiten het ingevoegde deel en blijft)
+        self.assertNotIn("Versus-poster (awards.html): Arena-wereld", self.html)
+        self.assertNotIn("Compacte kop (awards.html): jouw plek", self.html)
+        self.assertIn("function mdVorigeGw(", self.js)
+
+    def test_poster_score_boven_namen(self):
+        # na de wedstrijd past "naam score naam" niet op één regel: de score krijgt een eigen regel boven de namen
+        self.assertIn(".mp-namen.gesp{flex-direction:column", self.html)
+        self.assertIn('class="mp-namen${gesp?" gesp":""}"', self.js)
+
+    def test_poster_zonder_foto_toont_initiaal(self):
+        # geen VS-foto: een grote initiaal in het eigen licht, geen grijze cirkel
+        self.assertIn(".mp-kant .aw-foto.geen::after{", self.html)
+
     def test_awards_klein(self):
         import gzip
         cockpit = dashboard.render_web(_data())
