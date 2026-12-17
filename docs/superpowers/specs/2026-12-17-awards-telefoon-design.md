@@ -131,7 +131,10 @@ vaakst won. Hetzelfde voor elke pechprijs (wie hem het vaakst kreeg).
 
 - Telling per award over alle definitieve gameweeks (niet `voorlopig`,
   niet `gelijk`).
-- Gedeelde winst: zie *Open voor Justin* hieronder.
+- Gedeelde winst telt **naar rato** (besloten door Justin): wint een award met
+  z'n drieën, dan krijgt elk ⅓. Op de kaart: "3× alleen, 4× gedeeld".
+  Gerekend op de data t/m GW15: 8 managers bezitten iets, geen gelijke stand
+  aan kop.
 - Gelijke stand in aantal: de huidige houder houdt hem (je moet hem
   overtreffen, niet evenaren). Bij de allereerste toekenning: wie dat
   aantal het eerst bereikte. *(Mijn keuze.)*
@@ -257,10 +260,11 @@ vaakst won. Hetzelfde voor elke pechprijs (wie hem het vaakst kreeg).
   dezelfde staat. De deelbare afbeelding toont de winnaar altijd. Oudere
   gameweeks zijn altijd open. Alleen op awards.html.
 
-## Open voor Justin
+## Volgorde aangepast voor de deadline *(mijn keuze)*
 
-- Telt een gedeelde winst mee voor de trofee?
-- Moet voorspellen al voor de deadline van GW16 (za 19 dec 12:00) live?
+- Voorspellen (onderdeel 8, eenvoudige versie met deadline-teller) wordt
+  PR 1 op de huidige pagina, zodat GW16 nog te voorspellen is vóór
+  za 19 dec 12:00. Daarna snelheid (onderdeel 1) en de rest in volgorde.
 
 ## Aan de bouwer
 
