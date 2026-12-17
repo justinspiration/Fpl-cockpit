@@ -71,7 +71,7 @@
 .vs-sc em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;opacity:.6}
 @media(max-width:560px){.vs-strook{padding:12px}.vs-st b{font-size:26px}.vs-sk{flex:1 1 auto;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.vs-sk{transition:none}.vs-sk:active{transform:none}}
-.stemvak{margin:14px auto;max-width:980px;overflow-wrap:anywhere}
+.stemvak{margin:16px 0;padding:clamp(16px,2vw,24px);overflow-wrap:anywhere}
 .stemvak h3,.stemvak h4{margin:10px 0;font-weight:750}
 .stemvak p{max-width:68ch;font-size:14px;line-height:1.55}
 .stemvak input,.stemvak select,.stemvak button{min-height:44px;max-width:100%;padding:8px 12px;border-radius:10px;background:var(--ink-2);color:var(--fg);border:1px solid var(--line);margin:3px}
@@ -87,16 +87,33 @@
 .stemvak form input{flex:1 1 190px;min-width:0}
 .stemvak :is(button,input,select){font:inherit;font-size:14px;margin:2px 3px 2px 0}
 .stemvak :is(button,input,select,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.stemvak h3{font:800 24px/1.1 var(--f-kop)}
+.stemkop,.stemmer,.stemvak article h4{display:flex;align-items:center;gap:8px}
+.stemkop{justify-content:space-between}
+.stemvak h3{font:italic 800 26px/1.05 var(--f-kop);margin:0;text-wrap:balance}
+.stemvak .stemkop button{background:transparent;display:grid;place-items:center;border:0;margin:0}
+.stemvak .stemkop button:hover{background:var(--ink-3)}
+.stemmer{font-size:14px;color:var(--fg-2)}
+.stemmer b{color:var(--fg)}
+.stemmer .aw-av{width:26px;height:26px;box-shadow:none}
+.stemvak p{color:var(--fg-2);margin:10px 0;text-wrap:pretty}
+.stemvak #stemmail button,.stemvak [data-stem=aanvragen],.stemvak [data-stem=toestaan]{background:white;color:var(--pl);font-weight:700}
+.stemvak #stemmail input::placeholder{color:var(--fg-3)}
+.stemvak details{margin-top:12px;border-top:1px solid var(--line)}
+.stemvak article h4>span:not(.aw-av){color:var(--fg-3);font:500 13px var(--sans)}
+.stemvak article h4 .aw-av{width:32px;height:32px;box-shadow:none}
+.stemvak article h4+small{display:block;text-align:center;margin:4px 0 12px}
+.stemvak article h4+p{text-align:center}
+@media(max-width:540px){.stemvak #stemmail button{width:100%}.stemvak article h4{gap:5px}}
+
 .stemvak summary{font:750 20px/1.15 var(--f-kop)}
 .stemvak article{break-inside:avoid;padding:16px 0}
-.stemvak article h4{display:inline;margin:0 10px 0 0;font:750 19px/1.15 var(--f-kop)}
+.stemvak article h4{justify-content:center;flex-wrap:wrap;margin:0;font:750 18px/1.15 var(--f-kop)}
 .stemvak article small{color:var(--fg-2);white-space:nowrap}
 .stemgroep{grid-template-columns:1fr auto;align-items:center;margin-top:8px;gap:6px}
 .stemgroep strong{font-variant-numeric:tabular-nums}
 .stembalk,.stemnamen{grid-column:1/-1}
-.stembalk{overflow:hidden;height:7px;border-radius:4px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
-.stembalk i{display:block;height:100%;border-radius:4px;background:var(--vi,#963cff)}
+.stembalk{overflow:hidden;height:5px;border-radius:4px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.stembalk i{display:block;height:100%;border-radius:4px;background:var(--vi-2)}
 .stemnamen,.stemnamen>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .stemnamen>span{gap:5px;color:var(--fg-2);font-size:13px}
 .stemnamen .aw-av{width:24px;height:24px;box-shadow:none}

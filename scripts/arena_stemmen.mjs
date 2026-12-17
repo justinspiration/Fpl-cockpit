@@ -114,34 +114,34 @@ function stemPaneel(){
   const s=STEMDATA;
   const knop=(actie,label,attr="")=>`<button data-stem="${actie}" ${attr}>${label}</button>`;
   const naam=e=>esc(stemNaam(e));
-  const refresh=knop("lees","Verversen");
+  const refresh=knop("lees",`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M19 16a8 8 0 0 1-15-3"/></svg>`,'aria-label="Stemmen verversen" title="Verversen"');
   const team=e=>naam(e)+(D.arena.namen?.[e]&&D.arena.namen[e]!=="Change Name"?" · "+esc(D.arena.namen[e]):"");
   let h="";
   if(!s&&sessie()?.access_token&&!STEMFOUT){
     h="<p>Je team en stemmen ophalen…</p>";
   }else if(!s){
-    h=`<p>Log in met je eigen e-mailadres voor een bevestigde stem. Alleen gekoppelde managers zien de namen na de deadline.</p>
-      <form id="stemmail"><input type="email" placeholder="Jouw e-mailadres" aria-label="E-mailadres" autocomplete="email" required><button>Stuur inloglink</button></form>${sessie()?.access_token?refresh:""}`;
+    h=`<p>Log in om mee te stemmen. Na de deadline ziet je league wie op wie stemde.</p>
+      <form id="stemmail"><input type="email" placeholder="Jouw e-mailadres" aria-label="E-mailadres" autocomplete="email" required><button>Stuur inloglink</button></form>`;
   }else if(!s.entry){
     h=s.aangevraagd?`<p>Je aanvraag voor ${team(s.aangevraagd)} wacht op goedkeuring.</p>`:
       `<p>Kies je eigen team. Justin controleert de koppeling eenmalig.</p><select id="stemteam" aria-label="Eigen team">
       <option value="">Kies je team</option>${Object.keys(D.arena.namen).map(e=>`<option value="${e}">${team(e)}</option>`).join("")}</select>${knop("aanvragen","Koppeling aanvragen")}`;
-    h+=refresh;
+
   }else{
-    h=`<p>Je stemt als <b>${team(s.entry)}</b>. Je keuzes blijven privé tot de deadline. Daarna ziet de league wie op wie stemde.</p>${refresh}`;
+    h=`<div class="stemmer">${awAvatar(s.entry)}<span>Je stemt als <b>${naam(s.entry)}</b></span></div>`;
     if(s.beheer&&s.aanvragen?.length){
       h+=`<h4>Teamkoppelingen</h4>${s.aanvragen.map(a=>`<div class="stemaanvraag">${esc(a.mail)} vraagt ${team(a.team)} aan.
         ${["toestaan","weigeren"].map(k=>knop(k,k==="toestaan"?"Goedkeuren":"Weigeren",`data-id="${a.id}" data-team="${a.team}"`)).join("")}</div>`).join("")}`;
     }
     if(!stemRonde(D.gw)) h+="<p>De volgende stemronde is nog niet beschikbaar.</p>";
     const dicht=(s.rondes||[]).filter(r=>r.dicht===true);
-    if(!dicht.length) h+="<p>De eerste stemmen verschijnen hier bij de deadline.</p>";
+    if(s.rondes?.some(r=>!r.dicht)) h+="<p>Na de deadline ziet de league wie op wie stemde.</p>";
     h+=dicht.map((r,i)=>`<details ${i===0&&!s.rondes.some(x=>!x.dicht)?"open":""}><summary>Stemmen GW${r.gw}</summary>
       ${Object.entries(r.duels).map(([k,[a,b]])=>{
         const duel=D.arena.duels?.[r.gw]?.find(d=>d.b&&vsPaar(d.a,d.b)===k);
         const uitslag=duel?.gespeeld&&!duel.voorlopig?(duel.winnaar||"g"):null;
         const {totaal,groepen}=peiling(r,k);
-        return `<article><h4>${naam(a)} tegen ${naam(b)}</h4>
+        return `<article><h4>${awAvatar(a)}${naam(a)} <span>tegen</span> ${naam(b)}${awAvatar(b)}</h4>
           ${totaal?`<small>${totaal} ${totaal===1?"stem":"stemmen"}</small>`:"<p>Niemand heeft op dit duel gestemd.</p>"}
           ${groepen.map(({keuze:w,ids,percentage})=>`<div class="stemgroep">
             <b>${uitslag===w?"✓ ":""}${w==="g"?"Gelijk":naam(w)} (${ids.length})</b>
@@ -151,7 +151,7 @@ function stemPaneel(){
           </div>`).join("")}</article>`;
       }).join("")}</details>`).join("");
   }
-  return `<section class="ar-kaart stemvak" id="stemvak"><h3>Leaguepoll</h3>
+  return `<section class="ar-kaart stemvak" id="stemvak"><div class="stemkop"><h3>Leaguepoll</h3>${sessie()?.access_token?refresh:""}</div>
     <div role="status">${esc(STEMFOUT)}</div>${h}</section>`;
 }
 function stemBind(k){
