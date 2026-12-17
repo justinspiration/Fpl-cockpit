@@ -1628,6 +1628,31 @@ function awWandGetal(sleutel,tekst){
   return [g,vast[sleutel]||(u==="pt"?(Math.abs(parseFloat(t))===1?"punt":"punten"):u)];
 }
 function awWandStap(i,n,d){ return Math.max(0,Math.min(n-1,i+d)); }
+/* ── Trofeeënkast (spec §11): per trofee één houder = meeste naar-rato-keren aan die kant
+   (gedeelde winst telt 1/n) over de definitieve gameweeks; bij gelijkstand wie hem het laatst pakte. ── */
+function awTrofeeStand(G){
+  const k={}, gws=[]; Object.keys(AWTROFEE).forEach(s=>k[s]={w:[],v:[]});
+  Object.keys(G||{}).map(Number).sort((a,b)=>a-b).forEach(g=>{ const b=G[g]; if(!b||b.voorlopig) return; gws.push(g);
+    (b.categorieen||[]).forEach(c=>{ if(c.gelijk||!k[c.sleutel]) return;
+      [["w",c.winnaar],["v",c.verliezer]].forEach(([z,x])=>{ const es=((x||{}).entries||[]).map(String), l=k[c.sleutel][z];
+        es.forEach(e=>{ let r=l.find(r=>r.e===e); if(!r) l.push(r={e,n:0,gws:[],laatst:0}); r.n+=1/es.length; r.gws.push(g); r.laatst=g; }); }); }); });
+  Object.values(k).forEach(t=>["w","v"].forEach(z=>{ t[z].forEach(r=>r.n=Math.round(r.n*1e6)/1e6);
+    t[z].sort((a,b)=>b.n-a.n||b.laatst-a.laatst||(a.e<b.e?-1:1)); }));
+  return {gws,k};
+}
+/* Halven als "4½"; een aandeel groter dan nul wordt nooit "0". */
+function awHalf(n){ const h=n>0?Math.max(1,Math.round(n*2)):0, g=Math.floor(h/2); return h%2?(g?g+"½":"½"):String(g); }
+/* Eén verhaalzin boven de vitrine; houders = {sleutel: entry of null} van de winnaarstrofeeën. */
+function awKastZin(h,ik,naam,tnaam,tot){
+  const per={}; Object.keys(h).forEach(s=>{ if(h[s]!=null) (per[h[s]]=per[h[s]]||[]).push(s); });
+  const es=Object.keys(per); if(!es.length) return "";
+  const lijst=a=>a.length>1?a.slice(0,-1).join(", ")+" en "+a[a.length-1]:a[0];
+  const max=Math.max(...es.map(e=>per[e].length)), top=es.filter(e=>per[e].length===max).sort((a,b)=>naam(a).localeCompare(naam(b)));
+  const mijn=ik!=null&&per[ik]||[];
+  if(top.length===1&&top[0]===ik) return `Jij houdt ${max} van de ${tot} trofeeën vast: ${lijst(mijn.map(tnaam))}.`;
+  const kop=top.length===1?`${naam(top[0])} houdt ${max} van de ${tot} trofeeën vast.`:`${lijst(top.map(naam))} houden er elk ${max} van de ${tot} vast.`;
+  return ik==null?kop:`${kop} ${mijn.length?`Jij hebt er ${mijn.length}: ${lijst(mijn.map(tnaam))}.`:"Jij hebt er nog geen."}`;
+}
 /* Eén rij bovenaan elke tab: welke gameweek, waar jij staat, hoe lang tot de deadline. */
 function awKop(gw,ikE,ikT){
   /* De stand is die van nu: bij een oudere gameweek zou "2e van 10" verkeerd lezen. */

@@ -1,0 +1,47 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import html from './sjabloon.mjs';
+
+// Rekenwerk van de trofeeënkast (PR 11, spec §11), los uit de template geladen.
+const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
+const code = ['awTrofeeStand','awHalf','awKastZin'].map(naam=>{
+  const start = js.indexOf('function '+naam+'(');
+  assert.notEqual(start,-1,naam+' niet gevonden in de template');
+  const regel = js.slice(start,js.indexOf('\n',start)).trimEnd();
+  return regel.endsWith('}') ? regel : js.slice(start,js.indexOf('\n}',start)+2);
+}).join('\n');
+const c = vm.createContext({AWTROFEE:{score:['Weekkoning','De Rode Lantaarn'],gok:['De Gouden Gok','Kuddedier'],bonus:['Bonusbaron','Bonusloos']}});
+vm.runInContext(code,c);
+const gewoon = x => JSON.parse(JSON.stringify(x));
+const cat = (sleutel,w,v,extra={}) => ({sleutel,winnaar:{entries:w},verliezer:{entries:v},...extra});
+
+test('houders naar rato, alleen definitieve gameweeks', ()=>{
+  const G = {
+    1:{categorieen:[cat('score',[1],[3]), cat('onbekend',[9],[9])]},
+    2:{categorieen:[cat('score',['1','2'],[3]), cat('gok',[2],[3],{gelijk:true})]},
+    3:{voorlopig:true,categorieen:[cat('score',[2],[3])]},
+  };
+  const s = gewoon(c.awTrofeeStand(G));
+  assert.deepEqual(s.gws,[1,2]);
+  assert.deepEqual(s.k.score.w,[{e:'1',n:1.5,gws:[1,2],laatst:2},{e:'2',n:0.5,gws:[2],laatst:2}]);
+  assert.deepEqual(s.k.score.v,[{e:'3',n:2,gws:[1,2],laatst:2}]);
+  assert.equal(s.k.onbekend,undefined);
+  assert.deepEqual(s.k.gok,{w:[],v:[]});
+});
+test('gelijk aantal: wie hem het laatst pakte houdt hem', ()=>{
+  const s = gewoon(c.awTrofeeStand({1:{categorieen:[cat('bonus',[5],[6])]},2:{categorieen:[cat('bonus',[4],[6])]}}));
+  assert.deepEqual(s.k.bonus.w.map(r=>r.e),['4','5']);
+});
+test('halven', ()=>{
+  assert.equal(c.awHalf(4.5),'4½'); assert.equal(c.awHalf(0.5),'½'); assert.equal(c.awHalf(3),'3');
+  assert.equal(c.awHalf(1/3),'½'); assert.equal(c.awHalf(2.8),'3'); assert.equal(c.awHalf(1/9),'½');
+});
+test('verhaalzin', ()=>{
+  const naam = e=>e, t = sl=>({score:'Weekkoning',bonus:'Bonusbaron',gok:'De Gouden Gok'})[sl];
+  assert.equal(c.awKastZin({score:'A',bonus:'A',gok:'B'},'B',naam,t,12),'A houdt 2 van de 12 trofeeën vast. Jij hebt er 1: De Gouden Gok.');
+  assert.equal(c.awKastZin({score:'A',bonus:'A',gok:'B'},'A',naam,t,12),'Jij houdt 2 van de 12 trofeeën vast: Weekkoning en Bonusbaron.');
+  assert.equal(c.awKastZin({score:'A',gok:'B',bonus:null},'C',naam,t,12),'A en B houden er elk 1 van de 12 vast. Jij hebt er nog geen.');
+  assert.equal(c.awKastZin({score:'A',bonus:'A',gok:'B'},null,naam,t,12),'A houdt 2 van de 12 trofeeën vast.');
+  assert.equal(c.awKastZin({score:null},null,naam,t,12),'');
+});
