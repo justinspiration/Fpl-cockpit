@@ -801,7 +801,10 @@
 .mp-foto img{object-position:bottom center}
 .mp-kant.l .mp-foto{right:calc(50% - 30px);filter:contrast(1.15) saturate(.9) drop-shadow(-1px 0 0 rgba(255,255,255,.9)) drop-shadow(-10px 0 16px rgba(0,255,133,.7)) drop-shadow(0 22px 30px rgba(0,0,0,.6))}
 .mp-kant.r .mp-foto{left:calc(50% - 30px);filter:contrast(1.15) saturate(.9) drop-shadow(1px 0 0 rgba(255,255,255,.9)) drop-shadow(10px 0 16px rgba(255,40,130,.7)) drop-shadow(0 22px 30px rgba(0,0,0,.6))}
-.mp-kant.ver .mp-foto{filter:grayscale(1) brightness(.62) drop-shadow(0 22px 30px rgba(0,0,0,.6))}
+.mp-kant.pose .mp-foto{aspect-ratio:auto;width:auto;height:330px}
+.mp-kant.pose .mp-foto img{width:auto;height:100%}
+.mp-kant.l.pose .mp-foto{right:calc(50% + 2px)} .mp-kant.r.pose .mp-foto{left:calc(50% + 2px)}
+.mp-kant.ver .mp-foto{filter:grayscale(.85) brightness(.6) drop-shadow(0 22px 30px rgba(0,0,0,.6))}
 .mp-rook{position:absolute;left:-10%;right:-10%;bottom:-20px;height:46%;z-index:2;pointer-events:none;opacity:.95}
 .mp-rook svg{position:absolute}
 .mp-rook i{position:absolute;inset:0 -8%;background:linear-gradient(to top,#fff 0%,#fff 35%,transparent 100%);filter:url(#mprook)}
@@ -828,6 +831,7 @@
 .mp-k{text-align:center;font:700 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .mp-ctx{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 10px;margin:12px 0 0;text-align:center;font:700 13.5px/1.35 Barlow,system-ui,sans-serif}
 .mp-ctx small{font-size:12.5px;font-weight:500;color:rgba(255,255,255,.68)}
+.mp-ctx small:first-of-type::before{content:"· ";color:rgba(255,255,255,.45)}
 @media (min-width:760px){
   .md-hero.mp{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
   .mp-poster{height:540px}
@@ -1314,6 +1318,8 @@ function mdVorigeGw(archief){
   ((G[String(gw)]||{}).managers||[]).forEach(m=>{ sc[String(m.entry)]=(m.punten||0)-(m.straf||0); });
   return {gw,sc};
 }
+/* Pose na een afgerond duel: de winnaar juicht, de verliezer druipt af. Live of gelijk: gewoon de vechtfoto. */
+function mdPose(d,e){ if(!d||d.sa==null||d.voorlopig||!d.winnaar) return null; return d.winnaar===e?"juich":"verlies"; }
 /* Lengte van beide voornamen: de poster maakt de namen kleiner naarmate ze samen langer zijn. */
 function mdNaamTekens(a,b){ return String(a||"").length+String(b||"").length; }
 /* Paginaopbouw: banner, deadlinestrook en "Jouw week" alleen op Overzicht van awards.html; de cockpit houdt ze overal. */
@@ -1813,7 +1819,8 @@ function awDeelkaart(blok,gw){
     const VORIGE=mdVorigeGw(D.archief);
     const mdPoster=(d,gesp,o,ra,rb,label)=>{
       const live=gesp&&d.voorlopig, grijs=e=>gesp&&!d.voorlopig&&d.winnaar&&d.winnaar!==e;
-      const kant=(e,rechts)=>`<div class="mp-kant ${rechts?"r":"l"}${grijs(e)?" ver":""}">${awVs(e,rechts?"l":"r","mp-foto",true)}</div>`;
+      const kant=(e,rechts)=>{ const p=mdPose(d,e);
+        return `<div class="mp-kant ${rechts?"r":"l"}${grijs(e)?" ver":""}${p?` pose ${p}`:""}">${p?`<span class="aw-foto mp-foto" data-ini="${awIni(e)}"><img src="img/${p}/${e}.webp" alt="" fetchpriority="high" decoding="async" draggable="false" onerror="this.onerror=null;this.src='img/vs/${e}-${rechts?"l":"r"}.webp'"></span>`:awVs(e,rechts?"l":"r","mp-foto",true)}</div>`; };
       const naam=e=>`<span class="mp-n${grijs(e)?" ver":""}${e===ikE?" mijn":""}">${esc(vnaam(e))}</span>`;
       const mid=gesp?`<span class="mp-score"><b${grijs(d.a)?' class="ver"':""}>${d.sa}</b><i aria-hidden="true"></i><b${grijs(d.b)?' class="ver"':""}>${d.sb}</b></span>`:"";
       const lp=e=>{ const p=awLeaguePlek((D.league||{}).rijen,anaam(e)); return p?`${p.plek}e`:"–"; };
@@ -1823,7 +1830,7 @@ function awDeelkaart(blok,gw){
       const u=vsUit(d);
       const ctx=gesp?`${d.voorlopig?"Loopt nog":d.winnaar?`${esc(vnaam(d.winnaar))} wint`:"Gelijkspel"}${d.verschilmaker&&d.verschilmaker.n?`<small>Verschilmaker ${esc(d.verschilmaker.n)}, ${d.verschilmaker.pt} pt</small>`:""}${u?`<small class="vs-mh ${u.goed?"goed":"mis"}">${vsIc(u.goed)}${u.goed?"Goed voorspeld":"Mis voorspeld"}</small>`:""}`
         :`${!begonnen?"Ronde 1":ra.plek&&rb.plek?`${ra.plek}e tegen ${rb.plek}e in de Arena`:"Arena"}<small>${o&&(o.w+o.g+o.v)?`Onderling ${o.w}–${o.g}–${o.v}`:"Eerste ontmoeting"}</small>`;
-      return `<figure class="md-hero mp ${AWWERELD.show}${ARANIM==="md"?" wissel":MDGEZIEN.has(sleutel(d)+mdgw)?"":" wacht"}" id="mdhero" data-md="${sleutel(d)+mdgw}" aria-label="${esc(label)}">
+      return `<figure class="md-hero mp ${AWWERELD.show}${ARANIM==="md"?" wissel":MDGEZIEN.has(sleutel(d)+mdgw)?"":" wacht"}" id="mdhero" data-md="${sleutel(d)+mdgw}" aria-label="${esc(label+(live?", voorlopig":""))}">
         <div class="mp-poster" style="--nl:${Math.max(6,mdNaamTekens(vnaam(d.a),vnaam(d.b)))}">
           <span class="mp-bg" aria-hidden="true"></span><span class="mp-scherf l" aria-hidden="true"></span><span class="mp-scherf r" aria-hidden="true"></span><span class="mp-licht" aria-hidden="true"></span>
           <span class="mp-kop" aria-hidden="true"><small>Matchday</small><b>${mdgw}</b></span>
