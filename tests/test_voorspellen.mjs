@@ -6,7 +6,7 @@ import vm from 'node:vm';
 // Zelfde aanpak als test_regels.mjs: alleen de pure functies uit de template laden.
 const html = readFileSync(new URL('../scripts/dashboard_template.html', import.meta.url), 'utf8');
 const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
-const namen = ['vsPaar','vsOpSlot','vsUitkomst','vsScore','vsAftel'];
+const namen = ['vsPaar','vsOpSlot','vsUitkomst','vsScore','vsAftel','vsVorige','awDeelWeg'];
 const code = namen.map(naam=>{
   const start = js.indexOf('function '+naam+'(');
   assert.notEqual(start,-1,naam+' niet gevonden in de template');
@@ -49,4 +49,20 @@ test('aftellen', ()=>{
   assert.equal(c.vsAftel(DL,T-30e3), '1m');
   assert.equal(c.vsAftel(DL,T), null);
   assert.equal(c.vsAftel(DL,T+U), null);
+});
+
+test('score van de laatst gespeelde voorspelde week', ()=>{
+  const duels={'15':[{a:'1',b:'2',winnaar:'1',gespeeld:true},{a:'3',b:'4',winnaar:'4',gespeeld:true}],
+               '16':[{a:'1',b:'3',winnaar:'1',gespeeld:true,voorlopig:true}]};
+  const alle={'15':{'1-2':'1','3-4':'3'},'16':{'1-3':'1'}};
+  assert.deepEqual({...c.vsVorige(alle,duels,17)}, {gw:15,goed:1,totaal:2}); // 16 is nog voorlopig
+  assert.equal(c.vsVorige(alle,duels,15), null);                          // alleen weken vóór de open ronde
+  assert.equal(c.vsVorige({},duels,17), null);
+});
+test('deelplaatje laat knoppen en voorspellen weg', ()=>{
+  const el=(cls,id='')=>({id,classList:{contains:k=>cls.split(' ').includes(k)}});
+  for(const n of [el('ix-acties'),el('aw-win-deel'),el('md-deel'),el('vs-strook'),el('ar-kaart vs','arvoorsp')])
+    assert.equal(c.awDeelWeg(n), true);
+  assert.equal(c.awDeelWeg(el('ar-kaart')), false);
+  assert.equal(c.awDeelWeg({nodeType:3}), false); // tekstknoop
 });

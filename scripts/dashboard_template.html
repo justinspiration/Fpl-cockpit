@@ -10931,6 +10931,17 @@ function vsAftel(deadlineUtc,nuMs){
   const m=Math.max(1,Math.floor(rest/60e3)), u=Math.floor(m/60), d=Math.floor(u/24);
   return d?`${d}d ${u%24}u`:u?`${u}u ${m%60}m`:`${m}m`;
 }
+/* Laatste week vóór de open ronde met een uitslag voor jouw voorspellingen: {gw,goed,totaal} of null. */
+function vsVorige(alle,duels,voorGw){
+  const gws=Object.keys(alle||{}).map(Number).filter(g=>g<voorGw).sort((a,b)=>b-a);
+  for(const g of gws){ const s=vsScore(alle[String(g)],(duels||{})[String(g)]); if(s.totaal) return {gw:g,goed:s.goed,totaal:s.totaal}; }
+  return null;
+}
+/* Wat niet in een gedeeld plaatje hoort: knoppen, en alles van voorspellen (dat is persoonlijk). */
+function awDeelWeg(n){
+  const k=n&&n.classList; if(!k) return false;
+  return k.contains("ix-acties")||k.contains("aw-win-deel")||k.contains("md-deel")||k.contains("vs-strook")||n.id==="arvoorsp";
+}
 const VSNU=()=>Date.now();
 let VSTIK=null; /* één teller voor alle aftellers op de pagina */
 function vsLees(){ try{ const v=JSON.parse(localStorage.getItem("awVoorsp")||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
@@ -11445,13 +11456,14 @@ function awDeelkaart(blok,gw){
         ${knop(p.b,`${VSVINK}<span class="vs-n">${esc(vnaam(p.b))}</span>${vsKop(p.b)}`,"r",`${vnaam(p.b)} wint`)}</li>`; };
     const vsSeizoen=Object.keys(vsAlle).reduce((t,g)=>{ const s=vsScore(vsAlle[g],(A.duels||{})[g]); return {goed:t.goed+s.goed,totaal:t.totaal+s.totaal}; },{goed:0,totaal:0});
     const vsAantal=paren.filter(p=>vsMijn[vsPaar(p.a,p.b)]).length;
+    const vsVor=vsVorige(vsAlle,A.duels,vsGw);
     const vsRest=vsSlot?null:vsAftel(D.deadline_utc,VSNU());
     const VSKLOK=`<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.6V6l1.6 1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
     const voorsp=AWALLEEN&&paren.length&&vsGw<=D.gw?`<section class="ar-kaart vs${vsSlot?" slot":""}" id="arvoorsp" aria-labelledby="vs-h">
       <div class="ar-kop"><h4 id="vs-h">Voorspel GW${vsGw}</h4><span class="vs-tijd">${VSKLOK}${vsRest?`sluit over <b data-vsaftel>${vsRest}</b>`:"Op slot"}</span></div>
       <ul class="vs-l">${[...paren].sort((x,y)=>(y.a===ikE||y.b===ikE)-(x.a===ikE||x.b===ikE)).map(vsRij).join("")}</ul>
       <p class="ar-noot">${vsSlot?(vsAantal?`Op slot sinds de deadline. Na de gameweek zie je hoeveel je goed had.`:`Je hebt voor GW${vsGw} niets voorspeld.`)
-        :`${vsAantal} van ${paren.length} voorspeld. Tik nog eens op je keuze om hem te wissen. Alleen op deze telefoon bewaard.`}${vsSeizoen.totaal?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
+        :`${vsAantal} van ${paren.length} voorspeld. Tik nog eens op je keuze om hem te wissen. Alleen op deze telefoon bewaard.`}${vsVor?` GW${vsVor.gw}: <b>${vsVor.goed} van ${vsVor.totaal}</b> goed.`:""}${vsSeizoen.totaal>(vsVor?vsVor.totaal:0)?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
     </section>`:"";
     return `${matchday}${vsSlot?"":voorsp}<div class="ar${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${kastKaart(anaam,sw)}</div>`;
   };
@@ -11609,7 +11621,7 @@ async function awDeel(gw,sel="#awdeel",bestand=`awards-gw${gw}`){
     const lib=await import("https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm");
     const bg=getComputedStyle(document.body).backgroundColor;
     const blob=await lib.toBlob(el,{pixelRatio:2,backgroundColor:bg,cacheBust:true,
-      filter:n=>!(n.classList&&(n.classList.contains("ix-acties")||n.classList.contains("aw-win-deel")||n.classList.contains("md-deel")))});
+      filter:n=>!awDeelWeg(n)});
     const file=new File([blob],`${bestand}.png`,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:`Awards gameweek ${gw}`}); st.textContent="";
