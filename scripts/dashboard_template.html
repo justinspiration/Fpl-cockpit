@@ -3685,7 +3685,12 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .vs-tijd b{color:var(--fg);font-weight:650;font-variant-numeric:tabular-nums}
 .vs.slot .vs-tijd{color:var(--fg-2)}
 .vs-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-@media(min-width:901px){.vs:not(.slot) .vs-l{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
+/* Desktop: vijf staande briefjes naast elkaar (thuis, gelijk, uit), geen gaten in het raster. */
+@media(min-width:901px){.vs:not(.slot) .vs-l{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .vs:not(.slot) .vs-r{grid-template-columns:minmax(0,1fr);gap:6px}
+  .vs:not(.slot) .vs-k.r{flex-direction:row-reverse;justify-content:flex-end;text-align:left}
+  .vs:not(.slot) .vs-k.r .vs-v{left:auto;right:-6px}
+  .vs:not(.slot) .vs-k.g{min-height:44px}}
 .vs-r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
 .vs-k{position:relative;display:flex;align-items:center;gap:9px;overflow:visible;min-width:0;min-height:52px;padding:6px 10px;
   border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;font-weight:600;
