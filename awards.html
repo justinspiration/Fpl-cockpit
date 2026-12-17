@@ -5,7 +5,7 @@
        KOPSCRIPT  het kopscript van de cockpit (viewport + licht/donker vóór het tekenen)
        CSS        alleen de CSS-regels die de awards gebruiken
        JS         hulpjes uit de template (AWARDS_HULP) + awards_module.html
-     Geen login en geen synchronisatie: de awards zijn voor iedereen in de league. -->
+     De awards zijn openbaar. Bevestigde leaguevoorspellingen vereisen een gekoppeld account. -->
 <html lang="nl" data-alleen="awards">
 <head>
 <meta charset="utf-8">
@@ -285,8 +285,10 @@ display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:lef
 .tabs button:hover:not([aria-selected="true"]){color:var(--fg-2)}
 .stap{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;
 padding:11px 13px;border-left:2px solid var(--line);margin-left:6px;position:relative}
+.stap.actie{border-left-color:var(--accent)}
 .stap::before{content:"";position:absolute;left:-5px;top:50%;width:8px;height:8px;margin-top:-4px;
 border-radius:50%;background:var(--line);border:2px solid var(--ink)}
+.stap.actie::before{background:var(--accent)}
 .stap .wat{font-size:13px}
 .stap .wat b{font-weight:650}
 .stap .wat .pijl{color:var(--accent);margin:0 5px}
@@ -561,13 +563,13 @@ background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
 :root[data-alleen] .aw-leeg svg{width:40px;height:40px;flex:none;fill:#fff;opacity:.35}
 :root[data-alleen] .aw-leeg b{display:block;font:800 15px/1.2 Barlow,system-ui,sans-serif}
 :root[data-alleen] .aw-leeg span{font:500 13px/1.35 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.6)}
-:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs,:root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card,:root[data-alleen] .tv-stand .ar-profi{--fg:#fff;--fg-2:rgba(255,255,255,.82);--fg-3:rgba(255,255,255,.6);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.1);
+:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart:is(.vs,.stemvak),:root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card,:root[data-alleen] .tv-stand .ar-profi{--fg:#fff;--fg-2:rgba(255,255,255,.82);--fg-3:rgba(255,255,255,.6);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.1);
 --ink-2:#1a0d21;--ink-3:rgba(255,255,255,.1);--card:rgba(255,255,255,.06);--card-hi:rgba(255,255,255,.14);--accent:var(--vi-2);--accent-dim:rgba(150,60,255,.35);
 --good:#3ECB93;--bad:#E8657F;--warn:#E3B155;
 color:#fff}
-:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs,:root[data-alleen] .awrace>.card{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:20px;box-shadow:var(--diepte-kaart)}
+:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart:is(.vs,.stemvak),:root[data-alleen] .awrace>.card{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:20px;box-shadow:var(--diepte-kaart)}
 :root[data-alleen] .tv-stand .ar-profi{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.14)}
-:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs{background:radial-gradient(circle at 0% 0%,rgba(0,255,133,.16),transparent 42%),radial-gradient(circle at 100% 0%,rgba(255,40,130,.18),transparent 42%),var(--ar)}
+:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart:is(.vs,.stemvak){background:radial-gradient(circle at 0% 0%,rgba(0,255,133,.16),transparent 42%),radial-gradient(circle at 100% 0%,rgba(255,40,130,.18),transparent 42%),var(--ar)}
 :root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card{background:radial-gradient(ellipse 120% 60% at 50% 0%,var(--pl-3) 0%,var(--pl) 45%,var(--pl-2) 100%)}
 :root[data-alleen] .aw-ar .ar-kaart.ar-vormk::before,:root[data-alleen] .aw-ar .ar-kaart.ar-kast::before,:root[data-alleen] .awrace>.card::before{content:"";position:absolute;right:-30px;top:-20px;width:120px;height:200px;z-index:-1;opacity:.5;pointer-events:none;transform:scaleX(-1);
 background:linear-gradient(90deg,var(--vi),rgba(150,60,255,0));clip-path:polygon(0 0,40% 0,100% 22%,100% 36%,55% 30%,100% 58%,100% 72%,0 46%)}
@@ -1140,63 +1142,6 @@ background:color-mix(in srgb,var(--ik) 7%,transparent);box-shadow:0 0 16px -4px 
 .ar-jn small{margin-left:auto;font-size:12px;color:var(--fg-3)}
 .ar-jo{font-size:12.5px;color:var(--fg-2)}
 .ar-jv{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-3)}
-.vs{margin-bottom:16px}
-.vs-tijd{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--fg-3);white-space:nowrap}
-.vs-tijd b{color:var(--fg);font-weight:650;font-variant-numeric:tabular-nums}
-.vs.slot .vs-tijd{color:var(--fg-2)}
-.vs-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-@media(min-width:901px){.vs:not(.slot) .vs-l{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.vs:not(.slot) .vs-r{grid-template-columns:minmax(0,1fr);gap:6px}
-.vs:not(.slot) .vs-k.r{flex-direction:row-reverse;justify-content:flex-end;text-align:left}
-.vs:not(.slot) .vs-k.r .vs-v{left:auto;right:-6px}
-.vs:not(.slot) .vs-k.g{min-height:44px}}
-.vs-r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
-.vs-k{position:relative;display:flex;align-items:center;gap:9px;overflow:visible;min-width:0;min-height:52px;padding:6px 10px;
-border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;font-weight:600;
-cursor:pointer;-webkit-tap-highlight-color:transparent;
-transition:background-color .18s ease,border-color .18s ease,box-shadow .22s ease,opacity .18s ease,transform .1s ease}
-.vs-k.r{justify-content:flex-end;text-align:right}
-.vs-k.g{justify-content:center;min-width:68px;padding:6px 12px;color:var(--fg-2);font-size:13px;font-weight:550;--k:var(--fg-2)}
-.vs-k:hover:not(:disabled){border-color:var(--fg-3)}
-.vs-k:active:not(:disabled){transform:scale(.97)}
-.vs-k:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.vs-k.aan{border-color:var(--k);background:color-mix(in srgb,var(--k) 15%,var(--ink-2));
-box-shadow:0 4px 18px -8px color-mix(in srgb,var(--k) 75%,transparent)}
-.vs-k.g.aan{color:var(--fg)}
-.vs-k.mat{opacity:.42}
-.vs-k:disabled{cursor:default;color:var(--fg);opacity:.5}
-.vs-k.g:disabled{color:var(--fg-2)}
-.vs-k.aan:disabled{opacity:1}
-.vs-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vs-v{position:absolute;top:-6px;right:-6px;width:18px;height:18px;padding:3px;box-sizing:border-box;border-radius:50%;
-background:var(--k);color:var(--ink-2);box-shadow:0 0 0 2px var(--ink-2);opacity:0;transform:scale(.4);pointer-events:none;
-transition:opacity .16s ease,transform .26s cubic-bezier(.34,1.56,.64,1)}
-.vs-k.r .vs-v{right:auto;left:-6px}
-.vs-k.aan .vs-v{opacity:1;transform:none}
-.vs-fw{position:relative;flex:none;width:36px;height:36px;border-radius:9px;overflow:hidden;background:var(--va)}
-.vs-f{position:absolute;left:50%;top:2px;width:74px;aspect-ratio:760/1100;transform:translateX(-50%)}
-@media(max-width:560px){.vs-r{gap:5px}
-.vs-k{gap:7px;padding:6px 8px;font-size:13.5px}
-.vs-k.g{min-width:54px;padding:6px 8px;font-size:12.5px}
-.vs-fw{width:32px;height:32px}
-.vs-f{width:66px}}
-@media(prefers-reduced-motion:reduce){.vs-k,.vs-v{transition:none}
-.vs-k:active:not(:disabled){transform:none}}
-.vs-dvw{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:12.5px;font-weight:600}
-.vs-dvw.goed{color:var(--good)}
-.vs-dvw.mis{color:var(--bad)}
-.vs-mb{position:absolute;top:6px;left:50%;z-index:3;transform:translateX(-50%);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.vs-mb.goed,.vs-mh.goed i{background:#12855E}
-.vs-mb.mis{background:#C23A52}
-.vs-mh{display:flex!important;align-items:center;justify-content:center;gap:5px;margin-top:2px;white-space:nowrap}
-.vs-mh svg{flex:none;padding:2px;border-radius:50%;background:#12855E;box-sizing:content-box}
-.vs-mh.mis svg{background:#C23A52}
-.md-balk h4 .vs-tot{display:block;margin-top:2px;font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--fg-3)}
-.vs-strook{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;
-margin:calc(-1 * var(--s3,12px)) 0 var(--s5);padding:12px 12px 12px 18px;border-radius:var(--r3,18px);overflow:hidden;isolation:isolate;
-color:#fff;background:#140F2B}
-.vs-strook::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px)}
-@media(max-width:560px){.vs-strook{padding:12px}}
 @media(max-width:900px){.ar{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.ar-tabel :is(.ar-vt,.ar-gs,.ar-vm){display:none}
 .ar-scroll{margin:0}
@@ -2102,6 +2047,9 @@ padding:10px 12px 10px 0; margin:0; border:0; border-radius:0; background:transp
 background:color-mix(in srgb,var(--fg) 10%,transparent);}
 .stap:first-child::before{top:50%;}
 .stap:last-child::before{bottom:50%;}
+.stap.actie{background:color-mix(in srgb,var(--t-plan) 9%,transparent); border-radius:var(--r2); padding-right:var(--s3);
+margin:4px 0; border:1px solid color-mix(in srgb,var(--t-plan) 28%,transparent);}
+.stap.actie::before{background:color-mix(in srgb,var(--t-plan) 40%,transparent);}
 .stap .wat{display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0;}
 .stap .wat .wie{display:inline-flex; align-items:center; gap:8px;}
 .stap .wat .wie b{font-size:var(--t-md); font-weight:680;}
@@ -2115,6 +2063,13 @@ background:color-mix(in srgb,var(--t-plan) 18%,transparent); color:var(--t-plan)
 #prijzen tbody tr td:first-child{border-radius:10px 0 0 10px;}
 #prijzen tbody tr td:last-child{border-radius:0 10px 10px 0;}
 #prijzen tbody tr[style*="accent-dim"] td{background:color-mix(in srgb,var(--accent) 9%,transparent);}
+#captain .cap{grid-template-columns:46px minmax(0,1fr) 150px auto auto; gap:var(--s3); padding:10px 12px;
+border-radius:var(--r2); border:1px solid var(--line); background:var(--card); box-shadow:var(--e1); margin-bottom:var(--s2);}
+#captain .cap.top{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));
+background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card) 60%);}
+#captain .cap .nm b{font-size:var(--t-md);}
+#captain .cap .nm span:last-child{display:block; font-size:var(--t-xs); color:var(--fg-3); margin-top:2px;}
+@media(max-width:640px){#captain .cap{grid-template-columns:46px minmax(0,1fr) auto;}}
 .rec{border-radius:var(--r2); border:1px solid var(--line); background:var(--card); box-shadow:var(--e1);
 padding:var(--s3) var(--s4); margin-bottom:var(--s2); background-image:var(--glans);}
 .rec .t{color:var(--t-plan); font-size:var(--t-xs); letter-spacing:.1em; text-transform:uppercase; font-weight:700;}
@@ -2273,6 +2228,8 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 .sk-fout code{display:block;margin-top:4px;font-size:11.5px;word-break:break-all;text-align:left}
 @media (prefers-reduced-motion:reduce){.sk-glans{animation:none;opacity:0}}
 </style>
+<link rel="stylesheet" href="scripts/awards_overzicht.css">
+<link rel="stylesheet" href="scripts/arena_stemmen.css">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2532,7 +2489,7 @@ return null;
 }
 function awDeelWeg(n){
 const k=n&&n.classList; if(!k) return false;
-return k.contains("ix-acties")||k.contains("aw-kop")||k.contains("aw-win-deel")||k.contains("md-deel")||k.contains("vs-strook")||n.id==="arvoorsp";
+return k.contains("ix-acties")||k.contains("aw-kop")||k.contains("aw-win-deel")||k.contains("md-deel")||k.contains("vs-strook")||n.id==="arvoorsp"||n.id==="stemvak";
 }
 const VSNU=()=>Date.now();
 function mdVorigeGw(archief){
@@ -2697,6 +2654,25 @@ const verschil=tweede==null?null:punten-tweede;
 const tekst=verschil===1?"pakt de week met 1 punt verschil":verschil>=10?`walst over de week met ${punten}`:`pakt de week met ${punten}`;
 return wie+" "+tekst+(extra?", met "+extra:"");
 }
+let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
+const stemRonde=g=>STEMAPI?.stemRonde(g);
+const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
+function stemBind(k){
+if(STEMAPI) return STEMAPI.stemBind(k);
+if(STEMLADEN)return;
+if(AWBLAD!=="arena")try{if(!localStorage.getItem("fplcockpit_sessie_v1"))return;}catch{return;}
+if(STEMMIS){
+k.querySelector("[data-stemretry]")?.addEventListener("click",()=>{STEMMIS=false;stemBind(k);});
+return;
+}
+STEMLADEN=true;
+import("./scripts/arena_stemmen.mjs").then(m=>{
+STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena"});
+}).catch(()=>{STEMMIS=true;}).finally(()=>{
+STEMLADEN=false;
+if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
+});
+}
 function awDeelkaart(blok,gw){
 const T=awTeams(gw);
 const naam=e=>(T[e]||{}).team||e;
@@ -2730,26 +2706,21 @@ sheet=`<dialog class="aw-sheet" aria-labelledby="awsheetkop"><div class="aw-gree
 <span><b>${esc(naam(e))}</b>${AWMAN[e]?`<small>${esc(AWMAN[e][0])}</small>`:""}</span>${e===ikE?vink:""}</button>`).join("")}</div></dialog>`;
 if(ikE){
 const s=score?stand(score):[], i=s.findIndex(x=>x.e===ikE);
-const won=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.winnaar&&c.winnaar.entries.map(String).includes(ikE)).map(c=>c.titel);
-const laatst=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.verliezer&&c.verliezer.entries.map(String).includes(ikE)).map(c=>c.titel);
+const won=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.winnaar&&c.winnaar.entries.map(String).includes(ikE)).map(c=>c.titel+(c.winnaar.entries.length>1?" (gedeeld)":""));
+const laatst=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.verliezer&&c.verliezer.entries.map(String).includes(ikE)).map(c=>c.titel+(c.verliezer.entries.length>1?" (gedeeld)":""));
 const bf=((cats.find(c=>c.sleutel==="bandfout")||{}).alles||{})[ikE], tr=((cats.find(c=>c.sleutel==="transfer")||{}).alles||{})[ikE];
 const st=(v,l,cls="")=>`<div class="awd-ws"><b class="${cls}">${v}</b><span>${l}</span></div>`;
 const deel=[];
-if(i>=0) deel.push(st(`${plek(s,i)}e`,`van ${s.length} in de week`),st(s[i].v,"punten"));
-deel.push(st(won.length,won.length?esc(won.join(", ")):"awards gewonnen"));
-if(bf) deel.push(st(bf.waarde>0?"−"+bf.waarde:"0","gemist door je band",bf.waarde>0?"neg":""));
-if(tr) deel.push(st((tr.waarde>0?"+":"")+tr.waarde,"punten uit transfers",tr.waarde>0?"pos":tr.waarde<0?"neg":""));
-wie+=`<div class="awd-wie mijn"><div class="awd-wiekop"><span class="awd-wiet"><i class="awd-sw" style="background:${kl(ikE)}"></i>Jouw week, ${esc(ikT)}</span></div>
-<div class="awd-wied">${deel.join("")}</div>${laatst.length?`<span class="awd-wiel">Laatste bij ${esc(laatst.join(", "))}</span>`:""}${(()=>{
-if(AWALLEEN){ const {k:S}=awTrofeeStand((D.awards||{}).gameweeks), h=z=>Object.keys(S).filter(c=>(S[c][z][0]||{}).e===ikE), w=h("w"), v=h("v");
-return `<div class="awd-kastr"><span>Jouw kast: <b>${w.length}</b> ${w.length===1?"trofee":"trofeeën"}, <b>${v.length}</b> ${v.length===1?"pechtrofee":"pechtrofeeën"}</span>
-${w.length?`<span class="awd-kastic">${w.slice(0,4).map(c=>`<span title="${esc(AWTROFEE[c][0])}">${awIcoon(c)}</span>`).join("")}</span>`:""}
-<button data-arnaarkast="${ikE}">Bekijk je kast</button></div>`; }
-const {k:K2}=awKast(), mk=K2[ikE]||{}; let w=0,v=0; Object.values(mk).forEach(t=>{ w+=t.w; v+=t.v; });
-const top=Object.keys(mk).filter(c=>mk[c].w).sort((a,b)=>mk[b].w-mk[a].w).slice(0,4);
-return `<div class="awd-kastr"><span>Jouw kast: <b>${w}</b> trofeeën, <b>${v}</b> pechprijzen</span>
-${top.length?`<span class="awd-kastic">${top.map(c=>`<span title="${esc(AWTROFEE[c][0])}">${awIcoon(c)}${mk[c].w}</span>`).join("")}</span>`:""}
-<button data-awblad="arena">Bekijk je kast</button></div>`; })()}</div>`;
+if(i>=0&&Number.isFinite(score.alles[ikE]?.waarde)) deel.push(st(`${plek(s,i)}e`,`van ${s.length} deze week`),st(s[i].v,"punten"));
+deel.push(st(won.length,"gewonnen"));
+if(Number.isFinite(bf?.waarde)) deel.push(st(bf.waarde>0?"−"+bf.waarde:"0","gemist via captain",bf.waarde>0?"neg":""));
+if(Number.isFinite(tr?.waarde)) deel.push(st((tr.waarde>0?"+":"")+tr.waarde,"transfers",tr.waarde>0?"pos":tr.waarde<0?"neg":""));
+wie+=`<div class="awd-wie mijn"><div class="awd-wiekop"><span class="awd-wiet">Jouw week</span>
+<button data-arnaarkast="${ikE}">Trofeeënkast</button></div>
+<div class="awd-wied">${deel.join("")}</div>
+${won.length||laatst.length?`<details class="os-mijn"><summary>Mijn uitslagen</summary>
+${won.length?`<p><b>Gewonnen</b> ${esc(won.join(", "))}</p>`:""}
+${laatst.length?`<p><b>Laatste</b> ${esc(laatst.join(", "))}</p>`:""}</details>`:""}</div>`;
 }
 }
 let weekscore="";
@@ -2771,6 +2742,24 @@ const awdVenster=()=>`${cats.filter(c=>c.sleutel!=="score").map(c=>`<template da
 <dialog class="awd-venster" aria-label="Award in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog>`;
 const pwNaam=e=>(AWMAN[e]||[naam(e)])[0];
 const pwFoto=(e,soort)=>`<span class="pw-f" data-ini="${awIni(e)}"><img src="img/${soort==="pl"?"juich":soort==="pech"?"verlies":"staand"}/${e}.webp" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+const osStat=c=>{
+const k=c.sleutel, alles=c.alles||{};
+const rij=(ids,label="")=>{
+const r=ids.map(e=>alles[e]), spelers=r.map(a=>a?.speler?.n);
+const sp=["aanvoerder","gok"].includes(k)&&spelers[0]&&spelers.every(n=>n===spelers[0])?" · "+spelers[0]:"";
+const waarden=[...new Set(r.map(a=>k==="gok"?a?.speler?.pt:a?.waarde))];
+const cijfers=waarden.map(v=>Number.isFinite(v)?(AWEENH[k]||AWEENH.aanvoerder)(v):"—").join(" / ");
+const namen=ids.map(pwNaam), wie=ids.length>3?ids.length+" managers":namen.join(" & ");
+return `<span class="os-rij${ids.length>3?" veel":""}">
+<span class="os-fotos" role="img" aria-label="${esc(namen.join(", "))}">${ids.map(e=>`<span title="${esc(pwNaam(e))}">${awAvatar(e)}</span>`).join("")}</span>
+<span>${esc(label+(wie||"Geen uitslag")+(c.gelijk&&ids.length>1?" gelijk":"")+sp)}</span><strong>${esc(cijfers||"—")}</strong></span>`;
+};
+const kant=k==="bandfout"?"verliezer":awWandWie(c).kant;
+const ids=c.gelijk?Object.keys(alles).filter(e=>Number.isFinite(alles[e].waarde)):(c[kant]?.entries||[]).map(String);
+const laatste=k==="aanvoerder"&&!c.gelijk&&c.verliezer?.entries;
+return `<button data-pwnaar="${k}" aria-haspopup="dialog"><b>${esc(c.titel)}${k==="transfer"?" · weeksaldo":""}</b>
+${rij(ids)}${laatste?.length?rij(laatste.map(String),"Laatste · "):""}</button>`;
+};
 const pwGetal=(c,e)=>{ if(c.sleutel==="transfer"&&c.beste_ruil) return awWandGetal("transfer",AWEENH.transfer(c.beste_ruil.saldo));
 const f=AWEENH[c.sleutel], w=(c[awWandWie(c).kant]||{}).waarde;
 if(f&&w!=null) return awWandGetal(c.sleutel,f(w));
@@ -2878,7 +2867,7 @@ const r=tvRijen(D.league,D.archief,gw,true);
 if(!r.length) return `<p>Voor GW${gw} is de weekscore nog niet beschikbaar.</p>`;
 const top=r.filter(x=>x.plek===1), w=top[0], live=!!(blok.voorlopig||D.archief?.gameweeks?.[gw]?.voorlopig);
 const rest=vsAftel(D.deadline_utc,VSNU()), V=D.arena?.volgende, paren=(V?.paren||[]).filter(d=>d.b);
-const tips=vsLees()[D.gw]||{}, n=paren.filter(d=>tips[vsPaar(d.a,d.b)]).length;
+const tips=stemKeuzes()[D.gw]||{}, n=paren.filter(d=>tips[vsPaar(d.a,d.b)]).length;
 const tijd=rest?new Date(D.deadline_utc).toLocaleString("nl-NL",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";
 const tip=V?.gw===D.gw&&paren.length;
 return `<section class="gw-show aw-show" id="awwinkaart">
@@ -2954,7 +2943,7 @@ const topper=uitgelicht&&top.length===2&&top.includes(uitgelicht.a)&&top.include
 const kant=(d,e,s,rechts)=>{ const won=d.winnaar===e, ver=d.winnaar&&!won;
 return `<div class="ar-kant${rechts?" r":""}${ver?" ver":""}${e===ikE?" mijn":""}"${e===ikE?` style="--ik:${kl(ikE)}"`:""} data-e="${e}">
 <span class="ar-kn">${sw(e)}<span>${esc(anaam(e))}</span></span><b class="ar-ks">${s}</b>${won?`<span class="ar-kw">wint</span>`:!d.winnaar?`<span class="ar-kw">gelijk</span>`:""}</div>`; };
-const vsTip=AWALLEEN?(vsLees()[String(gw)]||{}):{};
+const vsTip=AWALLEEN?(stemKeuzes()[String(gw)]||{}):{};
 const vsSc=vsScore(vsTip,lijst);
 const vsUit=d=>{ const t=vsTip[vsPaar(d.a,d.b)]; if(!t||!d.gespeeld||d.voorlopig||!d.b) return null;
 return {goed:t===vsUitkomst(d),wie:t==="g"?null:t}; };
@@ -3083,13 +3072,13 @@ ${md(held,true)}
 <div class="md-rij">${fixtures.map(d=>md(d,false)).join("")}</div>
 ${held?`<button class="ar-jknop md-hist" data-arpaar="${held.a},${held.b}">Alle duels tussen ${esc(vnaam(held.a))} en ${esc(vnaam(held.b))}</button>`:""}
 </section>`:"";
-const vsGw=V.gw, vsAlle=vsLees(), vsMijn=vsAlle[String(vsGw)]||{};
-const vsSlot=vsGw!=null&&vsOpSlot(vsGw,D.gw,D.deadline_utc,VSNU());
+const vsGw=V.gw, vsAlle=stemKeuzes(), vsMijn=vsAlle[String(vsGw)]||{};
+const vsSlot=stemRonde(vsGw)?.dicht??(vsGw!=null&&vsOpSlot(vsGw,D.gw,D.deadline_utc,VSNU()));
 const vsKop=e=>{ const [,va]=kl2(e); return `<span class="vs-fw" style="--va:${va}" aria-hidden="true">${awFoto(e,"vs-f")}</span>`; };
 const VSVINK=`<svg class="vs-v" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.3L5 8.6L9.5 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const vsRij=p=>{ const k=vsPaar(p.a,p.b), keuze=vsMijn[k]||null, mijn=p.a===ikE||p.b===ikE;
 const knop=(w,inh,cls,label)=>{ const aan=keuze===w;
-return `<button class="vs-k ${cls}${aan?" aan":""}${vsSlot&&keuze&&!aan?" mat":""}" data-vskies="${k}|${w}" aria-pressed="${aan}" aria-label="${esc(label)}"${vsSlot?" disabled":""}${w!=="g"?` style="--k:${kl(w)}"`:""}>${inh}</button>`; };
+return `<button class="vs-k ${cls}${aan?" aan":""}${vsSlot&&keuze&&!aan?" mat":""}" data-vskies="${k}|${w}" aria-pressed="${aan}" aria-label="${esc(label)}"${vsSlot||STEMAPI?.wacht(vsGw)?" disabled":""}${w!=="g"?` style="--k:${kl(w)}"`:""}>${inh}</button>`; };
 return `<li class="vs-r${mijn?" mijn":""}" role="group" aria-label="${esc(vnaam(p.a))} tegen ${esc(vnaam(p.b))}">
 ${knop(p.a,`${vsKop(p.a)}<span class="vs-n">${esc(vnaam(p.a))}</span>${VSVINK}`,"l",`${vnaam(p.a)} wint`)}
 ${knop("g",`<span class="vs-n">Gelijk</span>${VSVINK}`,"g","Gelijk")}
@@ -3103,12 +3092,12 @@ const voorsp=AWALLEEN&&paren.length&&vsGw<=D.gw?`<section class="ar-kaart vs${vs
 <div class="ar-kop"><h4 id="vs-h">Voorspel GW${vsGw}</h4><span class="vs-tijd">${VSKLOK}${vsRest?`sluit over <b data-vsaftel>${vsRest}</b>`:"Op slot"}</span></div>
 <ul class="vs-l">${[...paren].sort((x,y)=>(y.a===ikE||y.b===ikE)-(x.a===ikE||x.b===ikE)).map(vsRij).join("")}</ul>
 <p class="ar-noot">${vsSlot?(vsAantal?`Op slot sinds de deadline. Na de gameweek zie je hoeveel je goed had.`:`Je hebt voor GW${vsGw} niets voorspeld.`)
-:`${vsAantal} van ${paren.length} voorspeld. Tik nog eens op je keuze om hem te wissen. Alleen op deze telefoon bewaard.`}${vsVor?` GW${vsVor.gw}: <b>${vsVor.goed} van ${vsVor.totaal}</b> goed.`:""}${vsSeizoen.totaal>(vsVor?vsVor.totaal:0)?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
+:`${vsAantal} van ${paren.length} voorspeld. Tik nog eens op je keuze om hem te wissen. ${stemRonde(vsGw)?"Bevestigd voor "+esc(STEMAPI.naam())+".":STEMAPI?.wacht(vsGw)?"Wacht op de teamkoppeling of de stemronde.":"Alleen lokaal. Stem na het koppelen opnieuw voor de league."}`}${vsVor?` GW${vsVor.gw}: <b>${vsVor.goed} van ${vsVor.totaal}</b> goed.`:""}${vsSeizoen.totaal>(vsVor?vsVor.totaal:0)?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
 </section>`:"";
 const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
 begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld. ${kastKnop(e)}</div>`);
 if(alleenStand) return arenaStand();
-return `${matchday}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
+return `${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
 };
 const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
 const vorige=gws.filter(g=>g<gw).pop(), volgende=gws.find(g=>g>gw);
@@ -3122,8 +3111,8 @@ return `<div class="awd ix" id="awdeel">${AWALLEEN?awKop(gw,ikE,ikT)+sheet:""}
 ${awBovenblok(AWBLAD,AWALLEEN)?(AWALLEEN?weekBanner():banner())+wie:""}
 <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
 ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE)):weekscore}</div><div class="awd-rechts">
-<div class="awd-ov">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
-return cs.length?`<div class="awd-ovg"><h4>${esc(titel)}</h4>${cs.map(c=>{ const f=AWEENH[c.sleutel];
+<div class="${AWALLEEN?"os-lijst":"awd-ov"}">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
+return cs.length?`<div class="awd-ovg"><h4>${esc(titel)}</h4>${cs.map(c=>{ if(AWALLEEN)return osStat(c); const f=AWEENH[c.sleutel];
 const ikWint=ikE&&!c.gelijk&&(c.sleutel==="transfer"&&c.beste_ruil?String(c.beste_ruil.entry)===ikE:c.winnaar.entries.map(String).includes(ikE));
 return `<button class="awd-ovr${ikWint?" mijn":""}"${ikWint?` style="--ik:${kl(ikE)}"`:""} data-awblad="${esc(titel)}" data-awnaar="${c.sleutel}">
 <span class="awd-ovt">${esc(c.titel)}<small>${esc(uitleg(c))}</small></span>
@@ -3188,6 +3177,7 @@ const terug=document.querySelector(tvkeuze?`[data-tvkeuze="${tvkeuze}"]`:`[data-
 terug?.focus({preventScroll:true});
 if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
 });
+if(AWALLEEN) stemBind(k);
 const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
 ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
 if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -3269,8 +3259,15 @@ k.querySelectorAll("[data-arrij]").forEach(b=>b.onclick=e=>{ e.stopPropagation()
 $(`#awdeel [data-arrij="${v}"]`)?.focus({preventScroll:true}); });
 k.querySelectorAll("tr[data-arrijtr]").forEach(r=>r.onclick=e=>{ if(e.target.closest("button,a")) return; r.querySelector("[data-arrij]")?.click(); });
 k.querySelectorAll("[data-vskies]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const V=(D.arena||{}).volgende||{};
-if(vsOpSlot(V.gw,D.gw,D.deadline_utc,VSNU())){ arHerteken("vs"); return; }
-const [paar,keuze]=b.dataset.vskies.split("|"), nu=(vsLees()[String(V.gw)]||{})[paar];
+if(STEMAPI?.bezig()||STEMLADEN||STEMAPI?.wacht(V.gw)) return;
+if(stemRonde(V.gw)?.dicht??vsOpSlot(V.gw,D.gw,D.deadline_utc,VSNU())){ arHerteken("vs"); return; }
+const [paar,keuze]=b.dataset.vskies.split("|"), nu=(stemKeuzes()[String(V.gw)]||{})[paar];
+if(stemRonde(V.gw)){
+STEMAPI.stemVraag({actie:"stem",ronde:V.gw,duel:paar,stem:nu===keuze?null:keuze}).then(()=>{
+document.querySelector(`[data-vskies="${b.dataset.vskies}"]`)?.focus({preventScroll:true});
+});
+return;
+}
 vsBewaar(V.gw,paar,nu===keuze?null:keuze);
 if(nu!==keuze&&navigator.vibrate) try{ navigator.vibrate(8); }catch(_){}
 arHerteken("vs"); $(`#awdeel [data-vskies="${b.dataset.vskies}"]`)?.focus({preventScroll:true}); });
