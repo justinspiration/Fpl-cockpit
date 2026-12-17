@@ -10839,6 +10839,8 @@ document.addEventListener("pointerout",e=>{ if(e.target.closest&&e.target.closes
 /* elke speler met data-sp: klik = spelermenu (spelerpagina, vergelijken, vervangen) */
 document.addEventListener("click",e=>{
   const el=e.target.closest&&e.target.closest("[data-sp]"); if(!el||e.target.closest(".ix-acties")) return;
+  /* awards.html heeft geen cockpit en dus geen spelermenu: daar doet de klik niets. */
+  if(typeof openCtx!=="function") return;
   e.preventDefault(); e.stopPropagation(); tipWeg(); openCtx(+el.dataset.sp,e.clientX,e.clientY);
 },true);
 function spLink(p,tekst){ return p?`<span data-sp="${p.id}">${esc(tekst!=null?tekst:p.n)}</span>`:esc(tekst||""); }
@@ -10947,7 +10949,8 @@ function awKast(){
 }
 /* Foto van een manager (uitgesneden, in zijn clubshirt). Geen foto of offline: initialen. */
 const awIni=e=>String((AWMAN[e]||[""])[0]||"").slice(0,1).toUpperCase()||"?";
-const awFoto=(e,cls="")=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/managers/${e}.webp" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+/* De bannerfoto's staan bovenaan en moeten meteen komen; de rest laadt pas als hij in beeld schuift. */
+const awFoto=(e,cls="")=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/managers/${e}.webp" alt=""${/awd-ban-foto/.test(cls)?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 /* Favoriete club per manager, voor de kleuren van de winnaarskaart. Geen clublogo's. */
 const AWMAN={"258669":["Justin","mci"],"7783945":["Aron","mci"],"217359":["Jarno","liv"],"42910":["Demio","liv"],
   "718133":["Roy","mun"],"354683":["Youp","mun"],"1725885":["Sem","che"],"474518":["Wessel","che"],"423890":["Max","ars"],"802270":["Rafael","tot"]};
@@ -19204,30 +19207,6 @@ $("#resetBtn").onclick=()=>{
 bron("#src-db",[{label:"prijzen, minuten, set-pieces",bron:"FPL API bootstrap",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
   {label:"xG, G−xG, shots",bron:"Opta — PLAYERS > Attacking",url:"https://theanalyst.com/competition/premier-league/stats"},
   {label:"Proj",bron:"FPL Copilot waar beschikbaar, anders eigen model",url:"https://fplcopilot.com/expected-points"}]);
-
-/* awards.html: alleen de awards, zonder menu naar de rest van de cockpit. */
-(function(){ if(document.documentElement.dataset.alleen!=="awards") return;
-  const st=document.createElement("style");
-  st.textContent="body.alleen-aw>.aw-cockpit{display:none!important}#awalleen{max-width:1480px;margin:0 auto;padding:16px}#awalleen .awrace{margin-top:20px}#awikknop{display:none}";
-  document.head.appendChild(st);
-  let n=0; const t=setInterval(()=>{ n++;
-    const lt=document.querySelector('.tabs button[data-tab="leagues"]'); if(lt&&!lt.dataset.awk){ lt.dataset.awk=1; lt.click(); }
-    const ab=[...document.querySelectorAll("button")].find(b=>/^Awards/.test(b.textContent.trim()));
-    if(ab&&!ab.dataset.awk){ ab.dataset.awk=1; ab.click(); }
-    const box=document.getElementById("awseizoenbox");
-    if(box&&box.querySelector("#awdeel")){ clearInterval(t);
-      const w=document.createElement("div"); w.id="awalleen"; w.appendChild(box);
-      /* De puntenrace (achterstand op nummer 1 per gameweek) hoort bij het verhaal van de league. */
-      const race=document.getElementById("racebox"); const rk=race&&race.closest("section");
-      if(rk){ const g=document.createElement("div"); g.className="grid awrace"; g.appendChild(rk); w.appendChild(g); }
-      /* Alleen wat nu al op de pagina staat verbergen: tooltips en menu's die later
-         aan de body worden gehangen (spelermenu, kruisdraad) moeten zichtbaar blijven. */
-      [...document.body.children].forEach(el=>{ if(el.id!=="laadscherm"&&el.id!=="ixtip"&&el.tagName!=="SCRIPT"&&el.tagName!=="STYLE") el.classList.add("aw-cockpit"); });
-      document.body.appendChild(w);
-      document.body.classList.add("alleen-aw"); document.title="Awards";
-      document.documentElement.dataset.alleen="klaar"; }
-    if(n>150){ clearInterval(t); document.documentElement.removeAttribute("data-alleen"); } },100);
-})();
 
 })();
 </script>
