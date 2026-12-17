@@ -1,0 +1,182 @@
+/* Alleen voor de losse awardspagina. Gebruik de bestaande publieke browserconfig
+   zonder de cockpit uit te voeren. Geen sessie of accountgegevens naar GitHub. */
+let configuratie;
+async function config(){
+  if(!configuratie){
+    const antwoord=await fetch("./index.html",{credentials:"omit",redirect:"error",signal:AbortSignal.timeout(12000)});
+    if(!antwoord.ok) throw Error("De inloginstellingen ontbreken.");
+    const m=(await antwoord.text()).match(/window\.FPL_SYNC=\{url:"(https:\/\/[a-z]+\.supabase\.co)",anon:"([^"]+)"\}/);
+    if(!m) throw Error("De inloginstellingen zijn onleesbaar.");
+    configuratie={url:m[1],sleutel:m[2]};
+  }
+  return configuratie;
+}
+const sleutel="fplcockpit_sessie_v1";
+export function sessie(){
+  try{return JSON.parse(localStorage.getItem(sleutel)||"null");}catch{return null;}
+}
+async function vraag(pad,data,token){
+  const c=await config();
+  const r=await fetch(c.url+pad,{method:"POST",cache:"no-store",redirect:"error",
+    headers:{"Content-Type":"application/json",apikey:c.sleutel,...(token?{Authorization:"Bearer "+token}:{})},
+    signal:AbortSignal.timeout(15000),body:JSON.stringify(data)});
+  const d=await r.json();
+  if(!r.ok){
+    if(r.status===401) throw Error("Log opnieuw in om te stemmen.");
+    if(d?.code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
+    if(r.status===429) throw Error("Te veel aanvragen. Probeer het later opnieuw.");
+    if(["Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel"].includes(d?.message)) throw Error(d.message);
+    throw Error("De server kon dit niet bevestigen. Probeer opnieuw.");
+  }
+  return d;
+}
+export async function mail(email){
+  const doel=new URL("./",location.href);
+  await vraag("/auth/v1/otp?redirect_to="+encodeURIComponent(doel.href),{email,create_user:true});
+  try{localStorage.setItem("arenaInlog",String(Date.now()));}catch{}
+}
+export async function stemmen(data){
+  let s=sessie();
+  if(!s?.access_token) throw Error("Log eerst in.");
+  if(s.verloopt&&s.verloopt<Date.now()+60000){
+    const vers=await vraag("/auth/v1/token?grant_type=refresh_token",{refresh_token:s.refresh_token});
+    if(sessie()?.refresh_token!==s.refresh_token) throw Error("De sessie is veranderd. Vernieuw de pagina.");
+    if(!vers.access_token||!vers.refresh_token) throw Error("Log opnieuw in.");
+    s={...s,access_token:vers.access_token,refresh_token:vers.refresh_token,verloopt:Date.now()+vers.expires_in*1000};
+    localStorage.setItem(sleutel,JSON.stringify(s));
+  }
+  const antwoord=await vraag("/rest/v1/rpc/arena_stemmen",data,s.access_token);
+  if(sessie()?.access_token!==s.access_token) throw Error("Je sessie is gewijzigd. Vernieuw de pagina.");
+  return antwoord;
+}
+
+// Elke bevestigde manager telt eenmaal mee per duel. Een lege poll heeft geen percentages.
+export function peiling(ronde,paar){
+  const opties=ronde?.duels?.[paar];
+  if(ronde?.dicht!==true||!Array.isArray(opties))return null;
+  const keuzes=new Map();
+  for(const s of ronde.stemmen){
+    if(s.paar===paar&&opties.includes(s.keuze))keuzes.set(s.entry,s.keuze);
+  }
+  const totaal=keuzes.size;
+  const [a,b]=opties;
+  const groepen=totaal?[a,"g",b].map(keuze=>{
+    const ids=[...keuzes].filter(([,v])=>v===keuze).map(([e])=>e);
+    return {keuze,ids,percentage:100*ids.length/totaal};
+  }):[];
+  return {totaal,groepen};
+}
+
+export function maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar=()=>"",koppel=()=>{},inArena}){
+/* Bevestigde stemmen zijn accountgebonden. Lokale voorspellingen blijven privé. */
+let STEMDATA=null, STEMFOUT="", STEMBEZIG=false, STEMKLOK, STEMSTART=false;
+function stemRonde(g){ return STEMDATA?.rondes?.find(r=>r.gw===+g); }
+function stemNaam(e){ return AWMAN[e]?.[0]||D.arena?.namen?.[e]||"Onbekend"; }
+function stemKeuzes(){
+  const v=sessie()?.access_token?{}:vsLees();
+  for(const r of STEMDATA?.rondes||[]){
+    v[r.gw]=Object.fromEntries(r.stemmen.filter(s=>s.entry===STEMDATA.entry).map(s=>[s.paar,s.keuze]));
+  }
+  return v;
+}
+async function stemVraag(opt={}){
+  if(STEMBEZIG) return;
+  STEMBEZIG=true; STEMFOUT="";
+  const knoppen=document.querySelectorAll("#arvoorsp button,#stemvak button");
+  knoppen.forEach(b=>b.disabled=true);
+  try{
+    const api={sessie,mail,stemmen};
+    if(opt.email){
+      await api.mail(opt.email);
+      STEMFOUT="Open de link uit je mail in deze browser om terug te keren naar de Arena.";
+    }else if(api.sessie()?.access_token){
+      STEMDATA=await api.stemmen({ronde:D.gw,...opt});
+      if(STEMDATA.entry)koppel(String(STEMDATA.entry));
+      clearTimeout(STEMKLOK);
+      const r=STEMDATA.rondes?.find(x=>!x.dicht);
+      if(r){
+        const wacht=Date.parse(r.deadline)-Date.parse(STEMDATA.nu);
+        STEMKLOK=setTimeout(()=>stemVraag(),Math.min(2147483000,Math.max(150,wacht+50)));
+      }
+    }else STEMDATA=null;
+  }catch(err){
+    STEMFOUT="Niet bevestigd. "+(err.message||"Controleer je verbinding.");
+    if(!opt.email&&STEMDATA?.entry){
+      clearTimeout(STEMKLOK);
+      STEMKLOK=setTimeout(()=>stemVraag(),opt.actie?500:30000);
+    }
+  }finally{
+    STEMBEZIG=false;
+    if(inArena()||STEMDATA?.entry) awardsPaneel();
+  }
+}
+function stemPaneel(){
+  const s=STEMDATA;
+  const knop=(actie,label,attr="")=>`<button data-stem="${actie}" ${attr}>${label}</button>`;
+  const naam=e=>esc(stemNaam(e));
+  const refresh=knop("lees","Verversen");
+  const team=e=>naam(e)+(D.arena.namen?.[e]&&D.arena.namen[e]!=="Change Name"?" · "+esc(D.arena.namen[e]):"");
+  let h="";
+  if(!s&&sessie()?.access_token&&!STEMFOUT){
+    h="<p>Je team en stemmen ophalen…</p>";
+  }else if(!s){
+    h=`<p>Log in met je eigen e-mailadres voor een bevestigde stem. Alleen gekoppelde managers zien de namen na de deadline.</p>
+      <form id="stemmail"><input type="email" placeholder="Jouw e-mailadres" aria-label="E-mailadres" autocomplete="email" required><button>Stuur inloglink</button></form>${sessie()?.access_token?refresh:""}`;
+  }else if(!s.entry){
+    h=s.aangevraagd?`<p>Je aanvraag voor ${team(s.aangevraagd)} wacht op goedkeuring.</p>`:
+      `<p>Kies je eigen team. Justin controleert de koppeling eenmalig.</p><select id="stemteam" aria-label="Eigen team">
+      <option value="">Kies je team</option>${Object.keys(D.arena.namen).map(e=>`<option value="${e}">${team(e)}</option>`).join("")}</select>${knop("aanvragen","Koppeling aanvragen")}`;
+    h+=refresh;
+  }else{
+    h=`<p>Je stemt als <b>${team(s.entry)}</b>. Je keuzes blijven privé tot de deadline. Daarna ziet de league wie op wie stemde.</p>${refresh}`;
+    if(s.beheer&&s.aanvragen?.length){
+      h+=`<h4>Teamkoppelingen</h4>${s.aanvragen.map(a=>`<div class="stemaanvraag">${esc(a.mail)} vraagt ${team(a.team)} aan.
+        ${["toestaan","weigeren"].map(k=>knop(k,k==="toestaan"?"Goedkeuren":"Weigeren",`data-id="${a.id}" data-team="${a.team}"`)).join("")}</div>`).join("")}`;
+    }
+    if(!stemRonde(D.gw)) h+="<p>De volgende stemronde is nog niet beschikbaar.</p>";
+    const dicht=(s.rondes||[]).filter(r=>r.dicht===true);
+    if(!dicht.length) h+="<p>De eerste stemmen verschijnen hier bij de deadline.</p>";
+    h+=dicht.map((r,i)=>`<details ${i===0&&!s.rondes.some(x=>!x.dicht)?"open":""}><summary>Stemmen GW${r.gw}</summary>
+      ${Object.entries(r.duels).map(([k,[a,b]])=>{
+        const duel=D.arena.duels?.[r.gw]?.find(d=>d.b&&vsPaar(d.a,d.b)===k);
+        const uitslag=duel?.gespeeld&&!duel.voorlopig?(duel.winnaar||"g"):null;
+        const {totaal,groepen}=peiling(r,k);
+        return `<article><h4>${naam(a)} tegen ${naam(b)}</h4>
+          ${totaal?`<small>${totaal} ${totaal===1?"stem":"stemmen"}</small>`:"<p>Niemand heeft op dit duel gestemd.</p>"}
+          ${groepen.map(({keuze:w,ids,percentage})=>`<div class="stemgroep">
+            <b>${uitslag===w?"✓ ":""}${w==="g"?"Gelijk":naam(w)} (${ids.length})</b>
+            <strong>${percentage.toLocaleString("nl-NL",{maximumFractionDigits:1})}%</strong>
+            <span class="stembalk" aria-hidden="true"><i style="width:${percentage}%"></i></span>
+            <span class="stemnamen">${ids.map(e=>`<span>${awAvatar(e)}${naam(e)}</span>`).join("")}</span>
+          </div>`).join("")}</article>`;
+      }).join("")}</details>`).join("");
+  }
+  return `<section class="ar-kaart stemvak" id="stemvak"><h3>Leaguepoll</h3>
+    <div role="status">${esc(STEMFOUT)}</div>${h}</section>`;
+}
+function stemBind(k){
+  const vak=k.querySelector("#stemvak");
+  if(!vak&&STEMSTART)return;
+  if(STEMBEZIG) k.querySelectorAll("#arvoorsp button,#stemvak button").forEach(b=>b.disabled=true);
+  if(STEMSTART&&!STEMBEZIG&&sessie()?.access_token&&!STEMDATA&&!STEMFOUT) stemVraag();
+  if(!STEMSTART){
+    STEMSTART=true;
+    const herlaad=()=>{ if(inArena()&&document.visibilityState==="visible"&&sessie()?.access_token) stemVraag(); };
+    document.addEventListener("visibilitychange",herlaad);
+    window.addEventListener("storage",e=>{
+      if(e.key==="fplcockpit_sessie_v1"||!e.key){ clearTimeout(STEMKLOK); STEMDATA=null; STEMFOUT=""; awardsPaneel(); herlaad(); }
+    });
+    if(sessie()?.access_token)stemVraag();
+  }
+  const formulier=k.querySelector("#stemmail");
+  if(formulier) formulier.onsubmit=e=>{e.preventDefault();stemVraag({email:formulier.querySelector("input").value.trim()});};
+  k.querySelectorAll("[data-stem]").forEach(b=>b.onclick=()=>{
+    const actie=b.dataset.stem, team=b.dataset.team||k.querySelector("#stemteam")?.value;
+    if(actie==="aanvragen"&&!team) return;
+    stemVraag({actie,team:team||null,aanvraag:b.dataset.id||null});
+  });
+}
+
+  return {stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
+    wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG};
+}

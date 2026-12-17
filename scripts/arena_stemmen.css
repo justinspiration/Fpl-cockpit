@@ -1,0 +1,104 @@
+/* Voorspel het duel: drie tikvlakken per duel. De keuze krijgt de kleur van de
+   gekozen manager (met gloed) en een vinkje; kleur is nooit het enige signaal. */
+.vs{margin-bottom:16px}
+.vs-tijd{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--fg-3);white-space:nowrap}
+.vs-tijd b{color:var(--fg);font-weight:650;font-variant-numeric:tabular-nums}
+.vs.slot .vs-tijd{color:var(--fg-2)}
+.vs-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+/* Desktop: vijf staande briefjes naast elkaar (thuis, gelijk, uit), geen gaten in het raster. */
+@media(min-width:901px){.vs:not(.slot) .vs-l{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .vs:not(.slot) .vs-r{grid-template-columns:minmax(0,1fr);gap:6px}
+  .vs:not(.slot) .vs-k.r{flex-direction:row-reverse;justify-content:flex-end;text-align:left}
+  .vs:not(.slot) .vs-k.r .vs-v{left:auto;right:-6px}
+  .vs:not(.slot) .vs-k.g{min-height:44px}}
+.vs-r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
+.vs-k{position:relative;display:flex;align-items:center;gap:9px;overflow:visible;min-width:0;min-height:52px;padding:6px 10px;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .22s ease,opacity .18s ease,transform .1s ease}
+.vs-k.r{justify-content:flex-end;text-align:right}
+.vs-k.g{justify-content:center;min-width:68px;padding:6px 12px;color:var(--fg-2);font-size:13px;font-weight:550;--k:var(--fg-2)}
+.vs-k:hover:not(:disabled){border-color:var(--fg-3)}
+.vs-k:active:not(:disabled){transform:scale(.97)}
+.vs-k:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vs-k.aan{border-color:var(--k);background:color-mix(in srgb,var(--k) 15%,var(--ink-2));
+  box-shadow:0 4px 18px -8px color-mix(in srgb,var(--k) 75%,transparent)}
+.vs-k.g.aan{color:var(--fg)}
+.vs-k.mat{opacity:.42}
+.vs-k:disabled{cursor:default;color:var(--fg);opacity:.5}
+.vs-k.g:disabled{color:var(--fg-2)}
+.vs-k.aan:disabled{opacity:1}
+.vs-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Vinkje als badge in de hoek: neemt geen ruimte van de naam. */
+.vs-v{position:absolute;top:-6px;right:-6px;width:18px;height:18px;padding:3px;box-sizing:border-box;border-radius:50%;
+  background:var(--k);color:var(--ink-2);box-shadow:0 0 0 2px var(--ink-2);opacity:0;transform:scale(.4);pointer-events:none;
+  transition:opacity .16s ease,transform .26s cubic-bezier(.34,1.56,.64,1)}
+.vs-k.r .vs-v{right:auto;left:-6px}
+.vs-k.aan .vs-v{opacity:1;transform:none}
+.vs-fw{position:relative;flex:none;width:36px;height:36px;border-radius:9px;overflow:hidden;background:var(--va)}
+.vs-f{position:absolute;left:50%;top:2px;width:74px;aspect-ratio:760/1100;transform:translateX(-50%)}
+@media(max-width:560px){.vs-r{gap:5px}.vs-k{gap:7px;padding:6px 8px;font-size:13.5px}.vs-k.g{min-width:54px;padding:6px 8px;font-size:12.5px}
+  .vs-fw{width:32px;height:32px}.vs-f{width:66px}}
+@media(prefers-reduced-motion:reduce){.vs-k,.vs-v{transition:none}.vs-k:active:not(:disabled){transform:none}}
+.vs-dvw{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:12.5px;font-weight:600}
+.vs-dvw.goed{color:var(--good)} .vs-dvw.mis{color:var(--bad)}
+/* Op de matchday-kaarten: een badge (klein) en een regel (groot). Wit op groen/rood, met icoon. */
+.vs-mb{position:absolute;top:6px;left:50%;z-index:3;transform:translateX(-50%);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.vs-mb.goed,.vs-mh.goed i{background:#12855E} .vs-mb.mis{background:#C23A52}
+.vs-mh{display:flex!important;align-items:center;justify-content:center;gap:5px;margin-top:2px;white-space:nowrap}
+.vs-mh svg{flex:none;padding:2px;border-radius:50%;background:#12855E;box-sizing:content-box}
+.vs-mh.mis svg{background:#C23A52}
+.md-balk h4 .vs-tot{display:block;margin-top:2px;font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--fg-3)}
+/* Deadline-strook: zelfde uitzendtaal als de banner (donker vlak, krijtstreep, schuin label). */
+.vs-strook{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;
+  margin:calc(-1 * var(--s3,12px)) 0 var(--s5);padding:12px 12px 12px 18px;border-radius:var(--r3,18px);overflow:hidden;isolation:isolate;
+  color:#fff;background:#140F2B}
+.vs-strook::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px)}
+.vs-sl{display:grid;gap:7px;min-width:0}
+.vs-sd{justify-self:start;padding:4px 9px 3px;font:800 italic 12px/1 var(--kop,inherit);letter-spacing:.05em;text-transform:uppercase;color:#140F2B;background:#fff;transform:skewX(-14deg)}
+.vs-st{display:flex;align-items:baseline;gap:10px;min-width:0}
+.vs-st b{font:800 italic 30px/1 var(--kop,inherit);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.vs-st small{font-size:12.5px;color:rgba(255,255,255,.72);white-space:nowrap}
+.vs-sk{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px 6px 6px;border-radius:12px;font:inherit;color:#fff;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,transform .1s ease}
+.vs-sk:hover{background:rgba(255,255,255,.13)}
+.vs-sk:active{transform:scale(.97)}
+.vs-sk:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vs-sw{display:grid;flex:1 1 auto;text-align:left;line-height:1.15}
+.vs-sw small{font-size:11.5px;color:rgba(255,255,255,.7)}
+.vs-sw b{font-size:14.5px;font-weight:650}
+.vs-sc{display:flex;align-items:center;gap:7px;margin-left:4px;padding:8px 12px;border-radius:9px;background:#fff;color:#140F2B;font-size:13.5px;font-weight:700}
+.vs-sc em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;opacity:.6}
+@media(max-width:560px){.vs-strook{padding:12px}.vs-st b{font-size:26px}.vs-sk{flex:1 1 auto;justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){.vs-sk{transition:none}.vs-sk:active{transform:none}}
+.stemvak{margin:14px auto;max-width:980px;overflow-wrap:anywhere}
+.stemvak h3,.stemvak h4{margin:10px 0;font-weight:750}
+.stemvak p{max-width:68ch;font-size:14px;line-height:1.55}
+.stemvak input,.stemvak select,.stemvak button{min-height:44px;max-width:100%;padding:8px 12px;border-radius:10px;background:var(--ink-2);color:var(--fg);border:1px solid var(--line);margin:3px}
+.stemvak button,.stemvak summary{cursor:pointer;font-weight:650}
+.stemvak summary{padding:16px 0}
+.stemvak button:hover{border-color:var(--accent)}
+.stemvak form button,.stemvak [data-stem=toestaan]{background:var(--pl);color:white}
+.stemvak article,.stemaanvraag{padding:10px 0;border-top:1px solid var(--line)}
+.stemgroep{display:grid;padding:6px 0;font-size:14px}
+.stemvak [role=status]:not(:empty){border-left:3px solid var(--accent);padding:10px}
+
+.stemvak form{display:flex;flex-wrap:wrap;gap:6px}
+.stemvak form input{flex:1 1 190px;min-width:0}
+.stemvak :is(button,input,select){font:inherit;font-size:14px;margin:2px 3px 2px 0}
+.stemvak :is(button,input,select,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stemvak h3{font:800 24px/1.1 var(--f-kop)}
+.stemvak summary{font:750 20px/1.15 var(--f-kop)}
+.stemvak article{break-inside:avoid;padding:16px 0}
+.stemvak article h4{display:inline;margin:0 10px 0 0;font:750 19px/1.15 var(--f-kop)}
+.stemvak article small{color:var(--fg-2);white-space:nowrap}
+.stemgroep{grid-template-columns:1fr auto;align-items:center;margin-top:8px;gap:6px}
+.stemgroep strong{font-variant-numeric:tabular-nums}
+.stembalk,.stemnamen{grid-column:1/-1}
+.stembalk{overflow:hidden;height:7px;border-radius:4px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.stembalk i{display:block;height:100%;border-radius:4px;background:var(--vi,#963cff)}
+.stemnamen,.stemnamen>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.stemnamen>span{gap:5px;color:var(--fg-2);font-size:13px}
+.stemnamen .aw-av{width:24px;height:24px;box-shadow:none}
+.stemnamen:empty{display:none}
+@media(min-width:840px){.stemvak details[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}.stemvak summary{grid-column:1/-1}}
