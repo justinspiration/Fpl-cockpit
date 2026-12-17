@@ -1025,6 +1025,9 @@ const AWTROFEE={score:["Weekkoning","De Rode Lantaarn"],aanvoerder:["De Bandmees
   bonus:["Bonusbaron","Bonusloos"],muur:["Betonmixer","Gatenkaas"],bandfout:["Scherpschutter","Het Verkeerde Paard"],
   transfer:["Gouden Handel","Miskoop van de Week"],bank:["Kale Bank","Bankzitter"],nullen:["Altijd Raak","Nul Nada Niks"],
   club:["De Spreider","Clubtrui"],meeloper:["Eenzame Wolf","Meeloper"],waarde:["Geldwolf","Krentenkakker"]};
+/* Telefoon: de buur-gameweek die echt bestaat, en of een veeg een bewuste horizontale veeg was. */
+function awBuurGw(gws,gw,r){ const g=[...gws].sort((a,b)=>a-b); return r>0?(g.find(x=>x>gw)??null):(g.filter(x=>x<gw).pop()??null); }
+function awVeeg(dx,dy){ return Math.abs(dx)>=48&&Math.abs(dx)>1.5*Math.abs(dy)?(dx<0?1:-1):0; }
 const AWICOON={
   score:'<path d="M4 18h16M5 18 4 8l5 4 3-6 3 6 5-4-1 10"/>',
   aanvoerder:'<circle cx="12" cy="12" r="8"/><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6"/>',
