@@ -10830,6 +10830,41 @@ const AWMAN={"258669":["Justin","mci"],"7783945":["Aron","mci"],"217359":["Jarno
 const AWCLUBKL={mci:["#1C2C5B","#6CABDD","#FFFFFF"],liv:["#5E0B15","#C8102E","#F6EB61"],mun:["#141414","#DA291C","#FBE122"],
   che:["#0A1F44","#034694","#DBA111"],ars:["#8E0000","#EF0107","#FFFFFF"],tot:["#0B1437","#2B3D82","#FFFFFF"]};
 let AWBANGW=null; /* banner animeert alleen bij een nieuwe gameweek, niet bij elke tabwissel */
+/* ══ Voorspel het duel ══════════════════════════════════════════════
+   Per Arena-duel van de volgende gameweek kies je wie wint (of gelijk).
+   Alleen op deze telefoon bewaard (localStorage "awVoorsp"), op slot bij de
+   deadline. De score telt alleen gespeelde, definitieve duels. */
+/* Vaste sleutel voor een duel, ongeacht wie links staat. */
+function vsPaar(a,b){ return [String(a),String(b)].sort().join("-"); }
+/* Op slot: een eerdere gameweek altijd, de huidige vanaf de deadline. */
+function vsOpSlot(gw,dGw,deadlineUtc,nuMs){
+  if(gw<dGw) return true;
+  if(gw>dGw) return false;
+  const d=Date.parse(deadlineUtc);
+  return Number.isFinite(d)&&nuMs>=d;
+}
+function vsUitkomst(duel){ return duel.winnaar?String(duel.winnaar):"g"; }
+function vsScore(keuzes,duels){
+  let goed=0,totaal=0;
+  (duels||[]).forEach(d=>{ if(!d.gespeeld||d.voorlopig||!d.b) return;
+    const k=(keuzes||{})[vsPaar(d.a,d.b)]; if(!k) return;
+    totaal++; if(k===vsUitkomst(d)) goed++; });
+  return {goed,totaal};
+}
+/* "2d 4u", "5u 12m" of "12m"; null als de deadline voorbij is. */
+function vsAftel(deadlineUtc,nuMs){
+  const rest=Date.parse(deadlineUtc)-nuMs;
+  if(!Number.isFinite(rest)||rest<=0) return null;
+  const m=Math.max(1,Math.floor(rest/60e3)), u=Math.floor(m/60), d=Math.floor(u/24);
+  return d?`${d}d ${u%24}u`:u?`${u}u ${m%60}m`:`${m}m`;
+}
+const VSNU=()=>Date.now();
+function vsLees(){ try{ const v=JSON.parse(localStorage.getItem("awVoorsp")||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
+function vsBewaar(gw,paar,keuze){
+  const v=vsLees(), g=String(gw); v[g]=v[g]||{};
+  if(keuze) v[g][paar]=keuze; else delete v[g][paar];
+  try{ localStorage.setItem("awVoorsp",JSON.stringify(v)); }catch(e){}
+}
 function awDeelkaart(blok,gw){
   const T=awTeams(gw);
   const naam=e=>(T[e]||{}).team||e;
