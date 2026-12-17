@@ -13,8 +13,9 @@ andere, maar vaste volgorde. Vast betekent: wie dit script vandaag of over
 een maand draait, krijgt hetzelfde schema. De volgorde hangt alleen af van
 het cyclusnummer en de entry-id's, nooit van het toeval of van de klok.
 
-Het schema telt vanaf GW1, ook voor weken die al gespeeld zijn, zodat de
-stand meteen een heel seizoen beslaat.
+De Arena begint in GW16 (START_GW, besluit van Justin, 17 dec 2026): de
+stand start op nul en het schema begint daar met ronde 1. Eerdere weken
+tellen niet mee en krijgen geen duels.
 
 Bij een stand gelijk op punten beslist eerst het doelsaldo (punten voor min
 punten tegen), dan de punten voor, dan het onderlinge resultaat en als
@@ -33,6 +34,7 @@ PAD = os.path.join(STATE, "arena.json")
 WINST, GELIJK, VERLIES = 3, 1, 0
 REEKS_VANAF = 3          # een reeks krijgt pas een label vanaf drie op rij
 VORM_LENGTE = 5          # de blokjes achter elke naam in de tabel
+START_GW = 16            # eerste speelronde van de Arena; daarvoor telt niets
 
 
 # ── schema ──────────────────────────────────────────────────────────────────
@@ -73,13 +75,15 @@ def rondes(entries, cyclus=0):
     return uit
 
 
-def paren_voor(gw, entries):
-    """De duels van gameweek `gw` (1-based)."""
+def paren_voor(gw, entries, start=1):
+    """De duels van gameweek `gw` (1-based). Ronde 1 valt op gameweek `start`."""
     per = rondes(entries, 0)
     if not per:
         return []
     lengte = len(per)
-    cyclus, ronde = divmod(gw - 1, lengte)
+    if gw < start:
+        return []
+    cyclus, ronde = divmod(gw - start, lengte)
     return rondes(entries, cyclus)[ronde]
 
 
@@ -162,8 +166,8 @@ def _volgorde_tabel(rijen, onderling):
     return uit
 
 
-def bereken(archief):
-    """Rekent de hele Arena door. Geeft het blok dat in state/arena.json komt."""
+def bereken(archief, start=1):
+    """Rekent de Arena door vanaf gameweek `start`. Geeft het blok voor state/arena.json."""
     gws = archief.get("gameweeks") or {}
     nummers = sorted(int(g) for g, b in gws.items() if (b.get("managers") or []))
     namen, mensen = {}, {}
@@ -173,19 +177,19 @@ def bereken(archief):
             mensen[str(m["entry"])] = m.get("manager") or ""
     entries = sorted(namen, key=int)
     if len(entries) < 2:
-        return {"entries": entries, "tabel": [], "duels": {}}
+        return {"entries": entries, "tabel": [], "duels": {}, "start_gw": start}
 
     stand = {e: _leeg() for e in entries}
     onderling = {e: defaultdict(lambda: {"w": 0, "g": 0, "v": 0, "voor": 0, "tegen": 0}) for e in entries}
     duels, plekken = {}, {}
     laatste_klaar = 0
 
-    for g in nummers:
+    for g in (g for g in nummers if g >= start):
         blok = gws[str(g)]
         voorlopig = bool(blok.get("voorlopig"))
         per = {str(m["entry"]): m for m in blok["managers"]}
         lijst = []
-        for a, b in paren_voor(g, entries):
+        for a, b in paren_voor(g, entries, start):
             if b is None or a not in per or b not in per:
                 # vrij, of een van beiden heeft deze week (nog) geen team: geen duel
                 lijst.append({"a": a, "b": b, "gespeeld": False})
@@ -233,12 +237,14 @@ def bereken(archief):
     volgende_gw = (max(nummers) + 1) if not any(gws[str(g)].get("voorlopig") for g in nummers) else max(nummers)
     if laatste_klaar and volgende_gw == laatste_klaar:
         volgende_gw += 1
-    volgende = [{"a": a, "b": b} for a, b in paren_voor(volgende_gw, entries)] if volgende_gw <= 38 else []
+    volgende_gw = max(volgende_gw, start)
+    volgende = [{"a": a, "b": b} for a, b in paren_voor(volgende_gw, entries, start)] if volgende_gw <= 38 else []
 
     return {
         "entries": entries,
         "namen": namen,
         "laatste_gw": laatste_klaar,
+        "start_gw": start,
         "cyclus_lengte": len(rondes(entries, 0)),
         "tabel": tabel,
         "duels": duels,
@@ -291,7 +297,7 @@ def main():
     if not os.path.exists(ARCHIEF):
         sys.exit("[arena] geen league_archief.json, draai eerst archief.py")
     archief = json.load(open(ARCHIEF, encoding="utf-8"))
-    uit = bereken(archief)
+    uit = bereken(archief, START_GW)
     uit["bron"] = "state/league_archief.json (FPL API punten min strafpunten)"
     uit["opgehaald"] = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
     json.dump(uit, open(PAD, "w", encoding="utf-8"), ensure_ascii=False)
