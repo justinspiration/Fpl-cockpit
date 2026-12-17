@@ -339,6 +339,8 @@ background:var(--card-hi);display:none;font-size:12px}
 .sheet.open{display:block}
 .sheet .r{display:flex;justify-content:space-between;padding:2px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.doel2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.doel2{grid-template-columns:1fr}}
 .dk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
 .dk h5{font-size:10px;letter-spacing:.11em;text-transform:uppercase;margin:0 0 4px;font-weight:700}
 @keyframes geldin{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
@@ -672,14 +674,14 @@ color:#fff;font:inherit;text-align:center;cursor:pointer;container-type:inline-s
 :root[data-alleen] .tk-vak.tk-leeg .tk-pl>span{align-items:center;font-weight:500;color:rgba(255,255,255,.6)}
 :root[data-alleen] .tk-sk{margin:24px 0 10px;font:900 italic 24px/1 var(--f-kop);text-transform:uppercase;color:#fff}
 :root[data-alleen] .tk-schand{gap:6px}
-:root[data-alleen] .tk-schand .tk-vak{padding-top:10px;border-color:rgba(232,101,127,.22);background:radial-gradient(70% 50% at 50% 0,rgba(232,101,127,.16),transparent 72%),rgba(0,0,0,.25)}
+:root[data-alleen] .tk-schand .tk-vak{padding:7px 3px 3px;gap:3px;border-color:rgba(232,101,127,.22);background:radial-gradient(70% 50% at 50% 0,rgba(232,101,127,.16),transparent 72%),rgba(0,0,0,.25)}
 :root[data-alleen] .tk-schand .tk-tr,:root[data-alleen] .tk-rij.pech .tk-tr,:root[data-alleen] .tk-v.pech .tk-tr{filter:grayscale(1) brightness(.6) drop-shadow(0 0 8px rgba(232,101,127,.85))}
-:root[data-alleen] .tk-schand .tk-tr{width:clamp(28px,32cqi,44px)}
+:root[data-alleen] .tk-schand .tk-tr{width:clamp(24px,29cqi,38px)}
 :root[data-alleen] .tk-schand .tk-n{font-size:clamp(10.5px,9.5cqi,13px)}
 :root[data-alleen] .tk-gal{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-:root[data-alleen] .tk-plank{display:grid;grid-template-columns:46px minmax(64px,auto) minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;padding:10px 12px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(0,0,0,.22)}
+:root[data-alleen] .tk-plank{display:grid;grid-template-columns:46px 100px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;padding:10px 12px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(0,0,0,.22)}
 :root[data-alleen] .tk-plank>.aw-av{width:46px;height:46px;grid-row:span 2}
-:root[data-alleen] .tk-pn{grid-row:span 2}
+:root[data-alleen] .tk-pn{grid-row:span 2;overflow-wrap:anywhere}
 :root[data-alleen] .tk-plank.ik{border-color:rgba(169,131,255,.55);background:linear-gradient(90deg,rgba(169,131,255,.24),rgba(169,131,255,.04))}
 :root[data-alleen] .tk-pn b{display:block;font:900 italic 20px/1 var(--f-kop);text-transform:uppercase;color:#fff}
 :root[data-alleen] .tk-pn small{font-size:12.5px;color:rgba(255,255,255,.62)}
@@ -695,8 +697,14 @@ color:#fff;font:inherit;text-align:center;cursor:pointer;container-type:inline-s
 :root[data-alleen] .tk-groot b{font:900 italic 30px/.95 var(--f-kop);text-transform:uppercase;color:#fff}
 :root[data-alleen] .tk-groot small{font-size:13px;color:rgba(255,255,255,.7)}
 :root[data-alleen] .tk-v.pech .tk-groot{background:radial-gradient(80% 60% at 50% 0,rgba(232,101,127,.2),transparent 70%),#160b1c}
-@media (min-width:760px){:root[data-alleen] .tk-vit{grid-template-columns:repeat(6,minmax(0,1fr))}
-:root[data-alleen] .tk-gal{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}}
+:root[data-alleen] #arkast{scroll-margin-top:calc(64px + max(8px,env(safe-area-inset-top)))}
+:root[data-alleen] .tk-plank[aria-current]{border-color:#a983ff;box-shadow:0 0 0 1px #a983ff,0 0 20px -2px rgba(169,131,255,.65)}
+:root[data-alleen] [data-arnaarkast],:root[data-alleen] #arkast [data-tkweer]{min-height:44px}
+@media (max-width:429px){:root[data-alleen] .tk-plank{grid-template-columns:46px minmax(0,1fr)}
+:root[data-alleen] .tk-rij{grid-column:1/-1}}
+@media (min-width:430px){:root[data-alleen] .tk-schand{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:760px){:root[data-alleen] .tk-vit{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:760px){:root[data-alleen] .tk-schand{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){:root[data-alleen] .tk-vak{transition:none}
 :root[data-alleen] .tk-vak:active{transform:none}}
 :root[data-alleen] .aw-ar .aw-plek{background:rgba(255,255,255,.12)}
@@ -2850,10 +2858,10 @@ let inh;
 if(TKWEER==="galerij"){
 const es=[...new Set(Object.keys(T).concat(...sls.map(sl=>[houder(sl,"w"),houder(sl,"v")]).flat().filter(Boolean)))];
 const van=(e,z)=>sls.filter(sl=>houder(sl,z)===e);
-const rij=es.filter(e=>van(e,"w").length||van(e,"v").length).sort((a,b)=>van(b,"w").length-van(a,"w").length||van(a,"v").length-van(b,"v").length||pwNaam(a).localeCompare(pwNaam(b)));
+const rij=es.filter(e=>e===ARKAST||van(e,"w").length||van(e,"v").length).sort((a,b)=>van(b,"w").length-van(a,"w").length||van(a,"v").length-van(b,"v").length||pwNaam(a).localeCompare(pwNaam(b)));
 const geen=es.filter(e=>!rij.includes(e)).map(pwNaam).sort((a,b)=>a.localeCompare(b));
 inh=`<ol class="tk-gal">${rij.map(e=>{ const w=van(e,"w"), v=van(e,"v");
-return `<li class="tk-plank${e===ikE?" ik":""}">${awAvatar(e,"",true)}<span class="tk-pn"><b>${esc(pwNaam(e))}</b><small>${w.length} ${w.length===1?"trofee":"trofeeën"}${v.length?` · ${v.length} pech`:""}</small></span>
+return `<li class="tk-plank${e===ikE?" ik":""}"${e===ARKAST?' aria-current="true"':""}>${awAvatar(e,"",true)}<span class="tk-pn"><b>${esc(pwNaam(e))}</b><small>${w.length} ${w.length===1?"trofee":"trofeeën"}${v.length?` · ${v.length} pech`:""}</small></span>
 ${w.length?`<span class="tk-rij">${w.map(sl=>mini(sl,"w")).join("")}</span>`:""}${v.length?`<span class="tk-rij pech">${v.map(sl=>mini(sl,"v")).join("")}</span>`:""}</li>`; }).join("")}</ol>
 ${geen.length?`<p class="tk-geen">Nog geen trofee: ${esc(ns(geen))}</p>`:""}`;
 } else inh=`<div class="tk-vit">${sls.map(sl=>vak(sl,"w")).join("")}</div><h4 class="tk-sk">Schandkast</h4><div class="tk-vit tk-schand">${sls.map(sl=>vak(sl,"v")).join("")}</div>`;
@@ -2914,6 +2922,8 @@ return `<tr class="${mijn?"mijn":""}${open?" open":""}"${mijn?` style="--ik:${kl
 <td class="ar-c ar-sd ${r.saldo>0?"ar-plus":r.saldo<0?"ar-min":""}">${r.saldo>0?"+":""}${r.saldo}</td>
 <td class="ar-c ar-pt">${r.punten}</td>
 <td class="ar-vm"><span class="ar-vorm" aria-label="Laatste ${r.vorm.length}: ${r.vorm.map(u=>UIT[u]).join(", ")}">${r.vorm.map(blok).join("")}</span></td></tr>${open?prof(r.entry):""}`; }).join("");
+const kastKnop=e=>AWALLEEN&&!awTrofeeStand((D.awards||{}).gameweeks||{}).gws.length?"":
+`<button class="ar-jknop" ${AWALLEEN?"data-tkprofiel ":""}data-arnaarkast="${e}">Trofeeënkast</button>`;
 const prof=e=>{ const r=(AWALLEEN?tab:A.tabel).find(x=>x.entry===e)||{};
 const dl=Object.keys(A.duels||{}).map(Number).filter(g=>!AWALLEEN||g<=SG).sort((a,b)=>a-b).flatMap(g=>(A.duels[g]||[]).filter(d=>d.gespeeld&&!d.voorlopig&&d.b&&(d.a===e||d.b===e))
 .map(d=>{ const t=d.a===e; return {g,tg:t?d.b:d.a,v:t?d.sa:d.sb,t:t?d.sb:d.sa,u:d.winnaar===e?"W":d.winnaar?"V":"G"}; }));
@@ -2927,7 +2937,7 @@ return `<tr class="ar-prof" data-arflip="p${e}"><td colspan="12"><div class="ar-
 <div class="ar-pfs"><div><b>${r.w}–${r.g}–${r.v}</b><span>winst, gelijk, verlies</span></div><div><b>${gem.toFixed(1).replace(".",",")}</b><span>punten per duel</span></div><div><b>${r.plek}e</b><span>${r.punten} punten</span></div></div>
 ${beste||zwaar?`<div class="ar-pfu">${beste?`<span><i class="ar-u ar-W">W</i>Grootste zege <b>${beste.v}–${beste.t}</b> tegen ${esc(vnaam(beste.tg))}, GW${beste.g}</span>`:""}${zwaar?`<span><i class="ar-u ar-V">V</i>Zwaarste nederlaag <b>${zwaar.v}–${zwaar.t}</b> tegen ${esc(vnaam(zwaar.tg))}, GW${zwaar.g}</span>`:""}</div>`:""}
 <ol class="ar-pfl" aria-label="Laatste duels">${dl.slice(-5).reverse().map(x=>`<li><span class="ar-ondg">GW${x.g}</span>${blok(x.u)}<span class="ar-pft">${sw(x.tg)}${esc(anaam(x.tg))}</span><b>${x.v}–${x.t}</b></li>`).join("")}</ol>
-<div class="ar-pfb">${vtg?`<button class="ar-jknop" data-arnaarmd="${vp.a}-${vp.b}">Volgende: tegen ${esc(vnaam(vtg))} →</button>`:""}<button class="ar-jknop" data-arnaarkast="${e}">Trofeeënkast</button></div>
+<div class="ar-pfb">${vtg?`<button class="ar-jknop" data-arnaarmd="${vp.a}-${vp.b}">Volgende: tegen ${esc(vnaam(vtg))} →</button>`:""}${kastKnop(e)}</div>
 </div></div></td></tr>`; };
 const tijdKnoppen=()=>`<div class="ar-tijd" role="group" aria-label="Stand na gameweek">
 <button data-arsg="-1" aria-label="Stand een gameweek eerder"${SG<=START?" disabled":""}><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M6.3 2.5L3.8 5L6.3 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3096,7 +3106,7 @@ const voorsp=AWALLEEN&&paren.length&&vsGw<=D.gw?`<section class="ar-kaart vs${vs
 :`${vsAantal} van ${paren.length} voorspeld. Tik nog eens op je keuze om hem te wissen. Alleen op deze telefoon bewaard.`}${vsVor?` GW${vsVor.gw}: <b>${vsVor.goed} van ${vsVor.totaal}</b> goed.`:""}${vsSeizoen.totaal>(vsVor?vsVor.totaal:0)?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
 </section>`:"";
 const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
-begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld.</div>`);
+begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld. ${kastKnop(e)}</div>`);
 if(alleenStand) return arenaStand();
 return `${matchday}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
 };
@@ -3272,9 +3282,18 @@ const t=vsAftel(D.deadline_utc,VSNU()); if(!t){ clearInterval(VSTIK); VSTIK=null
 els.forEach(el=>el.textContent=t); },30000);
 const zacht=el=>el&&el.scrollIntoView({behavior:arRustig()?"auto":"smooth",block:"nearest"});
 k.querySelectorAll("[data-arnaarmd]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARMDMODUS="volgende"; ARMD=b.dataset.arnaarmd; if(AWBLAD!=="arena") zetBlad("arena"); else arHerteken("md"); zacht($("#mdhero")); });
-k.querySelectorAll("[data-tkweer]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(TKWEER===b.dataset.tkweer) return; TKWEER=b.dataset.tkweer; arHerteken("kast");
+k.querySelectorAll("[data-tkweer]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(TKWEER===b.dataset.tkweer) return; ARKAST=null; TKWEER=b.dataset.tkweer; arHerteken("kast");
 $("#awdeel")?.querySelector(`[data-tkweer="${TKWEER}"]`)?.focus(); });
-k.querySelectorAll("[data-arnaarkast]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARKAST=b.dataset.arnaarkast; if(AWBLAD!=="arena") zetBlad("arena"); else arHerteken("kast"); zacht($("#arkast")); });
+k.querySelectorAll("[data-arnaarkast]").forEach(b=>b.onclick=e=>{
+e.stopPropagation();
+const profiel=AWALLEEN&&b.dataset.tkprofiel!==undefined;
+ARKAST=profiel||!AWALLEEN?b.dataset.arnaarkast:null;
+if(AWALLEEN) TKWEER=profiel?"galerij":"vitrine";
+if(AWBLAD!=="arena") zetBlad("arena"); else arHerteken("kast");
+if(!AWALLEEN) return zacht($("#arkast"));
+const doel=profiel?$(".tk-plank[aria-current]"):$("#arkast");
+doel?.scrollIntoView({behavior:arRustig()?"auto":"smooth",block:profiel?"center":"start"});
+});
 const wd=k.querySelector("[data-awwindeel]"); if(wd) wd.onclick=e=>{ e.stopPropagation(); awDeel(AWGW,"#awwinkaart",`winnaar-gw${AWGW}`); };
 const dk=$("#awdeelknop"); if(dk) dk.onclick=e=>{ e.stopPropagation(); awDeel(AWGW); };
 const ib=$("#awikknop"); if(ib) ib.onclick=e=>{ e.stopPropagation(); AWIK=!AWIK;
