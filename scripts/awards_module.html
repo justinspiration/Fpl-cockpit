@@ -39,6 +39,7 @@
 :root[data-alleen] .aw-sch button:focus-visible,:root[data-alleen] .ar-seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 :root[data-alleen] .aw-knop,:root[data-alleen] .ar-jknop,:root[data-alleen] #awdeel>.ix-acties button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border:0;border-radius:999px;
   background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:#fff;font:800 14px/1.1 Barlow,system-ui,sans-serif;cursor:pointer;text-align:center}
+:root[data-alleen] .ar-jknop.md-hist,:root[data-alleen] #awdeel>.ix-acties button{background:var(--pl);box-shadow:0 6px 16px -8px rgba(55,0,60,.7)}
 :root[data-alleen] .aw-knop.p{background:#fff;color:var(--pl);box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 :root[data-alleen] .aw-knop.r{width:44px;padding:0}
 :root[data-alleen] .aw-knop:focus-visible,:root[data-alleen] .ar-jknop:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -58,6 +59,32 @@
 :root[data-alleen] .aw-leeg svg{width:40px;height:40px;flex:none;fill:#fff;opacity:.35}
 :root[data-alleen] .aw-leeg b{display:block;font:800 15px/1.2 Barlow,system-ui,sans-serif}
 :root[data-alleen] .aw-leeg span{font:500 13px/1.35 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.6)}
+/* ── Oude omhulsels in de taal van het huisstijlblad (alleen awards.html). Elke wereldkaart zet
+   de themakleuren lokaal, zodat oude inhoud ook in lichte modus wit-op-donker leesbaar blijft. ── */
+:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs,:root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card{
+  --fg:#fff;--fg-2:rgba(255,255,255,.82);--fg-3:rgba(255,255,255,.6);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.1);
+  --ink-2:rgba(255,255,255,.06);--ink-3:rgba(255,255,255,.1);--card:rgba(255,255,255,.06);--card-hi:rgba(255,255,255,.14);--accent:var(--vi-2);
+  position:relative;isolation:isolate;overflow:hidden;color:#fff;border:0;border-radius:20px;box-shadow:var(--diepte-kaart)}
+:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs{
+  background:radial-gradient(circle at 0% 0%,rgba(0,255,133,.16),transparent 42%),radial-gradient(circle at 100% 0%,rgba(255,40,130,.18),transparent 42%),var(--ar)}
+:root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card{
+  background:radial-gradient(ellipse 120% 60% at 50% 0%,var(--pl-3) 0%,var(--pl) 45%,var(--pl-2) 100%)}
+:root[data-alleen] .aw-ar .ar-kaart.ar-vormk::before,:root[data-alleen] .aw-ar .ar-kaart.ar-kast::before,:root[data-alleen] .awrace>.card::before{
+  content:"";position:absolute;right:-30px;top:-20px;width:120px;height:200px;z-index:-1;opacity:.5;pointer-events:none;transform:scaleX(-1);
+  background:linear-gradient(90deg,var(--vi),rgba(150,60,255,0));clip-path:polygon(0 0,40% 0,100% 22%,100% 36%,55% 30%,100% 58%,100% 72%,0 46%)}
+:root[data-alleen] .ar-kop{align-items:center}
+:root[data-alleen] .awrace>.card{padding:18px 16px}
+:root[data-alleen] .awrace>.card>h2{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font:900 italic 34px/.9 var(--f-kop);text-transform:uppercase;letter-spacing:-.005em;color:#fff}
+:root[data-alleen] .awrace>.card>h2 .dot{display:none}
+:root[data-alleen] .awrace>.card>h2 .tag{padding:0;background:none;font:600 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.6)}
+:root[data-alleen] .ar-tag{white-space:nowrap}
+:root[data-alleen] .ar-kop h4{margin:0;font:900 italic 26px/.95 var(--f-kop);text-transform:uppercase;color:#fff;letter-spacing:-.005em}
+:root[data-alleen] .ar-noot,:root[data-alleen] .hud-noot{font:500 12.5px/1.45 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.6)}
+:root[data-alleen] .ar-kaart select,:root[data-alleen] .awrace select{min-height:44px;padding:0 12px;border:0;border-radius:12px;background-color:rgba(0,0,0,.3);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:#fff;font:700 14px Barlow,system-ui,sans-serif;color-scheme:dark}
+:root[data-alleen] .ar-kaart select option,:root[data-alleen] .awrace select option{background:#1a0d21;color:#fff}
+:root[data-alleen] #ixtip{padding:10px 12px;border:0;border-radius:12px;background:#fff;color:var(--pl);font:600 13px/1.35 Barlow,system-ui,sans-serif;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+:root[data-alleen] #ixtip b{font-weight:800}
 /* Arena-wereld: zelfde vormen, ander licht */
 :root[data-alleen] .aw-ar .aw-plek{background:rgba(255,255,255,.12)}
 :root[data-alleen] .aw-ar .aw-rij{background:rgba(255,255,255,.05)}
@@ -2149,7 +2176,7 @@ function awDeelkaart(blok,gw){
     const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
       begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld.</div>`);
     if(alleenStand) return arenaStand();
-    return `${matchday}${vsSlot?"":voorsp}<div class="ar${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${kastKaart(anaam,sw)}</div>`;
+    return `${matchday}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${kastKaart(anaam,sw)}</div>`;
   };
   /* Deadline-strook (alleen awards.html): hoe lang nog, wie je treft, en één knop naar het voorspellen. */
   const vsStrook=()=>{ if(!AWALLEEN) return "";

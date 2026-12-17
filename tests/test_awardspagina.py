@@ -148,6 +148,20 @@ class AwardsPagina(unittest.TestCase):
         # geen VS-foto: een grote initiaal in het eigen licht, geen grijze cirkel
         self.assertIn(".mp-kant .aw-foto.geen::after{", self.html)
 
+    def test_bouwstenen_alleen_awards(self):
+        # de oude omhulsels krijgen de taal van het huisstijlblad, maar alleen op de awardspagina
+        for sel in (':root[data-alleen] .ar-seg button[aria-pressed="true"]', ':root[data-alleen] #ixtip',
+                    ':root[data-alleen] .aw-ar .ar-kaart', ':root[data-alleen] .ar-kop h4'):
+            self.assertIn(sel, self.html)
+        self.assertIn('class="ar aw-ar', self.js.replace('${AWALLEEN?" aw-ar":""}', ' aw-ar'))
+        cockpit = dashboard.render_web(_data())
+        self.assertNotIn("\n.aw-sch", cockpit)
+        self.assertNotIn("\n.ar-seg button[aria-pressed=\"true\"]{background:#fff", cockpit)
+
+    def test_kaarten_houden_eigen_kleuren(self):
+        # in lichte modus blijven de wereldkaarten donker: hun tekstkleuren worden lokaal wit gezet
+        self.assertRegex(self.html, r":root\[data-alleen\] \.aw-ar \.ar-kaart[^{]*\{[^}]*--fg:#fff")
+
     def test_awards_klein(self):
         import gzip
         cockpit = dashboard.render_web(_data())
