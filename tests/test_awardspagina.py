@@ -187,6 +187,7 @@ class AwardsPagina(unittest.TestCase):
         self.assertIn("const tkKast=", self.js)
         self.assertNotIn("const kastKaart=", self.js)
         self.assertNotIn(".ar-kastkies{", self.html)
+        self.assertNotRegex(self.html, r"\n\.leeg[ {]")  # cockpit-.leeg (74px vak) mag de lege trofee niet raken
         cockpit = dashboard.render_web(_data())
         self.assertIn("const kastKaart=", cockpit)
         self.assertIn(".ar-kastkies{", cockpit)

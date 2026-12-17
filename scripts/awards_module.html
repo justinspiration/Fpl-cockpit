@@ -170,7 +170,7 @@
 :root[data-alleen] .tk-vak:active{transform:scale(.97)}
 :root[data-alleen] .tk-vak:focus-visible,:root[data-alleen] .tk-mini:focus-visible{outline:2px solid #fff;outline-offset:2px}
 :root[data-alleen] .tk-tr{display:block;width:clamp(40px,44cqi,64px);height:auto;aspect-ratio:48/56;fill:url(#tkz);color:rgba(58,36,84,.6);filter:drop-shadow(0 6px 7px rgba(0,0,0,.5))}
-:root[data-alleen] .tk-n{display:flex;align-items:center;justify-content:center;min-height:2.1em;font:900 italic clamp(11px,10.5cqi,15px)/1.04 var(--f-kop);text-transform:uppercase;overflow-wrap:anywhere}
+:root[data-alleen] .tk-n{display:flex;align-items:center;justify-content:center;min-height:2.1em;font:900 italic clamp(11px,10.5cqi,15px)/1.04 var(--f-kop);text-transform:uppercase;hyphens:auto;-webkit-hyphens:auto}
 :root[data-alleen] .tk-pl{display:flex;align-items:center;gap:5px;width:100%;min-height:34px;padding:3px 5px 3px 3px;border-radius:9px;background:rgba(0,0,0,.38);font-size:12.5px;font-weight:700}
 :root[data-alleen] .tk-pl .aw-av{width:24px;height:24px;flex:none}
 @container (max-width:79px){:root[data-alleen] .tk-pl .aw-av{display:none} :root[data-alleen] .tk-pl{padding-left:6px}}
@@ -178,9 +178,9 @@
 :root[data-alleen] .tk-pl b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-alleen] .tk-pl em{font-style:normal;font-weight:800;font-size:11.5px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
 :root[data-alleen] .tk-vak.ik{border-color:#a983ff;box-shadow:0 0 0 1px #a983ff,0 0 20px -2px rgba(169,131,255,.65)}
-:root[data-alleen] .tk-vak.leeg{cursor:default;background:rgba(0,0,0,.18)}
-:root[data-alleen] .tk-vak.leeg .tk-tr{opacity:.28}
-:root[data-alleen] .tk-vak.leeg .tk-pl>span{align-items:center;font-weight:500;color:rgba(255,255,255,.6)}
+:root[data-alleen] .tk-vak.tk-leeg{cursor:default;background:rgba(0,0,0,.18)}
+:root[data-alleen] .tk-vak.tk-leeg .tk-tr{opacity:.28}
+:root[data-alleen] .tk-vak.tk-leeg .tk-pl>span{align-items:center;font-weight:500;color:rgba(255,255,255,.6)}
 :root[data-alleen] .tk-sk{margin:24px 0 10px;font:900 italic 24px/1 var(--f-kop);text-transform:uppercase;color:#fff}
 :root[data-alleen] .tk-schand{gap:6px}
 :root[data-alleen] .tk-schand .tk-vak{padding-top:10px;border-color:rgba(232,101,127,.22);background:radial-gradient(70% 50% at 50% 0,rgba(232,101,127,.16),transparent 72%),rgba(0,0,0,.25)}
@@ -195,10 +195,10 @@
 :root[data-alleen] .tk-pn b{display:block;font:900 italic 20px/1 var(--f-kop);text-transform:uppercase;color:#fff}
 :root[data-alleen] .tk-pn small{font-size:12.5px;color:rgba(255,255,255,.62)}
 :root[data-alleen] .tk-rij{grid-column:3;display:flex;flex-wrap:wrap;gap:0 2px;padding-bottom:3px;box-shadow:0 3px 0 -1px rgba(169,131,255,.35)}
-:root[data-alleen] .tk-mini{display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;container-type:normal}
+:root[data-alleen] .tk-mini{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;container-type:normal}
 :root[data-alleen] .tk-mini .tk-tr{width:30px}
 :root[data-alleen] .tk-rij.pech{box-shadow:none}
-:root[data-alleen] .tk-rij.pech .tk-mini{width:32px;height:38px}
+:root[data-alleen] .tk-rij.pech .tk-mini{width:44px;height:44px}
 :root[data-alleen] .tk-rij.pech .tk-tr{width:20px}
 :root[data-alleen] .tk-geen,:root[data-alleen] .tk-voet{margin:14px 2px 0;font-size:13px;color:rgba(255,255,255,.6)}
 :root[data-alleen] .tk-groot{display:grid;justify-items:center;gap:6px;padding:22px 14px 18px;border-radius:18px;background:radial-gradient(80% 60% at 50% 0,rgba(255,255,255,.18),transparent 70%),linear-gradient(160deg,var(--pl,#38003c),#1a0d21);text-align:center}
@@ -2164,7 +2164,7 @@ function awDeelkaart(blok,gw){
     const houder=(sl,z)=>(st[sl][z][0]||{}).e||null, ns=a=>a.length>1?a.slice(0,-1).join(", ")+" en "+a[a.length-1]:a[0]||"";
     const zin=awKastZin(Object.fromEntries(sls.map(sl=>[sl,houder(sl,"w")])),ikE||null,pwNaam,sl=>tn(sl,"w"),sls.length);
     const vak=(sl,z)=>{ const r=st[sl][z][0], t=tn(sl,z);
-      if(!r) return `<div class="tk-vak leeg">${tkBeeld(sl)}<b class="tk-n">${esc(t)}</b><span class="tk-pl"><span>nog niet uitgereikt</span></span></div>`;
+      if(!r) return `<div class="tk-vak tk-leeg">${tkBeeld(sl)}<b class="tk-n">${esc(t)}</b><span class="tk-pl"><span>nog niet uitgereikt</span></span></div>`;
       return `<button class="tk-vak${r.e===ikE?" ik":""}" data-pwnaar="tk-${z}-${sl}" aria-label="${esc(t)}: ${esc(pwNaam(r.e))}, ${awHalf(r.n)} keer">${tkBeeld(sl)}<b class="tk-n">${esc(t)}</b>
         <span class="tk-pl">${awAvatar(r.e,"",true)}<span><b>${esc(pwNaam(r.e))}</b><em>${awHalf(r.n)}×</em></span></span></button>`; };
     const mini=(sl,z)=>`<button class="tk-mini" data-pwnaar="tk-${z}-${sl}" aria-label="${esc(tn(sl,z))}">${tkBeeld(sl)}</button>`;
@@ -2184,7 +2184,7 @@ function awDeelkaart(blok,gw){
         <h4 class="pw-sk">Wie hem houdt</h4><ol class="pw-stand">${l.map((r,i)=>awRij({plek:i+1,e:r.e,naam:pwNaam(r.e),sub:"GW "+ns(r.gws.map(String)),getal:awHalf(r.n)+"×",ik:r.e===ikE})).join("")}</ol></div></template>`; };
     return `<section class="ar-kaart ar-kast tk" id="arkast" aria-labelledby="ar-h-kast">${tkDefs}${awKaartkop("Trofeeënkast","Dit seizoen · na GW"+gws[gws.length-1],false,"ar-h-kast")}
       ${zin?`<p class="tk-zin">${esc(zin)}</p>`:""}${awSchakelaar("Weergave",[["vitrine","Vitrine"],["galerij","Eregalerij"]],TKWEER,"tkweer")}${inh}
-      <p class="tk-voet">Tik een trofee: wie hem houdt, wie er vlak achter zit en in welke gameweeks hij gewonnen is</p>
+      <p class="tk-voet">${awTik()} een trofee: wie hem houdt, wie er vlak achter zit en in welke gameweeks</p>
       ${sls.map(sl=>sjabloon(sl,"w")+sjabloon(sl,"v")).join("")}<dialog class="awd-venster" aria-label="Trofee in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog></section>`;
   };
 /*@@COCKPIT@@*/
