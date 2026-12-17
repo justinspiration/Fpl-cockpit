@@ -1887,6 +1887,38 @@ def sjabloon():
     return tpl
 
 
+def _speler_ids(x, uit):
+    """Speler-id's in awards/archief/arena: dicts met een int-id en een naam (n) of club (t)."""
+    if isinstance(x, dict):
+        if isinstance(x.get("id"), int) and ("n" in x or "t" in x):
+            uit.add(x["id"])
+        for v in x.values():
+            _speler_ids(v, uit)
+    elif isinstance(x, list):
+        for v in x:
+            _speler_ids(v, uit)
+    return uit
+
+
+def awards_data(d):
+    """Alleen wat awards.html leest: ~1/10 van dashboard.json.
+
+    De spelersdatabase gaat mee voor de foto's en shirtkleuren, maar alleen de
+    spelers die in de awards, het archief of de Arena voorkomen, en alleen de
+    velden die spelerFoto/fotoAlt/shirtKleur lezen."""
+    ids = _speler_ids({k: d.get(k) for k in ("awards", "archief", "arena")}, set())
+    db = [{k: p[k] for k in ("id", "n", "t", "code") if k in p}
+          for p in d.get("db") or [] if p.get("id") in ids]
+    return {
+        "gw": d.get("gw"), "gw_naam": d.get("gw_naam"),
+        "deadline_utc": d.get("deadline_utc"), "deadline_nl": d.get("deadline_nl"),
+        "gegenereerd": d.get("gegenereerd"), "picks_gw": d.get("picks_gw"),
+        "entry": {"naam": (d.get("entry") or {}).get("naam")},
+        "league": d.get("league"), "awards": d.get("awards"), "archief": d.get("archief"),
+        "arena": d.get("arena"), "clubkleur": d.get("clubkleur"), "db": db,
+    }
+
+
 def render(d):
     """Artifactversie: alle data in de pagina gebakken."""
     tpl = sjabloon()
@@ -2090,6 +2122,8 @@ if __name__ == "__main__":
         open(os.path.join(a.web, "awards.html"), "w", encoding="utf-8").write(aw)
         djson = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(a.web, "data", "dashboard.json"), "w", encoding="utf-8").write(djson)
+        ajson = json.dumps(awards_data(data), ensure_ascii=False, separators=(",", ":"))
+        open(os.path.join(a.web, "data", "awards.json"), "w", encoding="utf-8").write(ajson)
         n_s, n_d = sync_scripts(a.web)
         print("Webversie:  %s/index.html (%.0f KB) + data/dashboard.json (%.0f KB)"
               % (a.web, len(web) / 1024.0, len(djson) / 1024.0))

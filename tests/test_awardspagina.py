@@ -20,5 +20,44 @@ class Module(unittest.TestCase):
         self.assertEqual(t.count("<script>"), 2)  # kop-script + hoofdscript, nooit een derde
 
 
+def _data():
+    return json.load(open(os.path.join(HIER, "..", "data", "dashboard.json"), encoding="utf-8"))
+
+
+def _spelers(x, uit):
+    """Alle speler-id's: dicts met een int-id en een naam (n) of club (t)."""
+    if isinstance(x, dict):
+        if isinstance(x.get("id"), int) and ("n" in x or "t" in x):
+            uit.add(x["id"])
+        for v in x.values():
+            _spelers(v, uit)
+    elif isinstance(x, list):
+        for v in x:
+            _spelers(v, uit)
+    return uit
+
+
+class AwardsData(unittest.TestCase):
+    SLEUTELS = {"gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
+                "league", "awards", "archief", "arena", "clubkleur", "db"}
+
+    def test_awards_data(self):
+        d = _data()
+        a = dashboard.awards_data(d)
+        self.assertEqual(set(a), self.SLEUTELS)
+        self.assertEqual(set(a["entry"]), {"naam"})
+        nodig = _spelers({k: d.get(k) for k in ("awards", "archief", "arena")}, set())
+        self.assertTrue(nodig)
+        self.assertEqual({p["id"] for p in a["db"]}, nodig & {p["id"] for p in d["db"]})
+        self.assertTrue(all(set(p) <= {"id", "n", "t", "code"} for p in a["db"]))
+        groot = len(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+        self.assertLess(len(json.dumps(a, ensure_ascii=False, separators=(",", ":"))) * 5, groot)
+
+    def test_awards_data_zonder_arena(self):
+        d = _data(); d.pop("arena", None); d.pop("archief", None)
+        a = dashboard.awards_data(d)
+        self.assertIsNone(a["arena"])
+
+
 if __name__ == "__main__":
     unittest.main()
