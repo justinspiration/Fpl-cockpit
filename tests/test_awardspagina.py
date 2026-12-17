@@ -189,6 +189,16 @@ class AwardsPagina(unittest.TestCase):
         self.assertNotIn("\n.pw-wand", cockpit)
         self.assertNotIn("\n.awd-vinh{position:relative", cockpit)
 
+    def test_cockpitdelen_niet_op_awards(self):
+        # de oude prijstegels tekent alleen de cockpit; awards.html laat die code weg
+        self.assertEqual(dashboard.zonder_cockpitdelen("a\n/*@@COCKPIT@@*/\nb\n/*@@/COCKPIT@@*/\nc"), "a\n\nc")
+        for naam in ("const groepTegel=", "const bandTegel=", "const strook="):
+            self.assertNotIn(naam, self.js)
+        for naam in ("const spFoto=", "const spVan=", "const pwVenster="):
+            self.assertIn(naam, self.js)
+        cockpit = dashboard.render_web(_data())
+        self.assertIn("const groepTegel=", cockpit)
+
     def test_awards_klein(self):
         import gzip
         cockpit = dashboard.render_web(_data())

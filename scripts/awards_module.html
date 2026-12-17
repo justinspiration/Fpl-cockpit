@@ -1810,6 +1810,10 @@ function awDeelkaart(blok,gw){
           <span class="awd-baan"><span class="awd-bar" style="width:${max>0?Math.max(3,x.v/max*100):3}%"></span></span>
           <span class="awd-sv">${x.v}</span></div>`;}).join("")}</div></div>`;
   }
+  const spFoto=sp=>{ const p=sp.id!=null?(D.db||[]).find(x=>x.id===sp.id):null, k=shirtKleur(sp.t||(p||{}).t);
+    return `<span class="awd-spf" style="--k1:${k.hoofd};--kt:${k.tekst}">${p&&p.code?`<img alt="" loading="lazy" decoding="async" draggable="false" src="${spelerFoto(p,"110x140")}" data-alt="${fotoAlt(p,spelerFoto(p,"110x140"))}" onerror="fotoFout(this)">`:""}<i>${esc(sp.t||"")}</i></span>`; };
+  const spVan=(c,e)=>{ const v=((c.alles||{})[e]||{}).speler; return Array.isArray(v)?v[0]:v; };
+/*@@COCKPIT@@*/
   /* Stippenstrook: iedereen op één lijn, beter staat altijd rechts.
      Gelijke waarden stapelen. Elke stip heeft de vaste kleur van die manager. */
   const strook=(c,s)=>{
@@ -1828,8 +1832,6 @@ function awDeelkaart(blok,gw){
   };
   /* Spelerslegenda: welke speler hoort bij welke stip. Per speler een foto,
      de punten en een bolletje in de kleur van elke manager die hem had. */
-  const spFoto=sp=>{ const p=sp.id!=null?(D.db||[]).find(x=>x.id===sp.id):null, k=shirtKleur(sp.t||(p||{}).t);
-    return `<span class="awd-spf" style="--k1:${k.hoofd};--kt:${k.tekst}">${p&&p.code?`<img alt="" loading="lazy" decoding="async" draggable="false" src="${spelerFoto(p,"110x140")}" data-alt="${fotoAlt(p,spelerFoto(p,"110x140"))}" onerror="fotoFout(this)">`:""}<i>${esc(sp.t||"")}</i></span>`; };
   const spelers=c=>{
     const s=stand(c), g={};
     s.forEach((x,i)=>{ const v=(c.alles[x.e]||{}).speler; if(!v) return;
@@ -1906,7 +1908,6 @@ function awDeelkaart(blok,gw){
   /* Tabblad-tegel: winnaar bovenaan, daaronder één klapbare groep per speler.
      Dicht zie je speler, punten en wie hem had; open de managers met hun detail.
      Jouw groep krijgt een gloed in je eigen teamkleur. */
-  const spVan=(c,e)=>{ const v=((c.alles||{})[e]||{}).speler; return Array.isArray(v)?v[0]:v; };
   const groepTegel=c=>{
     if(c.gelijk) return tegel(c);
     const s=stand(c), f=AWEENH[c.sleutel], g={};
@@ -1941,6 +1942,7 @@ function awDeelkaart(blok,gw){
       <details class="awd-heel"><summary>Hele stand</summary>${lijst(c)}</details>
     </div>`;
   };
+/*@@/COCKPIT@@*/
   /* Sjablonen per award + het venster dat ze toont (Overzicht en, op awards.html, de prijzentabs). */
   const awdVenster=()=>`${cats.filter(c=>c.sleutel!=="score").map(c=>`<template data-awdet="${c.sleutel}">${AWALLEEN?pwVenster(c):c.sleutel==="transfer"?tegel(c):groepTegel(c)}</template>`).join("")}
     <dialog class="awd-venster" aria-label="Award in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog>`;

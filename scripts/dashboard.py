@@ -2046,6 +2046,15 @@ def css_voor(css, tokens):
     return blok(css)
 
 
+def zonder_cockpitdelen(js):
+    """JS zonder de blokken tussen /*@@COCKPIT@@*/ en /*@@/COCKPIT@@*/.
+
+    Daar staat code die alleen de cockpit tekent (de oude prijstegels); awards.html
+    roept die nooit aan. Scheelt ~2,6 KB gzip, en de CSS die alleen daar gebruikt
+    wordt valt dan ook weg via css_voor."""
+    return re.sub(r"/\*@@COCKPIT@@\*/.*?/\*@@/COCKPIT@@\*/", "", js, flags=re.S)
+
+
 def zonder_commentaarregels(js):
     """JS zonder regels die alleen uit /* ... */-commentaar bestaan (ook over meerdere regels).
 
@@ -2071,7 +2080,7 @@ def awards_js(tpl=None):
     hoofd = tpl[tpl.index("<script>\nconst D = "):]
     _, module_js = module_delen()
     hulp = "\n".join(_top_decl(hoofd, n) for n in AWARDS_HULP)
-    return zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + module_js + "\nawardsPaneel();\npuntenrace();\n")
+    return zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + zonder_cockpitdelen(module_js) + "\nawardsPaneel();\npuntenrace();\n")
 
 
 def awards_pagina(repo):
