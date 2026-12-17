@@ -1270,11 +1270,16 @@ input:focus,select:focus{border-color:var(--accent);
 .ar-pfs b{font-size:20px}
 .ar-pfs{gap:8px 16px}
 .ar-pfl li{grid-template-columns:38px 18px minmax(0,1fr) auto;gap:6px}}
-@media(prefers-reduced-motion:no-preference){.md-hero.wissel .md-kant.l .md-foto{animation:mdInL .6s cubic-bezier(.16,1,.3,1) both}
-.md-hero.wissel .md-kant.r .md-foto{animation:mdInR .6s cubic-bezier(.16,1,.3,1) both}
-.md-hero.wissel .md-plaat{animation:arFade .35s .15s ease both}
-.md-hero.wissel .md-mid{animation:mdPop .5s .08s cubic-bezier(.16,1,.3,1) both}
-.md-hero.wissel .md-groot{animation:mdGroot .8s cubic-bezier(.16,1,.3,1) both}
+@media(prefers-reduced-motion:no-preference){.md-hero.wacht .md-kant,.md-hero.wacht .md-kop,.md-hero.wacht .md-voet>*{opacity:0}
+.md-hero.wissel .md-kop{animation:mdKop .5s cubic-bezier(.16,1,.3,1) both}
+.md-hero.wissel .md-kant.l{animation:mdInL .62s .14s cubic-bezier(.16,1,.3,1) both}
+.md-hero.wissel .md-kant.r{animation:mdInR .62s .2s cubic-bezier(.16,1,.3,1) both}
+.md-hero.wissel .md-naad::after{animation:mdFlits .7s .5s ease-out both}
+.md-hero.wissel .md-voet>*{animation:arOp .4s .42s cubic-bezier(.16,1,.3,1) both}
+.md-hero.wissel .md-voet>.md-mid{animation-delay:.5s}
+.md-hero.wissel .md-voet>.md-uit{animation-delay:.56s}
+.md-hero:not(.wacht) .md-foto{animation:mdDein 2.6s 1.1s ease-in-out infinite}
+.md-hero:not(.wacht) .md-kant.r .md-foto{animation-delay:2.4s}
 .ar-vormk.wissel .ar-lijn polyline{stroke-dasharray:1;animation:arTeken .9s cubic-bezier(.4,0,.2,1) both}
 .ar-vormk.wissel .ar-pt{animation:arFade .3s .65s both}
 .ar-vormk.wissel .ar-vst li{animation:arFade .35s both}
@@ -1296,10 +1301,11 @@ input:focus,select:focus{border-color:var(--accent);
 .ar.in .ar-rechts>:nth-child(1){animation-delay:100ms}
 .ar.in .ar-rechts>:nth-child(2){animation-delay:180ms}
 .ar.in>.ar-kast{animation-delay:220ms}}
-@keyframes mdInL{from{opacity:0;transform:translateX(calc(-62% - 56px))}}
-@keyframes mdInR{from{opacity:0;transform:translateX(calc(62% + 56px))}}
-@keyframes mdPop{from{opacity:0;transform:translateX(-50%) scale(.92)}}
-@keyframes mdGroot{from{opacity:0;transform:translateX(3%)}}
+@keyframes mdInL{from{opacity:0;transform:translateX(-22%)}}
+@keyframes mdInR{from{opacity:0;transform:translateX(22%)}}
+@keyframes mdKop{from{opacity:0;scale:1.35}}
+@keyframes mdFlits{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes mdDein{0%,100%{translate:0 0}50%{translate:0 -1.1%}}
 @keyframes arTeken{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes arFade{from{opacity:0}}
 @keyframes arOp{from{opacity:0;transform:translateY(8px)}}
@@ -1335,54 +1341,77 @@ input:focus,select:focus{border-color:var(--accent);
 .md{margin:0 0 18px}
 .md-balk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .md-balk h4{margin:0;font-family:var(--kop,inherit);font-size:17px;font-weight:700}
-.md-hero{--h:460px;position:relative;height:var(--h);margin:0;isolation:isolate;color:#fff}
-.md-bg{position:absolute;left:0;right:0;bottom:0;top:15%;border-radius:var(--r3,18px);overflow:hidden;z-index:-2;
+.md-hero{position:relative;margin:0;color:#fff;container-type:inline-size;border-radius:var(--r3,18px);overflow:hidden;isolation:isolate;
+  background:#0E0F16;box-shadow:0 22px 44px -22px rgba(0,0,0,.55)}
+.md-podium{--h:clamp(400px,39cqw,530px);--kt:34px;--ih:calc((var(--h) - var(--kt)) / .968);--fw:calc(var(--ih) * .9032);
+  --F:clamp(150px,19cqw,250px);--spl:calc(var(--F) * .58 + 16px);
+  position:relative;height:var(--h);overflow:hidden;isolation:isolate}
+.md-bg{position:absolute;inset:0;z-index:-3;
   background:
-    linear-gradient(to top,rgba(0,0,0,.55),transparent 42%),
-    repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 14px),
-    linear-gradient(115deg,var(--ba) 0%,var(--va) 32%,var(--va) 48.6%,transparent 48.6%),
-    linear-gradient(115deg,transparent 51.4%,var(--vb) 51.4%,var(--vb) 68%,var(--bb) 100%),
+    radial-gradient(ellipse 60% 70% at 50% 42%,rgba(255,255,255,.16),transparent 70%),
+    linear-gradient(to top,rgba(0,0,0,.5),transparent 38%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px),
+    linear-gradient(115deg,var(--ba) 0%,var(--va) 34%,var(--va) 49.2%,transparent 49.2%),
+    linear-gradient(115deg,transparent 50.8%,var(--vb) 50.8%,var(--vb) 66%,var(--bb) 100%),
     linear-gradient(115deg,var(--aa) 0 50%,var(--ab) 50% 100%)}
-.md-naad{position:absolute;left:0;right:0;bottom:0;top:15%;z-index:-1;border-radius:var(--r3,18px);overflow:hidden;pointer-events:none;
-  background:linear-gradient(115deg,transparent calc(50% - 1px),rgba(0,0,0,.35) calc(50% - 1px),rgba(0,0,0,.35) calc(50% + 1px),transparent calc(50% + 1px))}
-.md-hero{container-type:inline-size}
-.md-groot{position:absolute;left:0;right:0;top:calc(15% + 2cqw);z-index:-1;text-align:center;white-space:nowrap;pointer-events:none;
-  font-family:var(--kop,inherit);font-weight:800;font-style:italic;text-transform:uppercase;font-size:13.4cqw;line-height:.82;letter-spacing:-.015em;
-  color:rgba(255,255,255,.17);-webkit-text-stroke:1px rgba(255,255,255,.28)}
-.md-kant{position:absolute;top:0;bottom:0;width:50%;clip-path:inset(-40px -40px 0 -40px round 0 0 var(--r3,18px) var(--r3,18px))}
-.md-kant.l{left:0}
-.md-kant.r{right:0}
-.md-foto{position:absolute;top:0;height:calc(var(--h) * 1.42);aspect-ratio:760/1100;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
-.md-kant.l .md-foto{left:50%;transform:translateX(-62%)}
-.md-kant.r .md-foto{right:50%;transform:translateX(62%)}
-.md-kant.ver .md-foto{filter:grayscale(.55) brightness(.72) drop-shadow(0 12px 24px rgba(0,0,0,.35))}
-.md-plaat{position:absolute;bottom:22px;display:flex;flex-direction:column;gap:2px;max-width:44%;z-index:2;text-shadow:0 2px 6px rgba(0,0,0,.45)}
-.md-kant.l .md-plaat{left:24px}
-.md-kant.r .md-plaat{right:24px;text-align:right;align-items:flex-end}
-.md-vn{font-family:var(--kop,inherit);font-weight:800;font-style:italic;text-transform:uppercase;font-size:44px;line-height:.92;letter-spacing:-.005em}
-.md-team{font-size:13.5px;opacity:.9}
-.md-info{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;font-weight:600}
-.md-kant.r .md-info{flex-direction:row-reverse}
-.md-kant.mijn .md-vn{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px;text-decoration-color:var(--accent)}
-.md-mid{position:absolute;left:50%;top:15%;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;text-align:center;width:30%;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.md-vs{font-family:var(--kop,inherit);font-weight:800;font-style:italic;font-size:76px;line-height:.9}
-.md-score{display:flex;align-items:center;gap:14px;font-family:var(--kop,inherit);font-weight:800;font-size:84px;line-height:.9;font-variant-numeric:tabular-nums}
-.md-score i{width:22px;height:6px;background:#fff;transform:skewX(-20deg)}
-.md-score b.ver{opacity:.55}
-.md-uit{display:flex;flex-direction:column;gap:3px;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;background:rgba(8,8,16,.55);backdrop-filter:blur(6px);text-shadow:none}
-.md-uit small{font-size:12.5px;font-weight:500;opacity:.9}
-.md-deel{position:absolute;right:14px;top:calc(15% + 14px);z-index:4;width:36px;height:36px;display:grid;place-items:center;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
-.md-deel:hover{background:rgba(0,0,0,.4)}
+.md-naad{position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(115deg,transparent calc(50% - 1px),rgba(0,0,0,.4) calc(50% - 1px),rgba(0,0,0,.4) calc(50% + 1px),transparent calc(50% + 1px))}
+.md-naad::after{content:"";position:absolute;inset:0;opacity:0;
+  background:linear-gradient(115deg,transparent calc(50% - 10px),rgba(255,255,255,.9) 50%,transparent calc(50% + 10px))}
+.md-kop{position:absolute;left:50%;top:41%;z-index:-1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.06em;
+  font-size:var(--F);pointer-events:none;white-space:nowrap}
+.md-kop small{font-family:var(--kop,inherit);font-weight:800;font-style:italic;text-transform:uppercase;font-size:max(12px,.1em);letter-spacing:.16em;line-height:1;
+  padding:.42em .9em .38em 1.06em;background:#0E0F16;color:#fff;transform:skewX(-14deg)}
+.md-kop b{display:block;font-family:var(--kop,inherit);font-weight:800;font-style:italic;font-size:1em;line-height:.78;letter-spacing:-.04em;padding:0 .06em 0 0;
+  color:#fff;font-variant-numeric:tabular-nums;text-shadow:.03em .035em 0 rgba(8,8,16,.38)}
+.md-kant{position:absolute;inset:0;pointer-events:none}
+.md-foto{position:absolute;top:calc(var(--kt) - var(--ih) * .032);height:var(--ih);aspect-ratio:672/744;filter:drop-shadow(0 16px 24px rgba(0,0,0,.42))}
+.md-foto img{object-position:bottom center}
+.md-kant.l .md-foto{right:calc(50% + var(--spl) - var(--fw) * .03)}
+.md-kant.r .md-foto{left:calc(50% + var(--spl) - var(--fw) * .03)}
+.md-kant.ver .md-foto{filter:grayscale(.6) brightness(.7) drop-shadow(0 16px 24px rgba(0,0,0,.42))}
+.md-deel{position:absolute;right:12px;top:12px;z-index:4;width:36px;height:36px;display:grid;place-items:center;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:#fff;cursor:pointer}
+.md-deel:hover{background:rgba(0,0,0,.45)}
 .md-deel:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.md-voet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:28px;padding:16px 24px 18px;background:#0E0F16}
+.md-voet::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--va) 0 50%,var(--vb) 50% 100%)}
+.md-plaat{display:flex;flex-direction:column;gap:3px;min-width:0}
+.md-plaat.l{align-items:flex-end;text-align:right}
+.md-vn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--kop,inherit);font-weight:800;font-style:italic;text-transform:uppercase;font-size:36px;line-height:.95;letter-spacing:-.005em;padding-right:.08em}
+.md-plaat.ver .md-vn{opacity:.55}
+.md-plaat.mijn .md-vn{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px;text-decoration-color:var(--accent)}
+.md-team{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:rgba(255,255,255,.68)}
+.md-info{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85)}
+.md-plaat.l .md-info{flex-direction:row-reverse}
+.md-plaat .ar-vorm .ar-u{color:#111;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.md-mid{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.md-vs{font-family:var(--kop,inherit);font-weight:800;font-style:italic;font-size:46px;line-height:.85;letter-spacing:-.02em;padding:0 .08em}
+.md-score{display:flex;align-items:center;gap:12px;font-family:var(--kop,inherit);font-weight:800;font-style:italic;font-size:52px;line-height:.85;font-variant-numeric:tabular-nums}
+.md-score i{width:18px;height:5px;background:#fff;transform:skewX(-20deg)}
+.md-score b.ver{opacity:.5}
+.md-uit{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 10px;margin-top:-4px;font-size:13px;font-weight:700;line-height:1.3;text-align:center}
+.md-uit small{font-size:12px;font-weight:500;color:rgba(255,255,255,.68)}
+@container (max-width:639px){.md-podium{--h:min(430px,100cqw);--kt:calc(var(--h) * .19);--F:min(calc(var(--ih) * .4),40cqw);--spl:2px}
+.md-kop{top:14px;transform:translateX(-50%)}
+.md-kop small{font-size:11px}
+.md-voet{gap:8px 14px;padding:12px 14px 14px}
+.md-vn{font-size:clamp(19px,6.4cqw,26px)}
+.md-team{font-size:11.5px}
+.md-info{display:none}
+.md-vs{font-size:34px}
+.md-score{font-size:34px;gap:7px}
+.md-score i{width:10px;height:4px}
+.md-uit{font-size:11.5px}
+.md-uit small{font-size:11px}}
 .md-kant .ar-vorm .ar-u{color:#111;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .md-rij{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
 .md-mini{all:unset;box-sizing:border-box;position:relative;height:104px;cursor:pointer;color:#fff;isolation:isolate;border-radius:12px}
 .md-mini .md-bg{top:22%;border-radius:12px;
   background:linear-gradient(to top,rgba(0,0,0,.6),transparent 70%),linear-gradient(115deg,var(--va) 0 50%,var(--vb) 50% 100%)}
 .md-mini{overflow:hidden}
-.md-mf{position:absolute;top:0;height:220px;aspect-ratio:760/1100}
-.md-mf.l{left:-14%}
-.md-mf.r{right:-14%}
+.md-mf{position:absolute;top:2px;height:150px;aspect-ratio:672/744;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.md-mf.l{right:calc(50% - 8px)}
+.md-mf.r{left:calc(50% - 8px)}
 .md-mn{position:absolute;bottom:8px;font-family:var(--kop,inherit);font-weight:800;font-style:italic;text-transform:uppercase;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .md-mn.l{left:10px}
 .md-mn.r{right:10px}
@@ -1392,27 +1421,9 @@ input:focus,select:focus{border-color:var(--accent);
 .md-mini.on{box-shadow:0 0 0 2px var(--fg)}
 .md-mini:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .md-hist{margin-top:12px}
-@media(max-width:900px){.md-hero{--h:380px}
-.md-vn{font-size:34px}
-.md-vs{font-size:60px}
-.md-score{font-size:62px}
-.md-rij{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+@media(max-width:900px){.md-rij{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
 .md-mini{scroll-snap-align:start}}
-@media(max-width:560px){.md-hero{--h:300px}
-.md-vn{font-size:24px}
-.md-team{font-size:11.5px}
-.md-plaat{bottom:14px;max-width:46%}
-.md-kant.l .md-plaat{left:14px}
-.md-kant.r .md-plaat{right:14px}
-.md-vs{font-size:44px}
-.md-score{font-size:46px;gap:8px}
-.md-score i{width:12px;height:4px}
-.md-uit{font-size:12.5px}
-.md-uit small{font-size:11px}
-.md-info{display:none}
-.md-groot{top:15%;font-size:15cqw;color:rgba(255,255,255,.26);-webkit-text-stroke:1px rgba(255,255,255,.4)}
-.md-mid{width:36%}
-.md-rij{grid-auto-columns:62%}}
+@media(max-width:560px){.md-rij{grid-auto-columns:62%}}
 .aw-win{overflow:visible;margin-top:clamp(40px,14cqw,90px)}
 .aw-win-vlak,.aw-win-streep{border-radius:var(--r2)}
 .aw-win-foto{position:absolute;right:0;top:-32%;height:185%;aspect-ratio:760/1100;clip-path:inset(-60px -60px 28.6% -60px);filter:drop-shadow(0 10px 20px rgba(0,0,0,.35));z-index:1}
@@ -1471,7 +1482,8 @@ html[data-alleen] .awd-ban{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){.aw-sheet[open]{animation:none}
 .aw-onder svg{transition:none}}
 @media(pointer:coarse){#awdeel button,#awdeel select,#awalleen .awkop button,#racebox button{min-height:44px}
-#awdeel .ix-acties button{padding:0 18px}}
+#awdeel .ix-acties button{padding:0 18px}
+#awdeel .md-deel{width:44px;height:44px}}
 .awd-wiekop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .awd-wied{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 24px;margin-top:14px}
 .awd-ws{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -2270,6 +2282,8 @@ const awIni=e=>String((AWMAN[e]||[""])[0]||"").slice(0,1).toUpperCase()||"?";
 /* De bannerfoto's staan bovenaan en moeten meteen komen; de rest laadt pas als hij in beeld schuift. */
 const awFoto=(e,cls="")=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/managers/${e}.webp" alt=""${/awd-ban-foto/.test(cls)?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 /* Favoriete club per manager, voor de kleuren van de winnaarskaart. Geen clublogo's. */
+/* Vechtfoto voor de Versus-banner: "r" kijkt naar rechts (thuis, links), "l" naar links (uit, rechts). */
+const awVs=(e,kant,cls,eager)=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/vs/${e}-${kant}.webp" alt=""${eager?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 const AWMAN={"258669":["Justin","mci"],"7783945":["Aron","mci"],"217359":["Jarno","liv"],"42910":["Demio","liv"],
   "718133":["Roy","mun"],"354683":["Youp","mun"],"1725885":["Sem","che"],"474518":["Wessel","che"],"423890":["Max","ars"],"802270":["Rafael","tot"]};
 /* [basis, vlak, accent] */
@@ -2316,6 +2330,8 @@ function awDeelWeg(n){
   return k.contains("ix-acties")||k.contains("aw-win-deel")||k.contains("md-deel")||k.contains("vs-strook")||n.id==="arvoorsp";
 }
 const VSNU=()=>Date.now();
+/* Matchdays waarvan de opkomst al gespeeld is: hertekenen speelt hem niet opnieuw af. */
+const MDGEZIEN=new Set();
 let VSTIK=null; /* één teller voor alle aftellers op de pagina */
 function vsLees(){ try{ const v=JSON.parse(localStorage.getItem("awVoorsp")||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
 function vsBewaar(gw,paar,keuze){
@@ -2791,26 +2807,28 @@ function awDeelkaart(blok,gw){
     const md=(d,groot)=>{ if(!d) return "";
       const [ba,va,aa]=kl2(d.a), [bb,vb,ab]=kl2(d.b), gesp=d.sa!=null;
       const o=((A.onderling||{})[d.a]||{})[d.b], ra=plekVan(d.a), rb=plekVan(d.b);
-      const kant=(e,rechts)=>{ const r=plekVan(e), won=gesp&&d.winnaar===e, ver=gesp&&d.winnaar&&!won;
-        return `<div class="md-kant ${rechts?"r":"l"}${ver?" ver":""}${won?" won":""}${e===ikE?" mijn":""}" data-e="${e}">
-          ${awFoto(e,"md-foto")}
-          <div class="md-plaat"><span class="md-vn">${esc(vnaam(e))}</span>${anaam(e)!==vnaam(e)?`<span class="md-team">${esc(anaam(e))}</span>`:""}
-            ${groot&&r.plek&&begonnen?`<span class="md-info"><span>${r.plek}e</span><span class="ar-vorm">${(r.vorm||[]).map(blok).join("")}</span></span>`:""}</div></div>`; };
+      const staat=e=>{ const won=gesp&&d.winnaar===e, ver=gesp&&d.winnaar&&!won; return `${ver?" ver":""}${won?" won":""}${e===ikE?" mijn":""}`; };
+      const kant=(e,rechts)=>`<div class="md-kant ${rechts?"r":"l"}${staat(e)}" data-e="${e}">${awVs(e,rechts?"l":"r","md-foto",true)}</div>`;
+      const plaat=(e,rechts)=>{ const r=plekVan(e);
+        return `<div class="md-plaat ${rechts?"r":"l"}${staat(e)}"><span class="md-vn">${esc(vnaam(e))}</span>${anaam(e)!==vnaam(e)?`<span class="md-team">${esc(anaam(e))}</span>`:""}
+            ${r.plek&&begonnen?`<span class="md-info"><span>${r.plek}e</span><span class="ar-vorm">${(r.vorm||[]).map(blok).join("")}</span></span>`:""}</div>`; };
       const midden=gesp?`<span class="md-score"><b class="${d.winnaar===d.b?"ver":""}">${d.sa}</b><i aria-hidden="true"></i><b class="${d.winnaar===d.a?"ver":""}">${d.sb}</b></span>`
         :`<span class="md-vs">VS</span>`;
       const label=`${vnaam(d.a)} tegen ${vnaam(d.b)}, GW${mdgw}${gesp?`: ${d.sa} tegen ${d.sb}`:""}`;
       if(!groot) return `<button class="md-mini${held&&sleutel(d)===sleutel(held)?" on":""}" data-armd="${sleutel(d)}" style="--ba:${ba};--va:${va};--bb:${bb};--vb:${vb}" aria-pressed="${held&&sleutel(d)===sleutel(held)}" aria-label="${esc(label)}">
-          <span class="md-bg" aria-hidden="true"></span>${awFoto(d.a,"md-mf l")}${awFoto(d.b,"md-mf r")}
+          <span class="md-bg" aria-hidden="true"></span>${awVs(d.a,"r","md-mf l")}${awVs(d.b,"l","md-mf r")}
           ${(()=>{ const u=vsUit(d); return u?`<span class="vs-mb ${u.goed?"goed":"mis"}">${vsIc(u.goed)}<span class="sr">jouw voorspelling ${u.goed?"goed":"mis"}</span></span>`:""; })()}
           <span class="md-mn l">${esc(vnaam(d.a))}</span><span class="md-mmid">${gesp?`${d.sa}<i></i>${d.sb}`:"VS"}</span><span class="md-mn r">${esc(vnaam(d.b))}</span></button>`;
-      return `<figure class="md-hero${ARANIM==="md"?" wissel":""}" id="mdhero" style="--ba:${ba};--va:${va};--aa:${aa};--bb:${bb};--vb:${vb};--ab:${ab}" aria-label="${esc(label)}">
-        <span class="md-bg" aria-hidden="true"></span><span class="md-naad" aria-hidden="true"></span>
-        <span class="md-groot" aria-hidden="true">Matchday ${mdgw}</span>
-        ${kant(d.a,false)}${kant(d.b,true)}
-        <figcaption class="md-mid">${midden}
+      return `<figure class="md-hero${ARANIM==="md"?" wissel":MDGEZIEN.has(sleutel(d)+mdgw)?"":" wacht"}" id="mdhero" data-md="${sleutel(d)+mdgw}" style="--ba:${ba};--va:${va};--aa:${aa};--bb:${bb};--vb:${vb};--ab:${ab}" aria-label="${esc(label)}">
+        <div class="md-podium">
+          <span class="md-bg" aria-hidden="true"></span><span class="md-naad" aria-hidden="true"></span>
+          <span class="md-kop" aria-hidden="true"><small>Matchday</small><b>${mdgw}</b></span>
+          ${kant(d.a,false)}${kant(d.b,true)}
+          <button class="md-deel" data-mddeel aria-label="Deel deze matchday-kaart"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5l3-3 3 3M3 9v4h10V9"/></svg></button>
+        </div>
+        <figcaption class="md-voet">${plaat(d.a,false)}<div class="md-mid">${midden}</div>${plaat(d.b,true)}
           ${gesp?`<span class="md-uit">${d.winnaar?`${esc(vnaam(d.winnaar))} wint`:"Gelijkspel"}${d.verschilmaker&&d.verschilmaker.n?`<small>Verschilmaker ${esc(d.verschilmaker.n)}, ${d.verschilmaker.pt} pt</small>`:""}${(()=>{ const u=vsUit(d); return u?`<small class="vs-mh ${u.goed?"goed":"mis"}">${vsIc(u.goed)}${u.goed?"Goed":"Mis"} voorspeld</small>`:""; })()}</span>`
             :`<span class="md-uit">${!begonnen?`Ronde 1 van de Arena`:ra.plek&&rb.plek?`${ra.plek}e tegen ${rb.plek}e`:""}<small>${o&&(o.w+o.g+o.v)?`Onderling ${o.w}–${o.g}–${o.v}`:"Eerste ontmoeting"}</small></span>`}</figcaption>
-        <button class="md-deel" data-mddeel aria-label="Deel deze matchday-kaart"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5l3-3 3 3M3 9v4h10V9"/></svg></button>
       </figure>`; };
     const matchday=fixtures.length?`<section class="md${ARANIM==="blad"?" in":""}" aria-labelledby="md-h">
       <div class="md-balk"><h4 id="md-h">${modus==="volgende"?`Volgende ronde, GW${mdgw}`:`Uitslagen GW${mdgw}`}${modus==="uitslag"&&vsSc.totaal?`<small class="vs-tot">Jij had er ${vsSc.goed} van ${vsSc.totaal} goed</small>`:""}</h4>
@@ -2980,6 +2998,14 @@ function awBind(){
   k.querySelectorAll("[data-armd]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.classList.contains("on")) return; ARMD=b.dataset.armd; arHerteken("md"); $(`#awdeel [data-armd="${ARMD}"]`)?.focus({preventScroll:true}); });
   k.querySelectorAll("[data-armdmodus]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.getAttribute("aria-pressed")==="true") return; ARMDMODUS=b.dataset.armdmodus; ARMD=null; arHerteken("md"); $(`#awdeel [data-armdmodus="${ARMDMODUS}"]`)?.focus(); });
   const mdd=k.querySelector("[data-mddeel]"); if(mdd) mdd.onclick=e=>{ e.stopPropagation(); awDeel(AWGW,"#mdhero","matchday"); };
+  /* Versus-opkomst: één keer per duel, op het moment dat de banner in beeld komt. */
+  const mdh=k.querySelector("#mdhero");
+  if(mdh){ const id=mdh.dataset.md;
+    if(mdh.classList.contains("wissel")) MDGEZIEN.add(id);
+    else if(mdh.classList.contains("wacht")){
+      const los=()=>{ MDGEZIEN.add(id); mdh.classList.remove("wacht"); mdh.classList.add("wissel"); };
+      if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches) los();
+      else { const io=new IntersectionObserver(r=>{ if(r.some(x=>x.isIntersecting)){ io.disconnect(); los(); } },{threshold:.35}); io.observe(mdh); } } }
   k.querySelectorAll("[data-arpaar]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARPAAR=b.dataset.arpaar.split(","); arHerteken("ond");
     const o=$("#arond"); if(o){ o.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"}); o.querySelector("select")?.focus({preventScroll:true}); } });
   k.querySelectorAll("[data-arkies]").forEach(sl=>sl.onchange=()=>{ const o=$("#arond"), a=o.querySelector('[data-arkies="a"]').value, b=o.querySelector('[data-arkies="b"]').value;
