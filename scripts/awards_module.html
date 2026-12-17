@@ -223,25 +223,6 @@
 :root[data-alleen] .aw-ar .aw-rij.ik{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
 :root[data-alleen] .aw-ar .aw-rij.ik .aw-plek,:root[data-alleen] .aw-ar .aw-knop.p,:root[data-alleen] .aw-ar .aw-sch button[aria-pressed="true"],:root[data-alleen] .aw-ar .aw-tag{color:var(--ar)}
 
-/* Compacte kop: plakt bovenaan op elke tab. Altijd Premier League-paars, tekst wit. */
-.aw-kop{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:30;display:flex;align-items:center;gap:6px;height:52px;margin:0 0 12px;padding:0 6px 0 0;
-  border-radius:14px;overflow:hidden;isolation:isolate;background:var(--pl);color:#fff;box-shadow:var(--diepte-kaart)}
-.aw-kop::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(100deg,transparent 52%,rgba(150,60,255,.55) 52%,rgba(184,107,255,.25) 78%,transparent 78%),
-    linear-gradient(100deg,transparent 80%,rgba(150,60,255,.4) 80%,rgba(150,60,255,.15) 92%,transparent 92%)}
-.aw-kop-gw{flex:none;align-self:stretch;display:grid;place-items:center;padding:0 16px 0 12px;background:#fff;color:var(--pl);
-  font:900 italic 22px/1 var(--f-kop);letter-spacing:.01em;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
-.aw-kop-jij{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:transparent;
-  color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.aw-kop-jij:hover{background:rgba(255,255,255,.08)}
-.aw-kop-jij:focus-visible,.aw-kop .aw-kop-gw:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.aw-kop-jij svg{flex:none;opacity:.7}
-.aw-kop-plek{font:600 14px/1 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aw-kop-jij .aw-kop-plek{flex:0 1 auto}
-.aw-kop-plek b{font:800 italic 18px/1 Barlow,system-ui,sans-serif;color:#fff}
-.aw-kop-klok{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-right:8px;white-space:nowrap}
-.aw-kop-klok small{font:700 10.5px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62)}
-.aw-kop-klok b{font:800 italic 18px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .aw-av{flex:none;position:relative;display:block;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--pl-3);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .aw-av img{position:absolute;left:50%;top:-9%;width:270%;max-width:none;transform:translateX(-50%);user-select:none}
 .aw-av.geen{display:grid;place-items:center}
@@ -1759,6 +1740,7 @@ function gwKop(namen,punten,tweede,voorlopig,chip){
 /* Stemmen pas laden bij het openen van de Arena. */
 let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
 const stemRonde=g=>STEMAPI?.stemRonde(g);
+const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
 function stemBind(k){
   if(STEMAPI) return STEMAPI.stemBind(k);
@@ -1770,7 +1752,7 @@ function stemBind(k){
   }
   STEMLADEN=true;
   import("./scripts/arena_stemmen.mjs").then(m=>{
-    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena"});
+    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena"});
   }).catch(()=>{STEMMIS=true;}).finally(()=>{
     STEMLADEN=false;
     if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
@@ -2178,7 +2160,7 @@ function awDeelkaart(blok,gw){
     if(!r.length) return `<p>Voor GW${gw} is de weekscore nog niet beschikbaar.</p>`;
     const top=r.filter(x=>x.plek===1), w=top[0], live=!!(blok.voorlopig||D.archief?.gameweeks?.[gw]?.voorlopig);
     const rest=vsAftel(D.deadline_utc,VSNU()), V=D.arena?.volgende, paren=(V?.paren||[]).filter(d=>d.b);
-    const tips=stemKeuzes()[D.gw]||{}, n=paren.filter(d=>tips[vsPaar(d.a,d.b)]).length;
+    const tips=stemKeuzes()[D.gw]||{}, n=paren.filter(d=>tips[vsPaar(d.a,d.b)]).length, vrij=paren.filter(p=>!stemEigen(vsPaar(p.a,p.b))).length;
     const tijd=rest?new Date(D.deadline_utc).toLocaleString("nl-NL",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";
     const tip=V?.gw===D.gw&&paren.length;
     return `<section class="gw-show aw-show" id="awwinkaart">
@@ -2186,7 +2168,7 @@ function awDeelkaart(blok,gw){
       <h3 class="gw-kop">${esc(gwKop(top.map(tvNaam),w.punten,r[1]?.punten,live,w.chip))}</h3>
       <div class="gw-voet"><span><i>${live?"Koploper":top.length>1?"Gedeeld":"Weekwinnaar"}</i><b>${w.punten}</b>punten</span>${tvFoto(w,true,!live)}</div></div>
       <div class="gw-strip">${r.filter((x,i)=>i>0&&(i<=2||i===r.length-1)).map(x=>`<span class="${x.plek===r.length?"laag":""}">${awAvatar(x.e)}<span>${x.plek}e ${esc(tvNaam(x))}<b>${x.punten} pt</b></span></span>`).join("")}</div>
-      ${rest?`<div class="gw-tijd"><span>Deadline GW${D.gw} · ${esc(tijd)}<b data-vsaftel>${rest}</b></span>${tip?`<button data-vsnaar>Voorspel ${n}/${paren.length}</button>`:""}</div>`:""}
+      ${rest?`<div class="gw-tijd"><span>Deadline GW${D.gw} · ${esc(tijd)}<b data-vsaftel>${rest}</b></span>${tip?`<button data-vsnaar>Voorspel ${n}/${vrij}</button>`:""}</div>`:""}
       <button class="aw-win-deel" data-awwindeel aria-label="Deel de weekkaart">↗</button></section>`;
   };
 /*@@COCKPIT@@*/
@@ -2432,13 +2414,13 @@ function awDeelkaart(blok,gw){
     const vsSlot=stemRonde(vsGw)?.dicht??(vsGw!=null&&vsOpSlot(vsGw,D.gw,D.deadline_utc,VSNU()));
     const vsKop=e=>{ const [,va]=kl2(e); return `<span class="vs-fw" style="--va:${va}" aria-hidden="true">${awFoto(e,"vs-f")}</span>`; };
     const VSVINK=`<svg class="vs-v" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.3L5 8.6L9.5 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    const vsRij=p=>{ const k=vsPaar(p.a,p.b), keuze=vsMijn[k]||null, mijn=p.a===ikE||p.b===ikE;
+    const vsRij=p=>{ const k=vsPaar(p.a,p.b), keuze=vsMijn[k]||null, mijn=stemEigen(k);
       const knop=(w,inh,cls,label)=>{ const aan=keuze===w;
-        return `<button class="vs-k ${cls}${aan?" aan":""}${vsSlot&&keuze&&!aan?" mat":""}" data-vskies="${k}|${w}" aria-pressed="${aan}" aria-label="${esc(label)}"${vsSlot||STEMAPI?.wacht(vsGw)?" disabled":""}${w!=="g"?` style="--k:${kl(w)}"`:""}>${inh}</button>`; };
+        return `<button class="vs-k ${cls}${aan?" aan":""}${vsSlot&&keuze&&!aan?" mat":""}" data-vskies="${k}|${w}" aria-pressed="${aan}" aria-label="${esc(label)}"${mijn||vsSlot||STEMAPI?.wacht(vsGw)?" disabled":""}${w!=="g"?` style="--k:${kl(w)}"`:""}>${inh}</button>`; };
       return `<li class="vs-r${mijn?" mijn":""}" role="group" aria-label="${esc(vnaam(p.a))} tegen ${esc(vnaam(p.b))}">
         ${knop(p.a,`${vsKop(p.a)}<span class="vs-n">${esc(vnaam(p.a))}</span>${VSVINK}`,"l",`${vnaam(p.a)} wint`)}
         ${knop("g",`<span class="vs-n">Gelijk</span>${VSVINK}`,"g","Gelijk")}
-        ${knop(p.b,`${VSVINK}<span class="vs-n">${esc(vnaam(p.b))}</span>${vsKop(p.b)}`,"r",`${vnaam(p.b)} wint`)}</li>`; };
+        ${knop(p.b,`${VSVINK}<span class="vs-n">${esc(vnaam(p.b))}</span>${vsKop(p.b)}`,"r",`${vnaam(p.b)} wint`)}${mijn?'<span class="vs-eigen">Eigen duel · stemmen niet mogelijk</span>':""}</li>`; };
     const vsSeizoen=Object.keys(vsAlle).reduce((t,g)=>{ const s=vsScore(vsAlle[g],(A.duels||{})[g]); return {goed:t.goed+s.goed,totaal:t.totaal+s.totaal}; },{goed:0,totaal:0});
     const vsAantal=paren.filter(p=>vsMijn[vsPaar(p.a,p.b)]).length;
     const vsVor=vsVorige(vsAlle,A.duels,vsGw);
@@ -2448,7 +2430,7 @@ function awDeelkaart(blok,gw){
       <div class="ar-kop"><h4 id="vs-h">Voorspel GW${vsGw}</h4><span class="vs-tijd">${VSKLOK}${vsRest?`sluit over <b data-vsaftel>${vsRest}</b>`:"Op slot"}</span></div>
       <ul class="vs-l">${[...paren].sort((x,y)=>(y.a===ikE||y.b===ikE)-(x.a===ikE||x.b===ikE)).map(vsRij).join("")}</ul>
       <p class="ar-noot">${vsSlot?(vsAantal?`Op slot sinds de deadline. Na de gameweek zie je hoeveel je goed had.`:`Je hebt voor GW${vsGw} niets voorspeld.`)
-        :`${vsAantal} van ${paren.length} voorspeld. Tik nog eens op je keuze om hem te wissen. ${stemRonde(vsGw)?"Bevestigd voor "+esc(STEMAPI.naam())+".":STEMAPI?.wacht(vsGw)?"Wacht op de teamkoppeling of de stemronde.":"Alleen lokaal. Stem na het koppelen opnieuw voor de league."}`}${vsVor?` GW${vsVor.gw}: <b>${vsVor.goed} van ${vsVor.totaal}</b> goed.`:""}${vsSeizoen.totaal>(vsVor?vsVor.totaal:0)?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
+        :`${vsAantal} van ${paren.filter(p=>!stemEigen(vsPaar(p.a,p.b))).length} voorspeld. Tik nog eens op je keuze om hem te wissen. ${stemRonde(vsGw)?"Bevestigd voor "+esc(STEMAPI.naam())+".":STEMAPI?.wacht(vsGw)?"Wacht op de teamkoppeling of de stemronde.":"Alleen lokaal. Stem na het koppelen opnieuw voor de league."}`}${vsVor?` GW${vsVor.gw}: <b>${vsVor.goed} van ${vsVor.totaal}</b> goed.`:""}${vsSeizoen.totaal>(vsVor?vsVor.totaal:0)?` Seizoen: <b>${vsSeizoen.goed} van ${vsSeizoen.totaal}</b> goed.`:""}</p>
     </section>`:"";
     const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
       begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld. ${kastKnop(e)}</div>`);
@@ -2630,6 +2612,7 @@ function awBind(){
     if(STEMAPI?.bezig()||STEMLADEN||STEMAPI?.wacht(V.gw)) return;
     if(stemRonde(V.gw)?.dicht??vsOpSlot(V.gw,D.gw,D.deadline_utc,VSNU())){ arHerteken("vs"); return; }
     const [paar,keuze]=b.dataset.vskies.split("|"), nu=(stemKeuzes()[String(V.gw)]||{})[paar];
+    if(stemEigen(paar))return;
     if(stemRonde(V.gw)){
       STEMAPI.stemVraag({actie:"stem",ronde:V.gw,duel:paar,stem:nu===keuze?null:keuze}).then(()=>{
         document.querySelector(`[data-vskies="${b.dataset.vskies}"]`)?.focus({preventScroll:true});

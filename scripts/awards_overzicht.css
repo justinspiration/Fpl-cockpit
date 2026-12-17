@@ -1,3 +1,22 @@
+/* Compacte kop: plakt bovenaan op elke tab. Altijd Premier League-paars, tekst wit. */
+.aw-kop{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:30;display:flex;align-items:center;gap:6px;height:52px;margin:0 0 12px;padding:0 6px 0 0;
+  border-radius:14px;overflow:hidden;isolation:isolate;background:var(--pl);color:#fff;box-shadow:var(--diepte-kaart)}
+.aw-kop::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,transparent 52%,rgba(150,60,255,.55) 52%,rgba(184,107,255,.25) 78%,transparent 78%),
+    linear-gradient(100deg,transparent 80%,rgba(150,60,255,.4) 80%,rgba(150,60,255,.15) 92%,transparent 92%)}
+.aw-kop-gw{flex:none;align-self:stretch;display:grid;place-items:center;padding:0 16px 0 12px;background:#fff;color:var(--pl);
+  font:900 italic 22px/1 var(--f-kop);letter-spacing:.01em;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+.aw-kop-jij{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:transparent;
+  color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aw-kop-jij:hover{background:rgba(255,255,255,.08)}
+.aw-kop-jij:focus-visible,.aw-kop .aw-kop-gw:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.aw-kop-jij svg{flex:none;opacity:.7}
+.aw-kop-plek{font:600 14px/1 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-kop-jij .aw-kop-plek{flex:0 1 auto}
+.aw-kop-plek b{font:800 italic 18px/1 Barlow,system-ui,sans-serif;color:#fff}
+.aw-kop-klok{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-right:8px;white-space:nowrap}
+.aw-kop-klok small{font:700 10.5px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.aw-kop-klok b{font:800 italic 18px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .os-lijst{container-type:inline-size;color:var(--fg);background:var(--ink-2);border-radius:16px;overflow:hidden}
 .os-lijst .awd-ovg h4{margin:0;padding:12px 16px;background:var(--pl);color:#fff;font:800 21px/1.1 var(--f-kop)}
 .os-lijst button{width:100%;display:grid;grid-template-columns:34% 1fr;align-items:center;text-align:left;gap:6px 12px;border:0;border-bottom:1px solid var(--line-2);background:transparent;padding:12px 16px;color:inherit;font:inherit;cursor:pointer}
