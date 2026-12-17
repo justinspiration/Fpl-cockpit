@@ -148,6 +148,32 @@ class AwardsPagina(unittest.TestCase):
         # geen VS-foto: een grote initiaal in het eigen licht, geen grijze cirkel
         self.assertIn(".mp-kant .aw-foto.geen::after{", self.html)
 
+    def test_bouwstenen_alleen_awards(self):
+        # de oude omhulsels krijgen de taal van het huisstijlblad, maar alleen op de awardspagina
+        for sel in (':root[data-alleen] .ar-seg button[aria-pressed="true"]', ':root[data-alleen] #ixtip',
+                    ':root[data-alleen] .aw-ar .ar-kaart', ':root[data-alleen] .ar-kop h4'):
+            self.assertIn(sel, self.html)
+        self.assertIn('class="ar aw-ar', self.js.replace('${AWALLEEN?" aw-ar":""}', ' aw-ar'))
+        cockpit = dashboard.render_web(_data())
+        self.assertNotIn("\n.aw-sch", cockpit)
+        self.assertNotIn("\n.ar-seg button[aria-pressed=\"true\"]{background:#fff", cockpit)
+
+    def test_kaarten_houden_eigen_kleuren(self):
+        # in lichte modus blijven de wereldkaarten donker: hun tekstkleuren worden lokaal wit gezet
+        self.assertRegex(self.html, r":root\[data-alleen\] \.aw-ar \.ar-kaart[^{]*\{[^}]*--fg:#fff")
+
+    def test_bouwstenen_review(self):
+        # reviewbevindingen PR 9: koppen lopen niet weg, Verberg mij blijft weg, vinkjes en statuskleuren leesbaar
+        h = self.html
+        self.assertRegex(h, r":root\[data-alleen\] \.ar-kop\{[^}]*flex-wrap:wrap")
+        self.assertNotIn(".ar-tag{white-space:nowrap}", h)
+        self.assertIn(":root[data-alleen] #awdeel>.ix-acties #awikknop{display:none}", h)
+        blok = re.search(r":root\[data-alleen\] \.aw-ar \.ar-kaart,[^{]*\{([^}]*)\}", h).group(1)
+        self.assertNotRegex(blok, r"--ink-2:rgba")
+        for v in ("--good:", "--bad:", "--warn:", "--accent-dim:"):
+            self.assertIn(v, blok)
+        self.assertRegex(h, r":root\[data-alleen\] \.tv-stand \.ar-profi[,{]")
+
     def test_awards_klein(self):
         import gzip
         cockpit = dashboard.render_web(_data())

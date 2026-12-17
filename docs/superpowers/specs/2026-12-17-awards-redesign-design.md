@@ -192,3 +192,39 @@ Vervangt het huidige knoppen-blok "Trofeeënkast" in de Arena-tab en de "Bekijk 
 - Hoe de rook technisch gemaakt wordt (filter of vooraf gerenderde laag), zolang hij licht en snel is.
 - Toegankelijkheidsdetails: knoppen ≥44px, focus zichtbaar, `aria`-labels, kleur nooit als enige drager (pijlen hebben ook ▲▼ + getal; vormblokjes hebben letters).
 - Opsplitsing van de module in logische delen binnen `awards_module.html`.
+
+## 16. Afronding: huisstijlblad, grafiekstijl en takenverdeling (17 december, ronde 2)
+
+Na PR 5–8 voelde de pagina half oud, half nieuw. Doel van deze ronde: **alles op awards.html in het nieuwe ontwerp, als één geheel**. Mockup 7 (`7-huisstijlblad.jpg`) is goedgekeurd.
+
+### 16.1 Bouwstenen (gelden voor elk onderdeel, beide werelden)
+Eén set, zelfde vormen en maten in PL- en Arena-wereld; alleen de achtergrond verschilt (§5.1).
+- **Kaartkop**: Barlow Condensed 900 cursief, hoofdletters, 34px, met subregel Barlow 600 13px op 60% wit. Arena-koppen krijgen het witte schuine "VS"-blokje ervoor. Sectiekop binnen een kaart: zelfde letter, 22px.
+- **Schakelaar**: donkere pil-baan (`rgba(0,0,0,.3)` + 1px binnenrand 8% wit), items Barlow 800 13,5px ≥36px hoog; actief = witte pil met tekst in de wereldkleur (`--pl` / `--ar`).
+- **Knoppen** (≥44px): primair wit met tekst in de wereldkleur; secundair 10% wit met 1px binnenrand 20% wit; rond icoonknop 44px. Geen andere knopvormen meer.
+- **Labels**: schuin wit label (`MATCHDAY`, `LIVE`), omlijnde chip (`FH`), stijg/daal-pijl ▲▼ + getal in groen/roze. Groen en roze alleen voor stijgen/dalen en Arena-licht, nooit als vlak.
+- **Lijstrij** (één patroon voor standen, prijslijsten, "hele stand"): 52px, schuin plekblok (violet / in Arena 12% wit), avatar 34px (§5.4-uitsnede), naam Barlow 700 15px + subregel 12px, getal Barlow 800 cursief rechts met eenheid/verschil eronder. Jouw rij: violet verloop + 1,5px binnenrand 55% wit, plekblok wit (Arena: wit verloop + witte rand).
+- **Tik-uitleg**: witte ballon, tekst in wereldkleur Barlow 600 13px, eerste woorden vet, pijltje naar het doel.
+- **Lege toestand**: donker vak met binnenrand 10% wit, gedempt icoon (35%), vette regel + één uitlegzin.
+- **Uitklapvenster** (alle sheets en vensters): greep bovenaan, achtergrond van de wereld (PL: radiaal paars; Arena: donker met groen/roze licht), kop als sectiekop, inhoud in lijstrijen.
+- **Getallen** altijd met gelijke cijferbreedte (`tabular-nums`).
+- Oude losse stijlen (grijze `.ar-kaart`-kaders, uitklaplijstjes, stippenbalkjes, gekleurde puntjes-legenda's) verdwijnen van awards.html.
+
+### 16.2 Grafiekstijl: de racebaan (Justin koos variant C)
+Vervangt de lijngrafiek van **Puntenrace** én **Vorm** (§12 wordt hierdoor aangepast).
+- Per manager een baan (rij 36px, om en om 3,5% wit), naam links, waarde rechts (Barlow 800 cursief), gesorteerd op huidige stand.
+- **Puntenrace**: de avatar (26px) staat op zijn achterstand tot de koploper; finishlijn (geblokt, 50%) rechts bij de leider ("leider"). Schaal: 0 rechts, links de grootste achterstand + marge.
+- **Staart**: een dun spoor met spookstip toont waar iemand **5 GW eerder** stond, zodat je ziet wie inloopt en wie wegzakt.
+- **Vorm**: zelfde baan; de avatar staat op het gemiddelde (weekscore min hits) over de gekozen periode (3/5/10/Alles), staart = gemiddelde over de periode daarvoor. Schakelaar volgens 16.1.
+- **Jij**: naam en waarde in `--vi-2`, avatar met violette ring en gloed, staart violet. Niemand gekozen: geen markering.
+- **Tik een baan**: tik-uitleg met "GW10 −80 → nu −111" (Vorm: "vorige periode 48,2 → nu 51,8").
+- **Beweging** (alleen `no-preference`): bij in beeld komen schuiven de avatars één keer van hun spookstip naar hun plek (≈800ms, ease-out, licht verspringend per rij). Daarna stil.
+- Het 2×5-rooster onder de Puntenrace en de oude lijngrafieken vervallen; de cockpit houdt zijn eigen grafieken.
+
+### 16.3 Takenverdeling Claude ↔ Codex
+Alles zit in `scripts/awards_module.html`; daarom werkt elk een eigen branch op een eigen onderdeel, en controleert de ander elke PR vóór de merge (Claude coördineert, stuurt Codex aan en merget).
+1. Claude: dit huisstijlblad als gedeelde CSS-bouwstenen (`aw-`-klassen) in de module — eerst, want de rest leunt erop.
+2. Codex: gameweekbanner #46 afmaken op de bouwstenen en mergen; daarna prijzenwand, schandmuur en award-venster (§10).
+3. Claude (tegelijk met 2): trofeeënkast — Vitrine, schandkast, Eregalerij, trofeesheet (§11).
+4. Claude: Puntenrace en Vorm als racebaan (16.2). Codex (tegelijk): Arena Voorspel en Onderling (§12).
+5. Claude: Overzicht-rest (Jouw week, oude awardlijsten, schakelaar Seizoensoverzicht, voettekst) en één eindcontrole over alle tabs in licht en donker, 390 en 1440, beperkte beweging.
