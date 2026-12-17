@@ -13,3 +13,12 @@
 .tk-manager li div{display:flex;justify-content:space-between}
 .tk-manager p{margin:4px 0}
 .tk-manager small{display:block;color:#dbd0e7;font-size:12px}
+
+:root[data-alleen] .tk-groot{padding:14px;gap:8px}
+:root[data-alleen] .tk-groot .tk-tr{width:58px}
+:root[data-alleen] .tk-groot b{font-size:24px}
+.tk-uitleg{text-align:center;margin:14px auto 4px;max-width:38ch;text-wrap:balance}
+.tk-regels summary{text-align:center}
+.tk-manager summary small{display:block;color:#cfc3da;font-size:12px}
+.tk-manager summary strong{font-size:16px}
+.tk-manager summary::after{color:#cfc3da}

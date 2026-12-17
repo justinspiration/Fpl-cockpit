@@ -41,7 +41,7 @@ window.awVitrine=function({D,T,AWICOON,AWTROFEE,AWEENH,TKWEER,ARKAST,ikE,awTrofe
       bonus:["Je basiself kreeg de meeste bonuspunten.","Je basiself kreeg de minste bonuspunten."],
       muur:["Je keeper en verdedigers haalden de meeste verdedigende punten.","Je keeper en verdedigers haalden de minste verdedigende punten."],
       bank:["Je liet de minste punten op de bank liggen.","Je liet de meeste punten op de bank liggen."],
-      transfer:["Je had het hoogste positieve transfersaldo van de week.","Je had het laagste negatieve transfersaldo van de week."],
+      transfer:["Je won die week de meeste punten met je transfers.","Je verloor die week de meeste punten met je transfers."],
       nullen:["Je had de minste basisspelers met 2 punten of minder.","Je had de meeste basisspelers met 2 punten of minder."],
       club:["Je grootste groep basisspelers van dezelfde club was het kleinst van de league.","Je had de meeste spelers van één club in je basiself."],
       meeloper:["Je selectie overlapte gemiddeld het minst met die van de andere managers.","Je selectie overlapte gemiddeld het meest met die van de andere managers."],
@@ -83,18 +83,18 @@ window.awVitrine=function({D,T,AWICOON,AWTROFEE,AWEENH,TKWEER,ARKAST,ikE,awTrofe
             <small>${n>1?"Gedeeld · 1/"+n+" aandeel":"Volle prijs"}${onbekend?" · "+onbekend+" onvolledige saldi buiten de stand":""}</small>
             <small>FPL · ${tijd?esc(tijd.replace("T"," ").replace("+00:00"," UTC")):"ophaaltijd onbekend"}</small></li>`;
         }).join("");
-        return `<details class="tk-manager${ikE===r.e?" eigen":""}" ${rang===1?"open":""}>
-          <summary><span>${rang}</span>${awAvatar(r.e,"",true)}<b>${esc(pwNaam(r.e))}</b><strong>${awHalf(r.n)}×</strong></summary>
+        return `<details class="tk-manager${ikE===r.e?" eigen":""}">
+          <summary><span>${rang}</span>${awAvatar(r.e,"",true)}<span><b>${esc(pwNaam(r.e))}</b><small>GW ${r.gws.join(", ")}</small></span><strong>${awHalf(r.n)}×</strong></summary>
           <ul>${weken}</ul></details>`;
       }).join("");
-      return `<p class="tk-uitleg">${uitleg[sl][z==="w"?0:1]} ${regel[sl]}</p>
-        <details class="tk-regels"><summary>Hoe telt de kast?</summary>
+      return `<p class="tk-uitleg">${uitleg[sl][z==="w"?0:1]}</p>
+        <details class="tk-regels"><summary>Hoe wordt dit berekend?</summary><p>${regel[sl]}</p>
         Alleen afgesloten weken tellen. Bij een gedeelde prijs krijgt ieder een gelijk deel. Als iedereen gelijk staat, krijgt niemand de prijs.
         De hoogste som wint. Bij gelijke som telt de recentste prijs. Is die ook gelijk, dan deel je de trofee. De stand toont maximaal twee decimalen.</details>
-        <h4 class="pw-sk">Stand per manager</h4>${rijen||"Nog niet uitgereikt."}`;
+        <h4 class="pw-sk">Klassement</h4>${rijen||"Nog niet uitgereikt."}`;
     }
     const sjabloon=(sl,z)=>{ const l=st[sl][z];
-      return `<template data-awdet="tk-${z}-${sl}"><div class="tk-v${z==="v"?" pech":""}"><div class="tk-groot">${tkBeeld(sl)}<b>${esc(tn(sl,z))}</b><small>${esc(titel[sl]||"")} · ${z==="w"?"trofee":"pechtrofee"}</small></div>
+      return `<template data-awdet="tk-${z}-${sl}"><div class="tk-v${z==="v"?" pech":""}"><div class="tk-groot">${tkBeeld(sl)}<b>${esc(tn(sl,z))}</b></div>
         ${bewijs(sl,z,l)}</div></template>`; };
     return `<section class="ar-kaart ar-kast tk" id="arkast" aria-labelledby="ar-h-kast">${tkDefs}${awKaartkop("Trofeeënkast","Dit seizoen · na GW"+gws[gws.length-1],false,"ar-h-kast")}
       ${zin?`<p class="tk-zin">${esc(zin)}</p>`:""}${awSchakelaar("Weergave",[["vitrine","Vitrine"],["galerij","Eregalerij"]],TKWEER,"tkweer")}${inh}
