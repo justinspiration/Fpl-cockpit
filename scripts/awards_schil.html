@@ -52,6 +52,7 @@
 </style>
 <link rel="stylesheet" href="scripts/awards_overzicht.css">
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
+<link rel="stylesheet" href="scripts/awards_trofeeen.css">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -78,6 +79,7 @@
      verbinding), dan raw.githubusercontent.com als terugval. "no-cache" vraagt
      de server of het bestand nog klopt; is het niet veranderd, dan komt er
      alleen een korte 304 terug. */
+  const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/__REPO__/main/data/awards.json"];
   let D = null, gebruikt = null;
   const fouten = [];
@@ -103,6 +105,7 @@
     return;
   }
   window.__DATABRON = gebruikt;
+  await kastLaden;
   try {
 /*@@JS@@*/
   } catch (fout) {

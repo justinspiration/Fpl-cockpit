@@ -1,0 +1,15 @@
+.tk-uitleg,.tk-regels,.tk-manager{color:#f7effc;font-size:14px;line-height:1.5;text-wrap:pretty}
+.tk-regels{color:#e2d4eb;font-size:13px}
+.tk-v summary{cursor:pointer;min-height:44px;align-content:center}
+.tk-v summary:focus-visible{outline:2px solid #d5abff;outline-offset:2px}
+.tk-manager{background:#ffffff0d;border-radius:12px;margin-top:6px;overflow:hidden}
+.tk-manager.eigen{box-shadow:inset 0 0 0 1px #b681ed}
+.tk-manager summary{display:grid;grid-template-columns:18px 32px 1fr auto 12px;align-items:center;gap:8px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.tk-manager summary::after{content:"+";font-size:18px}
+.tk-manager[open] summary::after{content:"−"}
+.tk-manager .aw-av{width:30px;height:30px;box-shadow:none}
+.tk-manager ul{list-style:none;padding:0 12px 6px;margin:0}
+.tk-manager li{border-top:1px solid #ffffff24;padding:10px 0}
+.tk-manager li div{display:flex;justify-content:space-between}
+.tk-manager p{margin:4px 0}
+.tk-manager small{display:block;color:#dbd0e7;font-size:12px}
