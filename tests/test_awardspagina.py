@@ -174,6 +174,12 @@ class AwardsPagina(unittest.TestCase):
             self.assertIn(v, blok)
         self.assertRegex(h, r":root\[data-alleen\] \.tv-stand \.ar-profi[,{]")
 
+    def test_awards_zonder_inspringing(self):
+        # inspringing in CSS en JS zegt de browser niets; weg ermee scheelt bytes op de telefoon
+        self.assertEqual(dashboard.zonder_inspringing("a{\n    b:c}\n\n\n  x"), "a{\nb:c}\nx")
+        i = self.html.index("<style"); j = self.html.index("#awalleen{max-width", i)  # alleen de ingevoegde CSS
+        self.assertNotRegex(self.html[i:j], r"\n[ \t]+\S")
+
     def test_awards_klein(self):
         import gzip
         cockpit = dashboard.render_web(_data())
@@ -215,8 +221,9 @@ class AwardsPagina(unittest.TestCase):
     def test_geen_dubbele_declaraties(self):
         """Een hulpje dat twee keer in de bundel staat werkt voor functies toevallig,
         maar een dubbele const/let maakt het hele script dood (skelet blijft staan)."""
-        namen = re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", self.js, re.M)
-        namen += re.findall(r"^(?:const|let|var) ([A-Za-z_$][\w$]*)", self.js, re.M)
+        bron = dashboard.awards_js()  # met inspringing: kolom 0 is topniveau
+        namen = re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", bron, re.M)
+        namen += re.findall(r"^(?:const|let|var) ([A-Za-z_$][\w$]*)", bron, re.M)
         dubbel = sorted({n for n in namen if namen.count(n) > 1})
         self.assertEqual(dubbel, [])
 
