@@ -1,9 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync(new URL('../scripts/dashboard_template.html', import.meta.url), 'utf8');
+import html from './sjabloon.mjs';
 const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 // Alleen de productie-functies laden, zonder browseropstart en netwerk.
 const namen = ['vrijeTransfers','hitKosten','squadInGW','transferSaldo','herordenBank',

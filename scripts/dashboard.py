@@ -1862,9 +1862,34 @@ def prijsverloop(data, map_data):
     return {"tijden": tijden, "spelers": spelers}
 
 
+def module_delen():
+    """Het CSS- en het JS-deel van scripts/awards_module.html, als (css, js)."""
+    m = open(os.path.join(HERE, "awards_module.html"), encoding="utf-8").read()
+    css = re.search(r"^<style>\n(.*?)\n</style>$", m, re.S | re.M)
+    js = re.search(r"^<script>\n(.*)\n</script>\s*\Z", m, re.S | re.M)
+    if not css or not js:
+        raise SystemExit("awards_module.html: <style>- of <script>-deel niet gevonden")
+    return css.group(1), js.group(1)
+
+
+def sjabloon():
+    """dashboard_template.html met de awardsmodule op zijn vaste plek.
+
+    De awardscode staat in een eigen bestand zodat awards.html er een kleine
+    pagina van kan bouwen; de cockpit krijgt hem hier terug op precies dezelfde
+    plek, dus voor de cockpit verandert er niets."""
+    tpl = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
+    css, js = module_delen()
+    for merk, deel in (("/*@@AWARDS_CSS@@*/", css), ("/*@@AWARDS_JS@@*/", js)):
+        if tpl.count(merk) != 1:
+            raise SystemExit("Markering %s niet precies één keer in de template" % merk)
+        tpl = tpl.replace(merk, deel)
+    return tpl
+
+
 def render(d):
     """Artifactversie: alle data in de pagina gebakken."""
-    tpl = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
+    tpl = sjabloon()
     return tpl.replace("/*__DATA__*/null",
                        json.dumps(d, ensure_ascii=False, separators=(",", ":")))
 
@@ -1882,7 +1907,7 @@ def render_web(d):
     wachten. Dat kan veilig: de pagina gebruikt geen inline onclick-handlers
     die van de globale scope afhangen.
     """
-    tpl = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
+    tpl = sjabloon()
     merk = "<script>\nconst D = /*__DATA__*/null;"
     if merk not in tpl:
         raise SystemExit("Kon het scriptbegin niet vinden in het sjabloon")
@@ -1967,7 +1992,7 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "vorm.py",
