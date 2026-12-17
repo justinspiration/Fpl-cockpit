@@ -197,10 +197,26 @@ class AwardsPagina(unittest.TestCase):
         # tegels en schuifvenster op awards.html; de prijzentabs hebben ook het venster (niet alleen het overzicht)
         for sel in (":root[data-alleen] .pw-wand{", ":root[data-alleen] .pw-t.pech", ":root[data-alleen] .awd-vinh{", ":root[data-alleen] .pw-stand{"):
             self.assertIn(sel, self.html)
-        self.assertIn('return `<div class="pw-wand" role="tabpanel">${cs.map(pwTegel).join("")}</div>${awdVenster()}`', self.js)
+        wand = self.js.index("pw-wand")
+        tak = self.js[self.js.rindex("if", 0, wand):self.js.index(";", wand)]
+        self.assertRegex(tak, r"if\s*\(\s*AWALLEEN\s*\)")
+        self.assertRegex(tak, r"(?s)pw-wand.*pwTegel.*awdVenster\s*\(")
         cockpit = dashboard.render_web(_data())
         self.assertNotIn("\n.pw-wand", cockpit)
         self.assertNotIn("\n.awd-vinh{position:relative", cockpit)
+
+    def test_cockpitfuncties_alleen_in_cockpittak(self):
+        for naam in ("kastKaart", "winnaarKaart", "tabelF", "banner"):
+            self.assertNotRegex(self.js, rf"\bconst\s+{naam}\s*=")
+            for aanroep in re.finditer(rf"\b{naam}\s*\(", self.js):
+                voor = self.js[:aanroep.start()].rstrip()
+                self.assertRegex(voor[-100:], r'\bAWALLEEN\s*\?\s*(?:\w+\s*\(\s*\)|"")\s*:$')
+
+    def test_kast_indeling(self):
+        self.assertIn("data-tkprofiel", self.js)
+        self.assertRegex(self.html, r"#arkast\s*\{scroll-margin-top:")
+        for breedte, aantal in ((430, 4), (760, 8)):
+            self.assertRegex(self.html, rf"@media\s*\(min-width:{breedte}px\)\s*\{{\s*:root\[data-alleen\] \.tk-schand\{{grid-template-columns:repeat\({aantal},")
 
     def test_cockpitdelen_niet_op_awards(self):
         # de oude prijstegels tekent alleen de cockpit; awards.html laat die code weg

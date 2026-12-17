@@ -14,6 +14,28 @@ const code = ['awTrofeeStand','awHalf','awKastZin'].map(naam=>{
 const c = vm.createContext({AWTROFEE:{score:['Weekkoning','De Rode Lantaarn'],gok:['De Gouden Gok','Kuddedier'],bonus:['Bonusbaron','Bonusloos']}});
 vm.runInContext(code,c);
 const gewoon = x => JSON.parse(JSON.stringify(x));
+test('profiel opent de gekozen plank, overzicht herstelt de vitrine', ()=>{
+  const start = js.indexOf('k.querySelectorAll("[data-arnaarkast]")');
+  const handler = js.slice(start,js.indexOf('\n  const wd=',start));
+  const knop = {dataset:{arnaarkast:'7',tkprofiel:''}};
+  const ctx = vm.createContext({
+    k:{querySelectorAll:()=>[knop]}, AWALLEEN:true, AWBLAD:'arena', TKWEER:'vitrine',
+    arHerteken(){}, zetBlad(t){ctx.AWBLAD=t}, arRustig:()=>true,
+    $:sel=>({scrollIntoView:opt=>{ctx.doel=sel; ctx.blok=opt.block}})
+  });
+  vm.runInContext(handler,ctx);
+  knop.onclick({stopPropagation(){}});
+  assert.equal(ctx.TKWEER,'galerij');
+  assert.equal(ctx.ARKAST,'7');
+  assert.equal(ctx.doel,'.tk-plank[aria-current]');
+  delete knop.dataset.tkprofiel;
+  ctx.AWBLAD='overzicht';
+  knop.onclick({stopPropagation(){}});
+  assert.equal(ctx.AWBLAD,'arena');
+  assert.equal(ctx.TKWEER,'vitrine');
+  assert.equal(ctx.doel,'#arkast');
+  assert.equal(ctx.blok,'start');
+});
 const cat = (sleutel,w,v,extra={}) => ({sleutel,winnaar:{entries:w},verliezer:{entries:v},...extra});
 
 test('houders naar rato, alleen definitieve gameweeks', ()=>{
