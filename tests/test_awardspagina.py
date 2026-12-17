@@ -162,6 +162,18 @@ class AwardsPagina(unittest.TestCase):
         # in lichte modus blijven de wereldkaarten donker: hun tekstkleuren worden lokaal wit gezet
         self.assertRegex(self.html, r":root\[data-alleen\] \.aw-ar \.ar-kaart[^{]*\{[^}]*--fg:#fff")
 
+    def test_bouwstenen_review(self):
+        # reviewbevindingen PR 9: koppen lopen niet weg, Verberg mij blijft weg, vinkjes en statuskleuren leesbaar
+        h = self.html
+        self.assertRegex(h, r":root\[data-alleen\] \.ar-kop\{[^}]*flex-wrap:wrap")
+        self.assertNotIn(".ar-tag{white-space:nowrap}", h)
+        self.assertIn(":root[data-alleen] #awdeel>.ix-acties #awikknop{display:none}", h)
+        blok = re.search(r":root\[data-alleen\] \.aw-ar \.ar-kaart,[^{]*\{([^}]*)\}", h).group(1)
+        self.assertNotRegex(blok, r"--ink-2:rgba")
+        for v in ("--good:", "--bad:", "--warn:", "--accent-dim:"):
+            self.assertIn(v, blok)
+        self.assertRegex(h, r":root\[data-alleen\] \.tv-stand \.ar-profi[,{]")
+
     def test_awards_klein(self):
         import gzip
         cockpit = dashboard.render_web(_data())

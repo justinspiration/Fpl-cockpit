@@ -39,6 +39,9 @@
 :root[data-alleen] .aw-sch button:focus-visible,:root[data-alleen] .ar-seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 :root[data-alleen] .aw-knop,:root[data-alleen] .ar-jknop,:root[data-alleen] #awdeel>.ix-acties button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border:0;border-radius:999px;
   background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:#fff;font:800 14px/1.1 Barlow,system-ui,sans-serif;cursor:pointer;text-align:center}
+:root[data-alleen] #awikknop,:root[data-alleen] #awdeel>.ix-acties #awikknop{display:none}
+:root[data-alleen] .md-balk .ar-seg{background:var(--pl-2)}
+:root[data-alleen] #awdeel>.ix-acties button:disabled{cursor:not-allowed}
 :root[data-alleen] .ar-jknop.md-hist,:root[data-alleen] #awdeel>.ix-acties button{background:var(--pl);box-shadow:0 6px 16px -8px rgba(55,0,60,.7)}
 :root[data-alleen] .aw-knop.p{background:#fff;color:var(--pl);box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 :root[data-alleen] .aw-knop.r{width:44px;padding:0}
@@ -61,10 +64,13 @@
 :root[data-alleen] .aw-leeg span{font:500 13px/1.35 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.6)}
 /* ── Oude omhulsels in de taal van het huisstijlblad (alleen awards.html). Elke wereldkaart zet
    de themakleuren lokaal, zodat oude inhoud ook in lichte modus wit-op-donker leesbaar blijft. ── */
-:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs,:root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card{
+:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs,:root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card,:root[data-alleen] .tv-stand .ar-profi{
   --fg:#fff;--fg-2:rgba(255,255,255,.82);--fg-3:rgba(255,255,255,.6);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.1);
-  --ink-2:rgba(255,255,255,.06);--ink-3:rgba(255,255,255,.1);--card:rgba(255,255,255,.06);--card-hi:rgba(255,255,255,.14);--accent:var(--vi-2);
-  position:relative;isolation:isolate;overflow:hidden;color:#fff;border:0;border-radius:20px;box-shadow:var(--diepte-kaart)}
+  --ink-2:#1a0d21;--ink-3:rgba(255,255,255,.1);--card:rgba(255,255,255,.06);--card-hi:rgba(255,255,255,.14);--accent:var(--vi-2);--accent-dim:rgba(150,60,255,.35);
+  --good:#3ECB93;--bad:#E8657F;--warn:#E3B155;
+  color:#fff}
+:root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs,:root[data-alleen] .awrace>.card{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:20px;box-shadow:var(--diepte-kaart)}
+:root[data-alleen] .tv-stand .ar-profi{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.14)}
 :root[data-alleen] .aw-ar .ar-kaart,:root[data-alleen] .ar-kaart.vs{
   background:radial-gradient(circle at 0% 0%,rgba(0,255,133,.16),transparent 42%),radial-gradient(circle at 100% 0%,rgba(255,40,130,.18),transparent 42%),var(--ar)}
 :root[data-alleen] .aw-ar .ar-kaart.ar-vormk,:root[data-alleen] .aw-ar .ar-kaart.ar-kast,:root[data-alleen] .awrace>.card{
@@ -72,12 +78,15 @@
 :root[data-alleen] .aw-ar .ar-kaart.ar-vormk::before,:root[data-alleen] .aw-ar .ar-kaart.ar-kast::before,:root[data-alleen] .awrace>.card::before{
   content:"";position:absolute;right:-30px;top:-20px;width:120px;height:200px;z-index:-1;opacity:.5;pointer-events:none;transform:scaleX(-1);
   background:linear-gradient(90deg,var(--vi),rgba(150,60,255,0));clip-path:polygon(0 0,40% 0,100% 22%,100% 36%,55% 30%,100% 58%,100% 72%,0 46%)}
-:root[data-alleen] .ar-kop{align-items:center}
+:root[data-alleen] .ar-kop{align-items:center;flex-wrap:wrap;row-gap:10px}
+:root[data-alleen] .ar-kop>*{min-width:0;max-width:100%}
 :root[data-alleen] .awrace>.card{padding:18px 16px}
-:root[data-alleen] .awrace>.card>h2{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font:900 italic 34px/.9 var(--f-kop);text-transform:uppercase;letter-spacing:-.005em;color:#fff}
+:root[data-alleen] .awrace>.card>h2{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0;margin:0 0 12px;font:900 italic 34px/.9 var(--f-kop);text-transform:uppercase;letter-spacing:-.005em;color:#fff}
 :root[data-alleen] .awrace>.card>h2 .dot{display:none}
-:root[data-alleen] .awrace>.card>h2 .tag{padding:0;background:none;font:600 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.6)}
-:root[data-alleen] .ar-tag{white-space:nowrap}
+:root[data-alleen] .awrace>.card>.body{padding:0}
+:root[data-alleen] .awrace>.card>h2 .tag{margin-left:0;padding:0;background:none;font:600 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.6)}
+:root[data-alleen] .ar-tag{max-width:calc(100% - 6px);margin-inline:3px}
+@media (max-width:359px){:root[data-alleen] .ar-seg button{padding:0 10px;min-width:36px}}
 :root[data-alleen] .ar-kop h4{margin:0;font:900 italic 26px/.95 var(--f-kop);text-transform:uppercase;color:#fff;letter-spacing:-.005em}
 :root[data-alleen] .ar-noot,:root[data-alleen] .hud-noot{font:500 12.5px/1.45 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.6)}
 :root[data-alleen] .ar-kaart select,:root[data-alleen] .awrace select{min-height:44px;padding:0 12px;border:0;border-radius:12px;background-color:rgba(0,0,0,.3);
