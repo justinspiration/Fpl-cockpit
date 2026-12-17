@@ -27,6 +27,32 @@
   --diepte-kaart:0 0 0 1px rgba(184,107,255,.2),inset 0 1px 0 rgba(255,255,255,.05),0 18px 30px -14px rgba(0,0,0,.8),0 14px 44px -10px rgba(150,60,255,.32)}
 .aw-show{border-radius:20px;box-shadow:var(--diepte-show)}
 .aw-wkaart{border-radius:20px;box-shadow:var(--diepte-kaart)}
+/* Compacte kop: plakt bovenaan op elke tab. Altijd Premier League-paars, tekst wit. */
+.aw-kop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;height:52px;margin:0 0 12px;padding:0 6px 0 0;
+  border-radius:14px;overflow:hidden;isolation:isolate;background:var(--pl);color:#fff;box-shadow:var(--diepte-kaart)}
+.aw-kop::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,transparent 52%,rgba(150,60,255,.55) 52%,rgba(184,107,255,.25) 78%,transparent 78%),
+    linear-gradient(100deg,transparent 80%,rgba(150,60,255,.4) 80%,rgba(150,60,255,.15) 92%,transparent 92%)}
+.aw-kop-gw{flex:none;align-self:stretch;display:grid;place-items:center;padding:0 16px 0 12px;background:#fff;color:var(--pl);
+  font:900 italic 22px/1 var(--f-kop);letter-spacing:.01em;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+.aw-kop-jij{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:transparent;
+  color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aw-kop-jij:hover{background:rgba(255,255,255,.08)}
+.aw-kop-jij:focus-visible,.aw-kop .aw-kop-gw:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.aw-kop-jij svg{flex:none;opacity:.7}
+.aw-kop-plek{font:600 14px/1 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-kop-jij .aw-kop-plek{flex:0 1 auto}
+.aw-kop-plek b{font:800 italic 18px/1 Barlow,system-ui,sans-serif;color:#fff}
+.aw-kop-klok{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-right:8px;white-space:nowrap}
+.aw-kop-klok small{font:700 10.5px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.aw-kop-klok b{font:800 italic 18px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.aw-av{flex:none;position:relative;display:block;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--pl-3);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.aw-av img{position:absolute;left:50%;top:0;width:250%;max-width:none;transform:translateX(-50%);user-select:none}
+.aw-av.geen{display:grid;place-items:center}
+.aw-av.geen::after{content:attr(data-ini);font:800 15px/1 Barlow,system-ui,sans-serif;color:#fff}
+:root[data-alleen] #awdeel [id]{scroll-margin-top:64px}
+/* Verberg mij / Deel: onder de kop in de rij, niet meer zwevend over de eerste kaart. */
+:root[data-alleen] #awdeel>.ix-acties{position:static;justify-content:flex-end;margin:-2px 0 10px;opacity:1;transform:none;pointer-events:auto}
 /* ══ Awards v2 ═══════════════════════════════════════════════════════ */
 .awd{max-width:600px;margin:var(--s3) auto 0;background:var(--ink-2);border:1px solid var(--line);
   border-radius:var(--r4);padding:var(--s6) var(--s6) var(--s4);box-shadow:var(--e2);
@@ -1209,9 +1235,27 @@ function vsVorige(alle,duels,voorGw){
 /* Wat niet in een gedeeld plaatje hoort: knoppen, en alles van voorspellen (dat is persoonlijk). */
 function awDeelWeg(n){
   const k=n&&n.classList; if(!k) return false;
-  return k.contains("ix-acties")||k.contains("aw-win-deel")||k.contains("md-deel")||k.contains("vs-strook")||n.id==="arvoorsp";
+  return k.contains("ix-acties")||k.contains("aw-kop")||k.contains("aw-win-deel")||k.contains("md-deel")||k.contains("vs-strook")||n.id==="arvoorsp";
 }
 const VSNU=()=>Date.now();
+/* Compacte kop (awards.html): jouw plek in de league op totaalpunten. Gelijke punten = gelijke rank (API). */
+function awLeaguePlek(rijen,team){
+  if(!team||!Array.isArray(rijen)) return null;
+  const r=rijen.find(x=>x.team===team); return r?{plek:r.rank,van:rijen.length}:null;
+}
+/* Ronde avatar uit de staande foto (img/staand: iedereen op dezelfde hoogte). Geen foto: initialen. */
+const awAvatar=(e,cls="")=>`<span class="aw-av ${cls}" data-ini="${awIni(e)}" aria-hidden="true"><img src="img/staand/${e}.webp" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+/* Eén rij bovenaan elke tab: welke gameweek, waar jij staat, hoe lang tot de deadline. */
+function awKop(gw,ikE,ikT){
+  const p=ikE&&awLeaguePlek((D.league||{}).rijen,ikT), rest=vsAftel(D.deadline_utc,VSNU());
+  const pijl='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return `<header class="aw-kop">
+    <span class="aw-kop-gw" aria-label="Gameweek ${gw}">GW${gw}</span>
+    <button class="aw-kop-jij" data-awjij aria-haspopup="dialog" aria-label="${ikE?`Jij: ${esc(ikT)}${p?`, ${p.plek}e van ${p.van}`:""}. Kies je team`:"Kies je team"}">${ikE
+      ?`${awAvatar(ikE)}${p?`<span class="aw-kop-plek"><b>${p.plek}e</b> van ${p.van}</span>`:`<span class="aw-kop-plek"><b>${esc(ikT)}</b></span>`}`
+      :`<span class="aw-kop-plek"><b>Kies je team</b></span>`}${pijl}</button>
+    ${rest?`<span class="aw-kop-klok"><small>GW${D.gw} over</small><b data-vsaftel>${rest}</b></span>`:""}</header>`;
+}
 /* Matchdays waarvan de opkomst al gespeeld is: hertekenen speelt hem niet opnieuw af. */
 const MDGEZIEN=new Set();
 let VSTIK=null; /* één teller voor alle aftellers op de pagina */
@@ -1763,7 +1807,7 @@ function awDeelkaart(blok,gw){
   const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
   const vorige=gws.filter(g=>g<gw).pop(), volgende=gws.find(g=>g>gw);
   const datum=blok.opgehaald?new Date(blok.opgehaald).toLocaleDateString("nl-NL",{day:"numeric",month:"long"}):"";
-  return `<div class="awd ix" id="awdeel">
+  return `<div class="awd ix" id="awdeel">${AWALLEEN?awKop(gw,ikE,ikT):""}
     <div class="ix-acties">
       <button data-awgw="${vorige||""}"${vorige?"":" disabled"} aria-label="Vorige gameweek">‹ GW${vorige||"–"}</button>
       <button data-awgw="${volgende||""}"${volgende?"":" disabled"} aria-label="Volgende gameweek">GW${volgende||"–"} ›</button>
