@@ -35,3 +35,32 @@
 .pw-poster>b.lang{font-size:clamp(12px,8cqi,24px)}
 .pw-poster:has(.pw-groep) .pw-info{padding-top:10px}
 .pw-sheet .pw-tegen{background:#ffffff14;border-radius:12px;padding:13px;font-size:16px;font-weight:700}
+
+.tk-kast{grid-column:1/-1;color:white;padding:clamp(12px,3vw,30px);background:#24032e;border-radius:18px}
+.tk-kast h3{font:800 30px/1.1 var(--f-kop);margin:12px 0}
+.tk-kast p{color:#e2cfe7;margin:8px 0 16px}
+.tk-kast .tv-kies{margin-bottom:16px}
+.tk-vakken{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#ffffff1a;border-radius:12px;overflow:hidden}
+.tk-vak,.tk-mini{color:white;border:none;cursor:pointer}
+.tk-vak{display:flex;flex-direction:column;align-items:center;padding:16px 4px;gap:6px;background:radial-gradient(ellipse at top,#704493,transparent 70%),#300e40;box-shadow:inset 0 -3px #ffffff30}
+.tk-vak.pech{background:radial-gradient(ellipse at top,#55324c,transparent 70%),#190f20}
+.tk-vak.eigen{box-shadow:inset 0 -4px #c596ff}
+.tk-vak:hover,.tk-mini:hover{filter:brightness(1.18)}
+.tk-kast button:focus-visible{outline:2px solid white;outline-offset:-3px}
+.tk-vak b{font:700 clamp(16px,2vw,22px)/1.08 var(--f-kop);overflow-wrap:anywhere}
+.tk-vak>span:last-child,.tk-mini{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;font-size:13px;color:#efe2fa}
+.tk-vak>span:last-child{margin-top:auto}
+.tk-vak .aw-av{width:24px;height:24px}
+.tk-zilver{position:relative;width:clamp(48px,7vw,80px)}
+.tk-zilver>svg:first-child{width:100%;display:block}
+.tk-zilver .aw-ic{position:absolute;width:29%;height:29%;left:35.5%;top:20%;color:#351837}
+.tk-plank{display:grid;grid-template-columns:auto 90px 1fr;gap:10px;align-items:center;border-top:1px solid #ffffff24;padding:12px 0}
+.tk-plank>div{display:flex;gap:6px;flex-wrap:wrap}
+.tk-mini{background:#ffffff1c;border-radius:8px;padding:8px}
+.tk-mini.pech{background:#170d1b;color:#ffc2dd}
+@media(max-width:540px){.tk-vakken{grid-template-columns:repeat(2,minmax(0,1fr))}.tk-plank{grid-template-columns:auto 1fr}.tk-plank>div{grid-column:1/-1}}
+
+.tk-kast .tv-kies button{border:0;min-height:42px;cursor:pointer}
+.tk-kast .tv-kies button[aria-pressed=false]{background:transparent;color:#fff}
+.tk-kast .aw-av img{width:270%;max-width:none;height:auto}
+.tk-kast .aw-av{margin-right:4px}

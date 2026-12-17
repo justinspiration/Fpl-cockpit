@@ -1669,9 +1669,9 @@ function awDeelkaart(blok,gw){
         <div class="awd-wied">${deel.join("")}</div>${laatst.length?`<span class="awd-wiel">Laatste bij ${esc(laatst.join(", "))}</span>`:""}${(()=>{
           const {k:K2}=awKast(), mk=K2[ikE]||{}; let w=0,v=0; Object.values(mk).forEach(t=>{ w+=t.w; v+=t.v; });
           const top=Object.keys(mk).filter(c=>mk[c].w).sort((a,b)=>mk[b].w-mk[a].w).slice(0,4);
-          return `<div class="awd-kastr"><span>Jouw kast: <b>${w}</b> trofeeën, <b>${v}</b> pechprijzen</span>
+          return `<div class="awd-kastr"><span>Weekprijzen: <b>${w}</b> gewonnen, <b>${v}</b> pechprijzen</span>
             ${top.length?`<span class="awd-kastic">${top.map(c=>`<span title="${esc(AWTROFEE[c][0])}">${awIcoon(c)}${mk[c].w}</span>`).join("")}</span>`:""}
-            <button data-awblad="arena">Bekijk je kast</button></div>`; })()}</div>`;
+            <button data-arnaarkast="${ikE}">Bekijk je kast</button></div>`; })()}</div>`;
     }
   }
   /* weekscore: rij per manager */
@@ -1880,6 +1880,7 @@ function awDeelkaart(blok,gw){
   };
   /* Trofeeënkast: kies een manager, zie per award zijn trofeeën en pechprijzen. */
   const kastKaart=(anaam,sw)=>{
+    if(AWALLEEN&&AWEXTRA)return AWEXTRA.kast({weken:D.awards.gameweeks,titels:AWTROFEE,es:Object.keys(T),ik:ikE,naam:e=>AWMAN[e]?.[0]||anaam(e),esc,avatar:awAvatar,icoon:awIcoon});
     const {k,gws}=awKast(); if(!gws.length) return "";
     const es=Object.keys(T).length?Object.keys(T):Object.keys(k);
     const tot=e=>{ let w=0,v=0; Object.values(k[e]||{}).forEach(t=>{ w+=t.w; v+=t.v; }); return {w,v}; };
@@ -2276,7 +2277,7 @@ function awBind(){
     terug?.focus({preventScroll:true});
     if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
   });
-  if(AWALLEEN){ stemBind(k); AWEXTRA?.verbind(k); }
+  if(AWALLEEN){ stemBind(k); AWEXTRA?.verbind(k); AWEXTRA?.kastBind(k); }
   const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
