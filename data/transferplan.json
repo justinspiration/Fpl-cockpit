@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-17T03:00:23+00:00",
- "bron": "data/dashboard.json van 2026-12-17T03:00:01+00:00",
+ "gemaakt": "2026-12-17T07:30:17+00:00",
+ "bron": "data/dashboard.json van 2026-12-17T07:29:47+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Mbeumo, Egan eruit, Muharemović, Groß erin (+4.4 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 4.44,
+ "advies": "Wissel nu: Mbeumo, Egan eruit, Muharemović, Groß erin (+4.5 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 4.48,
  "beste": {
-  "waarde": 302.41,
+  "waarde": 302.94,
   "plan": [
    {
     "gw": 16,
@@ -54,7 +54,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.0
    },
    {
     "gw": 19,
@@ -96,7 +96,7 @@
   ]
  },
  "wachten": {
-  "waarde": 297.97,
+  "waarde": 298.46,
   "plan": [
    {
     "gw": 16,
@@ -135,7 +135,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.0
+    "bank": -0.0
    },
    {
     "gw": 19,
