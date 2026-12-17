@@ -64,3 +64,37 @@
 .tk-kast .tv-kies button[aria-pressed=false]{background:transparent;color:#fff}
 .tk-kast .aw-av img{width:270%;max-width:none;height:auto}
 .tk-kast .aw-av{margin-right:4px}
+
+.du-vorm.ar-kaart,#arond{--fg:#fff;--fg-3:#dacfe7;--line-2:#ffffff24;--ink-2:#321a40;color:white;background:#2c0739}
+.du-vorm .ar-as{fill:#dfd3e6}
+.du-vorm .ar-grid{stroke:#ffffff25}
+.du-vorm .ar-lijn polyline{stroke:#d9c6e1;opacity:.22}
+.du-vorm .ar-lijn polyline.du-aan{stroke:white;opacity:1;stroke-width:3}
+.du-vorm .ar-lijn .du-aan.ik,.du-vorm .ar-pt{stroke:#ce98ff}
+.du-vorm .ar-pt{fill:#ce98ff}
+.du-naam{fill:white;font-size:17px;font-weight:700}
+.du-naam.zelf{fill:#ce98ff}
+.du-vorm [data-lijn],.du-uitleg{display:grid;grid-template-columns:30px 1fr 18% 40px 42px;align-items:center;text-align:right;width:100%;gap:6px;padding:8px 0;border:0;border-bottom:1px solid #ffffff20;background:transparent;color:inherit;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer}
+.du-vorm .aw-av{width:26px;height:26px;box-shadow:none}
+.du-vorm [data-lijn]>span:nth-child(2){text-align:left}
+.du-vorm [data-lijn]:hover,.du-vorm [data-lijn][aria-pressed=true]{background:#ffffff1a}
+.du-vorm [data-lijn].zelf{color:#d9afff}
+.du-vorm [data-lijn] svg{width:100%;max-height:30px}
+.du-uitleg{grid-template-columns:1fr 40px 42px;text-align:left;font-size:12px;cursor:auto;color:#ebd5f4}
+.du-uitleg span{text-align:right}
+#arond{background:#140c1c}
+.du-portret{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;background:radial-gradient(ellipse at 18% 100%,#00895a,transparent 55%),radial-gradient(ellipse at 82% 100%,#a21953,transparent 55%);margin-bottom:8px}
+.du-portret .tv-foto{display:block;width:100%;height:clamp(115px,20vw,200px);overflow:hidden}
+.du-portret img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.du-portret b{font:italic 900 28px var(--f-kop)}
+.du-cijfer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;border-bottom:1px solid #ffffff22;padding:10px 0;color:#e6dcef;font-size:13px}
+.du-cijfer b{font-size:17px;color:white}
+#arond select{min-height:44px}
+#arvoorsp .vs-k.aan{box-shadow:inset 0 0 0 2px var(--rand,white),0 0 12px color-mix(in srgb,var(--rand,white) 22%,transparent)}
+#arvoorsp .vs-k.l{--rand:var(--ar-groen)}
+#arvoorsp .vs-k.r{--rand:var(--ar-roze)}
+
+
+#racebox .race-wrap{display:block}
+#racebox .race-leg[hidden]{display:none}
+#racebox .race-wrap select{width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--ink-2);color:var(--fg);font:inherit}

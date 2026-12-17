@@ -1851,7 +1851,7 @@ function awDeelkaart(blok,gw){
     gws.forEach(g=>(AG[g].managers||[]).forEach(m=>{ const e=String(m.entry); (per[e]=per[e]||[]).push([g,(m.punten||0)-(m.straf||0)]); }));
     const es=Object.keys(per);
     const stand=es.map(e=>({e,som:per[e].reduce((s,p)=>s+p[1],0),n:per[e].length})).sort((a,b)=>b.som-a.som||anaam(a.e).localeCompare(anaam(b.e)));
-    const W=520,H=300,L=30,R=10,TOP=12,ON=26;
+    const W=520,H=300,L=30,R=AWALLEEN?88:10,TOP=12,ON=26;
     const vals=es.flatMap(e=>per[e].map(p=>p[1]));
     let lo=Math.min(...vals), hi=Math.max(...vals); const stap=hi-lo>60?20:10;
     lo=Math.floor(lo/stap)*stap; hi=Math.ceil(hi/stap)*stap; if(hi===lo) hi=lo+stap;
@@ -1869,6 +1869,7 @@ function awDeelkaart(blok,gw){
       ${ikE&&per[ikE]?per[ikE].map(p=>`<circle class="ar-pt" style="--c:${kl(ikE)}" cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3.5"/>`).join(""):""}
     </svg>`;
     const knoppen=[["3","3"],["5","5"],["10","10"],["alles","Alles"]].filter(([k])=>k==="alles"||+k<alle.length||k==="3");
+    if(AWALLEEN&&AWEXTRA)return AWEXTRA.vorm({stand,per,ikE,svg,knoppen,ARVORM,awAvatar,naam:e=>esc(AWMAN[e]?.[0]||anaam(e)),gws});
     return `<section class="ar-kaart ar-vormk${ARANIM==="vorm"?" wissel":""}" aria-labelledby="ar-h-vorm">
       <div class="ar-kop"><h4 id="ar-h-vorm">Vorm</h4>
         <div class="ar-seg" role="group" aria-label="Aantal gameweeks">${knoppen.map(([k,l])=>`<button data-arvorm="${k}" aria-pressed="${String(ARVORM)===k}">${l}</button>`).join("")}</div></div>
@@ -1951,7 +1952,7 @@ function awDeelkaart(blok,gw){
   };
   const arenaBlad=(alleenStand=false)=>{
     const A=D.arena||{};
-    if(!(A.tabel||[]).length) return alleenStand?`<section class="tv-stand tv-arena">${tvKop(true,"",true)}Geen Arena-stand beschikbaar.</section>`:`<div class="ar-leeg" role="tabpanel">De Arena heeft nog geen gespeelde duels.</div>`;
+    if(!(A.tabel||[]).length) return alleenStand==="poster"?"":alleenStand?`<section class="tv-stand tv-arena">${tvKop(true,"",true)}Geen Arena-stand beschikbaar.</section>`:`<div class="ar-leeg" role="tabpanel">De Arena heeft nog geen gespeelde duels.</div>`;
     const anaam=e=>(T[e]||{}).team||(A.namen||{})[e]||e;
     const sw=e=>`<i class="awd-sw" style="background:${kl(e)}"></i>`;
     const UIT={W:"gewonnen",G:"gelijk",V:"verloren"};
@@ -2064,20 +2065,21 @@ function awDeelkaart(blok,gw){
       <ul class="ar-dl ar-vl">${paren.filter(p=>p!==mijnPaar).map(p=>`<li class="ar-dr"><button class="ar-drb" data-arpaar="${p.a},${p.b}" aria-label="Onderlinge duels ${esc(anaam(p.a))} tegen ${esc(anaam(p.b))}"><span class="ar-dk" data-e="${p.a}">${sw(p.a)}<span class="ar-dn">${esc(anaam(p.a))}</span></span><span class="ar-ds ar-tegen">tegen</span><span class="ar-dk r" data-e="${p.b}">${sw(p.b)}<span class="ar-dn">${esc(anaam(p.b))}</span></span></button></li>`).join("")}</ul></section>`:"";
     /* Onderling: de volledige historie van één matchup. Klik een duel of kies twee managers. */
     const alleE=(A.entries||Object.keys(A.namen||{}));
-    let [pa,pb]=ARPAAR||(mijnPaar?[ikE,mijnPaar.a===ikE?mijnPaar.b:mijnPaar.a]:uitgelicht?[uitgelicht.a,uitgelicht.b]:alleE.slice(0,2));
+    let [pa,pb]=ARPAAR||(AWALLEEN&&!ikE&&tab.length>=2?tab.slice(0,2).map(r=>r.entry):mijnPaar?[ikE,mijnPaar.a===ikE?mijnPaar.b:mijnPaar.a]:uitgelicht?[uitgelicht.a,uitgelicht.b]:alleE.slice(0,2));
     if(pa===pb) pb=alleE.find(e=>e!==pa);
     const ontm=Object.keys(A.duels||{}).map(Number).sort((x,y)=>y-x).map(g=>((A.duels[g]||[]).find(d=>d.gespeeld&&((d.a===pa&&d.b===pb)||(d.a===pb&&d.b===pa)))||null)&&{g,d:A.duels[g].find(d=>d.gespeeld&&((d.a===pa&&d.b===pb)||(d.a===pb&&d.b===pa)))}).filter(Boolean);
     const sc=(d,e)=>d.a===e?d.sa:d.sb;
     const telt=ontm.filter(o=>!o.d.voorlopig);
     const rec={w:telt.filter(o=>o.d.winnaar===pa).length,g:telt.filter(o=>!o.d.winnaar).length,v:telt.filter(o=>o.d.winnaar===pb).length,
       voor:telt.reduce((t,o)=>t+sc(o.d,pa),0),tegen:telt.reduce((t,o)=>t+sc(o.d,pb),0)};
-    const keuze=(wie,nu,ander)=>`<select data-arkies="${wie}" aria-label="${wie==="a"?"Eerste":"Tweede"} manager">${alleE.filter(e=>e!==ander).map(e=>`<option value="${e}"${e===nu?" selected":""}>${esc(anaam(e))}</option>`).join("")}</select>`;
+    const keuze=(wie,nu,ander)=>`<select data-arkies="${wie}" aria-label="${wie==="a"?"Eerste":"Tweede"} manager">${alleE.filter(e=>e!==ander).map(e=>`<option value="${e}"${e===nu?" selected":""}>${esc(AWALLEEN?AWMAN[e]?.[0]||anaam(e):anaam(e))}</option>`).join("")}</select>`;
     const onderling=`<section class="ar-kaart ar-ond${ARANIM==="ond"?" wissel":""}" id="arond" aria-labelledby="ar-h-ond">
       <div class="ar-kop"><h4 id="ar-h-ond">Onderling</h4><span class="ar-tag">${telt.length?`${telt.length} duel${telt.length===1?"":"s"}`:"nog geen duels"}</span></div>
-      <div class="ar-ondk">${sw(pa)}${keuze("a",pa,pb)}<span class="ar-tegen">tegen</span>${sw(pb)}${keuze("b",pb,pa)}</div>
+      ${AWALLEEN&&AWEXTRA?AWEXTRA.paar({tvFoto,pa,pb,keuze,rec,telt,tab:A.tabel,arch:D.archief.gameweeks}):`<div class="ar-ondk">${sw(pa)}${keuze("a",pa,pb)}<span class="ar-tegen">tegen</span>${sw(pb)}${keuze("b",pb,pa)}</div>
       ${telt.length?`<div class="ar-ondr"><div><b>${rec.w}</b><span>${esc(anaam(pa))} won</span></div><div><b>${rec.g}</b><span>gelijk</span></div><div><b>${rec.v}</b><span>${esc(anaam(pb))} won</span></div>
         <div class="ar-ondp"><b>${rec.voor}–${rec.tegen}</b><span>punten</span></div></div>
         <div class="ar-ondbar" aria-hidden="true">${rec.w?`<i style="flex:${rec.w};background:${kl(pa)}"></i>`:""}${rec.g?`<i class="g" style="flex:${rec.g}"></i>`:""}${rec.v?`<i style="flex:${rec.v};background:${kl(pb)}"></i>`:""}</div>`:""}
+      `}
       ${ontm.length?`<ol class="ar-ondl">${ontm.map(({g,d},i)=>{ const x=sc(d,pa), y=sc(d,pb), vm=d.verschilmaker;
         return `<li style="--i:${Math.min(i,8)}"><span class="ar-ondg">GW${g}${d.voorlopig?" <em>loopt</em>":""}</span>
           <span class="ar-ds"><b class="${d.winnaar===pb?"ver":""}">${x}</b><span aria-hidden="true">–</span><b class="${d.winnaar===pa?"ver":""}">${y}</b></span>
@@ -2163,6 +2165,7 @@ function awDeelkaart(blok,gw){
       <div class="md-rij">${fixtures.map(d=>md(d,false)).join("")}</div>
       ${held?`<button class="ar-jknop md-hist" data-arpaar="${held.a},${held.b}">Alle duels tussen ${esc(vnaam(held.a))} en ${esc(vnaam(held.b))}</button>`:""}
     </section>`:"";
+    if(alleenStand==="poster")return held?`<section class="md">${md(held,true)}</section>`:"";
     /* ══ Voorspel het duel (alleen awards.html) ══
        Drie tikvlakken per duel: links wint, gelijk, rechts wint. Je keuze krijgt
        de kleur van die manager en een vinkje; na de deadline op slot. */
@@ -2205,7 +2208,7 @@ function awDeelkaart(blok,gw){
       <button class="prim" id="awdeelknop">Deel</button></div>
     ${awBovenblok(AWBLAD,AWALLEEN)?(AWALLEEN?weekBanner():banner())+wie:""}
     <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
-    ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE)):weekscore}</div><div class="awd-rechts">
+    ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE))+arenaBlad("poster"):weekscore}</div><div class="awd-rechts">
       <div class="awd-ov">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
         return cs.length?`<div class="awd-ovg"><h4>${esc(titel)}</h4>${cs.map(c=>{ const f=AWEENH[c.sleutel];
           const ikWint=ikE&&!c.gelijk&&(c.sleutel==="transfer"&&c.beste_ruil?String(c.beste_ruil.entry)===ikE:c.winnaar.entries.map(String).includes(ikE));
@@ -2277,7 +2280,7 @@ function awBind(){
     terug?.focus({preventScroll:true});
     if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
   });
-  if(AWALLEEN){ stemBind(k); AWEXTRA?.verbind(k); AWEXTRA?.kastBind(k); }
+  if(AWALLEEN){ stemBind(k); AWEXTRA?.verbind(k); AWEXTRA?.kastBind(k); AWEXTRA?.vormBind(k); }
   const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -2480,6 +2483,7 @@ function puntenrace(){
   if(RACEFOCUS) svg.classList.add("focus");
   ixLijn(svg,{gws,x,y,reeksen:namen.map(t=>({naam:t,kleur:t===ik?"var(--accent)":t===RACEFOCUS?"var(--t-transfers)":"var(--fg-3)",punten:reeks[t],ik:t===ik})),
     fmt:v=>RACEMODUS==="gat"?(v?String(v):"leider"):String(v)+" pt",titel:g=>`Gameweek ${g} · punten`});
+  if(AWALLEEN) AWEXTRA?.rivaal(box);
   box.querySelectorAll(".race-pil").forEach(b=>{
     b.addEventListener("pointerenter",()=>{ svg.classList.add("hov"); svg.querySelectorAll(`polyline[data-team="${CSS.escape(b.dataset.team)}"]`).forEach(l=>l.classList.add("licht")); });
     b.addEventListener("pointerleave",()=>{ svg.classList.remove("hov"); svg.querySelectorAll(".licht").forEach(l=>l.classList.remove("licht")); }); });

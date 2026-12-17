@@ -125,3 +125,78 @@ export function kastBind(k){
     d.showModal();d.scrollTop=0;
   });
 }
+
+export function paar({tvFoto,pa,pb,keuze,rec,telt,tab,arch}){
+  const rij=(t,a,b)=>`<div class="du-cijfer"><b>${a}</b>${t}<b>${b}</b></div>`;
+  const [a,b]=[pa,pb].map(e=>tab.find(r=>String(r.entry)===String(e)));
+  const laatste=Object.keys(arch).filter(g=>!arch[g].voorlopig).sort((a,b)=>b-a)[0];
+  const punten=e=>{
+    const m=arch[laatste]?.managers.find(m=>String(m.entry)===String(e));
+    return m?.punten!=null&&m.straf!=null?m.punten-m.straf:"–";
+  };
+  const reeks=r=>r?.gespeeld?`${r.w}–${r.g}–${r.v}`:"–";
+  return `<div class="du-portret">${tvFoto({e:pa},true)}<b>VS</b>${tvFoto({e:pb},true)}</div>
+  <div class="ar-ondk">${keuze("a",pa,pb)}${keuze("b",pb,pa)}</div>
+  ${laatste?rij("GW"+laatste+" netto",punten(pa),punten(pb)):""}
+  ${tab.some(r=>r.gespeeld)?rij("Arena-plek",a?.plek??"–",b?.plek??"–")+rij("W – G – V",reeks(a),reeks(b)):""}
+  ${telt.length?rij("Onderling gewonnen",rec.w,rec.v)+rij("Gelijk",rec.g,rec.g)+rij("Duelpunten",rec.voor,rec.tegen):""}`;
+}
+
+export function vorm({stand,per,ikE,svg,knoppen,ARVORM,awAvatar,naam,gws}){
+  const mini=e=>{
+    const reeks=per[e],v=reeks.map(p=>p[1]),min=Math.min(...v),max=Math.max(...v);
+    return `<svg aria-hidden="true" viewBox="0 0 64 24"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${reeks.map(([g,p])=>[2+60*gws.indexOf(g)/(gws.length-1),max===min?12:21-18*(p-min)/(max-min)].join(",")).join(" ")}"/></svg>`;
+  };
+  return `<section class="ar-kaart ar-vormk du-vorm" aria-label="Vorm">
+    <div class="ar-kop"><h4>Vorm</h4><div class="ar-seg" role="group" aria-label="Aantal gameweeks">
+    ${knoppen.map(([k,l])=>`<button data-arvorm="${k}" aria-pressed="${String(ARVORM)===k}">${l}</button>`).join("")}</div></div>
+    <div class="ar-grafiek">${svg}</div>
+    <div class="du-uitleg">Netto punten GW${gws[0]}–${gws.at(-1)}<span>Gem.</span><span>Totaal</span></div>
+    ${stand.map(r=>`<button data-lijn="${r.e}" class="${r.e===ikE?"zelf":""}" aria-pressed="false">${awAvatar(r.e)}<span>${naam(r.e)}</span>${mini(r.e)}<span>${(r.som/r.n).toFixed(1).replace(".",",")}</span><b>${r.som}</b></button>`).join("")}</section>`;
+}
+export function vormBind(k){
+  const svg=k.querySelector(".du-vorm .ar-lijn");
+  if(!svg)return;
+  const knoppen=[...k.querySelectorAll("[data-lijn]")];
+  const lijnen=[...svg.querySelectorAll("polyline[data-e]")];
+  function toon(keuze){
+    svg.querySelectorAll(".du-naam").forEach(n=>n.remove());
+    knoppen.forEach(b=>b.setAttribute("aria-pressed",b===keuze));
+    lijnen.forEach(l=>l.classList.remove("du-aan"));
+    let vorig;
+    for(const b of new Set([knoppen.find(b=>b.classList.contains("zelf")),keuze||knoppen[0]])){
+      if(!b)continue;
+      const l=lijnen.find(l=>l.dataset.e===b.dataset.lijn);
+      l.classList.add("du-aan");
+      const t=document.createElementNS(svg.namespaceURI,"text");
+      let y=l.points.getItem(l.points.numberOfItems-1).y;
+      if(Math.abs(y-vorig)<22)y=vorig+(vorig>150?-23:23);
+      vorig=y;
+      t.setAttribute("x",440);t.setAttribute("y",y+5);
+      t.setAttribute("class","du-naam "+b.className);
+      t.textContent=b.querySelector("span:nth-child(2)").textContent;
+      svg.append(t);
+    }
+  }
+  knoppen.forEach(b=>b.onclick=()=>toon(b.getAttribute("aria-pressed")==="true"?null:b));
+  toon(null);
+}
+
+
+export function rivaal(box){
+  const leg=box.querySelector(".race-leg");
+  if(!leg)return;
+  const kies=document.createElement("select");
+  kies.setAttribute("aria-label","Vergelijk met een rivaal");
+  kies.add(new Option("Kies een rivaal",""));
+  const rijen=[...leg.querySelectorAll(".race-pil")];
+  for(const b of rijen.filter(b=>!b.classList.contains("ik"))){
+    kies.add(new Option(b.dataset.team,b.dataset.team,false,b.classList.contains("focus")));
+  }
+  kies.onchange=()=>{
+    rijen.find(b=>kies.value?b.dataset.team===kies.value:b.classList.contains("focus"))?.click();
+    box.querySelector(".race-wrap select")?.focus();
+  };
+  leg.hidden=true;
+  leg.before(kies);
+}
