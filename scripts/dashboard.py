@@ -2054,6 +2054,26 @@ def zonder_commentaarregels(js):
     return re.sub(r"(?m)^[ \t]*/\*(?:(?!\*/).)*?\*/[ \t]*\n", "", js, flags=re.S)
 
 
+def zonder_inspringing(tekst):
+    """Zonder witruimte aan het begin van regels en zonder lege regels.
+
+    De regelovergang zelf blijft, dus in HTML-sjablonen blijft er een spatie
+    tussen woorden. Voor de CSS en JS van awards.html; node --check
+    (test_bundel_parset) bewaakt dat de code heel blijft."""
+    return re.sub(r"\n(?:[ \t]*\n)*[ \t]*", "\n", tekst)
+
+
+def awards_js(tpl=None):
+    """De JS van awards.html vóór het weghalen van inspringing: hulpjes uit de
+    template + awardsmodule. Met inspringing nog erin is topniveau herkenbaar
+    (test_geen_dubbele_declaraties)."""
+    tpl = tpl or sjabloon()
+    hoofd = tpl[tpl.index("<script>\nconst D = "):]
+    _, module_js = module_delen()
+    hulp = "\n".join(_top_decl(hoofd, n) for n in AWARDS_HULP)
+    return zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + module_js + "\nawardsPaneel();\npuntenrace();\n")
+
+
 def awards_pagina(repo):
     """awards.html: schil + kopscript + gefilterde CSS + hulpjes + awardsmodule.
 
@@ -2064,12 +2084,9 @@ def awards_pagina(repo):
     kop_eind = tpl.index("</script>") + len("</script>")
     kopscript = tpl[tpl.index("<script>"):kop_eind]
     css_alles = tpl[tpl.index("<style>", kop_eind) + len("<style>"):tpl.index("</style>", kop_eind)]
-    hoofd = tpl[tpl.index("<script>\nconst D = "):]
-    _, module_js = module_delen()
-    hulp = "\n".join(_top_decl(hoofd, n) for n in AWARDS_HULP)
-    js = zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + module_js + "\nawardsPaneel();\npuntenrace();\n")
+    js = zonder_inspringing(awards_js(tpl))
     tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js))
-    for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", css_voor(css_alles, tokens)),
+    for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", zonder_inspringing(css_voor(css_alles, tokens))),
                        ("/*@@JS@@*/", js), ("__REPO__", repo)):
         if schil.count(merk) != 1:
             raise SystemExit("awards_schil.html: markering %s niet precies één keer" % merk)

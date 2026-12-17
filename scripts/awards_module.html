@@ -1968,7 +1968,7 @@ function awDeelkaart(blok,gw){
   const weekBanner=()=>{
     const r=tvRijen(D.league,D.archief,gw,true);
     if(!r.length) return `<p>Voor GW${gw} is de weekscore nog niet beschikbaar.</p>`;
-    const top=r.filter(x=>x.plek===1), w=top[0], live=!!(blok.voorlopig||D.archief.gameweeks[gw].voorlopig);
+    const top=r.filter(x=>x.plek===1), w=top[0], live=!!(blok.voorlopig||D.archief?.gameweeks?.[gw]?.voorlopig);
     const rest=vsAftel(D.deadline_utc,VSNU()), V=D.arena?.volgende, paren=(V?.paren||[]).filter(d=>d.b);
     const tips=vsLees()[D.gw]||{}, n=paren.filter(d=>tips[vsPaar(d.a,d.b)]).length;
     const tijd=rest?new Date(D.deadline_utc).toLocaleString("nl-NL",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";
