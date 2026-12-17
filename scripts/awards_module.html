@@ -94,6 +94,66 @@
 :root[data-alleen] .ar-kaart select option,:root[data-alleen] .awrace select option{background:#1a0d21;color:#fff}
 :root[data-alleen] #ixtip{padding:10px 12px;border:0;border-radius:12px;background:#fff;color:var(--pl);font:600 13px/1.35 Barlow,system-ui,sans-serif;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
 :root[data-alleen] #ixtip b{font-weight:800}
+/* ── Prijzenwand en award-venster (spec §10) ── */
+:root[data-alleen] .pw-wand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+:root[data-alleen] .pw-wand>.pw-t:last-child:nth-child(odd){grid-column:1/-1}
+:root[data-alleen] .pw-t{position:relative;isolation:isolate;overflow:hidden;display:block;height:250px;padding:0;border:0;border-radius:18px;
+  text-align:left;color:#fff;font:inherit;cursor:pointer;box-shadow:var(--diepte-kaart);container-type:inline-size;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+:root[data-alleen] .pw-t:active{transform:scale(.98)}
+:root[data-alleen] .pw-t:focus-visible{outline:3px solid var(--vi-2);outline-offset:3px}
+:root[data-alleen] .pw-t.pl,:root[data-alleen] .pw-v.pl .pw-groot{background:radial-gradient(ellipse 120% 70% at 70% 0%,var(--pl-3),var(--pl) 55%,var(--pl-2))}
+:root[data-alleen] .pw-t.pech,:root[data-alleen] .pw-t.profiel,:root[data-alleen] .pw-v.pech .pw-groot,:root[data-alleen] .pw-v.profiel .pw-groot{background:linear-gradient(180deg,#2b2230,#0f0b13)}
+:root[data-alleen] .pw-t.pech,:root[data-alleen] .pw-v.pech .pw-groot{box-shadow:inset 0 0 0 1.5px rgba(255,40,130,.5),0 0 26px -8px rgba(255,40,130,.45)}
+:root[data-alleen] .pw-t.profiel,:root[data-alleen] .pw-v.profiel .pw-groot{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),var(--diepte-kaart)}
+:root[data-alleen] .pw-t.ik{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 0 0 3px var(--vi-2),var(--diepte-kaart)}
+:root[data-alleen] .pw-titel{position:absolute;left:12px;right:12px;top:12px;z-index:2;font:900 italic clamp(14px,10.5cqi,20px)/.95 var(--f-kop);text-transform:uppercase;overflow-wrap:anywhere}
+:root[data-alleen] .pw-fotos{position:absolute;left:0;right:0;bottom:0;top:36px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+:root[data-alleen] .pw-f{position:relative;display:flex;align-items:flex-end;justify-content:center;height:100%;flex:none}
+:root[data-alleen] .pw-f img{display:block;height:100%;width:auto;max-width:none}
+:root[data-alleen] .pw-fotos.n2 .pw-f{height:88%;margin-inline:-16px}
+:root[data-alleen] .pw-fotos.n3 .pw-f{height:72%;margin-inline:-22px}
+:root[data-alleen] .pw-fotos.n3 .pw-f:nth-child(2){height:90%;z-index:1}
+:root[data-alleen] .pw-f.geen{width:110px}
+:root[data-alleen] .pw-f.geen::after{content:attr(data-ini);align-self:center;font:900 italic 110px/1 var(--f-kop);color:rgba(255,255,255,.2)}
+:root[data-alleen] .pech .pw-f img{filter:grayscale(1) contrast(1.05) drop-shadow(0 0 14px rgba(255,40,130,.55))}
+:root[data-alleen] .pw-raster{position:absolute;top:42px;left:12px;right:12px;display:grid;grid-template-columns:repeat(3,40px);gap:6px;justify-content:center;pointer-events:none}
+:root[data-alleen] .pw-raster .aw-av{width:40px;height:40px}
+:root[data-alleen] .pw-onder{position:absolute;left:0;right:0;bottom:0;z-index:2;display:block;padding:52px 12px 12px;
+  background:linear-gradient(to top,rgba(18,2,24,.78),rgba(18,2,24,.4) 55%,transparent)}
+:root[data-alleen] .pech .pw-onder,:root[data-alleen] .profiel .pw-onder{background:linear-gradient(to top,rgba(10,6,12,.82),rgba(10,6,12,.4) 55%,transparent)}
+:root[data-alleen] .pw-wie{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:900 italic clamp(15px,11cqi,19px)/1 var(--f-kop);text-transform:uppercase}
+:root[data-alleen] .pw-getal{display:flex;align-items:baseline;gap:5px;margin-top:3px;font:600 13px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:root[data-alleen] .pw-getal b{font:900 italic 46px/.85 var(--f-kop)}
+:root[data-alleen] .pw-onder small{display:block;margin-top:6px;font:500 12.5px/1.3 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.8)}
+:root[data-alleen] .pw-wand>.pw-t:last-child:nth-child(odd) .pw-fotos{left:38%}
+@media (min-width:760px){
+  :root[data-alleen] .pw-wand{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  :root[data-alleen] .pw-wand>.pw-t:last-child:nth-child(odd){grid-column:auto}
+  :root[data-alleen] .pw-wand>.pw-t:last-child:nth-child(odd) .pw-fotos{left:0}
+  :root[data-alleen] .pw-t{height:300px}
+}
+@keyframes pwOp{from{transform:translateY(56px);opacity:0}}
+:root[data-alleen] .awd-venster{margin:auto auto 0;max-width:min(560px,100vw);max-height:94dvh}
+:root[data-alleen] .awd-venster[open]{animation:pwOp .28s cubic-bezier(.16,1,.3,1)}
+:root[data-alleen] .awd-vinh{position:relative;max-height:94dvh;padding:56px 14px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;
+  background:#1a0d21;color:#fff;touch-action:pan-y;box-shadow:0 -20px 60px -10px rgba(0,0,0,.6)}
+:root[data-alleen] .awd-vinh::before{content:"";position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.28)}
+:root[data-alleen] .awd-sluit{top:6px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff}
+:root[data-alleen] .awd-sluit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+:root[data-alleen] .pw-tel{position:absolute;top:20px;left:18px;font:800 13px/1 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+:root[data-alleen] .pw-groot{position:relative;isolation:isolate;overflow:hidden;height:clamp(360px,58dvh,460px);padding:18px;border-radius:20px}
+:root[data-alleen] .pw-groot .pw-fotos{top:96px}
+:root[data-alleen] .pw-groot .pw-raster{top:110px;grid-template-columns:repeat(3,56px);gap:10px}
+:root[data-alleen] .pw-groot .pw-raster .aw-av{width:56px;height:56px}
+:root[data-alleen] .pw-groot .pw-onder{text-align:center;padding:64px 16px 16px}
+:root[data-alleen] .pw-groot .pw-wie{font-size:30px;-webkit-line-clamp:1}
+:root[data-alleen] .pw-groot .pw-getal{justify-content:center}
+:root[data-alleen] .pw-groot .pw-getal b{font-size:76px}
+:root[data-alleen] .pw-tegen{margin:14px 4px 0;font:500 14.5px/1.45 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.82)}
+:root[data-alleen] .pw-tegen b{color:#fff;font-weight:800}
+:root[data-alleen] .pw-sk{margin:20px 4px 10px;font:900 italic 22px/1 var(--f-kop);text-transform:uppercase}
+:root[data-alleen] .pw-stand{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+@media (min-width:760px){:root[data-alleen] .awd-venster{margin:auto} :root[data-alleen] .awd-vinh{border-radius:24px}}
 /* Arena-wereld: zelfde vormen, ander licht */
 :root[data-alleen] .aw-ar .aw-plek{background:rgba(255,255,255,.12)}
 :root[data-alleen] .aw-ar .aw-rij{background:rgba(255,255,255,.05)}
@@ -1549,6 +1609,20 @@ function awKaartkop(titel,sub="",vs=false,id=""){ return `<div class="aw-kk"><h3
 function awSchakelaar(label,items,actief,attr){ return `<div class="aw-sch" role="group" aria-label="${esc(label)}">${items.map(([w,t])=>`<button type="button" data-${attr}="${esc(w)}" aria-pressed="${String(w)===String(actief)}">${esc(t)}</button>`).join("")}</div>`; }
 function awRij({plek,e,naam,sub="",getal,eenheid="",ik=false}){ return `<li class="aw-rij${ik?" ik":""}"><span class="aw-plek">${esc(plek)}</span>${awAvatar(e,"",true)}<span class="aw-rn"><b>${esc(naam)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="aw-rg">${esc(getal)}${eenheid?`<small>${esc(eenheid)}</small>`:""}</span></li>`; }
 function awLeeg(titel,zin){ return `<div class="aw-leeg"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M18 8h28v10c0 10-6 17-14 17S18 28 18 18z"/><rect x="29" y="35" width="6" height="9"/><rect x="17" y="50" width="30" height="6" rx="1"/></svg><div><b>${esc(titel)}</b><span>${esc(zin)}</span></div></div>`; }
+/* ── Prijzenwand (spec §10): per prijs één fototegel. Echte pech toont de pechvogel, profiel
+   de opvallende houder, de rest de winnaar. ── */
+function awWandSoort(sleutel){ return ["bank","nullen"].includes(sleutel)?"pech":["club","meeloper","waarde"].includes(sleutel)?"profiel":"pl"; }
+function awWandWie(c){
+  if(c.sleutel==="transfer"&&c.beste_ruil) return {entries:[String(c.beste_ruil.entry)],kant:"winnaar"};
+  const kant=["bank","nullen","club"].includes(c.sleutel)?"verliezer":"winnaar";
+  return {entries:((c[kant]||{}).entries||[]).map(String),kant};
+}
+function awWandGetal(sleutel,tekst){
+  const vast={bank:"op de bank",meeloper:"gedeeld",waarde:"selectie"}, t=String(tekst||""), i=t.indexOf(" ");
+  const g=i<0?t:t.slice(0,i), u=i<0?"":t.slice(i+1);
+  return [g,vast[sleutel]||(u==="pt"?"punten":u)];
+}
+function awWandStap(i,n,d){ return Math.max(0,Math.min(n-1,i+d)); }
 /* Eén rij bovenaan elke tab: welke gameweek, waar jij staat, hoe lang tot de deadline. */
 function awKop(gw,ikE,ikT){
   /* De stand is die van nu: bij een oudere gameweek zou "2e van 10" verkeerd lezen. */
@@ -1867,6 +1941,37 @@ function awDeelkaart(blok,gw){
       <details class="awd-heel"><summary>Hele stand</summary>${lijst(c)}</details>
     </div>`;
   };
+  /* Sjablonen per award + het venster dat ze toont (Overzicht en, op awards.html, de prijzentabs). */
+  const awdVenster=()=>`${cats.filter(c=>c.sleutel!=="score").map(c=>`<template data-awdet="${c.sleutel}">${AWALLEEN?pwVenster(c):c.sleutel==="transfer"?tegel(c):groepTegel(c)}</template>`).join("")}
+    <dialog class="awd-venster" aria-label="Award in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog>`;
+  /* Prijzenwand (alleen awards.html): tegel per prijs, tik opent het venster met de hele stand. */
+  const pwNaam=e=>(AWMAN[e]||[naam(e)])[0];
+  const pwFoto=(e,soort)=>`<span class="pw-f" data-ini="${awIni(e)}"><img src="img/${soort==="pl"?"juich":soort==="pech"?"verlies":"staand"}/${e}.webp" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+  const pwGetal=(c,e)=>{ if(c.sleutel==="transfer"&&c.beste_ruil) return awWandGetal("transfer",AWEENH.transfer(c.beste_ruil.saldo));
+    const f=AWEENH[c.sleutel], w=(c[awWandWie(c).kant]||{}).waarde;
+    if(f&&w!=null) return awWandGetal(c.sleutel,f(w));
+    const sp=e&&spVan(c,e); return sp&&sp.pt!=null?[String(sp.pt),"punten"]:["",""]; };
+  const pwBeeld=(c,soort,entries)=>{ const n=entries.length; if(c.gelijk||!n) return "";
+    return n>=4?`<span class="pw-raster">${entries.slice(0,9).map(e=>awAvatar(e,"",true)).join("")}</span>`
+      :`<span class="pw-fotos n${n}">${entries.map(e=>pwFoto(e,soort)).join("")}</span>`; };
+  const pwWie=(c,entries)=>c.gelijk?"Iedereen gelijk":entries.length>=3?`${entries.length} managers`:entries.map(pwNaam).join(" & ");
+  const pwOnder=(c,entries,det)=>{ const [g,u]=pwGetal(c,entries[0]);
+    return `<span class="pw-onder"><b class="pw-wie">${esc(pwWie(c,entries))}</b>${g?`<span class="pw-getal"><b>${esc(g)}</b>${esc(u)}</span>`:""}${det?`<small>${esc(det)}</small>`:""}</span>`; };
+  const pwTegel=c=>{ const soort=awWandSoort(c.sleutel), {entries}=awWandWie(c), [g,u]=pwGetal(c,entries[0]);
+    return `<button type="button" class="pw-t ${soort}${ikE&&entries.includes(ikE)?" ik":""}" data-pwnaar="${c.sleutel}" aria-label="${esc(c.titel)}: ${esc(pwWie(c,entries))}${g?", "+esc(g+" "+u):""}. Uitleg en hele stand">
+      <span class="pw-titel">${esc(c.titel)}</span>${pwBeeld(c,soort,entries)}${pwOnder(c,entries,"")}</button>`; };
+  const pwVenster=c=>{ const soort=awWandSoort(c.sleutel), {entries,kant}=awWandWie(c), f=AWEENH[c.sleutel];
+    const groep=((AWGROEP.find(([,ks])=>ks.includes(c.sleutel))||[,[]])[1]).filter(k=>cats.some(x=>x.sleutel===k));
+    const tr=c.sleutel==="transfer", br=tr&&c.beste_ruil, sr=tr&&c.slechtste_ruil;
+    const det=br?`${br.in} erin voor ${br.uit}`:entries.length===1?((c.alles||{})[entries[0]]||{}).detail:"";
+    const ander=kant==="winnaar"?c.verliezer:c.winnaar;
+    const tegen=sr?`<b>Slechtste:</b> ${esc(pwNaam(String(sr.entry)))}, ${esc(AWEENH.transfer(sr.saldo))} (${esc(sr.in)} voor ${esc(sr.uit)})`
+      :!c.gelijk&&ander&&(ander.entries||[]).length?`<b>${kant==="winnaar"?"Slechtste":"Beste"}:</b> ${esc(ander.entries.length>=3?ander.entries.length+" managers":ander.entries.map(e=>pwNaam(String(e))).join(" & "))}${f&&ander.waarde!=null?", "+esc(f(ander.waarde)):""}`:"";
+    const s=stand(c);
+    return `<div class="pw-v ${soort}"><span class="pw-tel">${groep.indexOf(c.sleutel)+1} / ${groep.length}</span><div class="pw-groot">${awKaartkop(c.titel,uitleg(c))}
+      ${pwBeeld(c,soort,entries)}${pwOnder(c,entries,det)}</div>
+      ${tegen?`<p class="pw-tegen">${tegen}</p>`:""}
+      <h4 class="pw-sk">Hele stand</h4><ol class="pw-stand">${s.map((x,i)=>awRij({plek:plek(s,i),e:x.e,naam:pwNaam(x.e),sub:x.d,getal:f?f(x.v):"",ik:x.e===ikE})).join("")}</ol></div>`; };
   const transferTegel=c=>{
     if(!c.beste_ruil) return `<div class="awd-t gelijk breed"><span class="awd-cat">Transfers</span>
       <b class="awd-w">Geen transfers om te vergelijken</b>${c.onbekend&&Object.keys(c.onbekend).length?`<span class="awd-u">Punten van een verkochte speler zijn nog onbekend</span>`:""}</div>`;
@@ -2267,11 +2372,11 @@ function awDeelkaart(blok,gw){
                 ${lt.length?`<span class="awd-ovlast">${lsp?spFoto(lsp):""}<span>${c.sleutel==="meeloper"?"Meeloper":"laatste"}: ${lt.length>=3?lt.length+" managers":lt.map(esc).join(" & ")}</span></span>`:""}`; })()}</span>
             <span class="awd-ovv">${c.gelijk?"":c.sleutel==="transfer"&&c.beste_ruil?esc(AWEENH.transfer(c.beste_ruil.saldo)):f?esc(f(c.winnaar.waarde)):""}</span></button>`; }).join("")}</div>`:""; }).join("")}</div>
     </div></div>
-    ${cats.filter(c=>c.sleutel!=="score").map(c=>`<template data-awdet="${c.sleutel}">${c.sleutel==="transfer"?tegel(c):groepTegel(c)}</template>`).join("")}
-    <dialog class="awd-venster" aria-label="Award in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog>`:(()=>{ const g=AWGROEP.find(([t])=>t===AWBLAD)||AWGROEP[0];
+    ${awdVenster()}`:(()=>{ const g=AWGROEP.find(([t])=>t===AWBLAD)||AWGROEP[0];
       const cs=g[1].map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
+      if(AWALLEEN) return `<div class="pw-wand" role="tabpanel">${cs.map(pwTegel).join("")}</div>${awdVenster()}`;
       return `<div class="awd-tabgrid" role="tabpanel" data-n="${cs.length}">${cs.map(c=>c.sleutel==="transfer"?tegel(c):groepTegel(c)).join("")}</div>`; })()}
-    <footer class="awd-voet"><span>${AWBLAD==="arena"?"Elke gameweek één duel per manager: je weekscore min hits":AWBLAD==="overzicht"?`${awTik()} een award voor meer details`:`${awTik()} een speler om te zien wie hem had`}</span>
+    <footer class="awd-voet"><span>${AWBLAD==="arena"?"Elke gameweek één duel per manager: je weekscore min hits":AWBLAD==="overzicht"?`${awTik()} een award voor meer details`:AWALLEEN?`${awTik()} een prijs voor de uitleg en de hele stand`:`${awTik()} een speler om te zien wie hem had`}</span>
       <span>FPL API · ${esc(datum)}</span></footer>
   </div><span class="awd-status" id="awdeelstatus"></span>${AWALLEEN?awOnder(gw,vorige,volgende):""}`;
 }
@@ -2332,7 +2437,7 @@ function awBind(){
     /* Vanuit het overzicht opent de award als losse tegel boven een vervaagde achtergrond. */
     const v=k.querySelector(".awd-venster"), tpl=b.dataset.awnaar&&k.querySelector(`template[data-awdet="${b.dataset.awnaar}"]`);
     if(v&&tpl&&v.showModal){ const inh=v.querySelector(".awd-vinh"); inh.innerHTML=""; inh.appendChild(tpl.content.cloneNode(true));
-      v._terug=b; v.showModal(); v.querySelector(".awd-sluit").focus(); return; }
+      v._terug=b; v._sl=b.dataset.awnaar; v.showModal(); v.querySelector(".awd-sluit").focus(); return; }
     zetBlad(b.dataset.awblad,b.dataset.awnaar); });
   const ven=k.querySelector(".awd-venster");
   if(ven){ const dicht=()=>{ ven.classList.add("uit"); setTimeout(()=>{ ven.classList.remove("uit"); ven.close(); },160); };
@@ -2340,6 +2445,18 @@ function awBind(){
     ven.addEventListener("cancel",e=>{ e.preventDefault(); dicht(); });
     ven.addEventListener("click",e=>{ if(e.target===ven) dicht(); });
     ven.addEventListener("close",()=>{ ven._terug&&ven._terug.focus(); }); }
+  /* Prijzenwand: tegel opent het venster; swipen of ← → bladert binnen dezelfde tab ("1 / 5"). */
+  const pwOpen=(sl,terug)=>{ const tpl=ven&&ven.showModal&&k.querySelector(`template[data-awdet="${sl}"]`); if(!tpl) return;
+    const inh=ven.querySelector(".awd-vinh"); inh.innerHTML=""; inh.appendChild(tpl.content.cloneNode(true)); inh.scrollTop=0; ven._sl=sl;
+    if(!ven.open){ ven._terug=terug; ven.showModal(); ven.querySelector(".awd-sluit").focus(); } };
+  k.querySelectorAll("[data-pwnaar]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); pwOpen(b.dataset.pwnaar,b); });
+  if(ven&&AWALLEEN){ const stap=d=>{ const g=((AWGROEP.find(([,ks])=>ks.includes(ven._sl))||[,[]])[1]).filter(x=>k.querySelector(`template[data-awdet="${x}"]`));
+      const i=g.indexOf(ven._sl), j=awWandStap(i,g.length,d); if(i>=0&&j!==i) pwOpen(g[j]); };
+    ven.addEventListener("keydown",e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(d){ e.preventDefault(); stap(d); } });
+    let x0=null,y0=0; ven.addEventListener("pointerdown",e=>{ x0=e.clientX; y0=e.clientY; });
+    ven.addEventListener("pointerup",e=>{ if(x0==null) return; const dx=e.clientX-x0, dy=e.clientY-y0; x0=null;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){ ven._veeg=true; stap(dx<0?1:-1); } });
+    ven.addEventListener("click",e=>{ if(ven._veeg){ ven._veeg=false; e.stopImmediatePropagation(); } },true); }
   const tabs=[...k.querySelectorAll('[role="tab"]')];
   tabs.forEach((b,i)=>b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!d) return; e.preventDefault();
     zetBlad(tabs[(i+d+tabs.length)%tabs.length].dataset.awblad); });

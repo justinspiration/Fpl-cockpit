@@ -180,6 +180,15 @@ class AwardsPagina(unittest.TestCase):
         i = self.html.index("<style"); j = self.html.index("#awalleen{max-width", i)  # alleen de ingevoegde CSS
         self.assertNotRegex(self.html[i:j], r"\n[ \t]+\S")
 
+    def test_prijzenwand_alleen_awards(self):
+        # tegels en schuifvenster op awards.html; de prijzentabs hebben ook het venster (niet alleen het overzicht)
+        for sel in (":root[data-alleen] .pw-wand{", ":root[data-alleen] .pw-t.pech", ":root[data-alleen] .awd-vinh{", ":root[data-alleen] .pw-stand{"):
+            self.assertIn(sel, self.html)
+        self.assertIn('return `<div class="pw-wand" role="tabpanel">${cs.map(pwTegel).join("")}</div>${awdVenster()}`', self.js)
+        cockpit = dashboard.render_web(_data())
+        self.assertNotIn("\n.pw-wand", cockpit)
+        self.assertNotIn("\n.awd-vinh{position:relative", cockpit)
+
     def test_awards_klein(self):
         import gzip
         cockpit = dashboard.render_web(_data())
