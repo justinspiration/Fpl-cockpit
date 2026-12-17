@@ -940,6 +940,8 @@ document.addEventListener("pointerout",e=>{ if(e.target.closest&&e.target.closes
 /* elke speler met data-sp: klik = spelermenu (spelerpagina, vergelijken, vervangen) */
 document.addEventListener("click",e=>{
   const el=e.target.closest&&e.target.closest("[data-sp]"); if(!el||e.target.closest(".ix-acties")) return;
+  /* awards.html heeft geen cockpit en dus geen spelermenu: daar doet de klik niets. */
+  if(typeof openCtx!=="function") return;
   e.preventDefault(); e.stopPropagation(); tipWeg(); openCtx(+el.dataset.sp,e.clientX,e.clientY);
 },true);
 function spLink(p,tekst){ return p?`<span data-sp="${p.id}">${esc(tekst!=null?tekst:p.n)}</span>`:esc(tekst||""); }
@@ -1048,7 +1050,8 @@ function awKast(){
 }
 /* Foto van een manager (uitgesneden, in zijn clubshirt). Geen foto of offline: initialen. */
 const awIni=e=>String((AWMAN[e]||[""])[0]||"").slice(0,1).toUpperCase()||"?";
-const awFoto=(e,cls="")=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/managers/${e}.webp" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+/* De bannerfoto's staan bovenaan en moeten meteen komen; de rest laadt pas als hij in beeld schuift. */
+const awFoto=(e,cls="")=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/managers/${e}.webp" alt=""${/awd-ban-foto/.test(cls)?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 /* Favoriete club per manager, voor de kleuren van de winnaarskaart. Geen clublogo's. */
 const AWMAN={"258669":["Justin","mci"],"7783945":["Aron","mci"],"217359":["Jarno","liv"],"42910":["Demio","liv"],
   "718133":["Roy","mun"],"354683":["Youp","mun"],"1725885":["Sem","che"],"474518":["Wessel","che"],"423890":["Max","ars"],"802270":["Rafael","tot"]};

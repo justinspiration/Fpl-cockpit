@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- awards.html: de kleine pagina voor de league.
+
+     dashboard.py (awards_pagina) vult bij het bouwen drie markeringen:
+       KOPSCRIPT  het kopscript van de cockpit (viewport + licht/donker vóór het tekenen)
+       CSS        alleen de CSS-regels die de awards gebruiken
+       JS         hulpjes uit de template (AWARDS_HULP) + awards_module.html
+     Geen login en geen synchronisatie: de awards zijn voor iedereen in de league. -->
+<html lang="nl" data-alleen="awards">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0818">
+<title>Awards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Barlow mag het eerste beeld niet ophouden: laden zonder te blokkeren, de systeemletter staat er tot dan. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,600;0,700;0,800;1,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,600;0,700;0,800;1,800&display=swap"></noscript>
+<!--@@KOPSCRIPT@@-->
+<style>
+/*@@CSS@@*/
+#awalleen{max-width:1480px;margin:0 auto;padding:16px}
+#awalleen .awrace{margin-top:20px}
+#awikknop{display:none}
+
+/* Laden: dezelfde vorm als de echte kaart (zelfde klassen, zelfde maten), zodat
+   er niets verspringt als de data er is. Geen draaiend wiel: het vlak licht één
+   keer per 1,6 s zacht op. Met minder-beweging staat het stil. */
+.sk{display:block;border-radius:8px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.sk-kop{display:flex;align-items:center;gap:12px;margin:2px 0 18px}
+.sk-kop .sk{height:36px}
+.sk-ban .awd-ban-bg{--a:rgba(255,255,255,.18);--v:#2A2350;--b:#1B1830}
+.sk-ban .sk-gw{position:absolute;left:28px;top:50%;transform:translateY(-50%);display:grid;gap:12px}
+.sk-ban .sk-gw i{display:block;height:14px;width:120px;border-radius:3px;background:rgba(255,255,255,.14);transform:skewX(-14deg)}
+.sk-ban .sk-gw i+i{height:84px;width:110px}
+.sk-glans{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);
+  background-size:250% 100%;animation:sk-glans 1.6s ease-in-out infinite}
+@keyframes sk-glans{from{background-position:120% 0}to{background-position:-20% 0}}
+.sk-tekst{margin:14px 0 0;font-size:13px;color:var(--fg-3)}
+.sk-fout{max-width:440px;margin:40px auto;text-align:center;line-height:1.55;color:var(--fg-2)}
+.sk-fout b{display:block;margin-bottom:6px;font-size:17px;color:var(--fg)}
+.sk-fout code{font-size:12px;word-break:break-all}
+.sk-fout button{margin-top:16px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 14px/1 inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.sk-glans{animation:none;opacity:0}}
+</style>
+</head>
+<body data-vlak="leagues">
+<div id="awalleen">
+  <div class="body" id="awseizoenbox" aria-busy="true">
+    <div class="sk-kop" aria-hidden="true"><span class="sk" style="width:84px;height:18px"></span><span class="sk" style="width:150px"></span></div>
+    <div class="awd" aria-hidden="true">
+      <header class="awd-kop awd-ban sk-ban">
+        <span class="awd-league">&nbsp;</span>
+        <div class="awd-ban-p"><div class="awd-ban-bg"></div><div class="sk-gw"><i></i><i></i></div><div class="sk-glans"></div></div>
+      </header>
+    </div>
+    <p class="sk-tekst" role="status">Awards van deze week ophalen…</p>
+  </div>
+  <div class="grid awrace"><section class="card">
+    <h2><span class="dot"></span>Puntenrace <span class="tag">achterstand op de koploper</span></h2>
+    <div class="body" id="racebox"></div></section></div>
+</div>
+<script>
+(async function(){
+  /* Waar de data vandaan komt: eerst de eigen site (GitHub Pages publiceert bij
+     elke dataronde, en het is hetzelfde adres als de pagina: geen extra
+     verbinding), dan raw.githubusercontent.com als terugval. "no-cache" vraagt
+     de server of het bestand nog klopt; is het niet veranderd, dan komt er
+     alleen een korte 304 terug. */
+  const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/__REPO__/main/data/awards.json"];
+  let D = null, gebruikt = null;
+  const fouten = [];
+  for (const bron of BRONNEN) {
+    try {
+      const r = await fetch(bron, {cache: "no-cache"});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      D = await r.json(); gebruikt = bron; break;
+    } catch (e) { fouten.push(bron.replace(/^https:\/\/[^/]+/, "") + ": " + e.message); }
+  }
+  if (!D) {
+    const box = document.getElementById("awseizoenbox");
+    box.removeAttribute("aria-busy");
+    box.innerHTML = '<div class="sk-fout" role="alert"><b>De awards konden niet geladen worden</b>' +
+      'Controleer je verbinding en probeer het opnieuw.<br><code>' +
+      fouten.map(f => f.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]))).join("<br>") +
+      '</code><br><button type="button" onclick="location.reload()">Opnieuw proberen</button></div>';
+    return;
+  }
+  window.__DATABRON = gebruikt;
+/*@@JS@@*/
+  document.getElementById("awseizoenbox").removeAttribute("aria-busy");
+  document.documentElement.dataset.alleen = "klaar";
+})();
+</script>
+</body>
+</html>

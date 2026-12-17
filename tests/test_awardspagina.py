@@ -59,5 +59,106 @@ class AwardsData(unittest.TestCase):
         self.assertIsNone(a["arena"])
 
 
+def _alleen_code(js):
+    """JS zonder commentaar, strings, regexen en de tekst van template literals
+    (de ${...}-delen blijven). Grof maar genoeg om namen in code te vinden."""
+    uit, i, n, stapel = [], 0, len(js), []   # stapel: diepte van { binnen ${ }
+    vorige = ""
+    while i < n:
+        c = js[i]
+        if js.startswith("//", i):
+            i = js.find("\n", i); i = n if i < 0 else i; continue
+        if js.startswith("/*", i):
+            i = js.find("*/", i + 2) + 2; continue
+        if c in "\"'":
+            j = i + 1
+            while j < n and js[j] != c:
+                j += 2 if js[j] == "\\" else 1
+            uit.append(" 0 "); i = j + 1; vorige = "0"; continue
+        if c == "`" or (c == "}" and stapel and stapel[-1] == 0):
+            if c == "}":
+                stapel.pop()
+            j = i + 1
+            while j < n and js[j] != "`" and not js.startswith("${", j):
+                j += 2 if js[j] == "\\" else 1
+            if js.startswith("${", j):
+                stapel.append(0); uit.append(" 0+("); i = j + 2; vorige = "("; continue
+            uit.append(" 0 "); i = j + 1; vorige = "0"; continue
+        if c == "/" and (not vorige or vorige in "(,=:[!&|?{};+-*%<>~^" or vorige.endswith("return")):
+            j, klas = i + 1, False
+            while j < n and (js[j] != "/" or klas):
+                if js[j] == "\\": j += 1
+                elif js[j] == "[": klas = True
+                elif js[j] == "]": klas = False
+                j += 1
+            j += 1
+            while j < n and js[j].isalpha(): j += 1
+            uit.append(" 0 "); i = j; vorige = "0"; continue
+        if stapel:
+            if c == "{": stapel[-1] += 1
+            elif c == "}": stapel[-1] -= 1
+        uit.append(c)
+        if not c.isspace():
+            vorige = c if not (c.isalnum() or c in "_$") else (vorige + c if vorige and (vorige[-1].isalnum() or vorige[-1] in "_$") else c)
+        i += 1
+    return "".join(uit)
+
+
+class AwardsPagina(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = dashboard.awards_pagina("justinspiration/Fpl-cockpit")
+        cls.js = re.search(r"<script>\n\(async function\(\)\{(.*)\}\)\(\);\n</script>", cls.html, re.S).group(1)
+
+    def test_een_hoofdscript(self):
+        # themascript in de kop + één hoofdscript; nooit meer
+        self.assertEqual(self.html.count("<script"), 2)
+
+    def test_awards_klein(self):
+        import gzip
+        cockpit = dashboard.render_web(_data())
+        self.assertLess(len(gzip.compress(self.html.encode())) * 5, len(gzip.compress(cockpit.encode())))
+
+    def test_bronvolgorde(self):
+        eigen, raw = self.html.find('"data/awards.json"'), self.html.find("raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json")
+        self.assertTrue(0 < eigen < raw)
+
+    def test_geen_sync(self):
+        self.assertNotIn("FPL_SYNC", self.html)
+        self.assertNotIn("supabase", self.html.lower())
+
+    # Lokale namen die toevallig ook top-level in de template bestaan; in de bundel
+    # zijn ze telkens een parameter of lokale variabele (zelfde naam, andere waarde).
+    LOKAAL = {
+        "openCtx",  # cockpit-spelermenu: alleen aangeroepen na `typeof openCtx==="function"`
+    }
+
+    def test_bundel_compleet(self):
+        """Elke top-level naam uit de template die de bundel noemt, staat ook in de bundel.
+        Anders volgt een ReferenceError op awards.html, vaak pas bij een klik."""
+        tpl = dashboard.sjabloon()
+        hoofd = tpl[tpl.index("<script>\nconst D = "):]
+        top = set(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", hoofd, re.M))
+        for m in re.finditer(r"^(?:const|let|var) ([^=;]+)", hoofd, re.M):
+            top |= set(re.findall(r"[A-Za-z_$][\w$]*", m.group(1).split("=")[0]))
+        top |= set(re.findall(r"^window\.([A-Za-z_$][\w$]*)=", hoofd, re.M))
+        js = _alleen_code(self.js)
+        js = re.sub(r"\btypeof\s+[A-Za-z_$][\w$]*", " ", js)  # `typeof x==="function"` is een bewuste controle
+        gebruikt = set(re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)(?!\s*:(?!:))", js))
+        eigen = set(re.findall(r"^\s*(?:async )?function ([A-Za-z_$][\w$]*)\(", js, re.M))
+        for m in re.finditer(r"^\s*(?:const|let|var) ([^=;]+)", js, re.M):
+            eigen |= set(re.findall(r"[A-Za-z_$][\w$]*", m.group(1).split("=")[0]))
+        eigen |= set(re.findall(r"window\.([A-Za-z_$][\w$]*)=", js))
+        mist = sorted((gebruikt & top) - eigen - self.LOKAAL - {"D"})
+        self.assertEqual(mist, [])
+
+    def test_inline_handlers_bestaan(self):
+        """onerror="fotoFout(this)" in een string zoekt fotoFout op window: dat moet er zijn."""
+        namen = set(re.findall(r'\bon[a-z]+=\\?"([A-Za-z_$][\w$]*)\(', self.js))
+        self.assertIn("fotoFout", namen)
+        for n in namen:
+            self.assertRegex(self.js, r"window\.%s\s*=" % re.escape(n))
+
+
 if __name__ == "__main__":
     unittest.main()
