@@ -5,7 +5,7 @@ import html from './sjabloon.mjs';
 
 // Pure hulpjes van de compacte kop en de paginaopbouw (PR 5), los uit de template geladen.
 const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
-const code = ['awLeaguePlek','awDeelWeg'].map(naam=>{
+const code = ['awLeaguePlek','awDeelWeg','awBovenblok'].map(naam=>{
   const start = js.indexOf('function '+naam+'(');
   assert.notEqual(start,-1,naam+' niet gevonden in de template');
   const regel = js.slice(start,js.indexOf('\n',start)).trimEnd();
@@ -24,4 +24,10 @@ test('geen team of onbekend team', ()=>{
 test('de kop gaat niet mee in een gedeeld plaatje', ()=>{
   const el=k=>({classList:{contains:x=>x===k}});
   assert.equal(c.awDeelWeg(el('aw-kop')), true);
+});
+test('bovenblok alleen op Overzicht van de awardspagina', ()=>{
+  assert.equal(c.awBovenblok('overzicht',true), true);
+  assert.equal(c.awBovenblok('arena',true), false);
+  assert.equal(c.awBovenblok('Keuzes',true), false);
+  assert.equal(c.awBovenblok('arena',false), true);   // cockpit ongewijzigd
 });
