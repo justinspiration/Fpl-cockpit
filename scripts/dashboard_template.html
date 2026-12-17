@@ -12158,6 +12158,14 @@ function inlogVenster(){
 async function syncStart(){
   if(!syncAan()){ tekenAccount(); return; }
   const viaLink=sessieUitURL();
+  // Alleen na een recent vanuit de Arena aangevraagde inloglink.
+  if(viaLink) try{
+    const tijd=Number(localStorage.getItem("arenaInlog"));
+    localStorage.removeItem("arenaInlog");
+    if(tijd&&Date.now()-tijd<3600000&&sesLees()?.access_token){
+      location.replace("./awards.html#awblad=arena"); return;
+    }
+  }catch{}
   SES=sesLees();
   if(SES){ await wieBenIk(); await synchroniseer(true); }
   tekenAccount();
