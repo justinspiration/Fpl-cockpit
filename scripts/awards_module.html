@@ -878,11 +878,11 @@ html[data-alleen] .awkeuze{display:none}
   html[data-alleen] #awalleen{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
   html[data-alleen] .awd-ban{touch-action:pan-y}
   .aw-onder{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(4px + env(safe-area-inset-bottom));
-    background:color-mix(in srgb,var(--ink-2) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid var(--line)}
-  .aw-onder button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:0;border:0;background:none;color:var(--fg-3);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    background:var(--ink-2);background:color-mix(in srgb,var(--ink-2) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid var(--line)}
+  .aw-onder button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .aw-onder svg{width:23px;height:23px;transition:transform .14s ease}
   .aw-onder button:active svg{transform:scale(.88)}
-  .aw-onder button[aria-current="page"]{color:var(--fg)}
+  .aw-onder button[aria-current="page"]{color:var(--fg);font-weight:800}
   .aw-onder button[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:26%;right:26%;height:3px;background:var(--accent);transform:skewX(-24deg)}
   .aw-gwknop{position:fixed;z-index:41;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;
     padding:0 2px;border-radius:99px;background:var(--fg);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.3)}
@@ -989,7 +989,7 @@ document.addEventListener("pointerout",e=>{ if(e.pointerType==="touch") return; 
 /* Touch kent geen hover: tik toont de uitleg bij het element, nog een tik of een tik ernaast sluit hem. */
 let IXTIPEL=null;
 document.addEventListener("pointerup",e=>{ if(e.pointerType!=="touch") return; const el=e.target.closest&&e.target.closest("[data-tip]");
-  if(!el||el===IXTIPEL){ tipWeg(); IXTIPEL=null; return; }
+  if(!el||el===IXTIPEL||!el.isConnected){ tipWeg(); IXTIPEL=null; return; }
   const r=el.getBoundingClientRect(); tipToon(el.dataset.tip,r.left-14,r.bottom-8); IXTIPEL=el; });
 addEventListener("scroll",()=>{ if(IXTIPEL){ tipWeg(); IXTIPEL=null; } },{passive:true});
 /* elke speler met data-sp: klik = spelermenu (spelerpagina, vergelijken, vervangen) */
@@ -1796,7 +1796,7 @@ function awBind(){
     AWWIE=v; try{ localStorage.setItem("awWie",v); }catch(_){} k.querySelector(".aw-sheet")?.close(); awardsPaneel();
     if(AWALLEEN&&typeof puntenrace==="function") puntenrace(); $("#awdeel [data-awjij]")?.focus(); });
   const sheet=k.querySelector(".aw-sheet"), jij=k.querySelector("[data-awjij]");
-  if(sheet&&jij){ jij.onclick=e=>{ e.stopPropagation(); sheet.showModal(); };
+  if(sheet&&jij){ jij.onclick=e=>{ e.stopPropagation(); if(sheet.showModal) sheet.showModal(); else sheet.setAttribute("open",""); };
     sheet.addEventListener("click",e=>{ if(e.target===sheet) sheet.close(); });
     sheet.addEventListener("close",()=>{ if(document.contains(jij)) jij.focus(); }); }
   [...k.querySelectorAll("[data-awgw]"),...document.querySelectorAll(".aw-gwknop [data-awgw]")].forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.awgw){ AWGW=+b.dataset.awgw; awardsPaneel(); }});
@@ -1805,7 +1805,7 @@ function awBind(){
   if(ban){ let x0=null,y0=0;
     ban.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse") return; x0=e.clientX; y0=e.clientY; });
     ban.addEventListener("pointercancel",()=>{ x0=null; });
-    ban.addEventListener("pointerup",e=>{ if(x0==null) return; const r=awVeeg(e.clientX-x0,e.clientY-y0); x0=null; if(!r) return;
+    ban.addEventListener("pointerup",e=>{ if(x0==null) return; const r=awVeeg(e.clientX-x0,e.clientY-y0); x0=null; if(!r) return; e.stopPropagation();
       const g=awBuurGw(Object.keys((D.awards||{}).gameweeks||{}).map(Number),AWGW,r); if(g==null) return;
       AWGW=g; if(navigator.vibrate) navigator.vibrate(8); awardsPaneel(); }); }
   const open=s=>{ AWOPEN=AWOPEN===s?null:s; awardsPaneel();
@@ -1975,6 +1975,10 @@ let AWGW=null, AWTAB="week";
 let PFSEIZOEN="nu";
 function awardsPaneel(){
   const box=$("#awseizoenbox"); if(!box) return;
+  /* Staat de teamkeuze open (een aftelklok of synchronisatie ververst intussen), dan wacht het
+     hertekenen tot hij dicht is: anders verdwijnt hij onder je duim. */
+  const sh=box.querySelector(".aw-sheet[open]");
+  if(sh){ if(!sh._wacht){ sh._wacht=1; sh.addEventListener("close",()=>{ if(sh.isConnected){ awardsPaneel(); $("#awdeel [data-awjij]")?.focus(); } },{once:true}); } return; }
   const A=D.awards||{};
   const gws=Object.keys(A.gameweeks||{}).map(Number).sort((a,b)=>b-a);
   if(!gws.length){
