@@ -152,12 +152,57 @@ class AwardsPagina(unittest.TestCase):
         mist = sorted((gebruikt & top) - eigen - self.LOKAAL - {"D"})
         self.assertEqual(mist, [])
 
+    def test_geen_dubbele_declaraties(self):
+        """Een hulpje dat twee keer in de bundel staat werkt voor functies toevallig,
+        maar een dubbele const/let maakt het hele script dood (skelet blijft staan)."""
+        namen = re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", self.js, re.M)
+        namen += re.findall(r"^(?:const|let|var) ([A-Za-z_$][\w$]*)", self.js, re.M)
+        dubbel = sorted({n for n in namen if namen.count(n) > 1})
+        self.assertEqual(dubbel, [])
+
+    def test_bundel_parset(self):
+        import shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node ontbreekt")
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            f.write("(async function(){" + self.js + "})();")
+        try:
+            r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+        finally:
+            os.unlink(f.name)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+
+    def test_renderfout_toont_foutscherm(self):
+        """Gooit het tekenen een fout, dan geen eeuwig skelet maar het foutscherm."""
+        schil = open(os.path.join(HIER, "..", "scripts", "awards_schil.html"), encoding="utf-8").read()
+        self.assertRegex(schil, r"try\s*\{\s*\n/\*@@JS@@\*/\n[\s\S]*?\}\s*catch\s*\(")
+        self.assertIn("#awalleen [data-sp]{cursor:auto", schil)
+
     def test_inline_handlers_bestaan(self):
         """onerror="fotoFout(this)" in een string zoekt fotoFout op window: dat moet er zijn."""
         namen = set(re.findall(r'\bon[a-z]+=\\?"([A-Za-z_$][\w$]*)\(', self.js))
         self.assertIn("fotoFout", namen)
         for n in namen:
             self.assertRegex(self.js, r"window\.%s\s*=" % re.escape(n))
+
+
+class SchrijfAwards(unittest.TestCase):
+    def test_mislukte_bouw_stopt_de_verversing_niet(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as map_:
+            os.makedirs(os.path.join(map_, "data"))
+            open(os.path.join(map_, "awards.html"), "w", encoding="utf-8").write("vorige")
+            echt = dashboard.awards_pagina
+            def kapot(repo):
+                raise SystemExit("awards: hulpje x niet gevonden in de template")
+            dashboard.awards_pagina = kapot
+            try:
+                ok = dashboard.schrijf_awards(map_, _data(), "a/b")
+            finally:
+                dashboard.awards_pagina = echt
+            self.assertFalse(ok)
+            self.assertEqual(open(os.path.join(map_, "awards.html"), encoding="utf-8").read(), "vorige")
+            self.assertTrue(os.path.exists(os.path.join(map_, "data", "awards.json")))
 
 
 if __name__ == "__main__":

@@ -22,6 +22,8 @@
 #awalleen{max-width:1480px;margin:0 auto;padding:16px}
 #awalleen .awrace{margin-top:20px}
 #awikknop{display:none}
+/* Spelersnamen zijn hier geen link: het spelermenu hoort bij de cockpit. */
+#awalleen [data-sp]{cursor:auto;text-decoration:none}
 
 /* Laden: dezelfde vorm als de echte kaart (zelfde klassen, zelfde maten), zodat
    er niets verspringt als de data er is. Geen draaiend wiel: het vlak licht één
@@ -87,20 +89,30 @@
       D = await r.json(); gebruikt = bron; break;
     } catch (e) { fouten.push(bron.replace(/^https:\/\/[^/]+/, "") + ": " + e.message); }
   }
-  if (!D) {
+  function toonFout(kop, uitleg) {
     const box = document.getElementById("awseizoenbox");
     box.removeAttribute("aria-busy");
-    box.innerHTML = '<div class="sk-fout" role="alert"><b>De awards laden niet</b>' +
-      '<p>Waarschijnlijk is je verbinding even weg. Probeer het zo nog een keer.</p>' +
+    box.innerHTML = '<div class="sk-fout" role="alert"><b>' + kop + '</b><p>' + uitleg + '</p>' +
       '<button type="button" onclick="location.reload()">Opnieuw proberen</button>' +
       '<details><summary>Wat er misging</summary><code>' +
       fouten.map(f => f.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]))).join("<br>") +
       '</code></details></div>';
     const race = document.querySelector("#awalleen .awrace"); if (race) race.hidden = true;
+  }
+  if (!D) {
+    toonFout("De awards laden niet", "Waarschijnlijk is je verbinding even weg. Probeer het zo nog een keer.");
     return;
   }
   window.__DATABRON = gebruikt;
+  try {
 /*@@JS@@*/
+  } catch (fout) {
+    /* De data is er, maar het tekenen lukt niet: liever een eerlijke melding dan een eeuwig skelet. */
+    fouten.push("tekenen: " + (fout && fout.message || fout));
+    toonFout("De awards tonen niet", "Er ging iets mis bij het opbouwen van de pagina. Probeer het zo nog een keer.");
+    console.error(fout);
+    return;
+  }
   document.getElementById("awseizoenbox").removeAttribute("aria-busy");
   document.documentElement.dataset.alleen = "klaar";
 })();

@@ -1929,18 +1929,55 @@ AWARDS_HULP = ["toonLeagueNamen", "$", "esc", "gen", "ago", "fcls", "fword", "br
 
 def _top_decl(js, naam):
     """Een top-level declaratie op kolom 0: `function x(`, `const x=`, `let x=` of
-    `window.x=`. Eén regel als die de declaratie afsluit, anders tot de eerste
-    regel die met `}` begint (zelfde regel als tests/test_regels.mjs)."""
+    `window.x=`. Loopt tot het eerste regeleinde waar alle haakjes weer dicht
+    zijn; strings, template literals en commentaar tellen niet mee."""
     e = re.escape(naam)
     m = re.search(r"^(?:(?:async )?function %s\(|(?:const|let|var) %s\s*=|window\.%s\s*=)" % (e, e, e), js, re.M)
     if not m:
         raise SystemExit("awards: hulpje %s niet gevonden in de template" % naam)
-    eind = js.index("\n", m.start())
-    regel = js[m.start():eind].rstrip()
-    if regel.endswith(("}", ";", "})();")) and (regel.count("{") == regel.count("}")):
-        return regel
-    sluit = re.compile(r"^}[^\n]*$", re.M).search(js, eind)
-    return js[m.start():sluit.end()]
+    i, n, diep, sjabloon = m.start(), len(js), 0, []   # sjabloon: diepte bij elke ${
+    vorige = "="                                       # laatste teken dat geen spatie was
+    while i < n:
+        c = js[i]
+        if c == "/" and vorige in "(,=:[!&|?{};+-*%<>~^" and not js.startswith(("//", "/*"), i):
+            j, klasse = i + 1, False                   # regex-literal: /[&<>"]/g
+            while j < n and (js[j] != "/" or klasse):
+                if js[j] == "\\":
+                    j += 1
+                elif js[j] == "[":
+                    klasse = True
+                elif js[j] == "]":
+                    klasse = False
+                j += 1
+            i = j + 1; vorige = "0"; continue
+        if not c.isspace():
+            vorige = c
+        if js.startswith("//", i) and not sjabloon:
+            i = js.find("\n", i); i = n if i < 0 else i; continue
+        if js.startswith("/*", i):
+            i = js.find("*/", i + 2) + 2; continue
+        if c in "'\"":
+            j = i + 1
+            while j < n and js[j] != c:
+                j += 2 if js[j] == "\\" else 1
+            i = j + 1; continue
+        if c == "`" or (c == "}" and sjabloon and sjabloon[-1] == diep):
+            if c == "}":
+                sjabloon.pop()
+            j = i + 1
+            while j < n and js[j] != "`" and not js.startswith("${", j):
+                j += 2 if js[j] == "\\" else 1
+            if js.startswith("${", j):
+                sjabloon.append(diep); i = j + 2; continue
+            i = j + 1; continue
+        if c in "({[":
+            diep += 1
+        elif c in ")}]":
+            diep -= 1
+        elif c == "\n" and diep == 0:
+            return js[m.start():i].rstrip()
+        i += 1
+    return js[m.start():].rstrip()
 
 
 def _selectors(sel):
@@ -2030,6 +2067,22 @@ def awards_pagina(repo):
             raise SystemExit("awards_schil.html: markering %s niet precies één keer" % merk)
         schil = schil.replace(merk, deel)
     return schil
+
+
+def schrijf_awards(web, data, repo):
+    """data/awards.json en awards.html: de deelbare awardspagina.
+
+    Mislukt dit, dan geeft het een waarschuwing en blijft de vorige awards.html
+    staan. De verversing van de cockpit mag nooit stranden op de awardspagina."""
+    try:
+        ajson = json.dumps(awards_data(data), ensure_ascii=False, separators=(",", ":"))
+        open(os.path.join(web, "data", "awards.json"), "w", encoding="utf-8").write(ajson)
+        aw = awards_pagina(repo)
+    except (Exception, SystemExit) as fout:  # noqa: BLE001 — bewust breed, zie hierboven
+        print("::warning::awards.html niet gebouwd, de vorige blijft staan:", fout)
+        return False
+    open(os.path.join(web, "awards.html"), "w", encoding="utf-8").write(aw)
+    return True
 
 
 def render(d):
@@ -2227,14 +2280,9 @@ if __name__ == "__main__":
         os.makedirs(os.path.join(a.web, "data"), exist_ok=True)
         web = "<!doctype html>\n" + render_web(data)
         open(os.path.join(a.web, "index.html"), "w", encoding="utf-8").write(web)
-        # awards.html: een eigen kleine pagina (awards_schil.html + awardsmodule) met
-        # data/awards.json; de deelbare link voor de league.
-        aw = awards_pagina((_lees("ids.json", {}) or {}).get("github_repo") or "justinspiration/Fpl-cockpit")
-        open(os.path.join(a.web, "awards.html"), "w", encoding="utf-8").write(aw)
         djson = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(a.web, "data", "dashboard.json"), "w", encoding="utf-8").write(djson)
-        ajson = json.dumps(awards_data(data), ensure_ascii=False, separators=(",", ":"))
-        open(os.path.join(a.web, "data", "awards.json"), "w", encoding="utf-8").write(ajson)
+        schrijf_awards(a.web, data, (_lees("ids.json", {}) or {}).get("github_repo") or "justinspiration/Fpl-cockpit")
         n_s, n_d = sync_scripts(a.web)
         print("Webversie:  %s/index.html (%.0f KB) + data/dashboard.json (%.0f KB)"
               % (a.web, len(web) / 1024.0, len(djson) / 1024.0))
