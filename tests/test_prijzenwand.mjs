@@ -27,6 +27,7 @@ test('wie de tegel toont', ()=>{
   assert.deepEqual(gewoon(c.awWandWie({sleutel:'gok',winnaar:W,verliezer:V})),{entries:['1','2'],kant:'winnaar'});
   assert.deepEqual(gewoon(c.awWandWie({sleutel:'transfer',winnaar:W,verliezer:V,beste_ruil:{entry:258669}})),{entries:['258669'],kant:'winnaar'});
   assert.deepEqual(gewoon(c.awWandWie({sleutel:'nullen',winnaar:W})),{entries:[],kant:'verliezer'});
+  assert.deepEqual(gewoon(c.awWandWie({sleutel:'gok',gelijk:true,winnaar:null})),{entries:[],kant:'winnaar'});
 });
 test('getal en eenheid uit de opgemaakte waarde', ()=>{
   assert.deepEqual(gewoon(c.awWandGetal('aanvoerder','12 pt')),['12','punten']);
@@ -36,6 +37,9 @@ test('getal en eenheid uit de opgemaakte waarde', ()=>{
   assert.deepEqual(gewoon(c.awWandGetal('nullen','5 spelers')),['5','spelers']);
   assert.deepEqual(gewoon(c.awWandGetal('transfer','+3 pt')),['+3','punten']);
   assert.deepEqual(gewoon(c.awWandGetal('gok','')),['','']);
+  assert.deepEqual(gewoon(c.awWandGetal('bandfout','2 pt')),['2','gemist']);
+  assert.deepEqual(gewoon(c.awWandGetal('transfer','+1 pt')),['+1','punt']);
+  assert.deepEqual(gewoon(c.awWandGetal('transfer','-5 pt')),['−5','punten']);
 });
 test('swipen tussen prijzen stopt aan de randen', ()=>{
   assert.equal(c.awWandStap(0,5,-1),0); assert.equal(c.awWandStap(0,5,1),1); assert.equal(c.awWandStap(4,5,1),4);
