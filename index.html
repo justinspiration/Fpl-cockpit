@@ -4124,6 +4124,55 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .aw-win-tekst{justify-content:flex-start}
 /* Deelpagina: Wie ben jij? en Jouw week */
 .awd-wie.mijn{display:block}
+/* ── Telefoonbasis (PR 3) ── */
+.aw-jij{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 12px;padding:0 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--ink-2);color:var(--fg);font:inherit;font-size:15px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aw-jij .awd-sw{flex:none;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 22%,transparent),0 0 12px color-mix(in srgb,var(--g) 70%,transparent)}
+.aw-jijl{color:var(--fg-3)}
+.aw-jij b{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw-jij svg{flex:none;color:var(--fg-3)}
+.aw-jij.leeg{border-style:dashed;border-color:var(--line)} .aw-jij.leeg b{color:var(--accent)}
+.aw-jij:focus-visible,.aw-sheet-l button:focus-visible,.aw-onder button:focus-visible,.aw-gwknop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.aw-sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:86vh;padding:6px 16px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:var(--ink-2);color:var(--fg);box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.aw-sheet[open]{animation:awSheetIn .26s cubic-bezier(.16,1,.3,1)}
+.aw-sheet::backdrop{background:rgba(8,8,16,.55)}
+@keyframes awSheetIn{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:769px){.aw-sheet{margin:auto;max-width:440px;padding-top:18px;border-radius:16px}.aw-greep{display:none}.aw-jij{max-width:420px}
+  .aw-sheet[open]{animation-name:awSheetMidden}}
+@keyframes awSheetMidden{from{transform:scale(.97);opacity:0}}
+.aw-greep{width:38px;height:4px;border-radius:2px;background:var(--fg-3);opacity:.35;margin:4px auto 12px}
+.aw-sheet h3{outline:0;margin:0;font-family:"Barlow",var(--sans);font-size:24px;font-weight:800;font-style:italic;letter-spacing:-.01em}
+.aw-sheet p{margin:2px 0 10px;font-size:13.5px;color:var(--fg-3)}
+.aw-sheet-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 4px;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--fg);font:inherit;font-size:15.5px;text-align:left;cursor:pointer}
+.aw-sheet-l button:last-child{border-bottom:0}
+.aw-sheet-l .awd-sw{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 10px color-mix(in srgb,var(--g) 60%,transparent)}
+.aw-sheet-l span{flex:1;min-width:0;display:flex;flex-direction:column}
+.aw-sheet-l b{font-weight:600} .aw-sheet-l button[aria-pressed="true"] b{font-weight:800}
+.aw-sheet-l small{font-size:12.5px;color:var(--fg-3)}
+.aw-vink{color:var(--accent)}
+.aw-onder,.aw-gwknop{display:none}
+/* Puntenrace op smal scherm: de keuze Achterstand/Totaal staat boven de cijfers, niet eroverheen. */
+@media(max-width:520px){.race>.ix-acties{position:static;justify-content:flex-end;margin:0 0 10px;opacity:1;transform:none;pointer-events:auto}.race .race-kpi{margin-top:0}}
+/* De gameweek kies je op de awardspagina met ‹ › (desktop) of de zwevende knop (telefoon). */
+html[data-alleen] .awkeuze{display:none}
+@media(max-width:768px){
+  html[data-alleen] #awdeel .awd-tabs,html[data-alleen] #awdeel .ix-acties [data-awgw]{display:none}
+  html[data-alleen] #awalleen{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  html[data-alleen] .awd-ban{touch-action:pan-y}
+  .aw-onder{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(4px + env(safe-area-inset-bottom));
+    background:var(--ink-2);background:color-mix(in srgb,var(--ink-2) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid var(--line)}
+  .aw-onder button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .aw-onder svg{width:23px;height:23px;transition:transform .14s ease}
+  .aw-onder button:active svg{transform:scale(.88)}
+  .aw-onder button[aria-current="page"]{color:var(--fg);font-weight:800}
+  .aw-onder button[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:26%;right:26%;height:3px;background:var(--accent);transform:skewX(-24deg)}
+  .aw-gwknop{position:fixed;z-index:41;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;
+    padding:0 2px;border-radius:99px;background:var(--fg);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .aw-gwknop span{min-width:64px;text-align:center;font-family:"Barlow",var(--sans);font-size:19px;font-weight:800;font-style:italic;letter-spacing:-.01em}
+  .aw-gwknop button{display:grid;place-items:center;width:48px;height:44px;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .aw-gwknop button:disabled{opacity:.28;cursor:default}
+}
+@media(prefers-reduced-motion:reduce){.aw-sheet[open]{animation:none}.aw-onder svg{transition:none}}
+@media(pointer:coarse){#awdeel button,#awdeel select,#awalleen .awkop button,#racebox button{min-height:44px}#awdeel .ix-acties button{padding:0 18px}}
 .awd-wiekop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .awd-wied{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 24px;margin-top:14px}
 .awd-ws{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -10831,11 +10880,17 @@ function tipToon(html,x,y){ IXTIP.innerHTML=html; IXTIP.classList.add("aan");
   IXTIP.style.left=Math.max(8,Math.min(x+14,innerWidth-r.width-8))+"px";
   IXTIP.style.top=Math.max(8,(y+14+r.height>innerHeight?y-r.height-10:y+14))+"px"; }
 function tipWeg(){ IXTIP.classList.remove("aan"); }
-document.addEventListener("pointerover",e=>{ const el=e.target.closest&&e.target.closest("[data-tip]");
+document.addEventListener("pointerover",e=>{ if(e.pointerType==="touch") return; const el=e.target.closest&&e.target.closest("[data-tip]");
   if(el) tipToon(el.dataset.tip,e.clientX,e.clientY); });
-document.addEventListener("pointermove",e=>{ const el=e.target.closest&&e.target.closest("[data-tip]");
+document.addEventListener("pointermove",e=>{ if(e.pointerType==="touch") return; const el=e.target.closest&&e.target.closest("[data-tip]");
   if(el) tipToon(el.dataset.tip,e.clientX,e.clientY); else if(!e.target.closest(".ix-lijn")) tipWeg(); });
-document.addEventListener("pointerout",e=>{ if(e.target.closest&&e.target.closest("[data-tip]")) tipWeg(); });
+document.addEventListener("pointerout",e=>{ if(e.pointerType==="touch") return; if(e.target.closest&&e.target.closest("[data-tip]")) tipWeg(); });
+/* Touch kent geen hover: tik toont de uitleg bij het element, nog een tik of een tik ernaast sluit hem. */
+let IXTIPEL=null;
+document.addEventListener("pointerup",e=>{ if(e.pointerType!=="touch") return; const el=e.target.closest&&e.target.closest("[data-tip]");
+  if(!el||el===IXTIPEL||!el.isConnected){ tipWeg(); IXTIPEL=null; return; }
+  const r=el.getBoundingClientRect(); tipToon(el.dataset.tip,r.left-14,r.bottom-8); IXTIPEL=el; });
+addEventListener("scroll",()=>{ if(IXTIPEL){ tipWeg(); IXTIPEL=null; } },{passive:true});
 /* elke speler met data-sp: klik = spelermenu (spelerpagina, vergelijken, vervangen) */
 document.addEventListener("click",e=>{
   const el=e.target.closest&&e.target.closest("[data-sp]"); if(!el||e.target.closest(".ix-acties")) return;
@@ -10882,7 +10937,6 @@ let AWBLAD=(()=>{ const m=/awblad=([^&]+)/.exec(location.hash); const t=m?decode
 /* Deelpagina (awards.html): de bezoeker kiest zelf welk team hij is; dat onthoudt de browser. */
 const AWALLEEN=document.documentElement.dataset.alleen==="awards";
 let AWWIE=(()=>{ try{ return localStorage.getItem("awWie")||""; }catch(e){ return ""; } })();
-let AWKIES=false;
 /* "Jij" uit: geen paars, geen eigen plek. Voor het delen in de groepsapp. */
 let AWIK=(()=>{ try{ return localStorage.getItem("awIk")!=="uit"; }catch(e){ return true; } })();
 /* eenheid per categorie; gok is een samengestelde score, daar geen getal */
@@ -10924,6 +10978,10 @@ const AWTROFEE={score:["Weekkoning","De Rode Lantaarn"],aanvoerder:["De Bandmees
   bonus:["Bonusbaron","Bonusloos"],muur:["Betonmixer","Gatenkaas"],bandfout:["Scherpschutter","Het Verkeerde Paard"],
   transfer:["Gouden Handel","Miskoop van de Week"],bank:["Kale Bank","Bankzitter"],nullen:["Altijd Raak","Nul Nada Niks"],
   club:["De Spreider","Clubtrui"],meeloper:["Eenzame Wolf","Meeloper"],waarde:["Geldwolf","Krentenkakker"]};
+/* Telefoon: de buur-gameweek die echt bestaat, en of een veeg een bewuste horizontale veeg was. */
+function awBuurGw(gws,gw,r){ const g=[...gws].sort((a,b)=>a-b); return r>0?(g.find(x=>x>gw)??null):(g.filter(x=>x<gw).pop()??null); }
+const awTik=()=>matchMedia("(hover:none)").matches?"Tik":"Klik";
+function awVeeg(dx,dy){ return Math.abs(dx)>=48&&Math.abs(dx)>1.5*Math.abs(dy)?(dx<0?1:-1):0; }
 const AWICOON={
   score:'<path d="M4 18h16M5 18 4 8l5 4 3-6 3 6 5-4-1 10"/>',
   aanvoerder:'<circle cx="12" cy="12" r="8"/><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6"/>',
@@ -11036,10 +11094,17 @@ function awDeelkaart(blok,gw){
   let wie="";
   if(AWALLEEN){
     const lijstT=Object.keys(T).sort((a,b)=>naam(a).localeCompare(naam(b)));
-    if(!ikE||AWKIES){
-      wie=`<div class="awd-wie"><b>Wie ben jij?</b><span class="awd-u">Kies je team, dan zie je de week vanuit jouw kant.</span>
-        <div class="awd-wiek">${lijstT.map(e=>`<button data-awwie="${e}"${e===ikE?' class="on"':""}><i class="awd-sw" style="background:${kl(e)}"></i>${esc(naam(e))}</button>`).join("")}</div></div>`;
-    } else {
+    /* Eén regel: wie je bent, of een rustige uitnodiging. Tikken opent de teamsheet. */
+    const pijl='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const vink='<svg class="aw-vink" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    wie=`<button class="aw-jij${ikE?"":" leeg"}" data-awjij aria-haspopup="dialog">${ikE
+      ?`<i class="awd-sw" style="background:${kl(ikE)};--g:${kl(ikE)}"></i><span class="aw-jijl">Jij</span><b>${esc(naam(ikE))}</b>`
+      :`<span class="aw-jijl">Wie ben jij?</span><b>Kies je team</b>`}${pijl}</button>
+      <dialog class="aw-sheet" aria-labelledby="awsheetkop"><div class="aw-greep" aria-hidden="true"></div>
+        <h3 id="awsheetkop" tabindex="-1" autofocus>Wie ben jij?</h3><p>Dan zie je de week vanuit jouw kant.</p>
+        <div class="aw-sheet-l">${lijstT.map(e=>`<button data-awwie="${e}" aria-pressed="${e===ikE}"><i class="awd-sw" style="background:${kl(e)};--g:${kl(e)}"></i>
+          <span><b>${esc(naam(e))}</b>${AWMAN[e]?`<small>${esc(AWMAN[e][0])}</small>`:""}</span>${e===ikE?vink:""}</button>`).join("")}</div></dialog>`;
+    if(ikE){
       const s=score?stand(score):[], i=s.findIndex(x=>x.e===ikE);
       const won=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.winnaar&&c.winnaar.entries.map(String).includes(ikE)).map(c=>c.titel);
       const laatst=cats.filter(c=>c.sleutel!=="score"&&!c.gelijk&&c.verliezer&&c.verliezer.entries.map(String).includes(ikE)).map(c=>c.titel);
@@ -11051,8 +11116,7 @@ function awDeelkaart(blok,gw){
       deel.push(st(won.length,won.length?esc(won.join(", ")):"awards gewonnen"));
       if(bf) deel.push(st(bf.waarde>0?"−"+bf.waarde:"0","gemist door je band",bf.waarde>0?"neg":""));
       if(tr) deel.push(st((tr.waarde>0?"+":"")+tr.waarde,"punten uit transfers",tr.waarde>0?"pos":tr.waarde<0?"neg":""));
-      wie=`<div class="awd-wie mijn"><div class="awd-wiekop"><span class="awd-wiet"><i class="awd-sw" style="background:${kl(ikE)}"></i>Jouw week, ${esc(ikT)}</span>
-        <button data-awwie="">Ander team</button></div>
+      wie+=`<div class="awd-wie mijn"><div class="awd-wiekop"><span class="awd-wiet"><i class="awd-sw" style="background:${kl(ikE)}"></i>Jouw week, ${esc(ikT)}</span></div>
         <div class="awd-wied">${deel.join("")}</div>${laatst.length?`<span class="awd-wiel">Laatste bij ${esc(laatst.join(", "))}</span>`:""}${(()=>{
           const {k:K2}=awKast(), mk=K2[ikE]||{}; let w=0,v=0; Object.values(mk).forEach(t=>{ w+=t.w; v+=t.v; });
           const top=Object.keys(mk).filter(c=>mk[c].w).sort((a,b)=>mk[b].w-mk[a].w).slice(0,4);
@@ -11565,9 +11629,24 @@ function awDeelkaart(blok,gw){
     <dialog class="awd-venster" aria-label="Award in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog>`:(()=>{ const g=AWGROEP.find(([t])=>t===AWBLAD)||AWGROEP[0];
       const cs=g[1].map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
       return `<div class="awd-tabgrid" role="tabpanel" data-n="${cs.length}">${cs.map(c=>c.sleutel==="transfer"?tegel(c):groepTegel(c)).join("")}</div>`; })()}
-    <footer class="awd-voet"><span>${AWBLAD==="arena"?"Elke gameweek één duel per manager: je weekscore min hits":AWBLAD==="overzicht"?"Klik een award voor meer details":"Klik een speler om te zien wie hem had"}</span>
+    <footer class="awd-voet"><span>${AWBLAD==="arena"?"Elke gameweek één duel per manager: je weekscore min hits":AWBLAD==="overzicht"?`${awTik()} een award voor meer details`:`${awTik()} een speler om te zien wie hem had`}</span>
       <span>FPL API · ${esc(datum)}</span></footer>
-  </div><span class="awd-status" id="awdeelstatus"></span>`;
+  </div><span class="awd-status" id="awdeelstatus"></span>${AWALLEEN?awOnder(gw,vorige,volgende):""}`;
+}
+/* Telefoon (awards.html): tabs onder de duim en de gameweek erboven. Op desktop verborgen. */
+const AWONDER={overzicht:["Overzicht",'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'],
+  "Uitblinkers":["Uitblinkers",'<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>'],
+  "Keuzes":["Keuzes",'<circle cx="12" cy="12" r="8"/><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6"/>'],
+  "Pech en profiel":["Pech",'<circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3 17.3 6.7"/>'],
+  arena:["Arena",'<path d="M12 3.5 5 6.2v5.3c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.2z"/><path d="M12 3.5v17"/>']};
+function awOnder(gw,vorige,volgende){
+  const pijl=d=>`<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<div class="aw-gwknop" role="group" aria-label="Gameweek">
+      <button data-awgw="${vorige||""}"${vorige?"":" disabled"} aria-label="Vorige gameweek">${pijl("M10 3.5 5.5 8l4.5 4.5")}</button>
+      <span aria-live="polite">GW${gw}</span>
+      <button data-awgw="${volgende||""}"${volgende?"":" disabled"} aria-label="Volgende gameweek">${pijl("M6 3.5 10.5 8 6 12.5")}</button></div>
+    <nav class="aw-onder" aria-label="Onderdelen">${AWBLADEN.map(([k])=>{ const [l,ic]=AWONDER[k];
+      return `<button data-awblad="${esc(k)}"${AWBLAD===k?' aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`; }).join("")}</nav>`;
 }
 /* Arena opnieuw tekenen met één bewuste animatie: het deel dat wisselde krijgt een klasse,
    de rijen van de stand schuiven (FLIP) van hun oude naar hun nieuwe plek. */
@@ -11597,7 +11676,7 @@ function awBind(){
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
     else kk.querySelector('[role="tab"][aria-selected="true"]')?.focus(); };
-  k.querySelectorAll("[data-awblad]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
+  [...k.querySelectorAll("[data-awblad]"),...document.querySelectorAll(".aw-onder [data-awblad]")].forEach(b=>b.onclick=e=>{ e.stopPropagation();
     /* Vanuit het overzicht opent de award als losse tegel boven een vervaagde achtergrond. */
     const v=k.querySelector(".awd-venster"), tpl=b.dataset.awnaar&&k.querySelector(`template[data-awdet="${b.dataset.awnaar}"]`);
     if(v&&tpl&&v.showModal){ const inh=v.querySelector(".awd-vinh"); inh.innerHTML=""; inh.appendChild(tpl.content.cloneNode(true));
@@ -11612,9 +11691,22 @@ function awBind(){
   const tabs=[...k.querySelectorAll('[role="tab"]')];
   tabs.forEach((b,i)=>b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!d) return; e.preventDefault();
     zetBlad(tabs[(i+d+tabs.length)%tabs.length].dataset.awblad); });
-  k.querySelectorAll("[data-awwie]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.awwie;
-    if(!v){ AWKIES=true; } else { AWWIE=v; AWKIES=false; try{ localStorage.setItem("awWie",v); }catch(_){}} awardsPaneel(); if(AWALLEEN&&typeof puntenrace==="function") puntenrace(); });
-  k.querySelectorAll("[data-awgw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.awgw){ AWGW=+b.dataset.awgw; awardsPaneel(); }});
+  k.querySelectorAll("[data-awwie]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.awwie; if(!v) return;
+    AWWIE=v; try{ localStorage.setItem("awWie",v); }catch(_){} k.querySelector(".aw-sheet")?.close(); awardsPaneel();
+    if(AWALLEEN&&typeof puntenrace==="function") puntenrace(); $("#awdeel [data-awjij]")?.focus(); });
+  const sheet=k.querySelector(".aw-sheet"), jij=k.querySelector("[data-awjij]");
+  if(sheet&&jij){ jij.onclick=e=>{ e.stopPropagation(); if(sheet.showModal) sheet.showModal(); else sheet.setAttribute("open",""); };
+    sheet.addEventListener("click",e=>{ if(e.target===sheet) sheet.close(); });
+    sheet.addEventListener("close",()=>{ if(document.contains(jij)) jij.focus(); }); }
+  [...k.querySelectorAll("[data-awgw]"),...document.querySelectorAll(".aw-gwknop [data-awgw]")].forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.awgw){ AWGW=+b.dataset.awgw; awardsPaneel(); }});
+  /* Vegen over de banner wisselt de gameweek; alleen een duidelijk horizontale veeg telt. */
+  const ban=AWALLEEN&&k.querySelector(".awd-ban");
+  if(ban){ let x0=null,y0=0;
+    ban.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse") return; x0=e.clientX; y0=e.clientY; });
+    ban.addEventListener("pointercancel",()=>{ x0=null; });
+    ban.addEventListener("pointerup",e=>{ if(x0==null) return; const r=awVeeg(e.clientX-x0,e.clientY-y0); x0=null; if(!r) return; e.stopPropagation();
+      const g=awBuurGw(Object.keys((D.awards||{}).gameweeks||{}).map(Number),AWGW,r); if(g==null) return;
+      AWGW=g; if(navigator.vibrate) navigator.vibrate(8); awardsPaneel(); }); }
   const open=s=>{ AWOPEN=AWOPEN===s?null:s; awardsPaneel();
     requestAnimationFrame(()=>$(".awd-t.open")?.scrollIntoView({behavior:"smooth",block:"nearest"})); };
   /* Wijs een manager aan (in de Weekscore, een stip of een bolletje): die licht overal op. */
@@ -11720,7 +11812,7 @@ function puntenrace(){
      scherm wordt de grafiek breder dan het vak en schuif je horizontaal. */
   if(!box.querySelector(".race-svg .grafrol")) box.innerHTML='<div class="hud ix race"><div class="race-wrap"><div class="race-svg"><div class="grafrol"></div></div></div></div>';
   const vak=box.querySelector(".race-svg .grafrol").clientWidth||520;
-  const W=Math.max(vak,gws.length*20+58),H=Math.round(Math.min(300,Math.max(220,W*.36))),ml=44,mr=14,mt=14,mb=24;
+  const W=Math.max(vak,gws.length*(vak<440?16:20)+58),H=Math.round(Math.min(300,Math.max(220,W*.36))),ml=44,mr=14,mt=14,mb=24;
   const alle=Object.values(reeks).flat().map(p=>p[1]);
   const lo=Math.min(...alle), hi=Math.max(...alle);
   const x=g=>ml+(g-gws[0])/(gws[gws.length-1]-gws[0])*(W-ml-mr);
@@ -11782,6 +11874,10 @@ let AWGW=null, AWTAB="week";
 let PFSEIZOEN="nu";
 function awardsPaneel(){
   const box=$("#awseizoenbox"); if(!box) return;
+  /* Staat de teamkeuze open (een aftelklok of synchronisatie ververst intussen), dan wacht het
+     hertekenen tot hij dicht is: anders verdwijnt hij onder je duim. */
+  const sh=box.querySelector(".aw-sheet[open]");
+  if(sh){ if(!sh._wacht){ sh._wacht=1; sh.addEventListener("close",()=>{ if(sh.isConnected){ awardsPaneel(); $("#awdeel [data-awjij]")?.focus(); } },{once:true}); } return; }
   const A=D.awards||{};
   const gws=Object.keys(A.gameweeks||{}).map(Number).sort((a,b)=>b-a);
   if(!gws.length){
