@@ -10,6 +10,23 @@
      Het scriptdeel draait binnen het hoofdscript van de pagina: hier dus geen
      eigen async-wrapper en nooit een extra <script>-blok in de template. -->
 <style>
+/* Redesign (PR 5+): twee werelden, alleen op awards.html (de schil zet data-alleen; de cockpit nooit).
+   Premier League-wereld = FPL-punten (stand, weekwinnaar, prijzen, vorm, trofeeën).
+   Arena-wereld = duels (poster, Arena-stand, voorspellen, onderling). Tekst in showmomenten is wit;
+   groen/roze/violet alleen als licht, rand of klein teken. */
+:root[data-alleen]{--pl:#37003C;--pl-2:#22002A;--pl-3:#5a0a66;--vi:#963CFF;--vi-2:#B86BFF;
+  --ar:#0c0710;--ar-kop:#12061a;--ar-groen:#00FF85;--ar-roze:#FF2882;
+  --f-kop:"Barlow Condensed","Barlow",system-ui,sans-serif;
+  --diepte-show:0 0 0 1px rgba(55,0,60,.25),0 30px 50px -20px rgba(55,0,60,.6),0 12px 24px -10px rgba(55,0,60,.35);
+  --diepte-kaart:0 0 0 1px rgba(55,0,60,.14),0 16px 26px -14px rgba(55,0,60,.38),0 6px 12px -8px rgba(55,0,60,.2)}
+@media (prefers-color-scheme:dark){:root[data-alleen]:not([data-theme="light"]){
+  --diepte-show:0 0 0 1px rgba(184,107,255,.35),inset 0 2px 0 rgba(255,255,255,.08),0 36px 60px -20px rgba(0,0,0,.95),0 26px 90px -6px rgba(150,60,255,.75),0 0 40px rgba(150,60,255,.25);
+  --diepte-kaart:0 0 0 1px rgba(184,107,255,.2),inset 0 1px 0 rgba(255,255,255,.05),0 18px 30px -14px rgba(0,0,0,.8),0 14px 44px -10px rgba(150,60,255,.32)}}
+:root[data-alleen][data-theme="dark"]{
+  --diepte-show:0 0 0 1px rgba(184,107,255,.35),inset 0 2px 0 rgba(255,255,255,.08),0 36px 60px -20px rgba(0,0,0,.95),0 26px 90px -6px rgba(150,60,255,.75),0 0 40px rgba(150,60,255,.25);
+  --diepte-kaart:0 0 0 1px rgba(184,107,255,.2),inset 0 1px 0 rgba(255,255,255,.05),0 18px 30px -14px rgba(0,0,0,.8),0 14px 44px -10px rgba(150,60,255,.32)}
+.aw-show{border-radius:20px;box-shadow:var(--diepte-show)}
+.aw-wkaart{border-radius:20px;box-shadow:var(--diepte-kaart)}
 /* ══ Awards v2 ═══════════════════════════════════════════════════════ */
 .awd{max-width:600px;margin:var(--s3) auto 0;background:var(--ink-2);border:1px solid var(--line);
   border-radius:var(--r4);padding:var(--s6) var(--s6) var(--s4);box-shadow:var(--e2);
@@ -1071,6 +1088,8 @@ const AWBLADEN=[["overzicht","Overzicht"],["Uitblinkers","Uitblinkers"],["Keuzes
 let AWBLAD=(()=>{ const m=/awblad=([^&]+)/.exec(location.hash); const t=m?decodeURIComponent(m[1]):"overzicht"; return AWBLADEN.some(([k])=>k===t)?t:"overzicht"; })();
 /* Deelpagina (awards.html): de bezoeker kiest zelf welk team hij is; dat onthoudt de browser. */
 const AWALLEEN=document.documentElement.dataset.alleen==="awards";
+/* Klassen van de twee werelden (CSS bovenaan): showmoment met diepe schaduw, gewone kaart lichter. */
+const AWWERELD={show:"aw-show",kaart:"aw-wkaart"};
 let AWWIE=(()=>{ try{ return localStorage.getItem("awWie")||""; }catch(e){ return ""; } })();
 /* "Jij" uit: geen paars, geen eigen plek. Voor het delen in de groepsapp. */
 let AWIK=(()=>{ try{ return localStorage.getItem("awIk")!=="uit"; }catch(e){ return true; } })();
