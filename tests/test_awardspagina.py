@@ -120,6 +120,14 @@ class AwardsPagina(unittest.TestCase):
             self.assertIn(t, self.html)
         self.assertEqual(self.html.count("Barlow+Condensed:ital,wght@1,800;1,900"), 2)
 
+    def test_kop_bedekt_scrolldoel_niet(self):
+        # de plakkende kop: elk scrollIntoView en elke focus-scroll houdt er ruimte voor
+        self.assertIn("scroll-padding-top:64px", self.html)
+
+    def test_teamkeuze_fotos_lui(self):
+        # de tien foto's in de dichte teamkeuze laden pas als hij open gaat
+        self.assertIn('awAvatar(e,"",true)', self.html)
+
     def test_cockpit_zonder_awardswereld(self):
         # de tokens hangen aan :root[data-alleen]; de cockpit zet dat attribuut nooit
         self.assertNotRegex(dashboard.sjabloon(), r"<html[^>]*data-alleen")

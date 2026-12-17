@@ -50,7 +50,7 @@
 .aw-av img{position:absolute;left:50%;top:-9%;width:270%;max-width:none;transform:translateX(-50%);user-select:none}
 .aw-av.geen{display:grid;place-items:center}
 .aw-av.geen::after{content:attr(data-ini);font:800 15px/1 Barlow,system-ui,sans-serif;color:#fff}
-:root[data-alleen] #awdeel [id]{scroll-margin-top:64px}
+:root[data-alleen]{scroll-padding-top:64px}
 /* overflow-x:hidden op body maakt body tot scrollcontainer en dan plakt de kop niet; clip knipt zonder dat. */
 @supports (overflow-x:clip){:root[data-alleen],:root[data-alleen] body{overflow-x:clip}}
 /* Verberg mij / Deel: onder de kop in de rij, niet meer zwevend over de eerste kaart. */
@@ -1249,10 +1249,12 @@ function awLeaguePlek(rijen,team){
   const r=rijen.find(x=>x.team===team); return r?{plek:r.rank,van:rijen.length}:null;
 }
 /* Ronde avatar uit de staande foto (img/staand: iedereen op dezelfde hoogte). Geen foto: initialen. */
-const awAvatar=(e,cls="")=>`<span class="aw-av ${cls}" data-ini="${awIni(e)}" aria-hidden="true"><img src="img/staand/${e}.webp" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+const awAvatar=(e,cls="",lui=false)=>`<span class="aw-av ${cls}" data-ini="${awIni(e)}" aria-hidden="true"><img src="img/staand/${e}.webp" alt=""${lui?' loading="lazy"':""} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 /* Eén rij bovenaan elke tab: welke gameweek, waar jij staat, hoe lang tot de deadline. */
 function awKop(gw,ikE,ikT){
-  const p=ikE&&awLeaguePlek((D.league||{}).rijen,ikT), rest=vsAftel(D.deadline_utc,VSNU());
+  /* De stand is die van nu: bij een oudere gameweek zou "2e van 10" verkeerd lezen. */
+  const nieuwste=Math.max(...Object.keys((D.awards||{}).gameweeks||{}).map(Number));
+  const p=ikE&&gw===nieuwste&&awLeaguePlek((D.league||{}).rijen,ikT), rest=vsAftel(D.deadline_utc,VSNU());
   const pijl='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return `<header class="aw-kop">
     <span class="aw-kop-gw" aria-label="Gameweek ${gw}">GW${gw}</span>
@@ -1305,7 +1307,7 @@ function awDeelkaart(blok,gw){
     /* De knop om te kiezen zit in de compacte kop (awKop); de keuzelijst hoort bij elke tab. */
     sheet=`<dialog class="aw-sheet" aria-labelledby="awsheetkop"><div class="aw-greep" aria-hidden="true"></div>
         <h3 id="awsheetkop" tabindex="-1" autofocus>Wie ben jij?</h3><p>Dan zie je de week vanuit jouw kant.</p>
-        <div class="aw-sheet-l">${lijstT.map(e=>`<button data-awwie="${e}" aria-pressed="${e===ikE}">${awAvatar(e)}
+        <div class="aw-sheet-l">${lijstT.map(e=>`<button data-awwie="${e}" aria-pressed="${e===ikE}">${awAvatar(e,"",true)}
           <span><b>${esc(naam(e))}</b>${AWMAN[e]?`<small>${esc(AWMAN[e][0])}</small>`:""}</span>${e===ikE?vink:""}</button>`).join("")}</div></dialog>`;
     if(ikE){
       const s=score?stand(score):[], i=s.findIndex(x=>x.e===ikE);
