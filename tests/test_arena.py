@@ -45,6 +45,30 @@ class Schema(unittest.TestCase):
             self.assertEqual(sum(1 for a, b in r if b is None), 1)
 
 
+class Startweek(unittest.TestCase):
+    def test_arena_begint_op_nul_in_startweek(self):
+        weken = {g: {"1": 50 + g, "2": 40} for g in (1, 2, 3, 4)}
+        uit = arena.bereken(archief(weken), start=3)
+        self.assertEqual(sorted(uit["duels"]), ["3", "4"])
+        r = {x["entry"]: x for x in uit["tabel"]}
+        self.assertEqual(r["1"]["gespeeld"], 2)
+        self.assertEqual(r["1"]["punten"], 6)
+        self.assertEqual(uit["start_gw"], 3)
+
+    def test_schema_begint_bij_ronde_een(self):
+        self.assertEqual(arena.paren_voor(16, TIEN, 16), arena.rondes(TIEN, 0)[0])
+        self.assertEqual(arena.paren_voor(25, TIEN, 16), arena.rondes(TIEN, 1)[0])
+        self.assertEqual(arena.paren_voor(15, TIEN, 16), [])
+
+    def test_voor_de_start_lege_stand_met_volgende_ronde(self):
+        weken = {g: {"1": 50, "2": 40} for g in (1, 2)}
+        uit = arena.bereken(archief(weken), start=3)
+        self.assertEqual(uit["laatste_gw"], 0)
+        self.assertTrue(all(r["punten"] == 0 and r["gespeeld"] == 0 for r in uit["tabel"]))
+        self.assertEqual(uit["volgende"]["gw"], 3)
+        self.assertEqual(len(uit["volgende"]["paren"]), 1)
+
+
 class Stand(unittest.TestCase):
     def test_punten_drie_een_nul_en_strafpunten(self):
         a, b = "1", "2"
