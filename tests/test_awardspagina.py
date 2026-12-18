@@ -205,8 +205,19 @@ class AwardsPagina(unittest.TestCase):
         self.assertNotIn("\n.pw-wand", cockpit)
         self.assertNotIn("\n.awd-vinh{position:relative", cockpit)
 
+    def test_racebaan_alleen_awards(self):
+        # Puntenrace en Vorm zijn banen op awards.html; de cockpit houdt zijn lijngrafieken
+        self.assertIn(":root[data-alleen] .rb-r{", self.html)
+        for oud in ("function puntenrace(", "const vormKaart=", "ARVORMIX=", "RACEMODUS"):
+            self.assertNotIn(oud, self.js.replace("ARVORMIX=null", ""))
+        self.assertNotIn(".ar-vst{", self.html)
+        cockpit = dashboard.render_web(_data())
+        self.assertIn("function puntenrace(", cockpit)
+        self.assertIn("const vormKaart=", cockpit)
+        self.assertIn(".ar-vst{", cockpit)
+
     def test_cockpitfuncties_alleen_in_cockpittak(self):
-        for naam in ("kastKaart", "winnaarKaart", "tabelF", "banner"):
+        for naam in ("kastKaart", "winnaarKaart", "tabelF", "banner", "vormKaart"):
             self.assertNotRegex(self.js, rf"\bconst\s+{naam}\s*=")
             for aanroep in re.finditer(rf"\b{naam}\s*\(", self.js):
                 voor = self.js[:aanroep.start()].rstrip()

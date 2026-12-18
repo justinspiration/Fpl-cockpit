@@ -41,13 +41,20 @@ export async function stemmen(data){
   if(s.verloopt&&s.verloopt<Date.now()+60000){
     const vers=await vraag("/auth/v1/token?grant_type=refresh_token",{refresh_token:s.refresh_token}).catch(e=>{
       if(e.status!==400&&e.status!==401) throw e;
-      if(sessie()?.refresh_token===s.refresh_token) localStorage.removeItem(sleutel);
+      if(sessie()?.refresh_token!==s.refresh_token) return {};
+      localStorage.removeItem(sleutel);
       throw Error("Log opnieuw in om te stemmen.");
     });
-    if(sessie()?.refresh_token!==s.refresh_token) throw Error("De sessie is veranderd. Vernieuw de pagina.");
+    // Een andere tab was eerder: ga verder met de sessie die daar bewaard is.
+    const ander=sessie();
+    if(ander?.refresh_token!==s.refresh_token){
+      if(!ander?.access_token) throw Error("Log opnieuw in om te stemmen.");
+      s=ander;
+    }else{
     if(!vers.access_token||!vers.refresh_token) throw Error("Log opnieuw in.");
     s={...s,access_token:vers.access_token,refresh_token:vers.refresh_token,verloopt:Date.now()+vers.expires_in*1000};
     localStorage.setItem(sleutel,JSON.stringify(s));
+    }
   }
   const antwoord=await vraag("/rest/v1/rpc/arena_stemmen",data,s.access_token);
   if(sessie()?.access_token!==s.access_token) throw Error("Je sessie is gewijzigd. Vernieuw de pagina.");
@@ -106,7 +113,8 @@ async function stemVraag(opt={}){
     }else STEMDATA=null;
   }catch(err){
     STEMFOUT="Niet bevestigd. "+(err.message||"Controleer je verbinding.");
-    if(!opt.email&&STEMDATA?.entry){
+    if(!opt.email&&!sessie()?.access_token){ clearTimeout(STEMKLOK); STEMDATA=null; }
+    else if(!opt.email&&STEMDATA?.entry){
       clearTimeout(STEMKLOK);
       STEMKLOK=setTimeout(()=>stemVraag(),opt.actie?500:30000);
     }

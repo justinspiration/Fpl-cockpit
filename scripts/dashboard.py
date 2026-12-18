@@ -979,7 +979,7 @@ def build():
             res = stz["standings"]["results"]
             nieuw = stz.get("new_entries", {}).get("results", [])
             league = {"naam": stz["league"]["name"],
-                      "rijen": [{"rank": r["rank"], "team": r["entry_name"],
+                      "rijen": [{"entry": r["entry"], "rank": r["rank"], "team": r["entry_name"],
                                  "manager": r["player_name"], "totaal": r["total"],
                                  "gw": r["event_total"], "ik": r["entry"] == entry_id}
                                 for r in res],
@@ -2080,7 +2080,7 @@ def awards_js(tpl=None):
     hoofd = tpl[tpl.index("<script>\nconst D = "):]
     _, module_js = module_delen()
     hulp = "\n".join(_top_decl(hoofd, n) for n in AWARDS_HULP)
-    return zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + zonder_cockpitdelen(module_js) + "\nawardsPaneel();\npuntenrace();\n")
+    return zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + zonder_cockpitdelen(module_js) + "\nawardsPaneel();\nracebaan();\n")
 
 
 def awards_pagina(repo):
