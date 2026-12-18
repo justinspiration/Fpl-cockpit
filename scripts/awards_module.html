@@ -108,21 +108,28 @@
 :root[data-alleen] .rb-r>button:is(:hover,[aria-expanded="true"]){background:rgba(255,255,255,.07)}
 :root[data-alleen] .rb-r>button:focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:12px}
 :root[data-alleen] .rb-n{align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1.2 Barlow,system-ui,sans-serif}
-:root[data-alleen] .rb-w{align-self:center;text-align:right;white-space:nowrap;font:800 italic 17px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:root[data-alleen] .rb-w{align-self:center;display:grid;gap:3px;text-align:right;white-space:nowrap;font:800 italic 17px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 :root[data-alleen] .rb-b u{position:absolute;top:0;bottom:0;width:1px;left:calc(var(--av)/2 + (100% - var(--av))*var(--t));background:rgba(255,255,255,.08)}
 :root[data-alleen] .rb-race .rb-r>button .rb-b::after{content:"";position:absolute;top:0;bottom:0;right:calc(var(--av)/2 - 4px);width:8px;opacity:.5;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/8px 8px}
 :root[data-alleen] .rb-a{position:absolute;z-index:1;left:calc((100% - var(--av))*var(--p));top:calc(50% - var(--av)/2);width:var(--av);height:var(--av)}
 :root[data-alleen] .rb-a .aw-av{display:block;width:var(--av);height:var(--av)}
-:root[data-alleen] .rb-s{position:absolute;top:calc(50% - 2px);height:4px;border-radius:2px;left:calc(var(--av)/2 + (100% - var(--av))*min(var(--p),var(--v)));width:calc((100% - var(--av))*max(var(--p) - var(--v),var(--v) - var(--p)));background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.6))}
-:root[data-alleen] .rb-s.terug{background:linear-gradient(270deg,rgba(255,255,255,.1),rgba(255,255,255,.6))}
+:root[data-alleen] .rb-s{position:absolute;top:calc(50% - 2px);height:4px;border-radius:2px;left:calc(var(--av)/2 + (100% - var(--av))*min(var(--p),var(--v)));width:calc((100% - var(--av))*max(var(--p) - var(--v),var(--v) - var(--p)));background:linear-gradient(90deg,var(--ri0,transparent),var(--ri,transparent))}
+:root[data-alleen] .rb-s.terug{background:linear-gradient(270deg,var(--ri0,transparent),var(--ri,transparent))}
 :root[data-alleen] .rb-g{position:absolute;top:calc(50% - 5px);left:calc(var(--av)/2 - 5px + (100% - var(--av))*var(--v));width:10px;height:10px;box-sizing:border-box;border:2px solid rgba(255,255,255,.6);border-radius:50%;background:var(--pl-2)}
 :root[data-alleen] .rb-r.ik>button>:is(.rb-n,.rb-w){color:#d3a3ff}
 :root[data-alleen] .rb-r.ik .aw-av{border-color:var(--vi-2);box-shadow:0 0 0 2px var(--vi-2),0 0 14px 2px rgba(184,107,255,.75)}
-:root[data-alleen] .rb-r.ik .rb-s{background:linear-gradient(90deg,rgba(184,107,255,.15),var(--vi-2))}
-:root[data-alleen] .rb-r.ik .rb-s.terug{background:linear-gradient(270deg,rgba(184,107,255,.15),var(--vi-2))}
-:root[data-alleen] .rb-r.ik .rb-g{border-color:var(--vi-2)}
+:root[data-alleen] .rb-r.op,:root[data-alleen] .rb-uit .op{--ri:#00ff85;--ri0:rgba(0,255,133,.15)}
+:root[data-alleen] .rb-r.neer,:root[data-alleen] .rb-uit .neer{--ri:#ff6ba8;--ri0:rgba(255,107,168,.15)}
+:root[data-alleen] .rb-r>button .rb-g{border-color:var(--ri,rgba(255,255,255,.6))}
+:root[data-alleen] .rb-w b{font:inherit}
+:root[data-alleen] .rb-w small,:root[data-alleen] .rb-uit :is(.op,.neer){color:var(--ri)}
+:root[data-alleen] .rb-w small{font:700 12.5px/1 Barlow,system-ui,sans-serif}
+:root[data-alleen] .rb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:root[data-alleen] .rb-uit{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 2px 12px;font:600 13px/1.4 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.8)}
+:root[data-alleen] .rb-uit span{white-space:nowrap}
+:root[data-alleen] .rb-uit i{position:static;display:inline-block;margin-right:6px;vertical-align:-1px}
+:root[data-alleen] .rb-fo{width:12px;height:12px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:var(--vi)}
 :root[data-alleen] .rb-noot{margin:10px 2px 0;font:500 13px/1.4 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.66)}
-:root[data-alleen] .rb-noot .rb-g{position:static;display:inline-block;margin-right:6px;vertical-align:-1px}
 :root[data-alleen] .rb-d{display:grid;grid-template-rows:1fr}
 :root[data-alleen] .rb-d>div{min-height:0;overflow:hidden;padding:0 12px;background:rgba(0,0,0,.22)}
 :root[data-alleen] .rb-d p{margin:12px 0 6px;font:500 14px/1.4 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.82)}
@@ -2856,15 +2863,23 @@ function rbVormZin(rij,ik,naam){
 /* Per baan: gegevens voor de uitklap, welke manager openstaat, waar iedereen net stond en of de opkomst al geweest is. */
 const RBDATA={}, RBOPEN={}, RBVORIG={}, RBGEZIEN={};
 const rbNaam=e=>(AWMAN[e]||[])[0]||((Object.values((D.archief||{}).gameweeks||{}).at(-1)||{}).managers||[]).find(m=>String(m.entry)===e)?.team||D.arena?.namen?.[e]||"Onbekend";
-function rbBaan(soort,{rij,schaal,as,waarde,noot,label}){
+/* Verschil tussen nu en het rondje, gerekend met de afgeronde getallen die je ziet. Geen verschil of geen rondje: null. */
+function rbVerschil(nu,vroeg,dec=0){
+  if(vroeg==null) return null;
+  const d=+nu.toFixed(dec)-+vroeg.toFixed(dec), t=rbGetal(Math.abs(d),dec);
+  return Math.abs(d)<.5*10**-dec?null:{op:d>0,tekst:t};
+}
+/* toen: wat het rondje voorstelt. woord: [vooruit, achteruit]. */
+function rbBaan(soort,{rij,schaal,as,waarde,toen,woord,dec=0,label}){
   const vorig=RBVORIG[soort]||{}, p=v=>schaal.pos(v).toFixed(4);
   const html=`<div class="rb rb-${soort}${ARANIM===soort?" wissel":""}" data-rb="${soort}">
+    ${toen?`<p class="rb-uit"><span><i class="rb-g"></i>${toen}</span><span><i class="rb-fo"></i>nu</span><span class="op">▲ ${woord[0]}</span><span class="neer">▼ ${woord[1]}</span></p>`:""}
     <div class="rb-as" aria-hidden="true"><span class="rb-b">${schaal.stappen.map(v=>`<i style="--t:${p(v)}">${as(v)}</i>`).join("")}</span></div>
-    <ol class="rb-l" aria-label="${esc(label)}">${rij.map((r,i)=>{ const v=r.vroeg==null?r.nu:r.vroeg, w=vorig[r.e];
-      return `<li class="rb-r${r.e===AWWIE?" ik":""}" style="--n:${i};--p:${p(r.nu)};--v:${p(v)};--van:${w?w.p:p(v)};--dy:${w?w.i-i:0}"><button type="button" data-rbe="${r.e}" aria-expanded="false">
+    <ol class="rb-l" aria-label="${esc(label)}">${rij.map((r,i)=>{ const v=r.vroeg==null?r.nu:r.vroeg, w=vorig[r.e], d=rbVerschil(r.nu,r.vroeg,dec);
+      return `<li class="rb-r${r.e===AWWIE?" ik":""}${d?d.op?" op":" neer":""}" style="--n:${i};--p:${p(r.nu)};--v:${p(v)};--van:${w?w.p:p(v)};--dy:${w?w.i-i:0}"><button type="button" data-rbe="${r.e}" aria-expanded="false">
         <span class="rb-n">${esc(rbNaam(r.e))}</span><span class="rb-b" aria-hidden="true">${schaal.stappen.map(s=>`<u style="--t:${p(s)}"></u>`).join("")}${
-          r.vroeg==null?"":`<i class="rb-s${r.vroeg>r.nu?" terug":""}"></i><i class="rb-g"></i>`}<span class="rb-a">${awAvatar(r.e,"",true)}</span></span><b class="rb-w">${waarde(r)}</b></button></li>`; }).join("")}</ol>
-    <p class="rb-noot">${noot}</p></div>`;
+          r.vroeg==null?"":`<i class="rb-s${r.vroeg>r.nu?" terug":""}"></i><i class="rb-g"></i>`}<span class="rb-a">${awAvatar(r.e,"",true)}</span></span><span class="rb-w"><b>${waarde(r)}</b>${d?`<small><span aria-hidden="true">${d.op?"▲":"▼"}</span> ${d.tekst}<span class="sr"> ${woord[d.op?0:1]}</span></small>`:""}</span></button></li>`; }).join("")}</ol>
+    <p class="rb-noot">${awTik()} een manager voor het verloop.</p></div>`;
   RBVORIG[soort]=Object.fromEntries(rij.map((r,i)=>[r.e,{p:p(r.nu),i}]));
   return html;
 }
@@ -2919,7 +2934,7 @@ function racebaan(){
     zin:x=>{ const d=x.vroeg==null?0:x.nu-x.vroeg;
       return `${x.vroeg==null?"":`GW${gw} <b>${x.vroeg?rbGetal(x.vroeg):"leider"}</b> → `}nu <b>${x.nu?rbGetal(x.nu):"leider"}</b>${d?`, ${Math.abs(d)} ${Math.abs(d)===1?"punt":"punten"} ${d>0?"ingelopen":"verder weg"}`:""}<small>${x.tot} punten totaal</small>`; }};
   box.innerHTML=`<p class="tk-zin">${esc(rbRaceZin(r.rij,AWWIE,rbNaam,gw))}</p>`+rbBaan("race",{rij:r.rij,schaal,as:v=>rbGetal(v),waarde:x=>x.nu?rbGetal(x.nu):"leider",label:"Stand in de puntenrace",
-    noot:`${gw==null?"":`<i class="rb-g"></i>stand na GW${gw}. `}${awTik()} een manager voor het verloop.`});
+    toen:gw==null?"":`na GW${gw}`,woord:["ingelopen","verder weg"]});
   rbBind(box);
 }
 /* ══ Onderling (alleen awards.html): twee managers naast elkaar, met wie per week hoger scoorde ══ */
@@ -2974,7 +2989,7 @@ function vormBaan(){
   return `<section class="ar-kaart ar-vormk" aria-labelledby="ar-h-vorm">${awKaartkop("Vorm","Gemiddelde weekscore, min hits",false,"ar-h-vorm")}
     <p class="tk-zin">${esc(rbVormZin(r.rij,AWWIE,rbNaam))}</p>${awSchakelaar("Aantal gameweeks",keuzes,ARVORM,"arvorm")}
     ${rbBaan("vorm",{rij:r.rij,schaal,as:v=>rbGetal(v),waarde:x=>rbGetal(x.nu,1),label:`Vormstand over ${tm}`,
-      noot:`${spook?`<i class="rb-g"></i>gemiddelde van de ${n} gameweeks ervoor. `:""}${awTik()} een manager voor het verloop.`})}</section>`;
+      toen:spook?`vorige ${n} GW's`:"",woord:["beter","minder"],dec:1})}</section>`;
 }
 /*@@COCKPIT@@*/
 /* ══ Puntenrace: achterstand op de koploper per gameweek ═════════════

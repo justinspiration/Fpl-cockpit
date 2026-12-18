@@ -5,7 +5,7 @@ import html from './sjabloon.mjs';
 
 // Rekenwerk van de racebaan (spec §16.2): Puntenrace en Vorm.
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
-const namen=['rbGetal','rbRace','rbVorm','rbSchaal','rbPad','rbLabels','rbSamen','rbRaceZin','rbVormZin'];
+const namen=['rbGetal','rbVerschil','rbRace','rbVorm','rbSchaal','rbPad','rbLabels','rbSamen','rbRaceZin','rbVormZin'];
 const code=namen.map(naam=>{
   const start=js.indexOf('function '+naam+'(');
   assert.notEqual(start,-1,naam+' niet gevonden in de template');
@@ -17,6 +17,14 @@ const gewoon=x=>JSON.parse(JSON.stringify(x));
 const week=(p,extra={})=>({managers:Object.entries(p).map(([entry,v])=>({entry:+entry,team:'T'+entry,punten:Array.isArray(v)?v[0]:v,straf:Array.isArray(v)?v[1]:0})),...extra});
 const G={}; for(let g=1;g<=7;g++) G[g]=week({1:50,2:g===7?[60,4]:40,3:50});
 
+test('verschil met het rondje: richting en getal, gelijk aan wat er staat',()=>{
+  assert.deepEqual(gewoon(c.rbVerschil(-56,-76)),{op:true,tekst:'20'});
+  assert.deepEqual(gewoon(c.rbVerschil(-173,-114)),{op:false,tekst:'59'});
+  assert.deepEqual(gewoon(c.rbVerschil(57.04,59.16,1)),{op:false,tekst:'2,2'});
+  assert.equal(c.rbVerschil(0,0),null);
+  assert.equal(c.rbVerschil(-10,null),null);
+  assert.equal(c.rbVerschil(51.84,51.8,1),null);
+});
 test('race: achterstand op de koploper, hits eraf, spook van 5 gameweeks eerder',()=>{
   const r=gewoon(c.rbRace(G,null));
   assert.deepEqual(r.rij.map(x=>[x.e,x.nu,x.vroeg,x.tot]),[['1',0,0,350],['3',0,0,350],['2',-54,-20,296]]);
