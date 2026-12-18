@@ -12020,12 +12020,15 @@ async function supa(pad,opties){
    en dat is precies niet wat "ingelogd blijven" betekent. */
 async function sessieVerversen(){
   if(!SES||!SES.refresh_token) return false;
+  /* De awardspagina of een andere tab deelt deze sessie en kan hem al vernieuwd hebben. */
+  const oud=SES.refresh_token, ander=()=>{ const b=sesLees(); if(b&&b.refresh_token&&b.refresh_token!==oud){ SES=b; return true; } return false; };
+  if(ander()) return true;
   try{
     const d=await supa("/auth/v1/token?grant_type=refresh_token",
       {method:"POST",geenToken:true,body:{refresh_token:SES.refresh_token}});
     if(d&&d.access_token){ sesZet({access_token:d.access_token,refresh_token:d.refresh_token,
       email:(d.user&&d.user.email)||(SES&&SES.email), verloopt:Date.now()+((d.expires_in||3600)*1000)}); return true; }
-  }catch(e){ if(e.status===400||e.status===401) sesZet(null); }
+  }catch(e){ if(ander()) return true; if(e.status===400||e.status===401) sesZet(null); }
   return false;
 }
 async function zorgVoorToken(){
@@ -12162,6 +12165,10 @@ async function syncStart(){
   SES=sesLees();
   if(SES){ await wieBenIk(); await synchroniseer(true); }
   tekenAccount();
+  if(/[#&]error_code=/.test(location.hash)){
+    history.replaceState(null,"",location.pathname);
+    if(!SES){ inlogVenster(); $("#inlogmelding").textContent="Deze inloglink is verlopen of al gebruikt. Vraag een nieuwe aan."; }
+  }
   if(viaLink) statusUit("Ingelogd — je apparaten houden elkaar nu bij",true);
   // terug op het tabblad: even kijken of er elders iets veranderd is
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) synchroniseer(true); });

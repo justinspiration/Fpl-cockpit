@@ -73,6 +73,32 @@ test('ongeldige vernieuwing vraagt om opnieuw inloggen en ruimt de sessie op',as
   await assert.rejects(stemmen({ronde:16}),/Log opnieuw in/);
   assert.equal(localStorage.getItem('fplcockpit_sessie_v1'),null);
 });
+test('een andere tab vernieuwde de sessie al: gewoon verder met die sessie',async t=>{
+  globalThis.localStorage=opslag(); t.after(()=>{delete globalThis.localStorage;});
+  const zet=(a,r,v)=>localStorage.setItem('fplcockpit_sessie_v1',JSON.stringify({access_token:a,refresh_token:r,verloopt:v}));
+  for(const status of [400,200]){
+    zet('a1','r1',1); let token;
+    t.mock.method(globalThis,'fetch',async(url,o)=>{
+      if(url==='./index.html')return new Response('window.FPL_SYNC={url:"https://test.supabase.co",anon:"test"}');
+      if(url.includes('refresh_token')){ zet('a2','r2',Date.now()+3600000); return Response.json(status===200?{access_token:'a3',refresh_token:'r3',expires_in:3600}:{},{status}); }
+      token=o.headers.Authorization; return Response.json({ok:1});
+    });
+    assert.deepEqual(await stemmen({ronde:16}),{ok:1});
+    assert.equal(token,'Bearer a2');
+  }
+});
+test('verlopen sessie op een open pagina toont melding en formulier samen',async t=>{
+  globalThis.localStorage=opslag(); globalThis.document={querySelectorAll:()=>[]};
+  t.after(()=>{delete globalThis.localStorage;delete globalThis.document;});
+  localStorage.setItem('fplcockpit_sessie_v1',JSON.stringify({access_token:'a',refresh_token:'r',verloopt:Date.now()+3600000}));
+  t.mock.method(globalThis,'fetch',async url=>url==='./index.html'?new Response('window.FPL_SYNC={url:"https://test.supabase.co",anon:"test"}')
+    :url.includes('/rpc/')?Response.json({entry:'3',nu:'2026-12-19T10:00:00Z',rondes:[]}):Response.json({},{status:400}));
+  const api=maakStemmen({D:{arena:{duels:{}}},AWMAN:{},esc:String,vsPaar:()=>'',vsLees:()=>({}),awardsPaneel(){},inArena:()=>true});
+  await api.stemVraag(); assert.match(api.stemPaneel(),/Je stemt als/);
+  localStorage.setItem('fplcockpit_sessie_v1',JSON.stringify({access_token:'a',refresh_token:'r',verloopt:1}));
+  await api.stemVraag();
+  assert.match(api.stemPaneel(),/Log opnieuw in[\s\S]*stemmail/);
+});
 test('de melding van een verlopen link staat boven het inlogformulier',()=>{
   const api=maakStemmen({D:{arena:{duels:{}}},AWMAN:{},esc:String,vsPaar:()=>'',vsLees:()=>({}),awardsPaneel(){},inArena:()=>true,melding:'Verlopen link'});
   assert.match(api.stemPaneel(),/Verlopen link[\s\S]*stemmail/);

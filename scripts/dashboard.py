@@ -979,7 +979,7 @@ def build():
             res = stz["standings"]["results"]
             nieuw = stz.get("new_entries", {}).get("results", [])
             league = {"naam": stz["league"]["name"],
-                      "rijen": [{"rank": r["rank"], "team": r["entry_name"],
+                      "rijen": [{"entry": r["entry"], "rank": r["rank"], "team": r["entry_name"],
                                  "manager": r["player_name"], "totaal": r["total"],
                                  "gw": r["event_total"], "ik": r["entry"] == entry_id}
                                 for r in res],

@@ -5,7 +5,7 @@ import html from './sjabloon.mjs';
 
 // Rekenwerk van de racebaan (spec §16.2): Puntenrace en Vorm.
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
-const namen=['rbGetal','rbRace','rbVorm','rbSchaal','rbPad','rbLabels','rbRaceZin','rbVormZin'];
+const namen=['rbGetal','rbRace','rbVorm','rbSchaal','rbPad','rbLabels','rbSamen','rbRaceZin','rbVormZin'];
 const code=namen.map(naam=>{
   const start=js.indexOf('function '+naam+'(');
   assert.notEqual(start,-1,naam+' niet gevonden in de template');
@@ -24,7 +24,7 @@ test('race: achterstand op de koploper, hits eraf, spook van 5 gameweeks eerder'
   assert.deepEqual(r.per['2'][0],[1,-10]);
 });
 test('race: lopende gameweek telt als laatste punt; zonder 5 weken geschiedenis geen spook',()=>{
-  const r=gewoon(c.rbRace(G,{g:8,tot:{T1:360,T2:390,T3:350}}));
+  const r=gewoon(c.rbRace(G,{g:8,tot:{1:360,2:390,3:350}}));
   assert.deepEqual(r.rij.map(x=>[x.e,x.nu]),[['2',0],['1',-30],['3',-40]]);
   assert.equal(r.vroegGw,3);
   const kort=gewoon(c.rbRace({1:G[1],2:G[2]},null));
@@ -34,6 +34,21 @@ test('race: een manager die later instapt heeft geen verzonnen spook',()=>{
   const K={...G}; for(const g of [6,7]) K[g]=week({1:50,2:40,3:50,9:80});
   const laat=gewoon(c.rbRace(K,null)).rij.find(x=>x.e==='9');
   assert.equal(laat.vroeg,null); assert.equal(laat.tot,160);
+});
+test('race: wie de league verliet telt niet mee en houdt de lopende week niet tegen',()=>{
+  const r=gewoon(c.rbRace(G,{g:8,tot:{1:360,2:390}}));
+  assert.deepEqual(r.rij.map(x=>[x.e,x.nu]),[['2',0],['1',-30]]);
+});
+test('race: een ontbrekende week kost geen punten; het officiële totaal telt',()=>{
+  const K={...G,6:week({2:40,3:50})};
+  const r=gewoon(c.rbRace(K,{g:7,tot:{1:350,2:296,3:350}})), een=r.rij.find(x=>x.e==='1');
+  assert.deepEqual([een.nu,een.tot,een.vroeg],[0,350,null]);
+  assert.deepEqual(r.per['1'],[[7,0]]);
+});
+test('vorm: gedeelde koppositie noemt iedereen',()=>{
+  const naam=e=>({1:'Roy',2:'Max',3:'Aron'})[e], l=[{e:'1',nu:64.6667},{e:'2',nu:64.6667},{e:'3',nu:50}];
+  assert.equal(c.rbVormZin(l,'3',naam),'Roy en Max zijn samen het best in vorm: gemiddeld 64,7 punten. Jij staat 3e met 50,0.');
+  assert.equal(c.rbVormZin(l,'1',naam),'Jij en Max zijn samen het best in vorm: gemiddeld 64,7 punten.');
 });
 test('vorm: gemiddelde over de periode en de periode ervoor, voorlopige week telt niet',()=>{
   const V={}; for(let g=1;g<=6;g++) V[g]=week({1:g*10,2:[50,g===6?8:0]}); V[7]=week({1:99,2:99},{voorlopig:true});

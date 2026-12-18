@@ -111,7 +111,7 @@
 :root[data-alleen] .rb-w{align-self:center;text-align:right;white-space:nowrap;font:800 italic 17px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 :root[data-alleen] .rb-b u{position:absolute;top:0;bottom:0;width:1px;left:calc(var(--av)/2 + (100% - var(--av))*var(--t));background:rgba(255,255,255,.08)}
 :root[data-alleen] .rb-race .rb-r>button .rb-b::after{content:"";position:absolute;top:0;bottom:0;right:calc(var(--av)/2 - 4px);width:8px;opacity:.5;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/8px 8px}
-:root[data-alleen] .rb-a{position:absolute;z-index:1;left:0;top:calc(50% - var(--av)/2);width:var(--av);height:var(--av);transform:translateX(calc((100cqi - var(--av))*var(--p)))}
+:root[data-alleen] .rb-a{position:absolute;z-index:1;left:calc((100% - var(--av))*var(--p));top:calc(50% - var(--av)/2);width:var(--av);height:var(--av)}
 :root[data-alleen] .rb-a .aw-av{display:block;width:var(--av);height:var(--av)}
 :root[data-alleen] .rb-s{position:absolute;top:calc(50% - 2px);height:4px;border-radius:2px;left:calc(var(--av)/2 + (100% - var(--av))*min(var(--p),var(--v)));width:calc((100% - var(--av))*max(var(--p) - var(--v),var(--v) - var(--p)));background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.6))}
 :root[data-alleen] .rb-s.terug{background:linear-gradient(270deg,rgba(255,255,255,.1),rgba(255,255,255,.6))}
@@ -140,7 +140,7 @@
 :root[data-alleen] .ar-vormk .aw-sch{margin-top:12px}
 @media (min-width:760px){:root[data-alleen] .rb{--av:30px;--nm:84px;--wd:60px}}
 @media (prefers-reduced-motion:no-preference){
-  :root[data-alleen] .rb.wacht .rb-a{transform:translateX(calc((100cqi - var(--av))*var(--v)))}
+  :root[data-alleen] .rb.wacht .rb-a{left:calc((100% - var(--av))*var(--v))}
   :root[data-alleen] .rb.wacht .rb-s{opacity:0}
   :root[data-alleen] .rb:is(.op,.wissel) .rb-a{animation:rbRij .8s cubic-bezier(.16,1,.3,1) calc(var(--n)*35ms) backwards}
   :root[data-alleen] .rb:is(.op,.wissel) .rb-s{animation:rbOp .5s calc(.25s + var(--n)*35ms) backwards}
@@ -149,7 +149,7 @@
   :root[data-alleen] .rb-d.in path{stroke-dasharray:1;animation:rbTeken .7s .08s cubic-bezier(.4,0,.2,1) backwards}
   :root[data-alleen] .rb-d.in :is(circle,.rb-ln){animation:rbOp .25s .6s backwards}
 }
-@keyframes rbRij{from{transform:translateX(calc((100cqi - var(--av))*var(--van)))}}
+@keyframes rbRij{from{transform:translateX(calc((100cqi - var(--av))*(var(--van) - var(--p))))}}
 @keyframes rbRang{from{transform:translateY(calc(var(--dy)*44px))}}
 @keyframes rbOp{from{opacity:0}}
 @keyframes rbOpen{from{grid-template-rows:0fr}}
@@ -1817,7 +1817,7 @@ function stemBind(k){
   }
   STEMLADEN=true;
   import("./scripts/arena_stemmen.mjs").then(m=>{
-    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
+    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
   }).catch(()=>{STEMMIS=true;}).finally(()=>{
     STEMLADEN=false;
     if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
@@ -2715,12 +2715,19 @@ function awSaldoGrafiek(t){
    Elke manager heeft een eigen baan. De avatar staat op zijn waarde, het spookrondje waar hij
    eerder stond. Tik een baan en de lijn van die manager verschijnt naast die van jou. ── */
 function rbGetal(v,d=0){ const r=Math.abs(v).toFixed(d); return (v<0&&+r?"−":"")+r.replace(".",","); }
-/* Achterstand op de koploper per gameweek, hits eraf. nu: lopende gameweek {g,tot:{team:totaal}}. */
+/* Achterstand op de koploper per gameweek, hits eraf. nu: officiële stand {g,tot:{entry:totaal}}.
+   Wie daar niet in staat, zit niet meer in de league. Mist het archief een week van iemand, dan
+   begint zijn lijn na dat gat en telt het officiële totaal. */
 function rbRace(G,nu){
-  const gws=Object.keys(G||{}).map(Number).filter(g=>((G[g]||{}).managers||[]).length).sort((a,b)=>a-b), tot={}, ruw={}, team={};
-  for(const g of gws) for(const m of G[g].managers){ const e=String(m.entry); team[e]=m.team;
+  const gws=Object.keys(G||{}).map(Number).filter(g=>((G[g]||{}).managers||[]).length).sort((a,b)=>a-b), tot={}, ruw={};
+  for(const g of gws) for(const m of G[g].managers){ const e=String(m.entry); if(nu&&!Number.isFinite(nu.tot[e])) continue;
     tot[e]=(tot[e]||0)+(m.punten||0)-(m.straf||0); (ruw[e]=ruw[e]||[]).push([g,tot[e]]); }
-  if(nu&&gws.length&&nu.g>gws.at(-1)&&Object.keys(ruw).every(e=>Number.isFinite(nu.tot[team[e]]))){ gws.push(nu.g); for(const e in ruw) ruw[e].push([nu.g,nu.tot[team[e]]]); }
+  const einde=gws.at(-1);
+  if(nu) for(const e in ruw){ const p=ruw[e], eerste=gws.indexOf(p[0][0]), gat=gws.slice(eerste).reverse().find(g=>!p.some(q=>q[0]===g));
+    if(gat==null) continue;
+    const d=nu.g===einde?nu.tot[e]-tot[e]:null; ruw[e]=d==null?[]:p.filter(q=>q[0]>gat).map(([g,v])=>[g,v+d]);
+    if(!ruw[e].length&&nu.g===einde) ruw[e]=[[einde,nu.tot[e]]]; }
+  if(nu&&gws.length&&nu.g>einde){ gws.push(nu.g); for(const e in ruw) ruw[e].push([nu.g,nu.tot[e]]); }
   if(gws.length<2) return null;
   const top={}; for(const p of Object.values(ruw)) for(const [g,v] of p) top[g]=Math.max(top[g]??-Infinity,v);
   const per={}; for(const e in ruw) per[e]=ruw[e].map(([g,v])=>[g,v-top[g]]);
@@ -2768,19 +2775,21 @@ function rbLabels(ys,lo,hi,af){
   if(a<lo){ a=lo; b=Math.max(b,a+af); } if(b>hi){ b=hi; a=Math.min(a,b-af); }
   return om?[b,a]:[a,b];
 }
+function rbSamen(l){ const t=l.length>1?l.slice(0,-1).join(", ")+" en "+l.at(-1):l[0]; return t[0].toUpperCase()+t.slice(1); }
 function rbRaceZin(rij,ik,naam,vroegGw){
   const pt=n=>`${n} ${n===1?"punt":"punten"}`, kop=rij.filter(r=>r.nu===0), n2=rij.find(r=>r.nu<0), j=rij.find(r=>r.e===ik), ikKop=!!j&&j.nu===0;
-  const namen=kop.map(r=>r.e===ik?"jij":naam(r.e)), samen=namen.length>1?namen.slice(0,-1).join(", ")+" en "+namen.at(-1):"";
-  let z=samen?`${samen[0].toUpperCase()+samen.slice(1)} leiden samen.`:`${ikKop?"Jij leidt":naam(kop[0].e)+" leidt"}${n2?` met ${pt(-n2.nu)} op ${naam(n2.e)}`:""}.`;
+  const namen=kop.map(r=>r.e===ik?"jij":naam(r.e)), samen=namen.length>1?rbSamen(namen):"";
+  let z=samen?`${samen} leiden samen.`:`${ikKop?"Jij leidt":naam(kop[0].e)+" leidt"}${n2?` met ${pt(-n2.nu)} op ${naam(n2.e)}`:""}.`;
   if(j&&!ikKop){ z+=` Jij staat ${1+rij.filter(r=>r.nu>j.nu).length}e op ${pt(-j.nu)}.`;
     const d=j.vroeg==null?0:j.vroeg-j.nu;
     if(d) z+=` ${Math.abs(d)===1?"Dat is er":"Dat zijn er"} ${Math.abs(d)} ${d>0?"meer":"minder"} dan na GW${vroegGw}.`; }
   return z;
 }
 function rbVormZin(rij,ik,naam){
-  const j=rij.find(r=>r.e===ik), b=rij[0];
+  const j=rij.find(r=>r.e===ik), b=rij[0], kop=rij.filter(r=>r.nu===b.nu), plek=j&&j.nu!==b.nu?` Jij staat ${1+rij.filter(r=>r.nu>j.nu).length}e met ${rbGetal(j.nu,1)}.`:"";
+  if(kop.length>1) return `${rbSamen(kop.map(r=>r.e===ik?"jij":naam(r.e)).sort((x,y)=>(y==="jij")-(x==="jij")))} zijn samen het best in vorm: gemiddeld ${rbGetal(b.nu,1)} punten.${plek}`;
   if(j&&j.nu===b.nu) return `Jij bent het best in vorm: gemiddeld ${rbGetal(j.nu,1)} punten.`;
-  return `${naam(b.e)} is het best in vorm: gemiddeld ${rbGetal(b.nu,1)} punten.${j?` Jij staat ${1+rij.filter(r=>r.nu>j.nu).length}e met ${rbGetal(j.nu,1)}.`:""}`;
+  return `${naam(b.e)} is het best in vorm: gemiddeld ${rbGetal(b.nu,1)} punten.${plek}`;
 }
 /* Per baan: gegevens voor de uitklap, welke manager openstaat, waar iedereen net stond en of de opkomst al geweest is. */
 const RBDATA={}, RBOPEN={}, RBVORIG={}, RBGEZIEN={};
@@ -2820,6 +2829,7 @@ function rbUitklap(rb,e,anim){
   ixLijn(svg,{gws,x,y,reeksen:reeks.map(k=>({naam:k.naam,kleur:k.ik?"var(--vi)":"var(--pl)",punten:k.q,ik:k.ik})),fmt:d.fmt,titel:g=>"Gameweek "+g});
 }
 function rbBind(k){
+  if(IXTIPEL&&!IXTIPEL.isConnected){ tipWeg(); IXTIPEL=null; }
   k.querySelectorAll("[data-rb]").forEach(rb=>{
     const soort=rb.dataset.rb;
     rb.querySelectorAll("[data-rbe]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const e=b.dataset.rbe; tipWeg();
@@ -2834,7 +2844,10 @@ function rbBind(k){
 }
 function racebaan(){
   const box=$("#racebox"); if(!box) return;
-  const L=D.league||{}, r=rbRace((D.archief||{}).gameweeks,(L.rijen||[]).length?{g:L.eo_gw||D.picks_gw,tot:Object.fromEntries(L.rijen.map(x=>[x.team,x.totaal]))}:null);
+  /* Koppel de officiële stand op entry; oudere data heeft alleen de teamnaam. Lukt dat niet voor iedereen, dan telt alleen het archief. */
+  const L=D.league||{}, A=(D.archief||{}).gameweeks||{}, van={}; Object.values(A).forEach(g=>(g.managers||[]).forEach(m=>van[m.team]=String(m.entry)));
+  const st=(L.rijen||[]).map(x=>[x.entry!=null?String(x.entry):van[x.team],x.totaal]), g=L.eo_gw||D.picks_gw;
+  const r=rbRace(A,g&&st.length&&st.every(x=>x[0])?{g,tot:Object.fromEntries(st)}:null);
   if(!r||!r.rij.length){ box.innerHTML=awLeeg("Nog geen race","Na twee gameweeks zie je hier wie er inloopt."); return; }
   const gw=r.vroegGw, schaal=rbSchaal(r.rij.flatMap(x=>[x.nu,x.vroeg??x.nu]),0);
   RBDATA.race={...r,vast:0,fmt:v=>v?rbGetal(v):"leider",lijn:n=>`Achterstand op de koploper per gameweek: ${n}`,
