@@ -36,3 +36,20 @@ test('geen foto of pijl bij onzekere koppeling',()=>{
   assert.equal(r.e,null);
   assert.equal(r.verschil,null);
 });
+
+/* De echte stand, met stompjes voor opmaak die hier niet telt. */
+function juichers(keuze,voorlopig=false){
+  const pak=n=>{ const i=html.indexOf('function '+n+'('); assert.notEqual(i,-1,n+' ontbreekt'); return html.slice(i,html.indexOf('\n}',i)+2); };
+  const lid=(entry,punten)=>({entry,team:'T'+entry,punten}), m=[lid(1,40),lid(2,55),lid(3,55),lid(4,20)];
+  const x=vm.createContext({TVKEUZE:keuze,TVOPEN:null,AWCHIP:{},esc:String,tvKop:()=>'',tvNaam:r=>r.team,tvTeam:r=>r.team,tvPlus:String,awAvatar:()=>'',tvDetails:()=>'',
+    D:{archief:{gameweeks:{5:{managers:m,voorlopig}}},league:{awards_gw:5,rijen:m.map((r,i)=>({...r,totaal:100-i,rank:i+1,gw:1}))}}});
+  vm.runInContext(['tvRijen','tvFoto','tvLeague'].map(pak).join('\n'),x);
+  return [...x.tvLeague(5,null).matchAll(/img\/(juich|staand)\/(\d+)/g)].map(t=>t[1]+t[2]);
+}
+test('deze week: de weekwinnaar juicht, ook als er twee zijn',()=>{
+  assert.deepEqual(juichers('week'),['juich2','juich3','staand1']);
+});
+test('voorlopige week en totaalstand: niemand juicht',()=>{
+  assert.deepEqual(juichers('week',true),['staand2','staand3','staand1']);
+  assert.deepEqual(juichers('totaal'),['staand1','staand2','staand3']);
+});
