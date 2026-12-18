@@ -1777,10 +1777,10 @@ function tvRijen(league,archief,gw,week){
   const rijen=bron.map(r=>{
     const m=week?r:match(r,leden), d=week?null:match(r,league.deelnemers||[]);
     const id=m?.entry??r.entry??d?.entry;
-    const punten=week?r.punten:r.totaal;
+    const hit=m?.straf||0, punten=week&&Number.isFinite(r.punten)?r.punten-hit:r.totaal;
     const voor=d?.vorige_rang;
     return {e:id==null?null:String(id),team:r.team,manager:r.manager,chip:m?.chip??r.chip,
-      punten,plek:week?null:r.rank,week:week?null:r.gw,verschil:id!=null&&voor>0&&r.rank>0?voor-r.rank:null};
+      punten,plek:week?null:r.rank,week:week?null:r.gw===m?.punten?r.gw-hit:r.gw,verschil:id!=null&&voor>0&&r.rank>0?voor-r.rank:null};
   }).filter(r=>Number.isFinite(r.punten));
   rijen.sort((a,b)=>week?b.punten-a.punten:a.plek-b.plek);
   if(week) rijen.forEach(r=>r.plek=1+rijen.findIndex(x=>x.punten===r.punten));
@@ -1806,15 +1806,18 @@ function tvDetails(e,gw){
   const weken=Object.entries(D.archief.gameweeks).filter(([g])=>+g<=gw).sort(([a],[b])=>a-b).slice(-5);
   const speler=w=>w?.managers?.find(m=>String(m.entry)===e);
   const m=speler(D.archief.gameweeks[gw]);
+  const netto=x=>x?.punten==null?"—":x.punten-(x.straf||0);
   const cap=m?.picks?.find(p=>p.id===m.cap||p.cap);
   return `<div class="tv-detail">Laatste gameweeks<div>${weken.map(([g,w])=>
-    `<span>GW${g} <b>${speler(w)?.punten??"—"}</b></span>`).join("")}</div>
+    `<span>GW${g} <b>${netto(speler(w))}</b></span>`).join("")}</div>
     Aanvoerder GW${gw} <b>${esc(cap?.n||"—")}</b></div>`;
 }
 function tvLeague(gw,ik){
   const week=TVKEUZE==="week", g=week?gw:D.league?.awards_gw;
   const rijen=tvRijen(D.league,D.archief,g,week);
   const label=g?(D.archief?.gameweeks?.[g]?.voorlopig?`GW${g} voorlopig`:week?`GW${g}`:`na GW${g}`):"Totaal";
+  /* De weekwinnaar juicht pas als de week definitief is. */
+  const juicht=week&&!D.archief?.gameweeks?.[g]?.voorlopig;
   const tegel=(r,i)=>{
     const top=i<3, mijn=ik&&r.e===ik, open=r.e&&r.e===TVOPEN&&D.archief?.gameweeks?.[g];
     const v=r.verschil, pijl=v==null?"":`<span class="tv-pijl">${v===0?"–":`<i class="${v>0?"op":"neer"}">${v>0?"▲":"▼"}${Math.abs(v)}</i>`}</span>`;
@@ -1823,7 +1826,7 @@ function tvLeague(gw,ik){
     const extra=week?"":`<span class="tv-week">${tvPlus(r.week)}</span>`;
     const plek=`<span class="tv-nr">${r.plek??"–"}</span>`;
     return `<button class="${top?"tv-top":"tv-rij"}${mijn?" eigen":""}" ${r.e&&D.archief?.gameweeks?.[g]?`data-tvopen="${r.e}" aria-expanded="${!!open}"`:"disabled"}>
-      ${top?`${tvFoto(r,true)}<span class="tv-sokkel">${plek}${naam}<strong>${r.punten}</strong>${extra}${pijl}</span>`:
+      ${top?`${tvFoto(r,true,juicht&&r.plek===1)}<span class="tv-sokkel">${plek}${naam}<strong>${r.punten}</strong>${extra}${pijl}</span>`:
         `${plek}${tvFoto(r)}${naam}${pijl}${extra}<strong>${r.punten}<small>${tvPlus(r.punten-rijen[0].punten)}</small></strong>`}
     </button>${open&&!top?tvDetails(r.e,g):""}`;
   };
@@ -1942,6 +1945,7 @@ function awDeelkaart(blok,gw){
   }
   /* weekscore: rij per manager */
   let weekscore="";
+/*@@COCKPIT@@*/
   if(score&&score.alles){
     const s=stand(score), max=s[0].v;
     weekscore=`<div class="awd-hero">
@@ -1953,6 +1957,7 @@ function awDeelkaart(blok,gw){
           <span class="awd-baan"><span class="awd-bar" style="width:${max>0?Math.max(3,x.v/max*100):3}%"></span></span>
           <span class="awd-sv">${x.v}</span></div>`;}).join("")}</div></div>`;
   }
+/*@@/COCKPIT@@*/
   const spFoto=sp=>{ const p=sp.id!=null?(D.db||[]).find(x=>x.id===sp.id):null, k=shirtKleur(sp.t||(p||{}).t);
     return `<span class="awd-spf" style="--k1:${k.hoofd};--kt:${k.tekst}">${p&&p.code?`<img alt="" loading="lazy" decoding="async" draggable="false" src="${spelerFoto(p,"110x140")}" data-alt="${fotoAlt(p,spelerFoto(p,"110x140"))}" onerror="fotoFout(this)">`:""}<i>${esc(sp.t||"")}</i></span>`; };
   const spVan=(c,e)=>{ const v=((c.alles||{})[e]||{}).speler; return Array.isArray(v)?v[0]:v; };
