@@ -216,6 +216,12 @@ class AwardsPagina(unittest.TestCase):
         self.assertIn("const vormKaart=", cockpit)
         self.assertIn(".ar-vst{", cockpit)
 
+    def test_onderling_alleen_awards(self):
+        # de nieuwe vergelijking vervangt de oude keuzelijsten alleen op awards.html
+        self.assertIn("function onderlingKaart(", self.html)
+        self.assertNotIn("ar-ondk", self.html)
+        self.assertIn("ar-ondk", dashboard.render_web(_data()))
+
     def test_cockpitfuncties_alleen_in_cockpittak(self):
         for naam in ("kastKaart", "winnaarKaart", "tabelF", "banner", "vormKaart"):
             self.assertNotRegex(self.js, rf"\bconst\s+{naam}\s*=")
