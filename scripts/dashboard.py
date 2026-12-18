@@ -2080,7 +2080,7 @@ def awards_js(tpl=None):
     hoofd = tpl[tpl.index("<script>\nconst D = "):]
     _, module_js = module_delen()
     hulp = "\n".join(_top_decl(hoofd, n) for n in AWARDS_HULP)
-    return zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + zonder_cockpitdelen(module_js) + "\nawardsPaneel();\npuntenrace();\n")
+    return zonder_commentaarregels(hulp + "\ntoonLeagueNamen(D);\n" + zonder_cockpitdelen(module_js) + "\nawardsPaneel();\nracebaan();\n")
 
 
 def awards_pagina(repo):
