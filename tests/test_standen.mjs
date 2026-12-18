@@ -53,3 +53,11 @@ test('voorlopige week en totaalstand: niemand juicht',()=>{
   assert.deepEqual(juichers('week',true),['staand2','staand3','staand1']);
   assert.deepEqual(juichers('totaal'),['staand1','staand2','staand3']);
 });
+test('weekscore is na aftrek van transferhits, net als bij de Weekkoning',()=>{
+  const lid=(entry,punten,straf)=>({entry,team:'T'+entry,punten,straf}), arch={gameweeks:{5:{managers:[lid(1,60,4),lid(2,58,0),lid(3,60,2)]}}};
+  const r=ctx.tvRijen({},arch,5,true);
+  assert.deepEqual(Array.from(r,x=>[x.e,x.punten,x.plek].join()),['2,58,1','3,58,1','1,56,3']);
+  const [t]=ctx.tvRijen({rijen:[{entry:1,team:'T1',totaal:99,rank:1,gw:60}]},arch,5,false);
+  assert.equal(t.week,56);
+  assert.equal(t.punten,99);
+});

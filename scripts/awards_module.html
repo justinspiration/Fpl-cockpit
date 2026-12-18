@@ -1777,10 +1777,10 @@ function tvRijen(league,archief,gw,week){
   const rijen=bron.map(r=>{
     const m=week?r:match(r,leden), d=week?null:match(r,league.deelnemers||[]);
     const id=m?.entry??r.entry??d?.entry;
-    const punten=week?r.punten:r.totaal;
+    const hit=m?.straf||0, punten=week&&Number.isFinite(r.punten)?r.punten-hit:r.totaal;
     const voor=d?.vorige_rang;
     return {e:id==null?null:String(id),team:r.team,manager:r.manager,chip:m?.chip??r.chip,
-      punten,plek:week?null:r.rank,week:week?null:r.gw,verschil:id!=null&&voor>0&&r.rank>0?voor-r.rank:null};
+      punten,plek:week?null:r.rank,week:week?null:r.gw===m?.punten?r.gw-hit:r.gw,verschil:id!=null&&voor>0&&r.rank>0?voor-r.rank:null};
   }).filter(r=>Number.isFinite(r.punten));
   rijen.sort((a,b)=>week?b.punten-a.punten:a.plek-b.plek);
   if(week) rijen.forEach(r=>r.plek=1+rijen.findIndex(x=>x.punten===r.punten));
@@ -1806,9 +1806,10 @@ function tvDetails(e,gw){
   const weken=Object.entries(D.archief.gameweeks).filter(([g])=>+g<=gw).sort(([a],[b])=>a-b).slice(-5);
   const speler=w=>w?.managers?.find(m=>String(m.entry)===e);
   const m=speler(D.archief.gameweeks[gw]);
+  const netto=x=>x?.punten==null?"—":x.punten-(x.straf||0);
   const cap=m?.picks?.find(p=>p.id===m.cap||p.cap);
   return `<div class="tv-detail">Laatste gameweeks<div>${weken.map(([g,w])=>
-    `<span>GW${g} <b>${speler(w)?.punten??"—"}</b></span>`).join("")}</div>
+    `<span>GW${g} <b>${netto(speler(w))}</b></span>`).join("")}</div>
     Aanvoerder GW${gw} <b>${esc(cap?.n||"—")}</b></div>`;
 }
 function tvLeague(gw,ik){
