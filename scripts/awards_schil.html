@@ -21,6 +21,7 @@
 /*@@CSS@@*/
 #awalleen{max-width:1480px;margin:0 auto;padding:16px}
 #awalleen .awrace{margin-top:20px}
+#awalleen .awrace[hidden]{display:none}
 #awikknop{display:none}
 /* Spelersnamen zijn hier geen link: het spelermenu hoort bij de cockpit. */
 #awalleen [data-sp]{cursor:auto;text-decoration:none}
@@ -68,7 +69,7 @@
     </div>
     <p class="sk-tekst" role="status">Awards van deze week ophalen…</p>
   </div>
-  <div class="grid awrace"><section class="card">
+  <div class="grid awrace" hidden><section class="card">
     <h2><span class="dot"></span>Puntenrace <span class="tag">achterstand op de koploper</span></h2>
     <div class="body" id="racebox"></div></section></div>
 </div>

@@ -2953,6 +2953,7 @@ let AWGW=null, AWTAB="week";
 /* Welk seizoen je in het spelerprofiel ziet. Blijft staan terwijl je van speler
    wisselt: kijk je naar dit seizoen, dan wil je dat voor de volgende ook. */
 let PFSEIZOEN="nu";
+function raceZichtbaar(blad,tab){ return blad==="overzicht"&&tab==="week"; }
 function awardsPaneel(){
   const box=$("#awseizoenbox"); if(!box) return;
   /* Staat de teamkeuze open (een aftelklok of synchronisatie ververst intussen), dan wacht het
@@ -2965,6 +2966,9 @@ function awardsPaneel(){
     box.innerHTML='<div class="empty"><b>Nog geen awards.</b> Die verschijnen zodra '
       +'de eerste gameweek is afgerond.</div>'; return; }
   if(AWGW===null||!gws.includes(AWGW)) AWGW=gws[0];
+  /* Puntenrace hoort bij Overzicht. Komt hij terug in beeld, dan opnieuw tekenen: verborgen heeft hij geen breedte. */
+  const race=AWALLEEN&&$("#awalleen .awrace");
+  if(race){ const was=race.hidden; race.hidden=!raceZichtbaar(AWBLAD,AWTAB); if(was&&!race.hidden) racebaan(); }
 
   /* Kop: links kies je de gameweek, rechts zet je het seizoensoverzicht aan.
      Die twee horen niet in dezelfde rij knoppen: het één is "welke week", het
