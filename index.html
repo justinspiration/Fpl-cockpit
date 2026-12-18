@@ -3375,6 +3375,66 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 :root[data-alleen] .ar-kaart select option,:root[data-alleen] .awrace select option{background:#1a0d21;color:#fff}
 :root[data-alleen] #ixtip{padding:10px 12px;border:0;border-radius:12px;background:#fff;color:var(--pl);font:600 13px/1.35 Barlow,system-ui,sans-serif;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
 :root[data-alleen] #ixtip b{font-weight:800}
+/* ── Racebaan (spec §16.2): Puntenrace en Vorm ── */
+:root[data-alleen] .rb{--av:26px;--nm:58px;--wd:50px;margin-top:14px}
+:root[data-alleen] .rb-as,:root[data-alleen] .rb-r>button{display:grid;grid-template-columns:var(--nm) minmax(0,1fr) var(--wd);column-gap:8px;align-items:stretch;width:100%;padding:0 10px}
+:root[data-alleen] .rb-b{position:relative;display:block;min-width:0;container-type:inline-size}
+:root[data-alleen] .rb-as .rb-b{grid-column:2;height:18px}
+:root[data-alleen] .rb-as i{position:absolute;left:calc(var(--av)/2 + (100% - var(--av))*var(--t));transform:translateX(-50%);font:600 11.5px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.6)}
+@container (max-width:139px){:root[data-alleen] .rb-as i:nth-last-child(even){display:none}}
+:root[data-alleen] .rb-l{list-style:none;margin:0;padding:0;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.2)}
+:root[data-alleen] .rb-r{position:relative;margin:0}
+:root[data-alleen] .rb-r:nth-child(even){background:rgba(255,255,255,.035)}
+:root[data-alleen] .rb-r>button{height:44px;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root[data-alleen] .rb-r>button:is(:hover,[aria-expanded="true"]){background:rgba(255,255,255,.07)}
+:root[data-alleen] .rb-r>button:focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:12px}
+:root[data-alleen] .rb-n{align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1.2 Barlow,system-ui,sans-serif}
+:root[data-alleen] .rb-w{align-self:center;text-align:right;white-space:nowrap;font:800 italic 17px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:root[data-alleen] .rb-b u{position:absolute;top:0;bottom:0;width:1px;left:calc(var(--av)/2 + (100% - var(--av))*var(--t));background:rgba(255,255,255,.08)}
+:root[data-alleen] .rb-race .rb-r>button .rb-b::after{content:"";position:absolute;top:0;bottom:0;right:calc(var(--av)/2 - 4px);width:8px;opacity:.5;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/8px 8px}
+:root[data-alleen] .rb-a{position:absolute;z-index:1;left:calc((100% - var(--av))*var(--p));top:calc(50% - var(--av)/2);width:var(--av);height:var(--av)}
+:root[data-alleen] .rb-a .aw-av{display:block;width:var(--av);height:var(--av)}
+:root[data-alleen] .rb-s{position:absolute;top:calc(50% - 2px);height:4px;border-radius:2px;left:calc(var(--av)/2 + (100% - var(--av))*min(var(--p),var(--v)));width:calc((100% - var(--av))*max(var(--p) - var(--v),var(--v) - var(--p)));background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.6))}
+:root[data-alleen] .rb-s.terug{background:linear-gradient(270deg,rgba(255,255,255,.1),rgba(255,255,255,.6))}
+:root[data-alleen] .rb-g{position:absolute;top:calc(50% - 5px);left:calc(var(--av)/2 - 5px + (100% - var(--av))*var(--v));width:10px;height:10px;box-sizing:border-box;border:2px solid rgba(255,255,255,.6);border-radius:50%;background:var(--pl-2)}
+:root[data-alleen] .rb-r.ik>button>:is(.rb-n,.rb-w){color:#d3a3ff}
+:root[data-alleen] .rb-r.ik .aw-av{border-color:var(--vi-2);box-shadow:0 0 0 2px var(--vi-2),0 0 14px 2px rgba(184,107,255,.75)}
+:root[data-alleen] .rb-r.ik .rb-s{background:linear-gradient(90deg,rgba(184,107,255,.15),var(--vi-2))}
+:root[data-alleen] .rb-r.ik .rb-s.terug{background:linear-gradient(270deg,rgba(184,107,255,.15),var(--vi-2))}
+:root[data-alleen] .rb-r.ik .rb-g{border-color:var(--vi-2)}
+:root[data-alleen] .rb-noot{margin:10px 2px 0;font:500 13px/1.4 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.66)}
+:root[data-alleen] .rb-noot .rb-g{position:static;display:inline-block;margin-right:6px;vertical-align:-1px}
+:root[data-alleen] .rb-d{display:grid;grid-template-rows:1fr}
+:root[data-alleen] .rb-d>div{min-height:0;overflow:hidden;padding:0 12px;background:rgba(0,0,0,.22)}
+:root[data-alleen] .rb-d p{margin:12px 0 6px;font:500 14px/1.4 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.82)}
+:root[data-alleen] .rb-d p b{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+:root[data-alleen] .rb-d p small{display:block;font-size:12.5px;color:rgba(255,255,255,.6)}
+:root[data-alleen] .rb-d svg{display:block;width:100%;max-width:620px;height:auto;margin-bottom:12px;touch-action:pan-y}
+:root[data-alleen] .rb-d text{fill:rgba(255,255,255,.6);font:600 11.5px Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:root[data-alleen] .rb-d .rb-ln{fill:#fff;font-size:13px;font-weight:800}
+:root[data-alleen] .rb-d .rb-ln.ik{fill:#d3a3ff}
+:root[data-alleen] .rb-h{stroke:rgba(255,255,255,.12)}
+:root[data-alleen] .rb-d path{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+:root[data-alleen] .rb-d circle{fill:#fff;stroke:var(--pl-2);stroke-width:2}
+:root[data-alleen] .rb-d path.ik{stroke:var(--vi-2)}
+:root[data-alleen] .rb-d circle.ik{fill:var(--vi-2)}
+:root[data-alleen] .ar-vormk .aw-sch{margin-top:12px}
+@media (min-width:760px){:root[data-alleen] .rb{--av:30px;--nm:84px;--wd:60px}}
+@media (prefers-reduced-motion:no-preference){
+  :root[data-alleen] .rb.wacht .rb-a{left:calc((100% - var(--av))*var(--v))}
+  :root[data-alleen] .rb.wacht .rb-s{opacity:0}
+  :root[data-alleen] .rb:is(.op,.wissel) .rb-a{animation:rbRij .8s cubic-bezier(.16,1,.3,1) calc(var(--n)*35ms) backwards}
+  :root[data-alleen] .rb:is(.op,.wissel) .rb-s{animation:rbOp .5s calc(.25s + var(--n)*35ms) backwards}
+  :root[data-alleen] .rb.wissel .rb-r{animation:rbRang .55s cubic-bezier(.16,1,.3,1) backwards}
+  :root[data-alleen] .rb-d.in{animation:rbOpen .28s cubic-bezier(.2,.8,.2,1)}
+  :root[data-alleen] .rb-d.in path{stroke-dasharray:1;animation:rbTeken .7s .08s cubic-bezier(.4,0,.2,1) backwards}
+  :root[data-alleen] .rb-d.in :is(circle,.rb-ln){animation:rbOp .25s .6s backwards}
+}
+@keyframes rbRij{from{transform:translateX(calc((100cqi - var(--av))*(var(--van) - var(--p))))}}
+@keyframes rbRang{from{transform:translateY(calc(var(--dy)*44px))}}
+@keyframes rbOp{from{opacity:0}}
+@keyframes rbOpen{from{grid-template-rows:0fr}}
+@keyframes rbTeken{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 /* ── Prijzenwand en award-venster (spec §10) ── */
 :root[data-alleen] .pw-wand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
 :root[data-alleen] .pw-wand>.pw-t:last-child:nth-child(odd){grid-column:1/-1}
@@ -3912,6 +3972,7 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .ar-seg button:hover{color:var(--fg)}
 .ar-seg button[aria-pressed="true"]{background:var(--card-hi);color:var(--fg);font-weight:650}
 .ar-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/*@@COCKPIT@@*/
 .ar-vormgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
 .ar-lijn{width:100%;height:auto;display:block;overflow:visible}
 .ar-grid{stroke:var(--line-2);stroke-width:1}
@@ -3934,6 +3995,7 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd.hl .ar-vst li[data-e]:not(.on){opacity:.5}
 @media(max-width:1100px) and (min-width:901px){.ar-vormgrid{grid-template-columns:1fr}}
 @media(max-width:620px){.ar-vormgrid{grid-template-columns:1fr}.ar-as{font-size:19px}}
+/*@@/COCKPIT@@*/
 /* Trofeeënkast */
 .aw-ic{display:block}
 .ar-kast{grid-column:1/-1}
@@ -4150,9 +4212,11 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
   .md-hero.wissel .md-voet>.md-mid{animation-delay:.5s} .md-hero.wissel .md-voet>.md-uit{animation-delay:.56s}
   .md-hero:not(.wacht) .md-foto{animation:mdDein 2.6s 1.1s ease-in-out infinite}
   .md-hero:not(.wacht) .md-kant.r .md-foto{animation-delay:2.4s}
+/*@@COCKPIT@@*/
   .ar-vormk.wissel .ar-lijn polyline{stroke-dasharray:1;animation:arTeken .9s cubic-bezier(.4,0,.2,1) both}
   .ar-vormk.wissel .ar-pt{animation:arFade .3s .65s both}
   .ar-vormk.wissel .ar-vst li{animation:arFade .35s both}
+/*@@/COCKPIT@@*/
   .ar-kast.wissel .ar-tr{animation:arOp .4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 22ms)}
   .ar-kast.wissel .ar-kasttop{animation:arFade .3s both}
   .ar-ond.wissel .ar-ondbar i{animation:arBalk .7s cubic-bezier(.16,1,.3,1) both}
@@ -11657,7 +11721,7 @@ function stemBind(k){
   }
   STEMLADEN=true;
   import("./scripts/arena_stemmen.mjs").then(m=>{
-    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
+    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
   }).catch(()=>{STEMMIS=true;}).finally(()=>{
     STEMLADEN=false;
     if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
@@ -11940,6 +12004,7 @@ function awDeelkaart(blok,gw){
      Elke gameweek één duel per manager, echte weekscore min hits. Winst 3,
      gelijk 1. De stand komt uit scripts/arena.py; hier alleen de weergave.
      De duels volgen de gekozen gameweek, de stand loopt t/m de laatste. */
+/*@@COCKPIT@@*/
   /* Vorm: weekscore (min hits) per manager over de laatste 3, 5, 10 of alle gameweeks.
      Jouw lijn in je teamkleur, de rest gedempt; wijs een naam aan en zijn lijn licht op. */
   const vormKaart=(anaam,sw)=>{
@@ -11978,6 +12043,7 @@ function awDeelkaart(blok,gw){
           <small class="ar-gem" title="gemiddeld per gameweek">${(r.som/r.n).toFixed(1).replace(".",",")}</small><b class="ar-som">${r.som}</b></li>`).join("")}</ol></div></div>
     </section>`;
   };
+/*@@/COCKPIT@@*/
   /* Trofeeënkast: kies een manager, zie per award zijn trofeeën en pechprijzen. */
 /*@@COCKPIT@@*/
   const kastKaart=(anaam,sw)=>{
@@ -12303,7 +12369,7 @@ function awDeelkaart(blok,gw){
     const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
       begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld. ${kastKnop(e)}</div>`);
     if(alleenStand) return arenaStand();
-    return `${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
+    return `${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${AWALLEEN?vormBaan():vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
   };
   /* Deadline-strook (alleen awards.html): hoe lang nog, wie je treft, en één knop naar het voorspellen. */
   const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
@@ -12423,7 +12489,7 @@ function awBind(){
     zetBlad(tabs[(i+d+tabs.length)%tabs.length].dataset.awblad); });
   k.querySelectorAll("[data-awwie]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.awwie; if(!v) return;
     AWWIE=v; try{ localStorage.setItem("awWie",v); }catch(_){} k.querySelector(".aw-sheet")?.close(); awardsPaneel();
-    if(AWALLEEN&&typeof puntenrace==="function") puntenrace(); $("#awdeel [data-awjij]")?.focus(); });
+    if(AWALLEEN) racebaan(); $("#awdeel [data-awjij]")?.focus(); });
   const sheet=k.querySelector(".aw-sheet"), jij=k.querySelector("[data-awjij]");
   if(sheet&&jij){ jij.onclick=e=>{ e.stopPropagation(); if(sheet.showModal) sheet.showModal(); else sheet.setAttribute("open",""); };
     sheet.addEventListener("click",e=>{ if(e.target===sheet) sheet.close(); });
@@ -12446,7 +12512,10 @@ function awBind(){
     t.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(t.dataset.awcat); } }; });
   k.querySelectorAll("[data-arvorm]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(ARVORM===b.dataset.arvorm) return; ARVORM=b.dataset.arvorm; arHerteken("vorm");
     $("#awdeel")?.querySelector(`[data-arvorm="${ARVORM}"]`)?.focus(); });
+/*@@COCKPIT@@*/
   const vs=k.querySelector(".ar-lijn"); if(vs&&ARVORMIX) ixLijn(vs,ARVORMIX);
+/*@@/COCKPIT@@*/
+  if(AWALLEEN) rbBind(k);
   k.querySelectorAll("[data-armd]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.classList.contains("on")) return; ARMD=b.dataset.armd; arHerteken("md"); $(`#awdeel [data-armd="${ARMD}"]`)?.focus({preventScroll:true}); });
   k.querySelectorAll("[data-armdmodus]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.getAttribute("aria-pressed")==="true") return; ARMDMODUS=b.dataset.armdmodus; ARMD=null; arHerteken("md"); $(`#awdeel [data-armdmodus="${ARMDMODUS}"]`)?.focus(); });
   const mdd=k.querySelector("[data-mddeel]"); if(mdd) mdd.onclick=e=>{ e.stopPropagation(); awDeel(AWGW,"#mdhero","matchday"); };
@@ -12546,6 +12615,165 @@ function awSaldoGrafiek(t){
       <span class="awd-sv">${r.saldo>0?"+":""}${r.saldo}</span></div>`;}).join("")}</div>`;
 }
 
+/* ══ Racebaan (spec §16.2, alleen awards.html): Puntenrace en Vorm ═══════
+   Elke manager heeft een eigen baan. De avatar staat op zijn waarde, het spookrondje waar hij
+   eerder stond. Tik een baan en de lijn van die manager verschijnt naast die van jou. ── */
+function rbGetal(v,d=0){ const r=Math.abs(v).toFixed(d); return (v<0&&+r?"−":"")+r.replace(".",","); }
+/* Achterstand op de koploper per gameweek, hits eraf. nu: officiële stand {g,tot:{entry:totaal}}.
+   Wie daar niet in staat, zit niet meer in de league. Mist het archief een week van iemand, dan
+   begint zijn lijn na dat gat en telt het officiële totaal. */
+function rbRace(G,nu){
+  const gws=Object.keys(G||{}).map(Number).filter(g=>((G[g]||{}).managers||[]).length).sort((a,b)=>a-b), tot={}, ruw={};
+  for(const g of gws) for(const m of G[g].managers){ const e=String(m.entry); if(nu&&!Number.isFinite(nu.tot[e])) continue;
+    tot[e]=(tot[e]||0)+(m.punten||0)-(m.straf||0); (ruw[e]=ruw[e]||[]).push([g,tot[e]]); }
+  const einde=gws.at(-1);
+  if(nu) for(const e in ruw){ const p=ruw[e], eerste=gws.indexOf(p[0][0]), gat=gws.slice(eerste).reverse().find(g=>!p.some(q=>q[0]===g));
+    if(gat==null) continue;
+    const d=nu.g===einde?nu.tot[e]-tot[e]:null; ruw[e]=d==null?[]:p.filter(q=>q[0]>gat).map(([g,v])=>[g,v+d]);
+    if(!ruw[e].length&&nu.g===einde) ruw[e]=[[einde,nu.tot[e]]]; }
+  if(nu&&gws.length&&nu.g>einde){ gws.push(nu.g); for(const e in ruw) ruw[e].push([nu.g,nu.tot[e]]); }
+  if(gws.length<2) return null;
+  const top={}; for(const p of Object.values(ruw)) for(const [g,v] of p) top[g]=Math.max(top[g]??-Infinity,v);
+  const per={}; for(const e in ruw) per[e]=ruw[e].map(([g,v])=>[g,v-top[g]]);
+  const eind=gws.at(-1), vroegGw=gws.includes(eind-5)?eind-5:null;
+  const rij=Object.keys(per).filter(e=>per[e].at(-1)[0]===eind).map(e=>({e,nu:per[e].at(-1)[1],tot:ruw[e].at(-1)[1],vroeg:(per[e].find(p=>p[0]===vroegGw)||[])[1]??null}))
+    .sort((a,b)=>b.nu-a.nu||a.e-b.e);
+  return {gws,per,rij,vroegGw};
+}
+/* Gemiddelde weekscore min hits over de laatste n definitieve gameweeks, met de n weken daarvoor als spook. */
+function rbVorm(G,ven){
+  const alle=Object.keys(G||{}).map(Number).filter(g=>!G[g].voorlopig&&(G[g].managers||[]).length).sort((a,b)=>a-b);
+  if(alle.length<2) return null;
+  const n=ven==="alles"?alle.length:Math.min(+ven,alle.length), gws=alle.slice(-n), voor=alle.slice(0,-n).slice(-n), per={}, eer={};
+  const lees=(gs,doel)=>gs.forEach(g=>G[g].managers.forEach(m=>{ const e=String(m.entry); (doel[e]=doel[e]||[]).push([g,(m.punten||0)-(m.straf||0)]); }));
+  lees(gws,per); if(voor.length===n) lees(voor,eer);
+  const som=l=>l.reduce((s,p)=>s+p[1],0);
+  const rij=Object.keys(per).map(e=>({e,nu:som(per[e])/per[e].length,som:som(per[e]),vroeg:(eer[e]||[]).length===n?som(eer[e])/n:null}))
+    .sort((a,b)=>b.nu-a.nu||a.e-b.e);
+  return {gws,voor:voor.length===n?voor:[],per,rij};
+}
+/* Schaal van links (laagste, met marge) naar rechts (hoogste of vast eindpunt), met 2 tot 5 ronde streepjes. */
+function rbSchaal(vals,vast){
+  let lo=Math.min(...vals), hi=vast??Math.max(...vals); if(hi-lo<1) lo=hi-10;
+  const m=(hi-lo)*.06; lo-=m; if(vast==null) hi+=m;
+  const stap=[2,5,10,20,50,100,200,500,1000].find(s=>(hi-lo)/s<=4.5)||2000, stappen=[];
+  for(let v=Math.ceil(lo/stap)*stap;v<=hi;v+=stap) stappen.push(v+0);
+  return {lo,hi,stappen,pos:v=>(v-lo)/(hi-lo)};
+}
+/* Vloeiende lijn door alle punten, zonder voorbij een waarde te schieten (monotone kubische lijn). */
+function rbPad(p){
+  const r=v=>+v.toFixed(1), n=p.length;
+  if(n<2) return n?`M${r(p[0][0])},${r(p[0][1])}`:"";
+  const s=p.slice(1).map((q,i)=>(q[1]-p[i][1])/(q[0]-p[i][0]));
+  const t=p.map((_,i)=>!i?s[0]:i===n-1?s[n-2]:s[i-1]*s[i]<=0?0:2*s[i-1]*s[i]/(s[i-1]+s[i]));
+  let d=`M${r(p[0][0])},${r(p[0][1])}`;
+  for(let i=1;i<n;i++){ const a=p[i-1], b=p[i], h=(b[0]-a[0])/3;
+    d+=`C${r(a[0]+h)},${r(a[1]+t[i-1]*h)} ${r(b[0]-h)},${r(b[1]-t[i]*h)} ${r(b[0])},${r(b[1])}`; }
+  return d;
+}
+/* Twee naamlabels aan het lijneinde: minstens `af` uit elkaar en binnen beeld. */
+function rbLabels(ys,lo,hi,af){
+  if(ys.length<2) return ys.map(y=>Math.min(hi,Math.max(lo,y)));
+  let [a,b]=ys; const om=a>b; if(om) [a,b]=[b,a];
+  if(b-a<af){ const m=(a+b)/2; a=m-af/2; b=m+af/2; }
+  if(a<lo){ a=lo; b=Math.max(b,a+af); } if(b>hi){ b=hi; a=Math.min(a,b-af); }
+  return om?[b,a]:[a,b];
+}
+function rbSamen(l){ const t=l.length>1?l.slice(0,-1).join(", ")+" en "+l.at(-1):l[0]; return t[0].toUpperCase()+t.slice(1); }
+function rbRaceZin(rij,ik,naam,vroegGw){
+  const pt=n=>`${n} ${n===1?"punt":"punten"}`, kop=rij.filter(r=>r.nu===0), n2=rij.find(r=>r.nu<0), j=rij.find(r=>r.e===ik), ikKop=!!j&&j.nu===0;
+  const namen=kop.map(r=>r.e===ik?"jij":naam(r.e)), samen=namen.length>1?rbSamen(namen):"";
+  let z=samen?`${samen} leiden samen.`:`${ikKop?"Jij leidt":naam(kop[0].e)+" leidt"}${n2?` met ${pt(-n2.nu)} op ${naam(n2.e)}`:""}.`;
+  if(j&&!ikKop){ z+=` Jij staat ${1+rij.filter(r=>r.nu>j.nu).length}e op ${pt(-j.nu)}.`;
+    const d=j.vroeg==null?0:j.vroeg-j.nu;
+    if(d) z+=` ${Math.abs(d)===1?"Dat is er":"Dat zijn er"} ${Math.abs(d)} ${d>0?"meer":"minder"} dan na GW${vroegGw}.`; }
+  return z;
+}
+function rbVormZin(rij,ik,naam){
+  const j=rij.find(r=>r.e===ik), b=rij[0], kop=rij.filter(r=>r.nu===b.nu), plek=j&&j.nu!==b.nu?` Jij staat ${1+rij.filter(r=>r.nu>j.nu).length}e met ${rbGetal(j.nu,1)}.`:"";
+  if(kop.length>1) return `${rbSamen(kop.map(r=>r.e===ik?"jij":naam(r.e)).sort((x,y)=>(y==="jij")-(x==="jij")))} zijn samen het best in vorm: gemiddeld ${rbGetal(b.nu,1)} punten.${plek}`;
+  if(j&&j.nu===b.nu) return `Jij bent het best in vorm: gemiddeld ${rbGetal(j.nu,1)} punten.`;
+  return `${naam(b.e)} is het best in vorm: gemiddeld ${rbGetal(b.nu,1)} punten.${plek}`;
+}
+/* Per baan: gegevens voor de uitklap, welke manager openstaat, waar iedereen net stond en of de opkomst al geweest is. */
+const RBDATA={}, RBOPEN={}, RBVORIG={}, RBGEZIEN={};
+const rbNaam=e=>(AWMAN[e]||[])[0]||((Object.values((D.archief||{}).gameweeks||{}).at(-1)||{}).managers||[]).find(m=>String(m.entry)===e)?.team||"Onbekend";
+function rbBaan(soort,{rij,schaal,as,waarde,noot,label}){
+  const vorig=RBVORIG[soort]||{}, p=v=>schaal.pos(v).toFixed(4);
+  const html=`<div class="rb rb-${soort}${ARANIM===soort?" wissel":""}" data-rb="${soort}">
+    <div class="rb-as" aria-hidden="true"><span class="rb-b">${schaal.stappen.map(v=>`<i style="--t:${p(v)}">${as(v)}</i>`).join("")}</span></div>
+    <ol class="rb-l" aria-label="${esc(label)}">${rij.map((r,i)=>{ const v=r.vroeg==null?r.nu:r.vroeg, w=vorig[r.e];
+      return `<li class="rb-r${r.e===AWWIE?" ik":""}" style="--n:${i};--p:${p(r.nu)};--v:${p(v)};--van:${w?w.p:p(v)};--dy:${w?w.i-i:0}"><button type="button" data-rbe="${r.e}" aria-expanded="false">
+        <span class="rb-n">${esc(rbNaam(r.e))}</span><span class="rb-b" aria-hidden="true">${schaal.stappen.map(s=>`<u style="--t:${p(s)}"></u>`).join("")}${
+          r.vroeg==null?"":`<i class="rb-s${r.vroeg>r.nu?" terug":""}"></i><i class="rb-g"></i>`}<span class="rb-a">${awAvatar(r.e,"",true)}</span></span><b class="rb-w">${waarde(r)}</b></button></li>`; }).join("")}</ol>
+    <p class="rb-noot">${noot}</p></div>`;
+  RBVORIG[soort]=Object.fromEntries(rij.map((r,i)=>[r.e,{p:p(r.nu),i}]));
+  return html;
+}
+/* De uitklap onder een baan: wat er veranderde, en de lijn van deze manager naast die van jou. */
+function rbUitklap(rb,e,anim){
+  const soort=rb.dataset.rb, d=RBDATA[soort], knop=rb.querySelector(`[data-rbe="${e}"]`);
+  rb.querySelectorAll(".rb-d").forEach(n=>n.remove());
+  rb.querySelectorAll("[data-rbe]").forEach(b=>b.setAttribute("aria-expanded",b===knop));
+  if(!knop||!d) return;
+  const r=d.rij.find(x=>x.e===e), wie=[e,...(AWWIE&&AWWIE!==e&&d.per[AWWIE]?[AWWIE]:[])];
+  const vak=document.createElement("div"); vak.className="rb-d"+(anim?" in":"");
+  const W=Math.max(240,Math.min(620,rb.clientWidth-24)), H=150, L=34, R=56, T=12, B=22, gws=d.gws;
+  const s=rbSchaal(wie.flatMap(x=>d.per[x].map(q=>q[1])),d.vast), x=g=>L+(g-gws[0])/(gws.at(-1)-gws[0])*(W-L-R), y=v=>T+(1-s.pos(v))*(H-T-B);
+  const reeks=wie.map(k=>({e:k,ik:k===AWWIE,naam:k===AWWIE?"Jij":rbNaam(k),q:d.per[k]})).reverse();
+  const ly=rbLabels(reeks.map(k=>y(k.q.at(-1)[1])),T+4,H-B,15), elke=Math.ceil(gws.length/6);
+  vak.innerHTML=`<div><p>${d.zin(r)}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.lijn(reeks.map(k=>k.naam).reverse().join(" en ")))}">
+    ${s.stappen.map(v=>`<line class="rb-h" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${rbGetal(v)}</text>`).join("")}
+    ${gws.map((g,i)=>(gws.length-1-i)%elke?"":`<text x="${x(g)}" y="${H-5}" text-anchor="middle">${g===gws.at(-1)?"GW":""}${g}</text>`).join("")}
+    ${reeks.map((k,i)=>`<path class="${k.ik?"ik":""}" pathLength="1" d="${rbPad(k.q.map(q=>[x(q[0]),y(q[1])]))}"/><circle class="${k.ik?"ik":""}" cx="${x(k.q.at(-1)[0])}" cy="${y(k.q.at(-1)[1])}" r="4"/><text class="rb-ln${k.ik?" ik":""}" x="${x(k.q.at(-1)[0])+9}" y="${ly[i]+4}">${esc(k.naam)}</text>`).join("")}</svg></div>`;
+  knop.after(vak);
+  const svg=vak.querySelector("svg");
+  /* Een tik geeft geen pointermove: toon de cijfers dan alsnog, tot de volgende tik elders. */
+  svg.addEventListener("click",ev=>{ ev.stopPropagation(); svg.dispatchEvent(new PointerEvent("pointermove",{clientX:ev.clientX,clientY:ev.clientY})); IXTIPEL=svg; });
+  ixLijn(svg,{gws,x,y,reeksen:reeks.map(k=>({naam:k.naam,kleur:k.ik?"var(--vi)":"var(--pl)",punten:k.q,ik:k.ik})),fmt:d.fmt,titel:g=>"Gameweek "+g});
+}
+function rbBind(k){
+  if(IXTIPEL&&!IXTIPEL.isConnected){ tipWeg(); IXTIPEL=null; }
+  k.querySelectorAll("[data-rb]").forEach(rb=>{
+    const soort=rb.dataset.rb;
+    rb.querySelectorAll("[data-rbe]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const e=b.dataset.rbe; tipWeg();
+      RBOPEN[soort]=RBOPEN[soort]===e?null:e; rbUitklap(rb,RBOPEN[soort],true); });
+    if(RBOPEN[soort]) rbUitklap(rb,RBOPEN[soort]);
+    /* Eén keer, als de baan in beeld komt: van het spookrondje naar de plek van nu. */
+    if(RBGEZIEN[soort]||arRustig()||!window.IntersectionObserver) return;
+    rb.classList.add("wacht");
+    const io=new IntersectionObserver(es=>{ if(!es.some(x=>x.isIntersecting)) return; io.disconnect(); RBGEZIEN[soort]=true; rb.classList.replace("wacht","op"); },{threshold:.3});
+    io.observe(rb);
+  });
+}
+function racebaan(){
+  const box=$("#racebox"); if(!box) return;
+  /* Koppel de officiële stand op entry; oudere data heeft alleen de teamnaam. Lukt dat niet voor iedereen, dan telt alleen het archief. */
+  const L=D.league||{}, A=(D.archief||{}).gameweeks||{}, van={}; Object.values(A).forEach(g=>(g.managers||[]).forEach(m=>van[m.team]=String(m.entry)));
+  const st=(L.rijen||[]).map(x=>[x.entry!=null?String(x.entry):van[x.team],x.totaal]), g=L.eo_gw||D.picks_gw;
+  const r=rbRace(A,g&&st.length&&st.every(x=>x[0])?{g,tot:Object.fromEntries(st)}:null);
+  if(!r||!r.rij.length){ box.innerHTML=awLeeg("Nog geen race","Na twee gameweeks zie je hier wie er inloopt."); return; }
+  const gw=r.vroegGw, schaal=rbSchaal(r.rij.flatMap(x=>[x.nu,x.vroeg??x.nu]),0);
+  RBDATA.race={...r,vast:0,fmt:v=>v?rbGetal(v):"leider",lijn:n=>`Achterstand op de koploper per gameweek: ${n}`,
+    zin:x=>{ const d=x.vroeg==null?0:x.nu-x.vroeg;
+      return `${x.vroeg==null?"":`GW${gw} <b>${x.vroeg?rbGetal(x.vroeg):"leider"}</b> → `}nu <b>${x.nu?rbGetal(x.nu):"leider"}</b>${d?`, ${Math.abs(d)} ${Math.abs(d)===1?"punt":"punten"} ${d>0?"ingelopen":"verder weg"}`:""}<small>${x.tot} punten totaal</small>`; }};
+  box.innerHTML=`<p class="tk-zin">${esc(rbRaceZin(r.rij,AWWIE,rbNaam,gw))}</p>`+rbBaan("race",{rij:r.rij,schaal,as:v=>rbGetal(v),waarde:x=>x.nu?rbGetal(x.nu):"leider",label:"Stand in de puntenrace",
+    noot:`${gw==null?"":`<i class="rb-g"></i>stand na GW${gw}. `}${awTik()} een manager voor het verloop.`});
+  rbBind(box);
+}
+function vormBaan(){
+  const r=rbVorm((D.archief||{}).gameweeks,ARVORM); if(!r) return "";
+  const n=r.gws.length, spook=r.voor.length>0, alle=Object.values(D.archief.gameweeks).filter(g=>!g.voorlopig&&(g.managers||[]).length).length;
+  const schaal=rbSchaal(r.rij.flatMap(x=>[x.nu,x.vroeg??x.nu])), tm=`GW${r.gws[0]} tot en met GW${r.gws.at(-1)}`;
+  RBDATA.vorm={...r,fmt:v=>rbGetal(v)+" pt",lijn:w=>`Weekscore min hits, ${tm}: ${w}`,
+    zin:x=>`${x.vroeg==null?"":`Vorige ${n} gameweeks <b>${rbGetal(x.vroeg,1)}</b> → `}nu <b>${rbGetal(x.nu,1)}</b><small>${x.som} punten in ${tm}</small>`};
+  const keuzes=[["3","3"],["5","5"],["10","10"],["alles","Alles"]].filter(([k])=>k==="alles"||+k<alle||k==="3");
+  return `<section class="ar-kaart ar-vormk" aria-labelledby="ar-h-vorm">${awKaartkop("Vorm","Gemiddelde weekscore, min hits",false,"ar-h-vorm")}
+    <p class="tk-zin">${esc(rbVormZin(r.rij,AWWIE,rbNaam))}</p>${awSchakelaar("Aantal gameweeks",keuzes,ARVORM,"arvorm")}
+    ${rbBaan("vorm",{rij:r.rij,schaal,as:v=>rbGetal(v),waarde:x=>rbGetal(x.nu,1),label:`Vormstand over ${tm}`,
+      noot:`${spook?`<i class="rb-g"></i>gemiddelde van de ${n} gameweeks ervoor. `:""}${awTik()} een manager voor het verloop.`})}</section>`;
+}
+/*@@COCKPIT@@*/
 /* ══ Puntenrace: achterstand op de koploper per gameweek ═════════════
    Totalen lopen allemaal omhoog en liggen dan op elkaar. De achterstand op
    nummer één maakt de race leesbaar. Jij in de accentkleur, de rest grijs. */
@@ -12624,7 +12852,7 @@ function puntenrace(){
   box.querySelectorAll("[data-race]").forEach(b=>b.onclick=()=>{ const m=b.dataset.race;
     if(m==="reset") RACEFOCUS=null; else RACEMODUS=m; puntenrace(); });
 }
-
+/*@@/COCKPIT@@*/
 let AWGW=null, AWTAB="week";
 /* Welk seizoen je in het spelerprofiel ziet. Blijft staan terwijl je van speler
    wisselt: kijk je naar dit seizoen, dan wil je dat voor de volgende ook. */
@@ -14923,12 +15151,15 @@ async function supa(pad,opties){
    en dat is precies niet wat "ingelogd blijven" betekent. */
 async function sessieVerversen(){
   if(!SES||!SES.refresh_token) return false;
+  /* De awardspagina of een andere tab deelt deze sessie en kan hem al vernieuwd hebben. */
+  const oud=SES.refresh_token, ander=()=>{ const b=sesLees(); if(b&&b.refresh_token&&b.refresh_token!==oud){ SES=b; return true; } return false; };
+  if(ander()) return true;
   try{
     const d=await supa("/auth/v1/token?grant_type=refresh_token",
       {method:"POST",geenToken:true,body:{refresh_token:SES.refresh_token}});
     if(d&&d.access_token){ sesZet({access_token:d.access_token,refresh_token:d.refresh_token,
       email:(d.user&&d.user.email)||(SES&&SES.email), verloopt:Date.now()+((d.expires_in||3600)*1000)}); return true; }
-  }catch(e){ if(e.status===400||e.status===401) sesZet(null); }
+  }catch(e){ if(ander()) return true; if(e.status===400||e.status===401) sesZet(null); }
   return false;
 }
 async function zorgVoorToken(){
@@ -15065,6 +15296,10 @@ async function syncStart(){
   SES=sesLees();
   if(SES){ await wieBenIk(); await synchroniseer(true); }
   tekenAccount();
+  if(/[#&]error_code=/.test(location.hash)){
+    history.replaceState(null,"",location.pathname);
+    if(!SES){ inlogVenster(); $("#inlogmelding").textContent="Deze inloglink is verlopen of al gebruikt. Vraag een nieuwe aan."; }
+  }
   if(viaLink) statusUit("Ingelogd — je apparaten houden elkaar nu bij",true);
   // terug op het tabblad: even kijken of er elders iets veranderd is
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) synchroniseer(true); });
