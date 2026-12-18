@@ -128,7 +128,6 @@
 :root[data-alleen] .rb-uit{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 2px 12px;font:600 13px/1.4 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.8)}
 :root[data-alleen] .rb-uit span{white-space:nowrap}
 :root[data-alleen] .rb-uit i{position:static;display:inline-block;margin-right:6px;vertical-align:-1px}
-:root[data-alleen] .rb-fo{width:12px;height:12px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:var(--vi)}
 :root[data-alleen] .rb-noot{margin:10px 2px 0;font:500 13px/1.4 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.66)}
 :root[data-alleen] .rb-d{display:grid;grid-template-rows:1fr}
 :root[data-alleen] .rb-d>div{min-height:0;overflow:hidden;padding:0 12px;background:rgba(0,0,0,.22)}
@@ -2873,7 +2872,7 @@ function rbVerschil(nu,vroeg,dec=0){
 function rbBaan(soort,{rij,schaal,as,waarde,toen,woord,dec=0,label}){
   const vorig=RBVORIG[soort]||{}, p=v=>schaal.pos(v).toFixed(4);
   const html=`<div class="rb rb-${soort}${ARANIM===soort?" wissel":""}" data-rb="${soort}">
-    ${toen?`<p class="rb-uit"><span><i class="rb-g"></i>${toen}</span><span><i class="rb-fo"></i>nu</span><span class="op">▲ ${woord[0]}</span><span class="neer">▼ ${woord[1]}</span></p>`:""}
+    ${toen?`<p class="rb-uit"><span><i class="rb-g"></i>${toen}</span><span>foto = nu</span><span class="op">▲ ${woord[0]}</span><span class="neer">▼ ${woord[1]}</span></p>`:""}
     <div class="rb-as" aria-hidden="true"><span class="rb-b">${schaal.stappen.map(v=>`<i style="--t:${p(v)}">${as(v)}</i>`).join("")}</span></div>
     <ol class="rb-l" aria-label="${esc(label)}">${rij.map((r,i)=>{ const v=r.vroeg==null?r.nu:r.vroeg, w=vorig[r.e], d=rbVerschil(r.nu,r.vroeg,dec);
       return `<li class="rb-r${r.e===AWWIE?" ik":""}${d?d.op?" op":" neer":""}" style="--n:${i};--p:${p(r.nu)};--v:${p(v)};--van:${w?w.p:p(v)};--dy:${w?w.i-i:0}"><button type="button" data-rbe="${r.e}" aria-expanded="false">
