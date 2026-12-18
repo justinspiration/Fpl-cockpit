@@ -16,4 +16,4 @@ function wissel(alleen,naar){
 }
 test('awardspagina: andere tab begint bovenaan',()=>assert.deepEqual(wissel(true),['teken','boven 0 instant','focus-stil']));
 test('link naar één award scrolt naar die award',()=>assert.deepEqual(wissel(true,true),['teken','naar award']));
-test('cockpit springt niet naar boven',()=>assert.deepEqual(wissel(false),['teken','focus-stil']));
+test('cockpit springt niet naar boven',()=>assert.deepEqual(wissel(false),['teken','focus']));

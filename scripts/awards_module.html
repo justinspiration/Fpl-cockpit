@@ -2627,7 +2627,7 @@ function awBind(){
   const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
-    else { naarBoven(); kk.querySelector('[role="tab"][aria-selected="true"]')?.focus({preventScroll:true}); } };
+    else { naarBoven(); kk.querySelector('[role="tab"][aria-selected="true"]')?.focus({preventScroll:AWALLEEN}); } };
   [...k.querySelectorAll("[data-awblad]"),...document.querySelectorAll(".aw-onder [data-awblad]")].forEach(b=>b.onclick=e=>{ e.stopPropagation();
     /* Vanuit het overzicht opent de award als losse tegel boven een vervaagde achtergrond. */
     const v=k.querySelector(".awd-venster"), tpl=b.dataset.awnaar&&k.querySelector(`template[data-awdet="${b.dataset.awnaar}"]`);
