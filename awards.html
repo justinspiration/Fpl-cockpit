@@ -2266,6 +2266,21 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 </div>
 <script>
 (async function(){
+  /* De inloglink komt hier uit met de sessie achter het hekje. Meteen bewaren en uit de
+     adresbalk halen, vóór er iets geladen wordt. Daarna opent de pagina op de Arena. */
+  /*@@INLOG@@*/
+  (()=>{
+    const p=new URLSearchParams(location.hash.slice(1)), at=p.get("access_token"), rt=p.get("refresh_token");
+    if(!at&&!p.get("error_code")&&!p.get("error")) return;
+    window.AWINLOG=true;
+    if(at&&rt) try{
+      localStorage.setItem("fplcockpit_sessie_v1",JSON.stringify({access_token:at,refresh_token:rt,email:null,
+        verloopt:Date.now()+(+p.get("expires_in")||3600)*1000}));
+    }catch{ window.AWINLOGFOUT="Deze browser bewaart je inlog niet. Open de link in je gewone browser, niet in een privévenster."; }
+    else window.AWINLOGFOUT="Deze inloglink is verlopen of al gebruikt. Vraag hieronder een nieuwe aan.";
+    history.replaceState(null,"",location.pathname+location.search+"#awblad=arena");
+  })();
+  /*@@/INLOG@@*/
   /* Waar de data vandaan komt: eerst de eigen site (GitHub Pages publiceert bij
      elke dataronde, en het is hetzelfde adres als de pagina: geen extra
      verbinding), dan raw.githubusercontent.com als terugval. "no-cache" vraagt
@@ -2686,10 +2701,11 @@ return;
 }
 STEMLADEN=true;
 import("./scripts/arena_stemmen.mjs").then(m=>{
-STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena"});
+STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
 }).catch(()=>{STEMMIS=true;}).finally(()=>{
 STEMLADEN=false;
 if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
+if(window.AWINLOG){ window.AWINLOG=false; $("#stemvak")?.scrollIntoView({block:"center"}); }
 });
 }
 function awDeelkaart(blok,gw){

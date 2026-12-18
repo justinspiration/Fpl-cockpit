@@ -7716,6 +7716,11 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
   </button>
 </div>
 <script>window.FPL_SYNC={url:"https://pzqplgwyhnldevydhhpd.supabase.co",anon:"sb_publishable_juwI5GF8x7kfaID2gO2Z9w_nw8ThZXq"};</script>
+<script>/*@@INLOGROUTE@@*/(()=>{
+  const p=new URLSearchParams(location.hash.slice(1));
+  if((p.get("access_token")||p.get("error_code"))&&new URLSearchParams(location.search).get("inlog")!=="cockpit")
+    location.replace("./awards.html"+location.hash);
+})();/*@@/INLOGROUTE@@*/</script>
 <div id="laadscherm" style="position:fixed;inset:0;display:flex;align-items:center;
   justify-content:center;background:#0A0818;color:#B4ABDC;font:15px -apple-system,
   BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;z-index:999;flex-direction:column;gap:14px">
@@ -11652,10 +11657,12 @@ function stemBind(k){
   }
   STEMLADEN=true;
   import("./scripts/arena_stemmen.mjs").then(m=>{
-    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena"});
+    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
   }).catch(()=>{STEMMIS=true;}).finally(()=>{
     STEMLADEN=false;
     if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
+    /* Net terug uit de mail: meteen bij de Leaguepoll uitkomen. */
+    if(window.AWINLOG){ window.AWINLOG=false; $("#stemvak")?.scrollIntoView({block:"center"}); }
   });
 }
 function awDeelkaart(blok,gw){
@@ -14930,8 +14937,9 @@ async function zorgVoorToken(){
   return true;
 }
 async function inlogLink(email){
-  await supa("/auth/v1/otp",{method:"POST",geenToken:true,
-    body:{email:email, create_user:true, options:{email_redirect_to:location.origin+location.pathname}}});
+  // ?inlog=cockpit: zonder dat merk stuurt de pagina een inloglink door naar awards.html.
+  await supa("/auth/v1/otp?redirect_to="+encodeURIComponent(location.origin+location.pathname+"?inlog=cockpit"),
+    {method:"POST",geenToken:true,body:{email:email, create_user:true}});
 }
 /* Supabase zet de sessie na het klikken op de link in het deel achter het
    hekje van de URL. Die halen we eruit en wissen we meteen, anders staat je
@@ -14943,7 +14951,7 @@ function sessieUitURL(){
   if(!at) return false;
   sesZet({access_token:at, refresh_token:rt, email:null,
           verloopt:Date.now()+((+p.get("expires_in")||3600)*1000)});
-  history.replaceState(null,"",location.pathname+location.search);
+  history.replaceState(null,"",location.pathname);
   return true;
 }
 async function wieBenIk(){
@@ -15054,14 +15062,6 @@ function inlogVenster(){
 async function syncStart(){
   if(!syncAan()){ tekenAccount(); return; }
   const viaLink=sessieUitURL();
-  // Alleen na een recent vanuit de Arena aangevraagde inloglink.
-  if(viaLink) try{
-    const tijd=Number(localStorage.getItem("arenaInlog"));
-    localStorage.removeItem("arenaInlog");
-    if(tijd&&Date.now()-tijd<3600000&&sesLees()?.access_token){
-      location.replace("./awards.html#awblad=arena"); return;
-    }
-  }catch{}
   SES=sesLees();
   if(SES){ await wieBenIk(); await synchroniseer(true); }
   tekenAccount();

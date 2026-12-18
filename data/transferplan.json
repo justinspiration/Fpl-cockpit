@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-18T07:28:53+00:00",
- "bron": "data/dashboard.json van 2026-12-18T07:28:29+00:00",
+ "gemaakt": "2026-12-18T10:39:40+00:00",
+ "bron": "data/dashboard.json van 2026-12-18T10:39:14+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,16 +8,16 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Mbeumo, Van Hecke eruit, Muharemović, Groß erin (+4.7 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 4.66,
+ "advies": "Wissel nu: Mbeumo, Egan eruit, Muharemović, Groß erin (+4.5 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 4.52,
  "beste": {
-  "waarde": 302.38,
+  "waarde": 302.65,
   "plan": [
    {
     "gw": 16,
     "uit": [
      "Mbeumo",
-     "Van Hecke"
+     "Egan"
     ],
     "in": [
      "Muharemović",
@@ -26,22 +26,22 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 1.5
+    "bank": 0.1
    },
    {
     "gw": 17,
     "uit": [
-     "Hill",
-     "Gibbs-White"
+     "Van Hecke",
+     "Groß"
     ],
     "in": [
-     "Gabriel",
+     "Jacquet",
      "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.6
+    "bank": 0
    },
    {
     "gw": 18,
@@ -50,51 +50,53 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.6
+    "bank": 0
    },
    {
     "gw": 19,
-    "uit": [],
-    "in": [],
+    "uit": [
+     "De Cuyper",
+     "Palmer"
+    ],
+    "in": [
+     "Gabriel",
+     "Ødegaard"
+    ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.6
+    "bank": 0.2
    },
    {
     "gw": 20,
     "uit": [
-     "Wirtz",
      "Muharemović"
     ],
     "in": [
-     "Gibbs-White",
      "Muñoz"
     ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
-    "vrij": 3,
-    "bank": 0.9
+    "vrij": 1,
+    "bank": 0.4
    },
    {
     "gw": 21,
     "uit": [
-     "Gibbs-White",
-     "Egan"
+     "Gibbs-White"
     ],
     "in": [
-     "Silva",
      "Tavernier"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.7
+    "vrij": 1,
+    "bank": 1.5
    }
   ]
  },
  "wachten": {
-  "waarde": 297.72,
+  "waarde": 298.13,
   "plan": [
    {
     "gw": 16,
