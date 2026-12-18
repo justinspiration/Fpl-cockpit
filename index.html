@@ -12531,7 +12531,7 @@ function awBind(){
   const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
-    else kk.querySelector('[role="tab"][aria-selected="true"]')?.focus(); };
+    else { naarBoven(); kk.querySelector('[role="tab"][aria-selected="true"]')?.focus({preventScroll:AWALLEEN}); } };
   [...k.querySelectorAll("[data-awblad]"),...document.querySelectorAll(".aw-onder [data-awblad]")].forEach(b=>b.onclick=e=>{ e.stopPropagation();
     /* Vanuit het overzicht opent de award als losse tegel boven een vervaagde achtergrond. */
     const v=k.querySelector(".awd-venster"), tpl=b.dataset.awnaar&&k.querySelector(`template[data-awdet="${b.dataset.awnaar}"]`);
@@ -12983,6 +12983,8 @@ let AWGW=null, AWTAB="week";
 /* Welk seizoen je in het spelerprofiel ziet. Blijft staan terwijl je van speler
    wisselt: kijk je naar dit seizoen, dan wil je dat voor de volgende ook. */
 let PFSEIZOEN="nu";
+/* Andere pagina: begin bovenaan. Meteen, want meescrollen door oude inhoud leidt af. */
+function naarBoven(){ if(AWALLEEN) scrollTo({top:0,behavior:"instant"}); }
 function raceZichtbaar(blad,tab){ return blad==="overzicht"&&tab==="week"; }
 function awardsPaneel(){
   const box=$("#awseizoenbox"); if(!box) return;
@@ -13114,9 +13116,9 @@ aria-checked="${seizoen}"
   if(sel) sel.onchange=e=>{ AWGW=+e.target.value; awardsPaneel(); };
   awBind();
   box.querySelectorAll("[data-awtab]").forEach(b=>b.onclick=()=>{
-    AWTAB=b.dataset.awtab; awardsPaneel(); });
+    AWTAB=b.dataset.awtab; awardsPaneel(); naarBoven(); });
   const tg=$("#awtoggle");
-  if(tg) tg.onclick=()=>{ AWTAB=(AWTAB==="week")?"stand":"week"; awardsPaneel(); };
+  if(tg) tg.onclick=()=>{ AWTAB=(AWTAB==="week")?"stand":"week"; awardsPaneel(); naarBoven(); };
   bron("#src-awseizoen",[
     {label:"opstellingen en punten per manager",bron:"FPL API /entry/{id}/event/{gw}/picks/ en /event/{gw}/live/",
      url:"https://fantasy.premierleague.com/api/leagues-classic/81158/standings/"},
