@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-18T19:33:53+00:00",
- "bron": "data/dashboard.json van 2026-12-18T19:33:25+00:00",
+ "gemaakt": "2026-12-18T23:22:19+00:00",
+ "bron": "data/dashboard.json van 2026-12-18T23:21:57+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Mbeumo, Van Hecke eruit, Muharemović, Groß erin (+4.7 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 4.7,
+ "advies": "Wissel nu: Mbeumo, Van Hecke eruit, Muharemović, Groß erin (+4.6 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 4.56,
  "beste": {
-  "waarde": 301.31,
+  "waarde": 301.9,
   "plan": [
    {
     "gw": 16,
@@ -94,7 +94,7 @@
   ]
  },
  "wachten": {
-  "waarde": 296.61,
+  "waarde": 297.34,
   "plan": [
    {
     "gw": 16,
@@ -109,71 +109,69 @@
     "gw": 17,
     "uit": [
      "Mbeumo",
-     "Egan"
+     "Van Hecke"
     ],
     "in": [
-     "Jacquet",
+     "Muharemović",
      "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 4,
-    "bank": 0.1
+    "bank": 1.3
    },
    {
     "gw": 18,
     "uit": [
      "De Cuyper",
-     "Van Hecke"
+     "Hill"
     ],
     "in": [
-     "Muharemović",
-     "Hall"
+     "Gabriel",
+     "Elvedi"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.5
+    "bank": 0.1
    },
    {
     "gw": 19,
-    "uit": [
-     "Palmer",
-     "Hall"
-    ],
-    "in": [
-     "Gabriel",
-     "Ødegaard"
-    ],
+    "uit": [],
+    "in": [],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.2
+    "bank": 0.1
    },
    {
     "gw": 20,
     "uit": [
-     "Muharemović"
+     "Muharemović",
+     "Elvedi"
     ],
     "in": [
-     "Muñoz"
+     "Muñoz",
+     "N.Williams"
     ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.4
+    "vrij": 3,
+    "bank": 0.0
    },
    {
     "gw": 21,
     "uit": [
+     "Gibbs-White",
      "Muñoz"
     ],
     "in": [
-     "Silva"
+     "Hill",
+     "Tavernier"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 1,
+    "vrij": 2,
     "bank": 0.4
    }
   ]
