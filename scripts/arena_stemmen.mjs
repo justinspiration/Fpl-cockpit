@@ -22,24 +22,28 @@ async function vraag(pad,data,token){
     signal:AbortSignal.timeout(15000),body:JSON.stringify(data)});
   const d=await r.json();
   if(!r.ok){
-    if(r.status===401) throw Error("Log opnieuw in om te stemmen.");
+    if(r.status===401) throw Object.assign(Error("Log opnieuw in om te stemmen."),{status:401});
     if(d?.code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
     if(r.status===429) throw Error("Te veel aanvragen. Probeer het later opnieuw.");
     if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel"].includes(d?.message)) throw Error(d.message);
-    throw Error("De server kon dit niet bevestigen. Probeer opnieuw.");
+    throw Object.assign(Error("De server kon dit niet bevestigen. Probeer opnieuw."),{status:r.status});
   }
   return d;
 }
 export async function mail(email){
-  const doel=new URL("./",location.href);
+  // Rechtstreeks naar de awards: werkt ook als de mail in een andere browser opent.
+  const doel=new URL("./awards.html",location.href);
   await vraag("/auth/v1/otp?redirect_to="+encodeURIComponent(doel.href),{email,create_user:true});
-  try{localStorage.setItem("arenaInlog",String(Date.now()));}catch{}
 }
 export async function stemmen(data){
   let s=sessie();
   if(!s?.access_token) throw Error("Log eerst in.");
   if(s.verloopt&&s.verloopt<Date.now()+60000){
-    const vers=await vraag("/auth/v1/token?grant_type=refresh_token",{refresh_token:s.refresh_token});
+    const vers=await vraag("/auth/v1/token?grant_type=refresh_token",{refresh_token:s.refresh_token}).catch(e=>{
+      if(e.status!==400&&e.status!==401) throw e;
+      if(sessie()?.refresh_token===s.refresh_token) localStorage.removeItem(sleutel);
+      throw Error("Log opnieuw in om te stemmen.");
+    });
     if(sessie()?.refresh_token!==s.refresh_token) throw Error("De sessie is veranderd. Vernieuw de pagina.");
     if(!vers.access_token||!vers.refresh_token) throw Error("Log opnieuw in.");
     s={...s,access_token:vers.access_token,refresh_token:vers.refresh_token,verloopt:Date.now()+vers.expires_in*1000};
@@ -67,9 +71,9 @@ export function peiling(ronde,paar){
   return {totaal,groepen};
 }
 
-export function maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,stemEigen=()=>false,awAvatar=()=>"",koppel=()=>{},inArena}){
+export function maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,stemEigen=()=>false,awAvatar=()=>"",koppel=()=>{},inArena,melding=""}){
 /* Bevestigde stemmen zijn accountgebonden. Lokale voorspellingen blijven privé. */
-let STEMDATA=null, STEMFOUT="", STEMBEZIG=false, STEMKLOK, STEMSTART=false;
+let STEMDATA=null, STEMFOUT=melding, STEMBEZIG=false, STEMKLOK, STEMSTART=false;
 function stemRonde(g){ return STEMDATA?.rondes?.find(r=>r.gw===+g); }
 function stemNaam(e){ return AWMAN[e]?.[0]||D.arena?.namen?.[e]||"Onbekend"; }
 function stemKeuzes(){
@@ -89,7 +93,7 @@ async function stemVraag(opt={}){
     const api={sessie,mail,stemmen};
     if(opt.email){
       await api.mail(opt.email);
-      STEMFOUT="Open de link uit je mail in deze browser om terug te keren naar de Arena.";
+      STEMFOUT="Check je mail en open de link. Je komt dan ingelogd terug in de Arena.";
     }else if(api.sessie()?.access_token){
       STEMDATA=await api.stemmen({ronde:D.gw,...opt});
       if(STEMDATA.entry)koppel(String(STEMDATA.entry));

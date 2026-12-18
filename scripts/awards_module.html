@@ -1753,10 +1753,12 @@ function stemBind(k){
   }
   STEMLADEN=true;
   import("./scripts/arena_stemmen.mjs").then(m=>{
-    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena"});
+    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{AWWIE=e;try{localStorage.setItem("awWie",e);}catch{}},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
   }).catch(()=>{STEMMIS=true;}).finally(()=>{
     STEMLADEN=false;
     if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
+    /* Net terug uit de mail: meteen bij de Leaguepoll uitkomen. */
+    if(window.AWINLOG){ window.AWINLOG=false; $("#stemvak")?.scrollIntoView({block:"center"}); }
   });
 }
 function awDeelkaart(blok,gw){

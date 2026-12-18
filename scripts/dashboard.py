@@ -2155,7 +2155,14 @@ def render_web(d):
     # rij. De service_role-sleutel, die dat wél omzeilt, staat hier niet en
     # hoort nergens in een webpagina.
     sync = ('<script>window.FPL_SYNC={url:"https://pzqplgwyhnldevydhhpd.supabase.co",'
-            'anon:"sb_publishable_juwI5GF8x7kfaID2gO2Z9w_nw8ThZXq"};</script>\n')
+            'anon:"sb_publishable_juwI5GF8x7kfaID2gO2Z9w_nw8ThZXq"};</script>\n'
+            # Alleen wie vanuit de cockpit inlogt (?inlog=cockpit) hoort hier uit te komen.
+            # Elke andere inloglink, ook een oude of verlopen, hoort bij de awards.
+            """<script>/*@@INLOGROUTE@@*/(()=>{
+  const p=new URLSearchParams(location.hash.slice(1));
+  if((p.get("access_token")||p.get("error_code"))&&new URLSearchParams(location.search).get("inlog")!=="cockpit")
+    location.replace("./awards.html"+location.hash);
+})();/*@@/INLOGROUTE@@*/</script>\n""")
 
     kop = sync + """<div id="laadscherm" style="position:fixed;inset:0;display:flex;align-items:center;
   justify-content:center;background:#0A0818;color:#B4ABDC;font:15px -apple-system,

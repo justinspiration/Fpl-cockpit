@@ -55,6 +55,11 @@ Staat hij er niet in, dan valt hij terug op de Site URL. Dat is precies wat
 er gebeurde toen de Site URL nog naar Netlify wees: inloggen op GitHub Pages,
 uitkomen op Netlify.
 
+De cockpit en de awards hebben elk hun eigen terugkeeradres. Inloggen op
+`awards.html` komt rechtstreeks op `awards.html` uit; inloggen in de cockpit op
+`?inlog=cockpit`. Komt een link zonder dat merk toch op de cockpit uit, dan
+stuurt de pagina hem door naar de awards.
+
 Gebruik je de Netlify-site niet meer, haal hem dan hier weg.
 
 ## 4. De twee waarden doorgeven

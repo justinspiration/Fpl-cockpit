@@ -12034,8 +12034,9 @@ async function zorgVoorToken(){
   return true;
 }
 async function inlogLink(email){
-  await supa("/auth/v1/otp",{method:"POST",geenToken:true,
-    body:{email:email, create_user:true, options:{email_redirect_to:location.origin+location.pathname}}});
+  // ?inlog=cockpit: zonder dat merk stuurt de pagina een inloglink door naar awards.html.
+  await supa("/auth/v1/otp?redirect_to="+encodeURIComponent(location.origin+location.pathname+"?inlog=cockpit"),
+    {method:"POST",geenToken:true,body:{email:email, create_user:true}});
 }
 /* Supabase zet de sessie na het klikken op de link in het deel achter het
    hekje van de URL. Die halen we eruit en wissen we meteen, anders staat je
@@ -12047,7 +12048,7 @@ function sessieUitURL(){
   if(!at) return false;
   sesZet({access_token:at, refresh_token:rt, email:null,
           verloopt:Date.now()+((+p.get("expires_in")||3600)*1000)});
-  history.replaceState(null,"",location.pathname+location.search);
+  history.replaceState(null,"",location.pathname);
   return true;
 }
 async function wieBenIk(){
@@ -12158,14 +12159,6 @@ function inlogVenster(){
 async function syncStart(){
   if(!syncAan()){ tekenAccount(); return; }
   const viaLink=sessieUitURL();
-  // Alleen na een recent vanuit de Arena aangevraagde inloglink.
-  if(viaLink) try{
-    const tijd=Number(localStorage.getItem("arenaInlog"));
-    localStorage.removeItem("arenaInlog");
-    if(tijd&&Date.now()-tijd<3600000&&sesLees()?.access_token){
-      location.replace("./awards.html#awblad=arena"); return;
-    }
-  }catch{}
   SES=sesLees();
   if(SES){ await wieBenIk(); await synchroniseer(true); }
   tekenAccount();
