@@ -2855,7 +2855,7 @@ function rbVormZin(rij,ik,naam){
 }
 /* Per baan: gegevens voor de uitklap, welke manager openstaat, waar iedereen net stond en of de opkomst al geweest is. */
 const RBDATA={}, RBOPEN={}, RBVORIG={}, RBGEZIEN={};
-const rbNaam=e=>(AWMAN[e]||[])[0]||((Object.values((D.archief||{}).gameweeks||{}).at(-1)||{}).managers||[]).find(m=>String(m.entry)===e)?.team||"Onbekend";
+const rbNaam=e=>(AWMAN[e]||[])[0]||((Object.values((D.archief||{}).gameweeks||{}).at(-1)||{}).managers||[]).find(m=>String(m.entry)===e)?.team||D.arena?.namen?.[e]||"Onbekend";
 function rbBaan(soort,{rij,schaal,as,waarde,noot,label}){
   const vorig=RBVORIG[soort]||{}, p=v=>schaal.pos(v).toFixed(4);
   const html=`<div class="rb rb-${soort}${ARANIM===soort?" wissel":""}" data-rb="${soort}">
@@ -2925,16 +2925,16 @@ function racebaan(){
 /* ══ Onderling (alleen awards.html): twee managers naast elkaar, met wie per week hoger scoorde ══ */
 function ohCijfers(G,a,b){
   const sc=(g,e)=>{ const m=(G[g].managers||[]).find(m=>String(m.entry)===String(e)); return m&&m.punten!=null?m.punten-(m.straf||0):null; };
-  const weken=Object.keys(G||{}).map(Number).filter(g=>!G[g].voorlopig).sort((x,y)=>x-y).map(g=>({g,a:sc(g,a),b:sc(g,b)})).filter(w=>w.a!=null&&w.b!=null);
+  const alle=Object.keys(G||{}).map(Number).filter(g=>!G[g].voorlopig).sort((x,y)=>x-y).map(g=>({g,a:sc(g,a),b:sc(g,b)})), weken=alle.filter(w=>w.a!=null&&w.b!=null);
   if(!weken.length) return null;
-  const kant=k=>{ const l=weken.map(w=>w[k]), tot=l.reduce((s,v)=>s+v,0); return {tot,gem:tot/l.length,beste:Math.max(...l)}; };
-  return {weken,a:kant("a"),b:kant("b"),hoger:{a:weken.filter(w=>w.a>w.b).length,gelijk:weken.filter(w=>w.a===w.b).length,b:weken.filter(w=>w.b>w.a).length}};
+  const kant=k=>{ const l=alle.map(w=>w[k]).filter(v=>v!=null), tot=l.reduce((s,v)=>s+v,0); return {tot,gem:tot/l.length,beste:Math.max(...l)}; };
+  return {weken,deels:weken.length<alle.length,a:kant("a"),b:kant("b"),hoger:{a:weken.filter(w=>w.a>w.b).length,gelijk:weken.filter(w=>w.a===w.b).length,b:weken.filter(w=>w.b>w.a).length}};
 }
-function ohZin({hoger:h,weken},na,nb){
-  const n=weken.length, kap=t=>t[0].toUpperCase()+t.slice(1);
-  if(h.a===h.b){ const [x,y]=nb==="jij"?[nb,na]:[na,nb]; return h.a?`Het staat gelijk: ${x} en ${y} scoorden allebei in ${h.a} van de ${n} gameweeks hoger.`:`${kap(x)} en ${y} scoorden elke gameweek gelijk.`; }
+function ohZin({hoger:h,weken,deels},na,nb){
+  const n=weken.length, gd=deels?"gedeelde ":"", kap=t=>t[0].toUpperCase()+t.slice(1);
+  if(h.a===h.b){ const [x,y]=nb==="jij"?[nb,na]:[na,nb]; return h.a?`Het staat gelijk: ${x} en ${y} scoorden allebei in ${h.a} van de ${n} ${gd}gameweeks hoger.`:`${kap(x)} en ${y} scoorden elke ${gd}gameweek gelijk.`; }
   const [w,v,k]=h.a>h.b?[na,nb,h.a]:[nb,na,h.b];
-  return `${kap(w)} scoorde in ${n===1?"de enige gameweek":`${k} van de ${n} gameweeks`} hoger dan ${v}.`;
+  return `${kap(w)} scoorde in ${n===1?`de enige ${gd}gameweek`:`${k} van de ${n} ${gd}gameweeks`} hoger dan ${v}.`;
 }
 /* duels: gespeelde Arena-duels van dit paar, nieuwste eerst {g,a,b,wint:"a"|"b"|null,voorlopig,vm}. */
 function onderlingKaart({a,b,alle,duels,volgendeGw,plekA,plekB}){
@@ -2943,13 +2943,16 @@ function onderlingKaart({a,b,alle,duels,volgendeGw,plekA,plekB}){
   const rij=(t,x,y,f=String,laag=false)=>x==null||y==null?"":`<div class="mp-rij"><dt class="mp-k">${t}</dt><dd class="mp-w${(laag?x>y:x<y)?" dim":""}">${f(x)}</dd><dd class="mp-w r${(laag?y>x:y<x)?" dim":""}">${f(y)}</dd></div>`;
   let cijfers="", wkbalk="";
   if(c){
-    const t=e=>off?.tot[e], vol=Number.isFinite(t(a))&&Number.isFinite(t(b)), l=c.weken.at(-1), top=Math.max(1,...c.weken.map(w=>Math.abs(w.a-w.b)));
+    const t=e=>off?.tot[e], l=c.weken.at(-1),
+      /* De officiële stand telt een lopende week al mee; dan het totaal tot en met de laatste definitieve week. */
+      vol=off?.g===l.g&&Number.isFinite(t(a))&&Number.isFinite(t(b)), top=Math.max(1,...c.weken.map(w=>Math.abs(w.a-w.b)));
     cijfers=rij("Totaal",vol?t(a):c.a.tot,vol?t(b):c.b.tot)+rij("Gemiddeld",c.a.gem,c.b.gem,v=>rbGetal(v,1))+rij("GW"+l.g,l.a,l.b)+rij("Beste week",c.a.beste,c.b.beste);
     const tip=w=>esc(`<b>Gameweek ${w.g}</b>${[["a",a],["b",b]].map(([k,e])=>`<div class="r${e===AWWIE?" ik":""}"><span><i class="oh-${k}"></i>${esc(e===AWWIE?"Jij":rbNaam(e))}</span><span>${w[k]} pt</span></div>`).join("")}`);
     const n=c.weken.length, stap=Math.ceil(n/6);
     wkbalk=`<p class="tk-zin">${esc(ohZin(c,naam(a),naam(b)))}</p>
       <div class="oh-wk" role="img" aria-label="Verschil in weekscore per gameweek. ${esc(rbNaam(a))} ${c.hoger.a} keer hoger, ${esc(rbNaam(b))} ${c.hoger.b} keer, ${c.hoger.gelijk} keer gelijk.">
         ${c.weken.map((w,i)=>{ const d=w.a-w.b; return `<span class="oh-s ${d>0?"a":d<0?"b":"g"}" style="--h:${(Math.abs(d)/top).toFixed(3)};--i:${i}" data-tip="${tip(w)}"><i></i>${(n-1-i)%stap?"":`<small>${w.g}</small>`}</span>`; }).join("")}</div>
+      <p class="sr">${esc(rbNaam(a))} tegen ${esc(rbNaam(b))} per gameweek. ${c.weken.map(w=>`GW${w.g}: ${w.a}–${w.b}`).join(", ")}</p>
       <p class="oh-leg"><span><i class="oh-a"></i>${esc(rbNaam(a))} hoger</span><span><i class="oh-b"></i>${esc(rbNaam(b))} hoger</span></p>`;
   }
   const won=k=>telt.filter(d=>d.wint===k).length;
