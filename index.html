@@ -4536,7 +4536,7 @@ html[data-alleen] .awkeuze{display:none}
   html[data-alleen] #awdeel .awd-tabs,html[data-alleen] #awdeel .ix-acties [data-awgw]{display:none}
   html[data-alleen] #awalleen{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
   html[data-alleen] .awd-ban{touch-action:pan-y}
-  .aw-onder{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(4px + env(safe-area-inset-bottom));
+  .aw-onder{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:1.15fr .85fr 1.3fr 1fr .85fr .85fr;padding:6px 4px calc(4px + env(safe-area-inset-bottom));
     background:var(--ink-2);background:color-mix(in srgb,var(--ink-2) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid var(--line)}
   .aw-onder button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .aw-onder svg{width:23px;height:23px;transition:transform .14s ease}
@@ -7690,7 +7690,7 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
         <div class="src" id="src-league"></div>
       </section>
       <section class="card">
-        <h2><span class="dot"></span>Live <span class="tag">jij tegen je negen rivalen</span></h2>
+        <h2><span class="dot"></span>Weekanalyse <span class="tag">laatste dataronde</span></h2>
         <div class="body" id="livebox"></div>
         <div class="src" id="src-live"></div>
       </section>
@@ -11454,7 +11454,7 @@ let TKWEER="vitrine", ARVORM="5", ARVORMIX=null, ARKAST=null, ARPAAR=null, ARMD=
 /* Arena-interactie: stand na een eerdere GW, open profielrij, afspelen, en welk deel net wisselde (voor de animatie). */
 let ARSTANDGW=null, ARRIJ=null, ARSPEEL=null, ARANIM=null;
 /* Tabblad binnen de awards: eerst het overzicht, daarna per kopje alle details met ruimte. */
-const AWBLADEN=[["overzicht","Overzicht"],["Uitblinkers","Uitblinkers"],["Keuzes","Keuzes"],["Pech en profiel","Pech en profiel"],["arena","De FPL-Arena"]];
+const AWBLADEN=[["overzicht","Overzicht"],...(document.documentElement.dataset.alleen==="awards"?[["live","Live"]]:[]),["Uitblinkers","Uitblinkers"],["Keuzes","Keuzes"],["Pech en profiel","Pech en profiel"],["arena","De FPL-Arena"]];
 let AWBLAD=(()=>{ const m=/awblad=([^&]+)/.exec(location.hash); const t=m?decodeURIComponent(m[1]):"overzicht"; return AWBLADEN.some(([k])=>k===t)?t:"overzicht"; })();
 /* Deelpagina (awards.html): de bezoeker kiest zelf welk team hij is; dat onthoudt de browser. */
 const AWALLEEN=document.documentElement.dataset.alleen==="awards";
@@ -11653,14 +11653,14 @@ function awKastZin(h,ik,naam,tnaam,tot){
 function awKop(gw,ikE,ikT){
   /* De stand is die van nu: bij een oudere gameweek zou "2e van 10" verkeerd lezen. */
   const nieuwste=Math.max(...Object.keys((D.awards||{}).gameweeks||{}).map(Number));
-  const p=ikE&&gw===nieuwste&&awLeaguePlek((D.league||{}).rijen,ikT), rest=vsAftel(D.deadline_utc,VSNU());
+  const p=AWBLAD!=="live"&&ikE&&gw===nieuwste&&awLeaguePlek((D.league||{}).rijen,ikT), rest=vsAftel(D.deadline_utc,VSNU());
   const pijl='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return `<header class="aw-kop">
-    <span class="aw-kop-gw" aria-label="Gameweek ${gw}">GW${gw}</span>
+    <span class="aw-kop-gw" aria-label="${AWBLAD==='live'?'Live':'Gameweek '+gw}">${AWBLAD==="live"?"Live":"GW"+gw}</span>
     <button class="aw-kop-jij" data-awjij aria-haspopup="dialog" aria-label="${ikE?`Jij: ${esc(ikT)}${p?`, ${p.plek}e van ${p.van}`:""}. Kies je team`:AWWIE&&!AWIK?"Jij bent verborgen. Kies je team":"Kies je team"}">${ikE
       ?`${awAvatar(ikE)}${p?`<span class="aw-kop-plek"><b>${p.plek}e</b> van ${p.van}</span>`:`<span class="aw-kop-plek"><b>${esc(ikT)}</b></span>`}`
       :`<span class="aw-kop-plek"><b>${AWWIE&&!AWIK?"Verborgen":"Kies je team"}</b></span>`}${pijl}</button>
-    ${rest?`<span class="aw-kop-klok"><small>GW${D.gw} over</small><b data-vsaftel>${rest}</b></span>`:""}</header>`;
+    ${rest&&AWBLAD!=="live"?`<span class="aw-kop-klok"><small>GW${D.gw} over</small><b data-vsaftel>${rest}</b></span>`:""}</header>`;
 }
 /* Matchdays waarvan de opkomst al gespeeld is: hertekenen speelt hem niet opnieuw af. */
 const MDGEZIEN=new Set();
@@ -12443,13 +12443,13 @@ function awDeelkaart(blok,gw){
     const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
       begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld. ${kastKnop(e)}</div>`);
     if(alleenStand) return arenaStand();
-    return `${AWALLEEN?'<div id="arena-live"></div>':""}${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${AWALLEEN?vormBaan():vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
+    return `${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${AWALLEEN?vormBaan():vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
   };
   /* Deadline-strook (alleen awards.html): hoe lang nog, wie je treft, en één knop naar het voorspellen. */
   const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
   const vorige=gws.filter(g=>g<gw).pop(), volgende=gws.find(g=>g>gw);
   const datum=blok.opgehaald?new Date(blok.opgehaald).toLocaleDateString("nl-NL",{day:"numeric",month:"long"}):"";
-  return `<div class="awd ix" id="awdeel">${AWALLEEN?awKop(gw,ikE,ikT)+sheet:""}
+  return `<div class="awd ix${AWBLAD==="live"?" al-pagina":""}" id="awdeel">${AWALLEEN?awKop(gw,ikE,ikT)+sheet:""}
     <div class="ix-acties">
       <button data-awgw="${vorige||""}"${vorige?"":" disabled"} aria-label="Vorige gameweek">‹ GW${vorige||"–"}</button>
       <button data-awgw="${volgende||""}"${volgende?"":" disabled"} aria-label="Volgende gameweek">GW${volgende||"–"} ›</button>
@@ -12457,7 +12457,7 @@ function awDeelkaart(blok,gw){
       ${AWALLEEN?"":'<button class="prim" id="awdeelknop">Deel</button>'}</div>
     ${awBovenblok(AWBLAD,AWALLEEN)?(AWALLEEN?weekBanner():banner())+wie:""}
     <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
-    ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE)):weekscore}</div><div class="awd-rechts">
+    ${AWBLAD==="live"?'<div id="arena-live" role="tabpanel">Live stand ophalen…</div>':AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE)):weekscore}</div><div class="awd-rechts">
       <div class="${AWALLEEN?"os-lijst":"awd-ov"}">${AWGROEP.map(([titel,keys])=>{ const cs=keys.map(k=>cats.find(c=>c.sleutel===k)).filter(Boolean);
         return cs.length?`<div class="awd-ovg"><h4>${esc(titel)}</h4>${cs.map(c=>{ if(AWALLEEN)return osStat(c); const f=AWEENH[c.sleutel];
           const ikWint=ikE&&!c.gelijk&&(c.sleutel==="transfer"&&c.beste_ruil?String(c.beste_ruil.entry)===ikE:c.winnaar.entries.map(String).includes(ikE));
@@ -12480,7 +12480,7 @@ function awDeelkaart(blok,gw){
   </div><span class="awd-status" id="awdeelstatus"></span>${AWALLEEN?awOnder(gw,vorige,volgende):""}`;
 }
 /* Telefoon (awards.html): tabs onder de duim en de gameweek erboven. Op desktop verborgen. */
-const AWONDER={overzicht:["Overzicht",'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'],
+const AWONDER={live:["Live",'<circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>'],overzicht:["Overzicht",'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'],
   "Uitblinkers":["Uitblinkers",'<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>'],
   "Keuzes":["Keuzes",'<circle cx="12" cy="12" r="8"/><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6"/>'],
   "Pech en profiel":["Pech",'<circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3 17.3 6.7"/>'],
@@ -12518,7 +12518,9 @@ function arStap(){
 }
 function awBind(){
   const k=$("#awdeel"); if(!k) return;
-  k.querySelectorAll("[data-tvkeuze],[data-tvopen]").forEach(b=>b.onclick=()=>{
+  k.querySelectorAll("[data-tvkeuze],[data-tvopen]").forEach(b=>b.onclick=e=>{
+    e.preventDefault(); e.stopPropagation();
+    const y=window.scrollY;
     arStop();
     const {tvkeuze,tvopen}=b.dataset;
     if(tvkeuze){ TVKEUZE=tvkeuze; TVOPEN=null; ARRIJ=null; ARSTANDGW=null; }
@@ -12526,16 +12528,20 @@ function awBind(){
     awardsPaneel();
     const terug=document.querySelector(tvkeuze?`[data-tvkeuze="${tvkeuze}"]`:`[data-tvopen="${tvopen}"]`);
     terug?.focus({preventScroll:true});
+    if(tvkeuze&&terug){
+      const herstel=()=>{if(terug.isConnected&&window.scrollY!==y)scrollTo({top:y,behavior:"instant"});};
+      herstel(); requestAnimationFrame(herstel);
+    }
     if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
   });
   if(AWALLEEN){
     stemBind(k);
     const el=k.querySelector("#arena-live");
     if(el)import("./scripts/arena_live.mjs").then(m=>{
-      if(el.isConnected)m.koppelLive(el,D.arena,awAvatar,e=>esc(AWMAN[e]?.[0]||D.arena.namen?.[e]||e),AWWIE);
+      if(el.isConnected)m.koppelLive(el,D.arena,awAvatar,e=>esc(AWMAN[e]?.[0]||D.arena.namen?.[e]||e),AWIK?AWWIE:null);
     }).catch(()=>{el.textContent="Live stand niet beschikbaar.";});
   }
-  const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
+  const zetBlad=(t,naar)=>{ if(t===AWBLAD&&!naar)return; const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
     else { naarBoven(); kk.querySelector('[role="tab"][aria-selected="true"]')?.focus({preventScroll:AWALLEEN}); } };
@@ -15918,7 +15924,7 @@ const SUBTABS={
             ["zoek","Zoeken","buiten het dashboard"],
             ["db","Database","alle spelers"],["inzicht","Inzichten","radar & rangen"],
             ["herkomst","Herkomst","waar het vandaan komt"]],
-  leagues:[["stand","Stand & live","jouw tien en de wereld"],
+  leagues:[["stand","Stand","jouw tien en de wereld"],
            ["awards","Awards","per week en over het seizoen"],
            ["archief","Archief","wie had wat, wanneer"]],
 };
@@ -15929,6 +15935,12 @@ function tekenSub(paneel){
   const nu=SUBKEUS[paneel];
   houder.innerHTML=SUBTABS[paneel].map(([k,t,o])=>
     `<button data-sk="${k}" aria-pressed="${k===nu}"><b>${esc(t)}</b><span>${esc(o)}</span></button>`).join("");
+  if(paneel==="leagues"){
+    const live=document.createElement("button");
+    live.type="button";live.innerHTML="<b>Live</b><span>weekstand en duels</span>";
+    live.onclick=()=>location.assign("awards.html#awblad=live");
+    houder.firstElementChild.after(live);
+  }
   houder.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{
     SUBKEUS[paneel]=b.dataset.sk;
     try{ localStorage.setItem(SUBS,JSON.stringify(SUBKEUS)); }catch(e){}
