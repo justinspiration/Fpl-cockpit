@@ -56,7 +56,7 @@ jobs:
           fetch-depth: 0
 
       - name: Controleer FPL-regels
-        run: node --test tests/test_regels.mjs tests/test_voorspellen.mjs
+        run: node --test tests/test_regels.mjs tests/test_voorspellen.mjs tests/test_stemmen.mjs
 
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
@@ -297,6 +297,8 @@ jobs:
             echo "::error::Herbouw met het nieuws erin mislukte (stap 9)."
             exit 1
           fi
+          # Controleer eerst de exacte publicatie. Bij een afwijking blijft de vorige online.
+          python3 controle_uitslagen.py
           T 1m "bronscore" python3 voorspellingen.py || echo "::warning::bronscore mislukt"
           T 4m "transferplan" python3 transferplan.py || echo "::warning::transferplan mislukt - vorig plan blijft staan"
           echo "einde: $(date -u '+%H:%M:%S') UTC, totaal ${SECONDS}s"
