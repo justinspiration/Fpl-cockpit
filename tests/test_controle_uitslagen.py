@@ -45,3 +45,21 @@ class ControleTest(unittest.TestCase):
         duel["winnaar"] = x
         with self.assertRaisesRegex(ValueError, "Arena uitslag"):
             controleer_arena(arena, 16, scores, False)
+
+    def test_onvolledige_teams_nooit_als_nul_opslaan(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from scripts import archief
+        bs = dict(events=[dict(id=1, finished=True)], elements=[], teams=[], element_types=[])
+        league = dict(standings=dict(results=[dict(entry=2, entry_name="T", player_name="P")]))
+        live = dict(elements=[dict(id=i, stats=dict(total_points=0, minutes=90)) for i in range(15)])
+        team = dict(picks=[dict(element=i, position=i+1, multiplier=1) for i in range(15)],
+                    entry_history=dict(points=0, event_transfers_cost=0, value=1000, bank=0))
+        with TemporaryDirectory() as tmp:
+            pad = Path(tmp)/"archief.json"
+            (Path(tmp)/"ids.json").write_text(json.dumps(dict(entry_id=1, league_id=1)))
+            with patch.multiple(archief, PAD=pad, STATE=tmp):
+                for bron in ({}, dict(elements=live["elements"][:-1]), live):
+                    with patch.object(archief, "get", side_effect=[bs, league, bron, team]):
+                        archief.main()
+                    self.assertEqual("1" in archief.laad()["gameweeks"], bron is live)

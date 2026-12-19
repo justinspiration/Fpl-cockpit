@@ -53,10 +53,8 @@ def get(url):
 
 def laad():
     if os.path.exists(PAD):
-        try:
-            return json.load(open(PAD, encoding="utf-8"))
-        except Exception:
-            pass
+        with open(PAD, encoding="utf-8") as bestand:
+            return json.load(bestand)
     return {"_bron": "FPL API /entry/{id}/event/{gw}/picks/ en /event/{gw}/live/",
             "_uitleg": ("Per afgeronde gameweek de opstelling van elke manager in de "
                         "mini-league. De API bewaart dit niet zelf, dus wat hier niet "
@@ -92,7 +90,8 @@ def main():
     ids = {}
     p = os.path.join(STATE, "ids.json")
     if os.path.exists(p):
-        ids = json.load(open(p))
+        with open(p, encoding="utf-8") as bestand:
+            ids = json.load(bestand)
     entry_id, league_id = ids.get("entry_id"), ids.get("league_id")
     if not entry_id or not league_id:
         sys.exit("entry_id en league_id ontbreken in state/ids.json")
@@ -127,7 +126,8 @@ def main():
         A = laad()
         A["_bijgewerkt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         A["_afgerond"] = 0
-        json.dump(A, open(PAD, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        with open(PAD, "w", encoding="utf-8") as bestand:
+            json.dump(A, bestand, ensure_ascii=False, indent=1)
         return
 
     stz = get("%s/leagues-classic/%s/standings/" % (BASE, league_id))
@@ -185,7 +185,7 @@ def main():
                            "basis": x["position"] <= 11,
                            "cap": x["multiplier"] >= 2,
                            "pt": punten[x["element"]],
-                           "min": minuten[x["element"]}
+                           "min": minuten[x["element"]]}
                           for x in picks],
             })
         if len(rij["managers"]) != len(managers):
@@ -216,7 +216,8 @@ def main():
     A["_bijgewerkt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     A["_afgerond"] = len(klaar)
     A["_managers"] = len(managers)
-    json.dump(A, open(PAD, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(PAD, "w", encoding="utf-8") as bestand:
+        json.dump(A, bestand, ensure_ascii=False, indent=1)
     print(f"league_archief.json: {len(A['gameweeks'])} gameweeks bewaard "
           f"({nieuw} nieuw), {len(managers)} managers")
     for g in sorted(A["prestatie"], key=int)[-4:]:
