@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-19T14:21:35+00:00",
- "bron": "data/dashboard.json van 2026-12-19T14:21:01+00:00",
+ "gemaakt": "2026-12-19T14:54:53+00:00",
+ "bron": "data/dashboard.json van 2026-12-19T14:54:38+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,64 +8,66 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Gibbs-White, Van Hecke eruit, Gabriel, Barnes erin (+2.4 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.44,
+ "advies": "Wissel nu: Evanilson, Van Hecke eruit, Jacquet, Calvert-Lewin erin (+3.3 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 3.26,
  "beste": {
-  "waarde": 289.94,
+  "waarde": 291.82,
   "plan": [
    {
     "gw": 17,
     "uit": [
-     "Gibbs-White",
+     "Evanilson",
      "Van Hecke"
     ],
     "in": [
-     "Gabriel",
-     "Barnes"
+     "Jacquet",
+     "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0
+    "bank": 2.0
    },
    {
     "gw": 18,
     "uit": [
      "De Cuyper",
-     "Evanilson"
+     "Hill"
     ],
     "in": [
-     "Muharemović",
-     "Calvert-Lewin"
+     "Gabriel",
+     "Hall"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.7
+    "bank": 0.1
    },
    {
     "gw": 19,
-    "uit": [],
-    "in": [],
+    "uit": [
+     "Hall"
+    ],
+    "in": [
+     "Mukiele"
+    ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.7
+    "bank": 0
    },
    {
     "gw": 20,
     "uit": [
-     "Egan",
-     "Muharemović"
+     "Mukiele"
     ],
     "in": [
-     "Muñoz",
-     "N.Williams"
+     "Muñoz"
     ],
-    "aanvoerder": "Haaland",
+    "aanvoerder": "Gibbs-White",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0
+    "vrij": 1,
+    "bank": 0.1
    },
    {
     "gw": 21,
@@ -78,25 +80,25 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.1
    },
    {
     "gw": 22,
     "uit": [
-     "N.Williams"
+     "Jacquet"
     ],
     "in": [
-     "O'Shea"
+     "Mukiele"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.9
+    "bank": 0
    }
   ]
  },
  "wachten": {
-  "waarde": 287.5,
+  "waarde": 288.56,
   "plan": [
    {
     "gw": 17,

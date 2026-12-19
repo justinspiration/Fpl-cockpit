@@ -1,11 +1,4 @@
 <!doctype html>
-<!-- awards.html: de kleine pagina voor de league.
-
-     dashboard.py (awards_pagina) vult bij het bouwen drie markeringen:
-       KOPSCRIPT  het kopscript van de cockpit (viewport + licht/donker vóór het tekenen)
-       CSS        alleen de CSS-regels die de awards gebruiken
-       JS         hulpjes uit de template (AWARDS_HULP) + awards_module.html
-     De awards zijn openbaar. Bevestigde leaguevoorspellingen vereisen een gekoppeld account. -->
 <html lang="nl" data-alleen="awards">
 <head>
 <meta charset="utf-8">
@@ -2253,6 +2246,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 </style>
 <link rel="stylesheet" href="scripts/awards_overzicht.css">
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
+<link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
 </head>
@@ -3030,7 +3024,7 @@ const voorsp=AWALLEEN&&paren.length&&vsGw<=D.gw?`<section class="ar-kaart vs${vs
 const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
 begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld. ${kastKnop(e)}</div>`);
 if(alleenStand) return arenaStand();
-return `${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${AWALLEEN?vormBaan():vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
+return `${AWALLEEN?'<div id="arena-live"></div>':""}${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${AWALLEEN?vormBaan():vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
 };
 const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
 const vorige=gws.filter(g=>g<gw).pop(), volgende=gws.find(g=>g>gw);
@@ -3110,7 +3104,13 @@ const terug=document.querySelector(tvkeuze?`[data-tvkeuze="${tvkeuze}"]`:`[data-
 terug?.focus({preventScroll:true});
 if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
 });
-if(AWALLEEN) stemBind(k);
+if(AWALLEEN){
+stemBind(k);
+const el=k.querySelector("#arena-live");
+if(el)import("./scripts/arena_live.mjs").then(m=>{
+if(el.isConnected)m.koppelLive(el,D.arena,awAvatar,e=>esc(AWMAN[e]?.[0]||D.arena.namen?.[e]||e),AWWIE);
+}).catch(()=>{el.textContent="Live stand niet beschikbaar.";});
+}
 const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
 ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
 if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -3488,7 +3488,7 @@ const blok=A.gameweeks[String(AWGW)];
 h+=awDeelkaart(blok,AWGW);
 }
 if(AWALLEEN&&seizoen&&window.awSeizoen){
-h+=window.awSeizoen(A,AWTAB,AWMAN,awAvatar,esc,AWWIE,AWEENH);
+h+=window.awSeizoen(A,AWTAB,AWMAN,awAvatar,esc,AWWIE,AWEENH,AWTROFEE);
 }else if(AWTAB==="stand"){
 const t=(A.seizoen&&A.seizoen.tabel)||[];
 const cats=[...new Set(Object.keys(A.gameweeks).flatMap(g=>
@@ -3566,6 +3566,14 @@ if(sel) sel.onchange=e=>{ AWGW=+e.target.value; awardsPaneel(); };
 awBind();
 box.querySelectorAll("[data-awtab]").forEach(b=>b.onclick=()=>{
 AWTAB=b.dataset.awtab; awardsPaneel(); naarBoven(); });
+box.querySelectorAll("[data-szweek]").forEach(b=>b.onclick=()=>{
+const sl=b.dataset.szcat;
+AWGW=+b.dataset.szweek; AWTAB="week"; AWBLAD="overzicht"; TVKEUZE="week"; TVOPEN=null; AWOPEN=null;
+try{history.replaceState(null,"","#awblad=overzicht");}catch(_){}
+awardsPaneel(); naarBoven();
+const knop=box.querySelector(`[data-pwnaar="${sl}"]`);
+if(knop) knop.click(); else box.querySelector("#awtoggle")?.focus({preventScroll:true});
+});
 const tg=$("#awtoggle");
 if(tg) tg.onclick=()=>{ AWTAB=(AWTAB==="week")?"stand":"week"; awardsPaneel(); naarBoven(); };
 bron("#src-awseizoen",[
