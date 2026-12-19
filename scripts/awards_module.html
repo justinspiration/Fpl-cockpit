@@ -3130,7 +3130,7 @@ aria-checked="${seizoen}"
   }
 
   if(AWALLEEN&&seizoen&&window.awSeizoen){
-    h+=window.awSeizoen(A,AWTAB,AWMAN,awAvatar,esc,AWWIE,AWEENH);
+    h+=window.awSeizoen(A,AWTAB,AWMAN,awAvatar,esc,AWWIE,AWEENH,AWTROFEE);
   }else if(AWTAB==="stand"){
     const t=(A.seizoen&&A.seizoen.tabel)||[];
     const cats=[...new Set(Object.keys(A.gameweeks).flatMap(g=>
@@ -3216,6 +3216,14 @@ aria-checked="${seizoen}"
   awBind();
   box.querySelectorAll("[data-awtab]").forEach(b=>b.onclick=()=>{
     AWTAB=b.dataset.awtab; awardsPaneel(); naarBoven(); });
+  box.querySelectorAll("[data-szweek]").forEach(b=>b.onclick=()=>{
+    const sl=b.dataset.szcat;
+    AWGW=+b.dataset.szweek; AWTAB="week"; AWBLAD="overzicht"; TVKEUZE="week"; TVOPEN=null; AWOPEN=null;
+    try{history.replaceState(null,"","#awblad=overzicht");}catch(_){}
+    awardsPaneel(); naarBoven();
+    const knop=box.querySelector(`[data-pwnaar="${sl}"]`);
+    if(knop) knop.click(); else box.querySelector("#awtoggle")?.focus({preventScroll:true});
+  });
   const tg=$("#awtoggle");
   if(tg) tg.onclick=()=>{ AWTAB=(AWTAB==="week")?"stand":"week"; awardsPaneel(); naarBoven(); };
   bron("#src-awseizoen",[

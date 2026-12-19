@@ -21,7 +21,16 @@
 .sz-record>div,.sz-feit{display:flex;align-items:center;gap:10px;padding:9px 0}
 .sz-feit>b{margin-left:auto;white-space:nowrap}
 .sz-record>div{padding:5px 0;overflow-wrap:anywhere}
-.sz-record>div>b{margin-left:auto;max-width:45%;flex-shrink:0;text-align:right;font-size:13px;color:#e2d4eb}
+.sz-weken{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:60%;gap:4px}
+.sz .sz-gw{min-width:48px;min-height:36px;border-radius:9px;background:#ffffff12;color:white;border:1px solid #ffffff26;font:600 13px var(--sans);cursor:pointer}
+.sz .sz-gw:hover{background:#ffffff30}
+.sz .sz-gw:focus-visible{outline:2px solid white}
+.sz-kast{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;padding:8px 10px 16px}
+.sz-kast h5{font-size:16px;margin:6px 0}
+.sz-kast .sz-trofee summary{display:list-item;padding:8px 0;text-align:left}
+.sz-trofee>div,.sz-oud>div{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sz-record .sz-oud summary{font-size:13px;color:#e2d4eb;font-weight:500;min-height:40px}
+.sz-record h5 em{display:inline-block;margin-left:8px;font-size:12px;color:white;font-style:normal}
 .sz-record .aw-av{flex-shrink:0}
 .sz-feit{border-top:1px solid #ffffff21}
 #awalleen .awsub button.aan{background:var(--pl);color:white}
