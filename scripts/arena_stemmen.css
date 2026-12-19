@@ -118,6 +118,25 @@
 .stemnamen>span{gap:5px;color:var(--fg-2);font-size:13px}
 .stemnamen .aw-av{width:24px;height:24px;box-shadow:none}
 .stemnamen:empty{display:none}
-@media(min-width:840px){.stemvak details[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}.stemvak summary{grid-column:1/-1}}
+@media(min-width:840px){.stemvak details[open]:not(.orakel):not(.orakel details){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}.stemvak summary{grid-column:1/-1}}
 .vs-eigen{grid-column:1/-1;text-align:center;font-size:13px;font-weight:650;color:var(--fg-2);padding:6px 0}
 .vs-r.mijn .vs-k:disabled{opacity:.68;cursor:not-allowed}
+
+.stemvak .pollpaar h4{display:grid;grid-template-columns:26px 1fr auto 1fr 26px;font-size:15px;gap:4px;text-align:center}
+.stemvak .pollpaar h4 .aw-av,.stemvak .stemhoofd .aw-av,.orakel .aw-av{width:24px;height:24px;box-shadow:none}
+.keuzekolommen{display:grid;grid-template-columns:1fr .85fr 1fr;gap:4px;margin-top:12px}
+.keuzekolommen .stemgroep{--zijde:#d6cfe1;display:block;margin:0;text-align:center;background:color-mix(in srgb,var(--zijde) 9%,transparent);border-top:3px solid var(--zijde);border-radius:8px;font-size:12px}
+.keuzekolommen .stemgroep:first-child{--zijde:#52edac}
+.keuzekolommen .stemgroep:last-child{--zijde:#ca9aff}
+.keuzekolommen strong{display:block;color:var(--zijde);font:800 clamp(16px,4vw,21px)/1.5 var(--f-kop)}
+.keuzekolommen .stemgroep>div,.stempad,.orakel details summary,.stempad button,.stemhoofd{display:flex;align-items:center;gap:4px}
+.keuzekolommen .stemgroep>div{justify-content:center;flex-wrap:wrap}
+.stemhoofd .aw-av{outline:1px solid var(--zijde,transparent)}
+.orakel details summary{gap:10px;font-size:16px;padding:8px 0}
+.orakel details summary b{margin-left:auto;font:600 13px var(--sans)}
+.orakel details summary:after{content:"+"}.orakel details[open] summary:after{content:"−"}
+.stempad{gap:0;flex-wrap:wrap;font-size:13px}
+.stempad b{min-width:42px}
+.stempad button{padding:0 3px;border:0;background:transparent;gap:2px;margin:0;min-width:44px;justify-content:center}
+.stempad i{font-style:normal;font-weight:800}
+.stempad .goed i{color:#52edac}.stempad .fout i{color:#ff8493}

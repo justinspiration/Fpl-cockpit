@@ -78,6 +78,27 @@ export function peiling(ronde,paar){
   return {totaal,groepen};
 }
 
+// De server bewaart de stemmen. Herbereken bij gecorrigeerde FPL-uitslagen.
+export function voorspellers(rondes,duels,vsPaar){
+  const per=new Map();
+  for(const r of rondes.filter(r=>r.dicht===true)){
+    for(const [k,[a,b]] of Object.entries(r.duels)){
+      const d=duels?.[r.gw]?.find(x=>x.b&&vsPaar(x.a,x.b)===k);
+      const uit=d?.gespeeld&&!d.voorlopig?(d.winnaar||"g"):null;
+      for(const {ids,keuze} of peiling(r,k).groepen)for(const e of ids){
+        if(!per.has(e))per.set(e,{e,goed:0,klaar:0,weken:new Map()});
+        const m=per.get(e);
+        if(!m.weken.has(r.gw))m.weken.set(r.gw,[]);
+        const raak=uit==null?null:keuze===uit;
+        m.weken.get(r.gw).push({a,b,keuze,raak});
+        if(raak!=null)m.klaar++;
+        if(raak)m.goed++;
+      }
+    }
+  }
+  return [...per.values()].sort((a,b)=>b.goed-a.goed);
+}
+
 export function maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,stemEigen=()=>false,awAvatar=()=>"",koppel=()=>{},inArena,melding=""}){
 /* Bevestigde stemmen zijn accountgebonden. Lokale voorspellingen blijven privé. */
 let STEMDATA=null, STEMFOUT=melding, STEMBEZIG=false, STEMKLOK, STEMSTART=false;
@@ -149,19 +170,28 @@ function stemPaneel(){
     if(!stemRonde(D.gw)) h+="<p>De volgende stemronde is nog niet beschikbaar.</p>";
     const dicht=(s.rondes||[]).filter(r=>r.dicht===true);
     if(s.rondes?.some(r=>!r.dicht)) h+="<p>Na de deadline ziet de league wie op wie stemde.</p>";
+    const bord=voorspellers(dicht,D.arena.duels,vsPaar);
+    const klaar=D.arena.duels?.[38]?.length&&D.arena.duels[38].every(d=>!d.b||d.gespeeld&&!d.voorlopig);
+    const top=bord.filter(m=>m.goed===bord[0].goed&&m.goed>0);
+    const kop=(e,label)=>`<span class="stemhoofd" data-tip="${label}" title="${label}" aria-label="${label}" role="img">${e==="g"?"=":awAvatar(e)}<span class="sr">${label}</span></span>`;
+    if(bord.length)h+=`<details class="orakel"><summary>De voorspeller van het seizoen</summary>
+      <p>${top.length?(klaar?"Trofee gewonnen door ":"Aan kop · ")+top.map(m=>naam(m.e)).join(" & ")+". ":""}Elk goed voorspeld duel levert één punt op. Alleen definitieve uitslagen tellen.</p>
+      ${bord.map(m=>`<details><summary>${awAvatar(m.e)}${naam(m.e)}<b>${m.goed} / ${m.klaar} goed</b></summary>
+        ${[...m.weken].map(([g,v])=>`<div class="stempad"><b>GW${g}</b>${v.map(x=>{
+          const status=x.raak===null?"open":x.raak?"goed":"fout";
+          const label=naam(x.a)+" tegen "+naam(x.b)+" · "+(x.keuze==="g"?"Gelijk":naam(x.keuze))+" · "+status;
+          return `<button type="button" class="${status}" data-tip="${label}" aria-label="${label}">${kop(x.keuze,label)}<i>${x.raak===null?"…":x.raak?"✓":"×"}</i></button>`;
+        }).join("")}</div>`).join("")}</details>`).join("")}</details>`;
     h+=dicht.map((r,i)=>`<details ${i===0&&!s.rondes.some(x=>!x.dicht)?"open":""}><summary>Stemmen GW${r.gw}</summary>
       ${Object.entries(r.duels).map(([k,[a,b]])=>{
         const duel=D.arena.duels?.[r.gw]?.find(d=>d.b&&vsPaar(d.a,d.b)===k);
         const uitslag=duel?.gespeeld&&!duel.voorlopig?(duel.winnaar||"g"):null;
         const {totaal,groepen}=peiling(r,k);
-        return `<article><h4>${awAvatar(a)}${naam(a)} <span>tegen</span> ${naam(b)}${awAvatar(b)}</h4>
-          ${totaal?`<small>${totaal} ${totaal===1?"stem":"stemmen"}</small>`:"<p>Niemand heeft op dit duel gestemd.</p>"}
-          ${groepen.map(({keuze:w,ids,percentage})=>`<div class="stemgroep">
-            <b>${uitslag===w?"✓ ":""}${w==="g"?"Gelijk":naam(w)} (${ids.length})</b>
-            <strong>${percentage.toLocaleString("nl-NL",{maximumFractionDigits:1})}%</strong>
-            <span class="stembalk" aria-hidden="true"><i style="width:${percentage}%"></i></span>
-            <span class="stemnamen">${ids.map(e=>`<span>${awAvatar(e)}${naam(e)}</span>`).join("")}</span>
-          </div>`).join("")}</article>`;
+        return `<article class="pollpaar"><h4>${awAvatar(a)}${naam(a)}<span>${totaal} ${totaal===1?"stem":"stemmen"}</span>${naam(b)}${awAvatar(b)}</h4>
+        ${totaal?`<div class="keuzekolommen">${groepen.map(({keuze:w,ids,percentage})=>`<div class="stemgroep">
+          <b>${uitslag===w?"✓ ":""}${w==="g"?"Gelijk":naam(w)} (${ids.length})</b>
+          <strong>${percentage.toLocaleString("nl-NL",{maximumFractionDigits:1})}%</strong>
+          <div>${ids.map(e=>kop(e,naam(e))).join("")}</div></div>`).join("")}</div>`:""}</article>`;
       }).join("")}</details>`).join("");
   }
   return `<section class="ar-kaart stemvak" id="stemvak"><div class="stemkop"><h3>Leaguepoll</h3>${sessie()?.access_token?refresh:""}</div>

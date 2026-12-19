@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {maakStemmen,peiling} from '../scripts/arena_stemmen.mjs';
+import {maakStemmen,peiling,voorspellers} from '../scripts/arena_stemmen.mjs';
 
 function maak(){
   return maakStemmen({D:{arena:{duels:{}}},AWMAN:{},esc:String,
@@ -46,4 +46,15 @@ test("Percentage per duel telt de laatste keuze van elke stemmer en ook gelijk",
   assert.deepEqual(poll.groepen.map(g=>g.ids),[["a","d"],["b"],[]]);
   assert.deepEqual(poll.groepen.map(g=>g.percentage),[200/3,100/3,0]);
   assert.deepEqual(peiling({...r,stemmen:[],dicht:true},"1-2"),{totaal:0,groepen:[]});
+});
+
+test('Seizoen telt alleen gesloten rondes met definitieve uitslag, ook gelijk',()=>{
+  const ronde={gw:16,dicht:true,duels:{ab:['a','b','g']},stemmen:[{entry:'c',paar:'ab',keuze:'g'},{entry:'d',paar:'ab',keuze:'a'}]};
+  const duel={a:'a',b:'b',gespeeld:true,voorlopig:true};
+  const stand=()=>voorspellers([ronde,{...ronde,dicht:false}],{16:[duel]},()=> 'ab');
+  assert.equal(stand()[0].klaar,0);
+  duel.voorlopig=false;
+  assert.deepEqual(stand().map(m=>[m.e,m.goed,m.klaar]),[['c',1,1],['d',0,1]]);
+  duel.winnaar='a';
+  assert.equal(stand()[0].e,'d');
 });
