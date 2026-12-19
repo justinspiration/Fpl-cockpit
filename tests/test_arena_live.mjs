@@ -47,3 +47,22 @@ test("Geen duels uit een andere GW en geen live label bij verouderde gegevens",(
   assert.doesNotMatch(html,/al-duels|>Live</);
   assert.match(html,/Verouderd/);
 });
+
+test("Live heeft een zichtbare weekstand en een lege staat voor de aftrap",()=>{
+  const x={gw:16,actief:true,tijd:"2026-12-19T13:00:00Z",rijen:stand([team,{...team,entry:"2"}],spelers,wedstrijden)};
+  const html=kaart(x,{volgende:{gw:16,paren:[{a:"1",b:"2"}]}},()=>"",String,"1");
+  assert.match(html,/al-duels/);
+  assert.match(html,/<details open>/);
+  assert.match(kaart({...x,actief:false,rijen:[],start:x.tijd}),/Eerste aftrap/);
+  assert.match(kaart(null,null,null,null,null,true),/tijdelijk niet beschikbaar/);
+});
+
+test("Kies ander duel en behoud de persoonlijke aanduiding in de stand",()=>{
+  const x={gw:16,actief:true,tijd:"2026-12-19T13:00:00Z",rijen:stand(["1","2","3","4"].map(entry=>({...team,entry})),spelers,wedstrijden)};
+  const arena={volgende:{gw:16,paren:[{a:"1",b:"2"},{a:"3",b:"4"}]}};
+  const render=k=>kaart(x,arena,()=>"",String,"2",false,k);
+  assert.match(render(),/img\/vs\/1-r/);
+  assert.match(render("3"),/img\/vs\/3-r/);
+  assert.match(render("3"),/aria-pressed="true" data-duel="3"/);
+  assert.match(render("3"),/al-ik/);
+});

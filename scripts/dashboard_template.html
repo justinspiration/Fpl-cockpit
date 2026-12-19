@@ -6220,7 +6220,7 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
         <div class="src" id="src-league"></div>
       </section>
       <section class="card">
-        <h2><span class="dot"></span>Live <span class="tag">jij tegen je negen rivalen</span></h2>
+        <h2><span class="dot"></span>Weekanalyse <span class="tag">laatste dataronde</span></h2>
         <div class="body" id="livebox"></div>
         <div class="src" id="src-live"></div>
       </section>
@@ -12638,7 +12638,7 @@ const SUBTABS={
             ["zoek","Zoeken","buiten het dashboard"],
             ["db","Database","alle spelers"],["inzicht","Inzichten","radar & rangen"],
             ["herkomst","Herkomst","waar het vandaan komt"]],
-  leagues:[["stand","Stand & live","jouw tien en de wereld"],
+  leagues:[["stand","Stand","jouw tien en de wereld"],
            ["awards","Awards","per week en over het seizoen"],
            ["archief","Archief","wie had wat, wanneer"]],
 };
@@ -12649,6 +12649,12 @@ function tekenSub(paneel){
   const nu=SUBKEUS[paneel];
   houder.innerHTML=SUBTABS[paneel].map(([k,t,o])=>
     `<button data-sk="${k}" aria-pressed="${k===nu}"><b>${esc(t)}</b><span>${esc(o)}</span></button>`).join("");
+  if(paneel==="leagues"){
+    const live=document.createElement("button");
+    live.type="button";live.innerHTML="<b>Live</b><span>weekstand en duels</span>";
+    live.onclick=()=>location.assign("awards.html#awblad=live");
+    houder.firstElementChild.after(live);
+  }
   houder.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{
     SUBKEUS[paneel]=b.dataset.sk;
     try{ localStorage.setItem(SUBS,JSON.stringify(SUBKEUS)); }catch(e){}

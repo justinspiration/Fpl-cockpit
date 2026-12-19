@@ -13,42 +13,84 @@ async function ophalen(){
   return x;
 }
 
-export function kaart(x,arena,foto,naam,ik,oud=false){
-  if(!x?.rijen.length)return oud?"Live stand tijdelijk niet beschikbaar.":"";
+export function kaart(x,arena,foto,naam,ik,oud=false,keuze=null){
+  if(!x?.rijen.length){
+    const start=Date.parse(x?.start);
+    const tijd=Number.isFinite(start)?new Date(start).toLocaleString("nl-NL",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";
+    return `<section class="al-blok"><h3>${oud?"Live stand tijdelijk niet beschikbaar":"Geen live wedstrijden"}</h3><p>${oud?"We proberen het over een minuut opnieuw.":tijd?"Eerste aftrap "+tijd+" NL. De stand verschijnt automatisch.":"De stand verschijnt zodra de volgende speelronde begint."}</p></section>`;
+  }
   const tijd=new Date(x.tijd).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"});
+  const aftrap=Date.parse(x.start);
+  const binnen24=aftrap-Date.parse(x.tijd)<86400000;
+  const straks=!oud&&!x.actief&&aftrap>Date.parse(x.tijd)?new Date(aftrap).toLocaleString("nl-NL",{weekday:binnen24?undefined:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";
   const scores=new Map(x.rijen.map(m=>[m.entry,m.punten]));
   const paren=arena.volgende?.gw===x.gw?arena.volgende.paren:arena.duels?.[x.gw];
   const duels=(paren||[]).filter(d=>scores.has(d.a)&&scores.has(d.b));
   const getal=n=>String(n).replace("-","−");
   const kant=e=>`<span>${foto(e)}${naam(e)}</span>`;
+  const stats=new Map(x.rijen.map(m=>[m.entry,m]));
+  const duel=duels.find(d=>d.a===keuze)||duels.find(d=>[d.a,d.b].includes(ik))||duels[0];
   const stand=x.rijen.map(m=>{
     const plek=1+x.rijen.findIndex(r=>r.punten===m.punten);
     return `<li class="${ik===m.entry?"al-ik":""}"><small>${plek}</small>${kant(m.entry)}
       <small>${m.speelt}</small><small>${m.teGaan}</small><b>${getal(m.punten)}</b></li>`;
   }).join("");
+  const bord=({a,b})=>{
+    const l=stats.get(a), r=stats.get(b);
+    const regel=(titel,key)=>`<div><b>${l[key]}</b><span>${titel}</span><b>${r[key]}</b></div>`;
+    return `<div class="al-poster">
+      <div class="al-veld">
+        <img src="img/vs/${a}-r.webp" alt="" onerror="this.hidden=true">
+        <img src="img/vs/${b}-l.webp" alt="" onerror="this.hidden=true">
+        <div class="al-score" style="--tekens:${getal(l.punten).length+getal(r.punten).length}" role="status" aria-atomic="true">
+          <span class="sr">${naam(a)} tegen ${naam(b)} </span>
+          <strong>${getal(l.punten)}</strong><i>:</i><strong>${getal(r.punten)}</strong>
+        </div>
+        <div class="al-namen"><b>${naam(a)}</b><b>${naam(b)}</b></div>
+      </div>
+      <div class="al-cijfers">${regel("In actie","speelt")}${regel("Nog te spelen","teGaan")}${l.hits||r.hits?regel("Minpunten","hits"):""}${straks?`<small>Volgende aftrap ${straks} NL</small>`:""}</div>
+    </div>`;
+  };
   return `<section class="al-blok ix" aria-label="Voorlopige weekstand">
-    <header><h3>GW${x.gw} <span>${oud?"Verouderd":x.actief?"Live":"Tussenstand"}</span></h3><small>FPL · ${tijd} NL</small></header>
-    ${duels.length?`<div class="al-duels">${duels.map(({a,b})=>`<div class="${[a,b].includes(ik)?"al-ik":""}">
-      ${kant(a)}<strong>${getal(scores.get(a))} : ${getal(scores.get(b))}</strong>${kant(b)}</div>`).join("")}</div>`:""}
-    <details${duels.length?"":" open"}><summary>Weekstand</summary>
+    <header><h3>GW${x.gw} <span class="${oud?"oud":x.actief?"nu":""}">${oud?"Verouderd":x.actief?"Live":"Tussenstand"}</span></h3><small>FPL · ${tijd} NL</small></header>
+    ${oud?"<p>Verversen mislukt. Laatste bekende stand.</p>":""}
+    <div class="al-indeling">
+    ${duel?`<div>${bord(duel)}
+      <div class="al-duels" role="group" aria-label="Kies een duel">${duels.map(({a,b})=>`<button type="button" aria-pressed="${duel.a===a}" data-duel="${a}">
+      ${kant(a)}<strong>${getal(scores.get(a))} : ${getal(scores.get(b))}</strong>${kant(b)}</button>`).join("")}</div></div>`:""}
+    <details open><summary>Weekstand</summary>
       <ol><li><small>#</small><span>Manager</span><small>Nu</small><small>Straks</small><small>Pt</small></li>${stand}</ol>
       <p>Nu en straks tellen opgestelde spelers met een lopend of komend duel. Bij een dubbele speelronde kan een speler in beide kolommen staan.</p>
-    </details>
-    <p>${oud?"Verversen mislukt. Laatste bekende stand.":"Voorlopig, inclusief aanvoerder en minpunten. Bonus en wissels kunnen nog veranderen."}</p></section>`;
+    </details></div>
+    <p>Voorlopige FPL-punten inclusief aanvoerder en minpunten. Bonus en wissels kunnen nog veranderen.</p></section>`;
 }
 
 export function koppelLive(el,arena,foto,naam,ik){
   clearTimeout(timer);
   if(zichtbaar)document.removeEventListener("visibilitychange",zichtbaar);
-  let loopt=false;
+  let loopt=false,keuze=null,ronde,verouderd=false;
+  el.onclick=e=>{
+    const b=e.target.closest("[data-duel]");
+    if(!b||b.getAttribute("aria-pressed")==="true")return;
+    keuze=b.dataset.duel;
+    toon(verouderd);
+    el.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    el.querySelector(".al-poster")?.animate?.(
+      [{opacity:.65},{opacity:1}],{duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:170});
+  };
   function toon(oud){
     const open=el.querySelector("details")?.open;
-    const focus=el.contains(document.activeElement);
-    const html=kaart(laatste,arena,foto,naam,ik,oud);
+    verouderd=oud;
+    if(ronde!==laatste?.gw){ronde=laatste?.gw;keuze=null;}
+    const focus=el.contains(document.activeElement)?document.activeElement:null;
+    const html=kaart(laatste,arena,foto,naam,ik,oud,keuze);
     el.innerHTML=html;
     const d=el.querySelector("details");
     if(d&&open!==undefined)d.open=open;
-    if(focus)d?.querySelector("summary")?.focus({preventScroll:true});
+    if(focus){
+      const doel=focus.dataset.duel?el.querySelector('[aria-pressed="true"]'):d?.querySelector("summary");
+      doel?.focus({preventScroll:true});
+    }
   }
   async function ververs(){
     clearTimeout(timer);
