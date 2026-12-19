@@ -2539,7 +2539,7 @@ function awDeelkaart(blok,gw){
     const arenaStand=()=>tvArena(tab,START,SG,ikE,alleenStand,begonnen?tijdKnoppen():"",e=>
       begonnen?`<table><tbody>${prof(e)}</tbody></table>`:`<div class="tv-detail">${esc(anaam(e))} heeft nog geen duel gespeeld. ${kastKnop(e)}</div>`);
     if(alleenStand) return arenaStand();
-    return `${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${AWALLEEN?vormBaan():vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
+    return `${AWALLEEN?'<div id="arena-live"></div>':""}${matchday}${AWALLEEN?(STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':"")):""}${vsSlot?"":voorsp}<div class="ar${AWALLEEN?" aw-ar":""}${ARANIM==="blad"?" in":""}" role="tabpanel"><div class="ar-links">${AWALLEEN?arenaStand():tabelF()}${AWALLEEN?vormBaan():vormKaart(anaam,sw)}</div><div class="ar-rechts">${vsSlot?voorsp:""}${duelKaart}${onderling}</div>${AWALLEEN?tkKast():kastKaart(anaam,sw)}</div>`;
   };
   /* Deadline-strook (alleen awards.html): hoe lang nog, wie je treft, en één knop naar het voorspellen. */
   const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
@@ -2624,7 +2624,13 @@ function awBind(){
     terug?.focus({preventScroll:true});
     if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
   });
-  if(AWALLEEN) stemBind(k);
+  if(AWALLEEN){
+    stemBind(k);
+    const el=k.querySelector("#arena-live");
+    if(el)import("./scripts/arena_live.mjs").then(m=>{
+      if(el.isConnected)m.koppelLive(el,D.arena,awAvatar,e=>esc(AWMAN[e]?.[0]||D.arena.namen?.[e]||e),AWWIE);
+    }).catch(()=>{el.textContent="Live stand niet beschikbaar.";});
+  }
   const zetBlad=(t,naar)=>{ const was=AWBLAD; AWBLAD=t; AWOPEN=null; arStop(); try{ history.replaceState(null,"","#awblad="+encodeURIComponent(t)); }catch(_){}
     ARANIM=t==="arena"&&was!=="arena"?"blad":null; try{ awardsPaneel(); } finally { ARANIM=null; } const kk=$("#awdeel"); if(!kk) return;
     if(naar){ const el=kk.querySelector(`[data-awcat="${naar}"],.awd-${naar==="transfer"?"transfers":naar==="bandfout"?"band":"x"}`); el&&el.scrollIntoView({behavior:"smooth",block:"start"}); }

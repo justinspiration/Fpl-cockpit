@@ -1,7 +1,7 @@
 /* Alleen voor de losse awardspagina. Gebruik de bestaande publieke browserconfig
    zonder de cockpit uit te voeren. Geen sessie of accountgegevens naar GitHub. */
 let configuratie;
-async function config(){
+export async function config(){
   if(!configuratie){
     const antwoord=await fetch("./index.html",{credentials:"omit",redirect:"error",signal:AbortSignal.timeout(12000)});
     if(!antwoord.ok) throw Error("De inloginstellingen ontbreken.");

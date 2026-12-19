@@ -1,0 +1,24 @@
+#arena-live:empty{display:none}
+.al-blok{background:var(--pl-2);color:white;border-radius:20px;padding:clamp(12px,3vw,24px);margin:14px auto;max-width:860px;font-variant-numeric:tabular-nums}
+.al-blok header,.al-duels span,.al-blok li span{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}
+.al-blok header{justify-content:space-between;margin-bottom:10px}
+.al-blok h3{margin:0;font:italic 800 24px var(--f-kop)}
+.al-blok h3 span{color:#74f6c2;font:700 14px var(--sans)}
+.al-blok small,.al-blok p{font-size:12px;color:#e2d4eb}
+.al-blok .aw-av{width:24px;height:24px;flex-shrink:0;box-shadow:none}
+.al-duels>div,.al-blok li{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;padding:8px 4px;gap:3px;font-size:14px}
+.al-duels span:last-child{flex-direction:row-reverse;text-align:right}
+.al-duels strong{text-align:center;font-size:17px}
+.al-blok .al-ik{background:#ffffff18;border-radius:9px}
+.al-blok summary{padding:14px 0;cursor:pointer;font-weight:700}
+.al-blok summary:focus-visible{outline:2px solid white}
+.al-blok ol{padding:0;margin:0}
+.al-blok li{grid-template-columns:18px minmax(0,1fr) 28px 42px 25px;text-align:right}
+.al-blok li span{text-align:left}
+.al-blok p{margin:5px 0}
+@media(max-width:360px){
+ .al-duels>div{grid-template-columns:1fr 60px 1fr;padding-inline:0;font-size:13px}
+ .al-duels span{gap:4px}
+ .al-duels strong{font-size:15px}
+ .al-duels .aw-av{width:20px;height:20px}
+}
