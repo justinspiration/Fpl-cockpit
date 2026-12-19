@@ -58,3 +58,18 @@ test('Seizoen telt alleen gesloten rondes met definitieve uitslag, ook gelijk',(
   duel.winnaar='a';
   assert.equal(stand()[0].e,'d');
 });
+
+test('Volgorde, hoogste reeks, meerderheid en een gecorrigeerde winnaar',async()=>{
+  const {pollStand}=await import('../scripts/arena_stemmen.mjs');
+  const ronde=gw=>({gw,dicht:true,duels:{ab:['a','b','g']},stemmen:['a','b','b'].map((keuze,i)=>({entry:String(i),paar:'ab',keuze}))});
+  const rondes=[4,2,3,1,1].map(ronde);
+  const duels=Object.fromEntries(['a','a','b','a'].map((winnaar,i)=>[i+1,[{a:'a',b:'b',winnaar,gespeeld:true,voorlopig:false}]]));
+  const stand=()=>pollStand(rondes,duels,()=> 'ab');
+  const m=stand().bord[0];
+  assert.deepEqual([m.goed,m.klaar,m.langste,m.tegendraads,stand().verrast.get('a')],[3,4,2,3,3]);
+  duels[3][0].winnaar='a';
+  assert.equal(stand().bord[0].langste,4);
+  for(const r of rondes)r.stemmen[2].keuze='g';
+  assert.equal(stand().verrast.size,0);
+  assert.equal(stand().bord[0].tegendraads,0);
+});
