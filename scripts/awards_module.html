@@ -1749,7 +1749,7 @@ function awKastZin(h,ik,naam,tnaam,tot){
 function awKop(gw,ikE,ikT){
   /* De stand is die van nu: bij een oudere gameweek zou "2e van 10" verkeerd lezen. */
   const nieuwste=Math.max(...Object.keys((D.awards||{}).gameweeks||{}).map(Number));
-  const p=ikE&&gw===nieuwste&&awLeaguePlek((D.league||{}).rijen,ikT), rest=vsAftel(D.deadline_utc,VSNU());
+  const p=AWBLAD!=="live"&&ikE&&gw===nieuwste&&awLeaguePlek((D.league||{}).rijen,ikT), rest=vsAftel(D.deadline_utc,VSNU());
   const pijl='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return `<header class="aw-kop">
     <span class="aw-kop-gw" aria-label="${AWBLAD==='live'?'Live':'Gameweek '+gw}">${AWBLAD==="live"?"Live":"GW"+gw}</span>
