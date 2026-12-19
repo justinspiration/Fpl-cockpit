@@ -22,3 +22,10 @@
  .al-duels strong{font-size:15px}
  .al-duels .aw-av{width:20px;height:20px}
 }
+#awdeel.al-pagina .awd-voet,#awdeel.al-pagina .ix-acties,#awdeel.al-pagina~.aw-gwknop{display:none}
+@media(max-width:390px){.aw-onder button{font-size:clamp(10px,2.85vw,11px)}}
+@media(min-width:800px){
+ .al-blok:has(.al-duels){display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+ .al-blok header,.al-blok>p{grid-column:1/-1}
+ .al-duels>div{padding-block:15px}
+}

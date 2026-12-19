@@ -14,7 +14,11 @@ async function ophalen(){
 }
 
 export function kaart(x,arena,foto,naam,ik,oud=false){
-  if(!x?.rijen.length)return oud?"Live stand tijdelijk niet beschikbaar.":"";
+  if(!x?.rijen.length){
+    const start=Date.parse(x?.start);
+    const tijd=Number.isFinite(start)?new Date(start).toLocaleString("nl-NL",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";
+    return `<section class="al-blok"><h3>${oud?"Live stand tijdelijk niet beschikbaar":"Geen live wedstrijden"}</h3><p>${oud?"We proberen het over een minuut opnieuw.":tijd?"Eerste aftrap "+tijd+" NL. De stand verschijnt automatisch.":"De stand verschijnt zodra de volgende speelronde begint."}</p></section>`;
+  }
   const tijd=new Date(x.tijd).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"});
   const scores=new Map(x.rijen.map(m=>[m.entry,m.punten]));
   const paren=arena.volgende?.gw===x.gw?arena.volgende.paren:arena.duels?.[x.gw];
@@ -30,7 +34,7 @@ export function kaart(x,arena,foto,naam,ik,oud=false){
     <header><h3>GW${x.gw} <span>${oud?"Verouderd":x.actief?"Live":"Tussenstand"}</span></h3><small>FPL · ${tijd} NL</small></header>
     ${duels.length?`<div class="al-duels">${duels.map(({a,b})=>`<div class="${[a,b].includes(ik)?"al-ik":""}">
       ${kant(a)}<strong>${getal(scores.get(a))} : ${getal(scores.get(b))}</strong>${kant(b)}</div>`).join("")}</div>`:""}
-    <details${duels.length?"":" open"}><summary>Weekstand</summary>
+    <details open><summary>Weekstand</summary>
       <ol><li><small>#</small><span>Manager</span><small>Nu</small><small>Straks</small><small>Pt</small></li>${stand}</ol>
       <p>Nu en straks tellen opgestelde spelers met een lopend of komend duel. Bij een dubbele speelronde kan een speler in beide kolommen staan.</p>
     </details>
