@@ -42,12 +42,12 @@ CATEGORIEEN = [
     ("nullen",     "Nulliters",       "basisspelers die 2 punten of minder haalden", False),
     ("transfer",   "Transferslag",    "punten van je nieuwe spelers min die van wie je verkocht, min strafpunten", True),
     ("bonus",      "Bonuskoning",     "bonuspunten van je basiself", True),
-    ("muur",       "De Muur",         "punten van keeper en verdedigers uit clean sheets, reddingen en verdedigende acties", True),
+    ("muur",       "De Muur",         "alle FPL-punten van de opgestelde keeper en verdedigers, zonder aanvoerdersbonus", True),
     ("bandfout",   "Verkeerde band",  "hoeveel meer de beste basisspeler als aanvoerder had opgeleverd", False),
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 13
+VERSIE = 14
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -212,18 +212,13 @@ def meting(gw, managers, vorige=None, live=None):
                                      if bon_tot else "geen bonuspunten")
         if bon_tot:
             uit["bonus"]["speler"][e] = sp(topb[1], topb[0])
-        muur = [(deel(p, "clean_sheets", "saves", "defensive_contribution", "penalties_saved"), p)
-                for p in speelde if p["p"] in ("GKP", "DEF")]
-        muur_tot = sum(v for v, _ in muur)
-        uit["muur"]["waarden"][e] = muur_tot
-        # de hele achterhoede met wat elke speler bijdroeg, hoogste eerst
-        uit["muur"]["linie"][e] = [sp(p, v) for v, p in sorted(muur, key=lambda x: -x[0])]
-        topm = max(muur, key=lambda x: x[0], default=(0, None))
-        if topm[1] is not None and topm[0] > 0:
-            uit["muur"]["speler"][e] = sp(topm[1], topm[0])
-        uit["muur"]["detail"][e] = ("%d punt%s, %d clean sheet%s" % (muur_tot, "" if muur_tot == 1 else "en",
-            sum(1 for _, p in muur if deel(p, "clean_sheets") > 0),
-            "" if sum(1 for _, p in muur if deel(p, "clean_sheets") > 0) == 1 else "s")) if muur else "geen achterhoede gespeeld"
+        linie = [p for p in xi if p["p"] in ("GKP", "DEF")]
+        if linie and all(p.get("pt") is not None for p in linie):
+            spelers = sorted(linie, key=lambda p: -p["pt"])
+            uit["muur"]["waarden"][e] = sum(p["pt"] for p in spelers)
+            uit["muur"]["linie"][e] = [sp(p) for p in spelers]
+            uit["muur"]["speler"][e] = sp(spelers[0])
+            uit["muur"]["detail"][e] = ", ".join(f"{p['n']} ({p['pt']})" for p in spelers)
 
         # verkeerde band: beste basisspeler als aanvoerder tegenover de echte
         mult = 3 if chip == "3xc" else 2
