@@ -53,10 +53,8 @@ def get(url):
 
 def laad():
     if os.path.exists(PAD):
-        try:
-            return json.load(open(PAD, encoding="utf-8"))
-        except Exception:
-            pass
+        with open(PAD, encoding="utf-8") as bestand:
+            return json.load(bestand)
     return {"_bron": "FPL API /entry/{id}/event/{gw}/picks/ en /event/{gw}/live/",
             "_uitleg": ("Per afgeronde gameweek de opstelling van elke manager in de "
                         "mini-league. De API bewaart dit niet zelf, dus wat hier niet "
@@ -92,7 +90,8 @@ def main():
     ids = {}
     p = os.path.join(STATE, "ids.json")
     if os.path.exists(p):
-        ids = json.load(open(p))
+        with open(p, encoding="utf-8") as bestand:
+            ids = json.load(bestand)
     entry_id, league_id = ids.get("entry_id"), ids.get("league_id")
     if not entry_id or not league_id:
         sys.exit("entry_id en league_id ontbreken in state/ids.json")
@@ -127,7 +126,8 @@ def main():
         A = laad()
         A["_bijgewerkt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         A["_afgerond"] = 0
-        json.dump(A, open(PAD, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        with open(PAD, "w", encoding="utf-8") as bestand:
+            json.dump(A, bestand, ensure_ascii=False, indent=1)
         return
 
     stz = get("%s/leagues-classic/%s/standings/" % (BASE, league_id))
@@ -145,7 +145,10 @@ def main():
         if bewaard and not (bewaard.get("voorlopig") and g in officieel):
             continue                      # al bewaard; niet opnieuw ophalen
         live = get("%s/event/%d/live/" % (BASE, g)) or {}
-        punten = {e["id"]: e["stats"]["total_points"] for e in live.get("elements", [])}
+        if not live.get("elements"):
+            print(f"::warning::GW{g} mist FPL-punten, archief blijft ongewijzigd")
+            continue
+        punten = {e["id"]: e["stats"]["total_points"] for e in live["elements"]}
         minuten = {e["id"]: e["stats"]["minutes"] for e in live.get("elements", [])}
         rij = {"managers": [], "opgehaald": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                "voorlopig": g not in officieel}
@@ -153,7 +156,11 @@ def main():
             pk = get("%s/entry/%s/event/%d/picks/" % (BASE, m["entry"], g))
             if not pk:
                 continue
-            picks = pk["picks"]
+            picks = pk.get("picks") or []
+            historie = pk.get("entry_history") or {}
+            if (len(picks) != 15 or any(punten.get(x["element"]) is None or minuten.get(x["element"]) is None for x in picks)
+                    or any(historie.get(k) is None for k in ("points", "event_transfers_cost", "value", "bank"))):
+                continue
             cap = next((x["element"] for x in picks if x["multiplier"] >= 2), None)
             vice = next((x["element"] for x in picks if x.get("is_vice_captain")), None)
             # invallers: een bankspeler die punten maakte terwijl een basisspeler 0 minuten had
@@ -177,10 +184,13 @@ def main():
                            "p": el.get(x["element"], {}).get("p", "?"),
                            "basis": x["position"] <= 11,
                            "cap": x["multiplier"] >= 2,
-                           "pt": punten.get(x["element"], 0),
-                           "min": minuten.get(x["element"], 0)}
+                           "pt": punten[x["element"]],
+                           "min": minuten[x["element"]]}
                           for x in picks],
             })
+        if len(rij["managers"]) != len(managers):
+            print(f"::warning::GW{g} onvolledige selecties, volgende ronde opnieuw proberen")
+            continue
         if rij["managers"]:
             A["gameweeks"][sleutel] = rij
             nieuw += 1
@@ -206,7 +216,8 @@ def main():
     A["_bijgewerkt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     A["_afgerond"] = len(klaar)
     A["_managers"] = len(managers)
-    json.dump(A, open(PAD, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(PAD, "w", encoding="utf-8") as bestand:
+        json.dump(A, bestand, ensure_ascii=False, indent=1)
     print(f"league_archief.json: {len(A['gameweeks'])} gameweeks bewaard "
           f"({nieuw} nieuw), {len(managers)} managers")
     for g in sorted(A["prestatie"], key=int)[-4:]:
