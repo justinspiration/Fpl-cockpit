@@ -3,6 +3,13 @@ from scripts.awards import meting
 
 
 class MetingTest(unittest.TestCase):
+    def test_nulliters_geen_afgekorte_namenlijst(self):
+        picks = [dict(id=i, t="ABC", n=f"Naam{i}", p="MID", pt=2 if i<9 else 3,
+                      basis=True, cap=i==0, min=90) for i in range(11)]
+        r = meting(1, [dict(entry=1, picks=picks, punten=26, waarde=100)])["nullen"]
+        self.assertEqual(r["waarden"]["1"], 9)
+        self.assertEqual(r["detail"]["1"], "9 spelers: " + ", ".join(p["n"] for p in picks[:9]))
+
     def test_onbekende_verkoop_behoudt_andere_prijzen(self):
         speler = dict(id=1, t="ABC", n="Test", p="DEF", pt=6, basis=True, cap=True, min=90)
         manager = dict(entry=1, picks=[speler], waarde=100, punten=42, straf=4)
