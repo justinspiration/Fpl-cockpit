@@ -4027,11 +4027,12 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .ar-lijn{width:100%;height:auto;display:block;overflow:visible}
 .ar-grid{stroke:var(--line-2);stroke-width:1}
 .ar-as{fill:var(--fg-3);font-size:13px;font-variant-numeric:tabular-nums}
-.ar-lijn polyline{fill:none;stroke:var(--fg-3);stroke-width:1.5;opacity:.32;stroke-linejoin:round;stroke-linecap:round}
+.ar-lijn polyline{fill:none;stroke:var(--fg-3);stroke-width:1.35;opacity:.4;stroke-linejoin:round;stroke-linecap:round}
 .ar-lijn polyline.ik{stroke:var(--c);stroke-width:2.75;opacity:1}
 .ar-pt{fill:var(--ink-2);stroke:var(--c);stroke-width:2}
 .awd.hl .ar-lijn polyline.on{stroke:var(--c);stroke-width:2.75;opacity:1}
 .awd.hl .ar-lijn polyline:not(.on):not(.ik){opacity:.12}
+.ar-vst .aw-av,.race-pil .aw-av{width:24px;height:24px;box-shadow:none}.race .race-pil{grid-template-columns:16px 24px minmax(0,1fr) auto}
 .ar-vst{list-style:none;margin:0;padding:0;font-size:13px}
 .ar-vst li{display:grid;grid-template-columns:18px minmax(0,1fr) auto 34px;gap:8px;align-items:center;padding:6px 6px;border-top:1px solid var(--line-2)}
 .ar-vst li:last-child{border-bottom:1px solid var(--line-2)}
@@ -12102,7 +12103,7 @@ function awDeelkaart(blok,gw){
         <div class="ar-seg" role="group" aria-label="Aantal gameweeks">${knoppen.map(([k,l])=>`<button data-arvorm="${k}" aria-pressed="${String(ARVORM)===k}">${l}</button>`).join("")}</div></div>
       <div class="ar-vormgrid"><div class="ar-grafiek">${svg}<p class="ar-noot">Weekscore min hits, GW${gws[0]} tot en met GW${gws[gws.length-1]}.</p></div>
         <div><div class="ar-vsk" aria-hidden="true"><span></span><span>Vormstand</span><span>gem.</span><span>totaal</span></div><ol class="ar-vst" aria-label="Vormstand">${stand.map((r,i)=>`<li class="${r.e===ikE?"mijn":""}"${r.e===ikE?` style="--ik:${kl(ikE)}"`:""} data-e="${r.e}">
-          <span class="ar-vn">${i+1}</span><span class="ar-mn">${sw(r.e)}<span>${esc(anaam(r.e))}</span></span>
+          <span class="ar-vn">${i+1}</span><span class="ar-mn">${awAvatar(r.e)}<span>${esc(anaam(r.e))}</span></span>
           <small class="ar-gem" title="gemiddeld per gameweek">${(r.som/r.n).toFixed(1).replace(".",",")}</small><b class="ar-som">${r.som}</b></li>`).join("")}</ol></div></div>
     </section>`;
   };
@@ -12166,7 +12167,7 @@ function awDeelkaart(blok,gw){
       <div class="gw-voet"><span><i>${live?"Koploper":top.length>1?"Gedeeld":"Weekwinnaar"}</i><b>${w.punten}</b>punten</span>${tvFoto(w,true,!live)}</div></div>
       <div class="gw-strip">${r.filter((x,i)=>i>0&&(i<=2||i===r.length-1)).map(x=>`<span class="${x.plek===r.length?"laag":""}">${awAvatar(x.e)}<span>${x.plek}e ${esc(tvNaam(x))}<b>${x.punten} pt</b></span></span>`).join("")}</div>
       ${rest?`<div class="gw-tijd"><span>Deadline GW${D.gw} · ${esc(tijd)}<b data-vsaftel>${rest}</b></span>${tip?`<button data-vsnaar>Voorspel ${n}/${vrij}</button>`:""}</div>`:""}
-      <button class="aw-win-deel" data-awwindeel aria-label="Deel de weekkaart">↗</button></section>`;
+      </section>`;
   };
 /*@@COCKPIT@@*/
   const banner=()=>{
@@ -12453,7 +12454,7 @@ function awDeelkaart(blok,gw){
       <button data-awgw="${vorige||""}"${vorige?"":" disabled"} aria-label="Vorige gameweek">‹ GW${vorige||"–"}</button>
       <button data-awgw="${volgende||""}"${volgende?"":" disabled"} aria-label="Volgende gameweek">GW${volgende||"–"} ›</button>
       <button id="awikknop" aria-pressed="${!AWIK}" data-tip="Zet jouw markering uit voor je de kaart deelt">${AWIK?"Verberg mij":"Toon mij"}</button>
-      <button class="prim" id="awdeelknop">Deel</button></div>
+      ${AWALLEEN?"":'<button class="prim" id="awdeelknop">Deel</button>'}</div>
     ${awBovenblok(AWBLAD,AWALLEEN)?(AWALLEEN?weekBanner():banner())+wie:""}
     <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
     ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE)):weekscore}</div><div class="awd-rechts">
@@ -12909,8 +12910,8 @@ function puntenrace(){
   const A=(D.archief||{}).gameweeks||{}, R=(D.league||{}).rijen||[];
   const gws=Object.keys(A).map(Number).sort((a,b)=>a-b);
   if(gws.length<2||!R.length){ box.innerHTML='<p class="hud-noot">Nog te weinig gameweeks in het archief.</p>'; return; }
-  const tot={}, ruw={};
-  gws.forEach(g=>{ A[g].managers.forEach(m=>{ tot[m.team]=(tot[m.team]||0)+m.punten-(m.straf||0);
+  const tot={}, ruw={},fotoId={};
+  gws.forEach(g=>{ A[g].managers.forEach(m=>{ fotoId[m.team]=m.entry;tot[m.team]=(tot[m.team]||0)+m.punten-(m.straf||0);
     (ruw[m.team]=ruw[m.team]||[]).push([g,tot[m.team]]); }); });
   const laatste=gws[gws.length-1], nu=(D.league||{}).eo_gw||D.picks_gw;
   if(nu&&nu>laatste){ R.forEach(r=>{ if(ruw[r.team]) ruw[r.team].push([nu,r.totaal]); }); gws.push(nu); }
@@ -12935,7 +12936,7 @@ function puntenrace(){
   const namen=Object.keys(reeks).sort((a,b)=>(a===ik)-(b===ik)||(a===RACEFOCUS)-(b===RACEFOCUS));
   const eind=[];
   namen.forEach(t=>{ const p=reeks[t], mij=t===ik, f=t===RACEFOCUS;
-    s+=`<polyline class="${mij?"ik":""}${f?" focus":""}" data-team="${esc(t)}" fill="none" stroke="${mij?"var(--accent)":"var(--fg-3)"}" stroke-opacity="${mij?1:.4}" stroke-width="${mij?2.75:1.25}" stroke-linejoin="round" stroke-linecap="round" points="${p.map(([g,v])=>x(g)+","+y(v)).join(" ")}"/>`;
+    s+=`<polyline class="${mij?"ik":""}${f?" focus":""}" data-team="${esc(t)}" fill="none" stroke="${mij?"var(--accent)":"var(--fg-3)"}" stroke-opacity="${mij?1:.35}" stroke-width="${mij?2.75:1.25}" stroke-linejoin="round" stroke-linecap="round" points="${p.map(([g,v])=>x(g)+","+y(v)).join(" ")}"/>`;
     s+=`<polyline data-team="${esc(t)}" fill="none" stroke="transparent" stroke-width="12" points="${p.map(([g,v])=>x(g)+","+y(v)).join(" ")}" style="cursor:pointer"/>`;
     const [g,v]=p[p.length-1];
     if(mij) s+=`<circle cx="${x(g)}" cy="${y(v)}" r="4" fill="var(--accent)" stroke="var(--ink-2)" stroke-width="2"/>`;
@@ -12944,7 +12945,7 @@ function puntenrace(){
   /* namen in een eigen lijst naast de grafiek, gesorteerd op de stand van nu */
   eind.sort((a,b)=>b.v-a.v);
   const leg=`<ol class="race-leg">${eind.map((e,i)=>`<li><button class="race-pil${e.mij?" ik":""}${e.f?" focus":""}" data-team="${esc(e.t)}"
-      data-tip="${esc(e.t)}${e.mij?"":"<br>klik: naast jou zetten"}"><span class="rk">${i+1}</span><i class="sw"></i>
+      data-tip="${esc(e.t)}${e.mij?"":"<br>klik: naast jou zetten"}"><span class="rk">${i+1}</span>${awAvatar(fotoId[e.t])}
       <span class="nm">${esc(e.t)}</span><b>${RACEMODUS==="gat"?(e.v?e.v:"leider"):e.v}</b></button></li>`).join("")}</ol>`;
   const ikNu=(reeks[ik]||[]).slice(-1)[0], ikMin=(reeks[ik]||[]).reduce((a,p)=>p[1]<a[1]?p:a,[0,1e9]);
   box.innerHTML=`<div class="hud ix race">
@@ -13032,7 +13033,9 @@ aria-checked="${seizoen}"
     h+=awDeelkaart(blok,AWGW);
   }
 
-  if(AWTAB==="stand"){
+  if(AWALLEEN&&seizoen&&window.awSeizoen){
+    h+=window.awSeizoen(A,AWTAB,AWMAN,awAvatar,esc,AWWIE,AWEENH);
+  }else if(AWTAB==="stand"){
     const t=(A.seizoen&&A.seizoen.tabel)||[];
     const cats=[...new Set(Object.keys(A.gameweeks).flatMap(g=>
       A.gameweeks[g].categorieen.map(c=>c.sleutel)))];
@@ -13071,7 +13074,7 @@ aria-checked="${seizoen}"
       </tr>`).join("")}</tbody></table></div>`;
   }
 
-  if(AWTAB==="records"){
+  else if(AWTAB==="records"){
     const R=(A.seizoen&&A.seizoen.records)||[];
     const F=A.feiten||{};
     const groep={}; R.forEach(r=>{(groep[r.titel]=groep[r.titel]||[]).push(r);});

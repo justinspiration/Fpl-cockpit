@@ -2254,6 +2254,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 <link rel="stylesheet" href="scripts/awards_overzicht.css">
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
+<link rel="stylesheet" href="scripts/awards_seizoen.css">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2295,6 +2296,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
      verbinding), dan raw.githubusercontent.com als terugval. "no-cache" vraagt
      de server of het bestand nog klopt; is het niet veranderd, dan komt er
      alleen een korte 304 terug. */
+  const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2321,7 +2323,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
     return;
   }
   window.__DATABRON = gebruikt;
-  await kastLaden;
+  await Promise.all([kastLaden,seizoenLaden]);
   try {
 function toonLeagueNamen(data){
 const id="7783945", naam="Aron";
@@ -2836,7 +2838,7 @@ return `<section class="gw-show aw-show" id="awwinkaart">
 <div class="gw-voet"><span><i>${live?"Koploper":top.length>1?"Gedeeld":"Weekwinnaar"}</i><b>${w.punten}</b>punten</span>${tvFoto(w,true,!live)}</div></div>
 <div class="gw-strip">${r.filter((x,i)=>i>0&&(i<=2||i===r.length-1)).map(x=>`<span class="${x.plek===r.length?"laag":""}">${awAvatar(x.e)}<span>${x.plek}e ${esc(tvNaam(x))}<b>${x.punten} pt</b></span></span>`).join("")}</div>
 ${rest?`<div class="gw-tijd"><span>Deadline GW${D.gw} · ${esc(tijd)}<b data-vsaftel>${rest}</b></span>${tip?`<button data-vsnaar>Voorspel ${n}/${vrij}</button>`:""}</div>`:""}
-<button class="aw-win-deel" data-awwindeel aria-label="Deel de weekkaart">↗</button></section>`;
+</section>`;
 };
 const arenaBlad=(alleenStand=false)=>{
 const A=D.arena||{};
@@ -3038,7 +3040,7 @@ return `<div class="awd ix" id="awdeel">${AWALLEEN?awKop(gw,ikE,ikT)+sheet:""}
 <button data-awgw="${vorige||""}"${vorige?"":" disabled"} aria-label="Vorige gameweek">‹ GW${vorige||"–"}</button>
 <button data-awgw="${volgende||""}"${volgende?"":" disabled"} aria-label="Volgende gameweek">GW${volgende||"–"} ›</button>
 <button id="awikknop" aria-pressed="${!AWIK}" data-tip="Zet jouw markering uit voor je de kaart deelt">${AWIK?"Verberg mij":"Toon mij"}</button>
-<button class="prim" id="awdeelknop">Deel</button></div>
+${AWALLEEN?"":'<button class="prim" id="awdeelknop">Deel</button>'}</div>
 ${awBovenblok(AWBLAD,AWALLEEN)?(AWALLEEN?weekBanner():banner())+wie:""}
 <div class="awd-tabs" role="tablist" aria-label="Onderdelen">${AWBLADEN.map(([k,l])=>`<button role="tab" data-awblad="${esc(k)}" aria-selected="${AWBLAD===k}" tabindex="${AWBLAD===k?0:-1}">${esc(l)}</button>`).join("")}</div>
 ${AWBLAD==="arena"?arenaBlad():AWBLAD==="overzicht"?`<div class="awd-body" role="tabpanel"><div class="awd-links">${AWALLEEN?"":winnaarKaart()}${AWALLEEN?(TVKEUZE==="arena"?arenaBlad(true):tvLeague(gw,ikE)):weekscore}</div><div class="awd-rechts">
@@ -3485,7 +3487,9 @@ if(AWTAB==="week"){
 const blok=A.gameweeks[String(AWGW)];
 h+=awDeelkaart(blok,AWGW);
 }
-if(AWTAB==="stand"){
+if(AWALLEEN&&seizoen&&window.awSeizoen){
+h+=window.awSeizoen(A,AWTAB,AWMAN,awAvatar,esc,AWWIE,AWEENH);
+}else if(AWTAB==="stand"){
 const t=(A.seizoen&&A.seizoen.tabel)||[];
 const cats=[...new Set(Object.keys(A.gameweeks).flatMap(g=>
 A.gameweeks[g].categorieen.map(c=>c.sleutel)))];
@@ -3520,7 +3524,7 @@ w?`<b style="color:var(--good)">${w}</b>`:""}${w&&v?" / ":""}${
 v?`<span style="color:var(--bad)">${v}</span>`:""}</span>`:"—"}</td>`;}).join("")}
 </tr>`).join("")}</tbody></table></div>`;
 }
-if(AWTAB==="records"){
+else if(AWTAB==="records"){
 const R=(A.seizoen&&A.seizoen.records)||[];
 const F=A.feiten||{};
 const groep={}; R.forEach(r=>{(groep[r.titel]=groep[r.titel]||[]).push(r);});
