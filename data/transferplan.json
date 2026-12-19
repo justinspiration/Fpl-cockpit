@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-19T01:28:00+00:00",
- "bron": "data/dashboard.json van 2026-12-19T01:27:37+00:00",
+ "gemaakt": "2026-12-19T02:54:07+00:00",
+ "bron": "data/dashboard.json van 2026-12-19T02:53:47+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Mbeumo, Van Hecke eruit, Muharemović, Groß erin (+4.7 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 4.74,
+ "advies": "Wissel nu: Mbeumo, Van Hecke eruit, Muharemović, Groß erin (+4.6 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 4.63,
  "beste": {
-  "waarde": 301.9,
+  "waarde": 301.54,
   "plan": [
    {
     "gw": 16,
@@ -94,7 +94,7 @@
   ]
  },
  "wachten": {
-  "waarde": 297.16,
+  "waarde": 296.91,
   "plan": [
    {
     "gw": 16,
@@ -108,8 +108,8 @@
    {
     "gw": 17,
     "uit": [
-     "Gibbs-White",
-     "Van Hecke"
+     "De Cuyper",
+     "Mbeumo"
     ],
     "in": [
      "Gabriel",
@@ -118,63 +118,61 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 4,
-    "bank": 0.1
+    "bank": 0.2
    },
    {
     "gw": 18,
     "uit": [
-     "De Cuyper",
-     "Mbeumo"
+     "Evanilson",
+     "Van Hecke"
     ],
     "in": [
      "Muharemović",
-     "Barnes"
+     "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 1.5
+    "bank": 0.4
    },
    {
     "gw": 19,
-    "uit": [
-     "Egan"
-    ],
-    "in": [
-     "Mukiele"
-    ],
+    "uit": [],
+    "in": [],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.1
+    "bank": 0.4
    },
    {
     "gw": 20,
     "uit": [
-     "Wirtz",
-     "Mukiele"
+     "Egan",
+     "Muharemović"
     ],
     "in": [
-     "Gibbs-White",
-     "Muñoz"
+     "Muñoz",
+     "Jair Cunha"
     ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.3
+    "vrij": 3,
+    "bank": 0.1
    },
    {
     "gw": 21,
     "uit": [
-     "Muñoz"
+     "Gibbs-White",
+     "Jair Cunha"
     ],
     "in": [
-     "Silva"
+     "Silva",
+     "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.3
+    "vrij": 2,
+    "bank": 0.8
    }
   ]
  }
