@@ -1,7 +1,7 @@
 {
  "_bron": "FPL Copilot — https://fplcopilot.com/expected-points",
- "_opgehaald": "2026-12-18 23:04:18",
- "_copilot_bijgewerkt": "Updated just now",
+ "_opgehaald": "2026-12-19 01:15:00",
+ "_copilot_bijgewerkt": "Updated an hour ago",
  "_copilot_moment": null,
  "_start_gw": 16,
  "_horizon": 8,
@@ -1007,10 +1007,6 @@
    "pos": "MID"
   },
   {
-   "n": "Chadi Riad",
-   "pos": "MID"
-  },
-  {
    "n": "McNair",
    "pos": "MID"
   },
@@ -1371,6 +1367,10 @@
    "pos": "MID"
   },
   {
+   "n": "Chadi Riad",
+   "pos": "MID"
+  },
+  {
    "n": "Cardines",
    "pos": "MID"
   },
@@ -1587,10 +1587,6 @@
    "pos": "FWD"
   },
   {
-   "n": "O.Dango",
-   "pos": "FWD"
-  },
-  {
    "n": "Silva",
    "pos": "FWD"
   },
@@ -1616,6 +1612,10 @@
   },
   {
    "n": "Raya",
+   "pos": "FWD"
+  },
+  {
+   "n": "O.Dango",
    "pos": "FWD"
   },
   {
@@ -3079,10 +3079,6 @@
    "pos": "FWD"
   },
   {
-   "n": "Chadi Riad",
-   "pos": "FWD"
-  },
-  {
    "n": "Mouzakitis",
    "pos": "FWD"
   },
@@ -3664,6 +3660,10 @@
   },
   {
    "n": "Sosa",
+   "pos": "FWD"
+  },
+  {
+   "n": "Chadi Riad",
    "pos": "FWD"
   },
   {
@@ -6478,7 +6478,7 @@
     85,
     86,
     85,
-    84,
+    85,
     84,
     83,
     83,
@@ -9735,31 +9735,6 @@
     22
    ]
   },
-  "206": {
-   "n": "Chadi Riad",
-   "t": "CRY",
-   "p": "DEF",
-   "gw": [
-    0,
-    0,
-    0,
-    0,
-    0.4,
-    0.4,
-    0.7,
-    0.8
-   ],
-   "mn": [
-    null,
-    null,
-    null,
-    null,
-    13,
-    17,
-    19,
-    22
-   ]
-  },
   "285": {
    "n": "McNair",
    "t": "HUL",
@@ -10885,6 +10860,31 @@
     null
    ]
   },
+  "206": {
+   "n": "Chadi Riad",
+   "t": "CRY",
+   "p": "DEF",
+   "gw": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "mn": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
   "220": {
    "n": "Cardines",
    "t": "CRY",
@@ -11785,31 +11785,6 @@
     83
    ]
   },
-  "95": {
-   "n": "O.Dango",
-   "t": "BRE",
-   "p": "MID",
-   "gw": [
-    4.5,
-    4.6,
-    4.6,
-    4.8,
-    3.5,
-    4,
-    4.1,
-    4.4
-   ],
-   "mn": [
-    76,
-    76,
-    76,
-    76,
-    76,
-    76,
-    76,
-    76
-   ]
-  },
   "183": {
    "n": "Rudoni",
    "t": "COV",
@@ -11883,6 +11858,31 @@
     74,
     74,
     74
+   ]
+  },
+  "95": {
+   "n": "O.Dango",
+   "t": "BRE",
+   "p": "MID",
+   "gw": [
+    4.1,
+    4.2,
+    4.2,
+    4.5,
+    3.2,
+    3.7,
+    3.8,
+    4.1
+   ],
+   "mn": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
    ]
   },
   "400": {
@@ -12900,7 +12900,7 @@
     3.1
    ],
    "mn": [
-    49,
+    50,
     54,
     56,
     58,
