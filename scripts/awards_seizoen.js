@@ -19,10 +19,19 @@ window.awSeizoen=function(A,tab,namen,foto,esc,ik,eenheid){
     if(!rs.length)return "";
     return `<details class="sz-record"><summary>${esc(t)}</summary>${rs.map(r=>{
       const waarde=eenheid[k]?.(r.waarde)??(k==="gok"?r.waarde+" gewogen":r.waarde+" pt");
-      return `<h5>${r.kant==="beste"?"Beste":"Laagste klassering"} · ${esc(waarde)}</h5>${(r.houders||[r]).map(h=>{
+      const managers=new Map();
+      for(const h of r.houders?.length?r.houders:[r]){
         const c=A.gameweeks[h.gw]?.categorieen.find(c=>c.sleutel===k);
-        return (c?.[r.kant==="beste"?"winnaar":"verliezer"]?.entries||[]).map(e=>`<div>${foto(e)}<span><b>${naam(e)}</b><small>${esc(c.alles[e]?.detail||"")}</small></span><b>GW${h.gw}</b></div>`).join("");
-      }).join("")}`;
+        for(const e of (c?.[r.kant==="beste"?"winnaar":"verliezer"]?.entries||[]).map(String)){
+          if(!managers.has(e)) managers.set(e,{gws:new Set(),detail:c.alles?.[e]?.detail});
+          managers.get(e).gws.add(Number(h.gw));
+        }
+      }
+      const rijen=Array.from(managers,([e,{gws,detail}])=>{
+        const uitleg=managers.size===1&&gws.size===1&&detail&&detail!=="geen";
+        return `<div>${foto(e)}<span><b>${naam(e)}</b>${uitleg?`<small>${esc(detail)}</small>`:""}</span><b>GW${[...gws].sort((a,b)=>a-b).join(", ")}</b></div>`;
+      }).join("");
+      return `<h5>${r.kant==="beste"?"Beste":"Laagste klassering"} · ${esc(waarde)}</h5>${rijen||"Nog geen managergegevens"}`;
     }).join("")}</details>`;
   }).join("");
   const F=A.feiten||{};

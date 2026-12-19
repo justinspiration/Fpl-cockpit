@@ -47,7 +47,7 @@ CATEGORIEEN = [
     ("waarde",     "Teamwaarde",      "hoeveel je selectie waard werd", True),
 ]
 # Verhoog bij elke wijziging in de categorieën: dan worden alle weken opnieuw berekend.
-VERSIE = 14
+VERSIE = 15
 HISTORIE = os.path.join(STATE, "historie.json")
 
 
@@ -151,7 +151,7 @@ def meting(gw, managers, vorige=None, live=None):
         nul = [p for p in xi if p["pt"] <= 2]
         uit["nullen"]["waarden"][e] = len(nul)
         uit["nullen"]["detail"][e] = ("%d spelers: %s" % (len(nul),
-            ", ".join(p["n"] for p in nul[:4])) if nul else "geen")
+            ", ".join(p["n"] for p in nul)) if nul else "geen")
         if nul:
             uit["nullen"]["speler"][e] = [sp(p) for p in nul]
 
