@@ -140,3 +140,6 @@
 .stempad button{padding:0 3px;border:0;background:transparent;gap:2px;margin:0;min-width:44px;justify-content:center}
 .stempad i{font-style:normal;font-weight:800}
 .stempad .goed i{color:#52edac}.stempad .fout i{color:#ff8493}
+.stemvak .stemfeit{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.stemfeit b{text-align:right;overflow-wrap:anywhere}
+.orakel details summary{flex-wrap:wrap}
