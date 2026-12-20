@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-20T13:49:05+00:00",
- "bron": "data/dashboard.json van 2026-12-20T13:48:44+00:00",
+ "gemaakt": "2026-12-20T17:59:02+00:00",
+ "bron": "data/dashboard.json van 2026-12-20T17:58:33+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Hill, Evanilson eruit, Branthwaite, Calvert-Lewin erin (+2.4 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.44,
+ "advies": "Wissel nu: Hill, Evanilson eruit, Branthwaite, Calvert-Lewin erin (+2.3 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.31,
  "beste": {
-  "waarde": 293.09,
+  "waarde": 293.78,
   "plan": [
    {
     "gw": 17,
@@ -49,12 +49,12 @@
      "Van Hecke"
     ],
     "in": [
-     "Muñoz"
+     "N.Williams"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.4
    },
    {
     "gw": 20,
@@ -62,17 +62,17 @@
      "Muharemović"
     ],
     "in": [
-     "Jacquet"
+     "Murillo"
     ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 0.3
    },
    {
     "gw": 21,
     "uit": [
-     "Muñoz"
+     "Murillo"
     ],
     "in": [
      "Silva"
@@ -80,12 +80,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.5
    },
    {
     "gw": 22,
     "uit": [
-     "Jacquet"
+     "N.Williams"
     ],
     "in": [
      "Mukiele"
@@ -98,7 +98,7 @@
   ]
  },
  "wachten": {
-  "waarde": 290.65,
+  "waarde": 291.47,
   "plan": [
    {
     "gw": 17,
@@ -112,8 +112,8 @@
    {
     "gw": 18,
     "uit": [
-     "Evanilson",
-     "Van Hecke"
+     "De Cuyper",
+     "Evanilson"
     ],
     "in": [
      "Muharemović",
@@ -122,22 +122,22 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 4,
-    "bank": 1.8
+    "bank": 2.4
    },
    {
     "gw": 19,
     "uit": [
-     "De Cuyper",
-     "Hill"
+     "Hill",
+     "Van Hecke"
     ],
     "in": [
      "Gabriel",
-     "Muñoz"
+     "N.Williams"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0
+    "bank": 0.4
    },
    {
     "gw": 20,
@@ -145,17 +145,17 @@
      "Muharemović"
     ],
     "in": [
-     "N.Williams"
+     "Murillo"
     ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.6
+    "bank": 0.3
    },
    {
     "gw": 21,
     "uit": [
-     "Muñoz",
+     "Murillo",
      "N.Williams"
     ],
     "in": [
