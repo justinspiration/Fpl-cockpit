@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-22T07:44:05+00:00",
- "bron": "data/dashboard.json van 2026-12-22T07:43:56+00:00",
+ "gemaakt": "2026-12-22T16:05:30+00:00",
+ "bron": "data/dashboard.json van 2026-12-22T16:05:17+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,40 +8,40 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Palmer, Evanilson eruit, Gakpo, Calvert-Lewin erin (+3.0 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 3.01,
+ "advies": "Wissel nu: Palmer, Egan eruit, Gabriel, Barnes erin (+3.3 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 3.32,
  "beste": {
-  "waarde": 292.62,
+  "waarde": 292.53,
   "plan": [
    {
     "gw": 17,
     "uit": [
      "Palmer",
-     "Evanilson"
+     "Egan"
     ],
     "in": [
-     "Gakpo",
-     "Calvert-Lewin"
+     "Gabriel",
+     "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 4.4
+    "bank": 0.2
    },
    {
     "gw": 18,
     "uit": [
      "De Cuyper",
-     "Egan"
+     "Evanilson"
     ],
     "in": [
-     "Gabriel",
-     "Muharemović"
+     "Muharemović",
+     "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.4
+    "bank": 0.9
    },
    {
     "gw": 19,
@@ -54,7 +54,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 0.6
    },
    {
     "gw": 20,
@@ -67,7 +67,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.3
+    "bank": 0.8
    },
    {
     "gw": 21,
@@ -80,7 +80,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 0.7
    },
    {
     "gw": 22,
@@ -93,12 +93,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.4
+    "bank": 0.9
    }
   ]
  },
  "wachten": {
-  "waarde": 289.61,
+  "waarde": 289.21,
   "plan": [
    {
     "gw": 17,
@@ -127,22 +127,22 @@
    {
     "gw": 19,
     "uit": [
-     "De Cuyper",
+     "Van Hecke",
      "Palmer"
     ],
     "in": [
      "Gabriel",
-     "Gakpo"
+     "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.4
+    "bank": 0.3
    },
    {
     "gw": 20,
     "uit": [
-     "Van Hecke",
+     "De Cuyper",
      "Muharemović"
     ],
     "in": [
@@ -152,7 +152,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.3
+    "bank": 0.8
    },
    {
     "gw": 21,
@@ -165,7 +165,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 0.7
    },
    {
     "gw": 22,
@@ -178,7 +178,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.4
+    "bank": 0.9
    }
   ]
  }

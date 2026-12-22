@@ -1,5 +1,5 @@
 {
- "gemaakt": "2026-12-22T07:43:59+00:00",
+ "gemaakt": "2026-12-22T16:05:20+00:00",
  "bron": "voorspelling: laatste dashboard.json vóór de deadline; uitkomst: FPL API /event/{gw}/live/",
  "per_gw": {
   "1": {
@@ -395,24 +395,47 @@
     "mae_speelde": 2.229,
     "top20": 2
    }
+  },
+  "16": {
+   "gecombineerd (dashboard)": {
+    "n": 292,
+    "mae": 1.94,
+    "bias": -0.401,
+    "mae_speelde": 1.94,
+    "top20": 4
+   },
+   "FPL Copilot": {
+    "n": 292,
+    "mae": 1.925,
+    "bias": -0.395,
+    "mae_speelde": 1.925,
+    "top20": 5
+   },
+   "eigen model": {
+    "n": 292,
+    "mae": 2.021,
+    "bias": -0.42,
+    "mae_speelde": 2.021,
+    "top20": 3
+   }
   }
  },
  "totaal": {
   "gecombineerd (dashboard)": {
-   "n": 4389,
-   "gws": 15,
-   "mae": 2.016,
-   "bias": -0.457,
-   "mae_speelde": 2.016,
-   "top20_gem": 3.5
+   "n": 4681,
+   "gws": 16,
+   "mae": 2.011,
+   "bias": -0.454,
+   "mae_speelde": 2.011,
+   "top20_gem": 3.6
   },
   "FPL Copilot": {
-   "n": 3447,
-   "gws": 12,
-   "mae": 1.988,
-   "bias": -0.492,
-   "mae_speelde": 1.988,
-   "top20_gem": 3.2
+   "n": 3739,
+   "gws": 13,
+   "mae": 1.983,
+   "bias": -0.485,
+   "mae_speelde": 1.983,
+   "top20_gem": 3.4
   },
   "Pundit": {
    "n": 3328,
@@ -423,25 +446,25 @@
    "top20_gem": 3.3
   },
   "eigen model": {
-   "n": 3777,
-   "gws": 13,
-   "mae": 2.061,
-   "bias": -0.566,
-   "mae_speelde": 2.061,
+   "n": 4069,
+   "gws": 14,
+   "mae": 2.059,
+   "bias": -0.556,
+   "mae_speelde": 2.059,
    "top20_gem": 3.2
   }
  },
  "groepen": {
   "GKP": {
    "gecombineerd (dashboard)": {
-    "n": 290,
-    "mae": 2.181,
-    "bias": -0.492
+    "n": 308,
+    "mae": 2.19,
+    "bias": -0.425
    },
    "FPL Copilot": {
-    "n": 233,
-    "mae": 2.2,
-    "bias": -0.499
+    "n": 251,
+    "mae": 2.207,
+    "bias": -0.416
    },
    "Pundit": {
     "n": 227,
@@ -449,21 +472,21 @@
     "bias": -0.513
    },
    "eigen model": {
-    "n": 253,
-    "mae": 2.277,
-    "bias": -0.518
+    "n": 271,
+    "mae": 2.29,
+    "bias": -0.439
    }
   },
   "£5–<7m": {
    "gecombineerd (dashboard)": {
-    "n": 2624,
-    "mae": 1.948,
+    "n": 2779,
+    "mae": 1.953,
     "bias": -0.388
    },
    "FPL Copilot": {
-    "n": 2017,
-    "mae": 1.945,
-    "bias": -0.474
+    "n": 2172,
+    "mae": 1.95,
+    "bias": -0.468
    },
    "Pundit": {
     "n": 1971,
@@ -471,21 +494,21 @@
     "bias": -0.211
    },
    "eigen model": {
-    "n": 2205,
-    "mae": 2.016,
-    "bias": -0.569
+    "n": 2360,
+    "mae": 2.022,
+    "bias": -0.555
    }
   },
   "DEF": {
    "gecombineerd (dashboard)": {
-    "n": 1429,
-    "mae": 2.217,
-    "bias": -0.624
+    "n": 1525,
+    "mae": 2.187,
+    "bias": -0.606
    },
    "FPL Copilot": {
-    "n": 1121,
-    "mae": 2.185,
-    "bias": -0.643
+    "n": 1217,
+    "mae": 2.148,
+    "bias": -0.618
    },
    "Pundit": {
     "n": 1102,
@@ -493,21 +516,21 @@
     "bias": -0.575
    },
    "eigen model": {
-    "n": 1223,
-    "mae": 2.264,
-    "bias": -0.676
+    "n": 1319,
+    "mae": 2.234,
+    "bias": -0.652
    }
   },
   "£7–<9m": {
    "gecombineerd (dashboard)": {
-    "n": 245,
-    "mae": 2.853,
-    "bias": -0.125
+    "n": 263,
+    "mae": 2.802,
+    "bias": -0.102
    },
    "FPL Copilot": {
-    "n": 189,
-    "mae": 2.803,
-    "bias": -0.06
+    "n": 207,
+    "mae": 2.739,
+    "bias": -0.042
    },
    "Pundit": {
     "n": 190,
@@ -515,21 +538,21 @@
     "bias": 0.294
    },
    "eigen model": {
-    "n": 209,
-    "mae": 2.806,
-    "bias": -0.084
+    "n": 227,
+    "mae": 2.774,
+    "bias": -0.045
    }
   },
   "MID": {
    "gecombineerd (dashboard)": {
-    "n": 2162,
-    "mae": 1.831,
-    "bias": -0.338
+    "n": 2311,
+    "mae": 1.844,
+    "bias": -0.354
    },
    "FPL Copilot": {
-    "n": 1689,
-    "mae": 1.79,
-    "bias": -0.385
+    "n": 1838,
+    "mae": 1.809,
+    "bias": -0.4
    },
    "Pundit": {
     "n": 1611,
@@ -537,21 +560,21 @@
     "bias": -0.064
    },
    "eigen model": {
-    "n": 1863,
-    "mae": 1.871,
-    "bias": -0.475
+    "n": 2012,
+    "mae": 1.888,
+    "bias": -0.485
    }
   },
   "≥ £9m": {
    "gecombineerd (dashboard)": {
-    "n": 65,
-    "mae": 3.681,
-    "bias": 0.201
+    "n": 69,
+    "mae": 3.795,
+    "bias": 0.065
    },
    "FPL Copilot": {
-    "n": 51,
-    "mae": 3.386,
-    "bias": 1.296
+    "n": 55,
+    "mae": 3.556,
+    "bias": 1.033
    },
    "Pundit": {
     "n": 51,
@@ -559,21 +582,21 @@
     "bias": 0.565
    },
    "eigen model": {
-    "n": 55,
-    "mae": 3.288,
-    "bias": 0.992
+    "n": 59,
+    "mae": 3.43,
+    "bias": 0.812
    }
   },
   "FWD": {
    "gecombineerd (dashboard)": {
-    "n": 508,
-    "mae": 2.138,
-    "bias": -0.475
+    "n": 537,
+    "mae": 2.124,
+    "bias": -0.471
    },
    "FPL Copilot": {
-    "n": 404,
-    "mae": 2.144,
-    "bias": -0.518
+    "n": 433,
+    "mae": 2.126,
+    "bias": -0.512
    },
    "Pundit": {
     "n": 388,
@@ -581,21 +604,21 @@
     "bias": -0.429
    },
    "eigen model": {
-    "n": 438,
-    "mae": 2.183,
-    "bias": -0.679
+    "n": 467,
+    "mae": 2.165,
+    "bias": -0.657
    }
   },
   "< £5m": {
    "gecombineerd (dashboard)": {
-    "n": 1455,
-    "mae": 1.921,
-    "bias": -0.667
+    "n": 1570,
+    "mae": 1.903,
+    "bias": -0.653
    },
    "FPL Copilot": {
-    "n": 1190,
-    "mae": 1.871,
-    "bias": -0.668
+    "n": 1305,
+    "mae": 1.852,
+    "bias": -0.647
    },
    "Pundit": {
     "n": 1116,
@@ -603,9 +626,9 @@
     "bias": -0.617
    },
    "eigen model": {
-    "n": 1308,
-    "mae": 1.967,
-    "bias": -0.703
+    "n": 1423,
+    "mae": 1.947,
+    "bias": -0.694
    }
   }
  }
