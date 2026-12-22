@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-22T00:45:05+00:00",
- "bron": "data/dashboard.json van 2026-12-22T00:44:49+00:00",
+ "gemaakt": "2026-12-22T02:06:54+00:00",
+ "bron": "data/dashboard.json van 2026-12-22T02:06:42+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,40 +8,40 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Palmer, Egan eruit, Gabriel, Barnes erin (+3.1 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 3.08,
+ "advies": "Wissel nu: Palmer, Evanilson eruit, Gakpo, Calvert-Lewin erin (+2.7 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.7,
  "beste": {
-  "waarde": 293.22,
+  "waarde": 292.56,
   "plan": [
    {
     "gw": 17,
     "uit": [
      "Palmer",
-     "Egan"
+     "Evanilson"
     ],
     "in": [
-     "Gabriel",
-     "Barnes"
+     "Gakpo",
+     "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.2
+    "bank": 4.4
    },
    {
     "gw": 18,
     "uit": [
      "De Cuyper",
-     "Evanilson"
+     "Egan"
     ],
     "in": [
-     "Muharemović",
-     "Calvert-Lewin"
+     "Gabriel",
+     "Muharemović"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.9
+    "bank": 0.4
    },
    {
     "gw": 19,
@@ -54,7 +54,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.6
+    "bank": 0.1
    },
    {
     "gw": 20,
@@ -67,7 +67,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.8
+    "bank": 0.3
    },
    {
     "gw": 21,
@@ -80,7 +80,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.7
+    "bank": 0.2
    },
    {
     "gw": 22,
@@ -93,12 +93,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.9
+    "bank": 0.4
    }
   ]
  },
  "wachten": {
-  "waarde": 290.14,
+  "waarde": 289.86,
   "plan": [
    {
     "gw": 17,
