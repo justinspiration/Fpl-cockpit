@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-23T02:58:06+00:00",
- "bron": "data/dashboard.json van 2026-12-23T02:57:51+00:00",
+ "gemaakt": "2026-12-23T15:57:49+00:00",
+ "bron": "data/dashboard.json van 2026-12-23T15:57:37+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Evanilson, Egan eruit, Branthwaite, Calvert-Lewin erin (+2.4 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.39,
+ "advies": "Wissel nu: Evanilson, Egan eruit, Muharemović, Calvert-Lewin erin (+2.5 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.51,
  "beste": {
-  "waarde": 293.07,
+  "waarde": 293.21,
   "plan": [
    {
     "gw": 17,
@@ -20,10 +20,10 @@
      "Egan"
     ],
     "in": [
-     "Branthwaite",
+     "Muharemović",
      "Calvert-Lewin"
     ],
-    "aanvoerder": "Haaland",
+    "aanvoerder": "Wirtz",
     "hits": 0,
     "vrij": 3,
     "bank": 0.2
@@ -31,8 +31,8 @@
    {
     "gw": 18,
     "uit": [
-     "Palmer",
-     "Branthwaite"
+     "Van Hecke",
+     "Palmer"
     ],
     "in": [
      "Gabriel",
@@ -41,12 +41,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.3
+    "bank": 0
    },
    {
     "gw": 19,
     "uit": [
-     "Van Hecke"
+     "Muharemović"
     ],
     "in": [
      "Mukiele"
@@ -98,13 +98,13 @@
   ]
  },
  "wachten": {
-  "waarde": 290.68,
+  "waarde": 290.7,
   "plan": [
    {
     "gw": 17,
     "uit": [],
     "in": [],
-    "aanvoerder": "Haaland",
+    "aanvoerder": "Wirtz",
     "hits": 0,
     "vrij": 3,
     "bank": 1.6
@@ -155,30 +155,30 @@
    {
     "gw": 21,
     "uit": [
-     "Gibbs-White",
+     "De Cuyper",
      "Murillo"
     ],
     "in": [
      "Silva",
-     "Tavernier"
+     "Hall"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.4
+    "bank": 0.8
    },
    {
     "gw": 22,
     "uit": [
-     "Barnes"
+     "Hall"
     ],
     "in": [
-     "Gibbs-White"
+     "Mukiele"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.7
    }
   ]
  }
