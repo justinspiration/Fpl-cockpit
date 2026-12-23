@@ -1,6 +1,6 @@
 {
  "_bron": "UEFA-speelkalenders 2026/27 via Wikipedia, opgehaald 15-08-2026. Champions League en Europa League met exacte speeldagen; Conference League als benadering op donderdagen, omdat UEFA de losse speeldagen daarvan nog niet per matchday publiceert.",
- "_opgehaald": "2026-12-22T17:16:37+00:00",
+ "_opgehaald": "2026-12-23T02:18:05+00:00",
  "_uitleg": "Rustdagen = het aantal dagen tussen het Europese duel en het competitieduel van die gameweek. 3 of minder is krap, 4 is normaal, 5 of meer is ruim. 'europa_erna' betekent dat er kort NA de gameweek een Europees duel staat, wat ook op de opstelling drukt.",
  "_waarschuwing": "Dit zegt welke clubs onder druk staan, niet wie er gerouleerd wordt. Vaste krachten spelen vrijwel altijd; het risico zit bij de tweede linie. Persconferenties staan in het nieuwsoverzicht.",
  "clubs": {
@@ -948,13 +948,13 @@
   },
   "25": {
    "BHA": {
-    "rustdagen": 6,
-    "rustdagen_max": 6,
+    "rustdagen": 5,
+    "rustdagen_max": 5,
     "toernooi": "Conference League",
     "exact": false,
     "zwaarte": "mogelijk krap",
-    "pl_datum": "2027-02-10",
-    "europa_erna": 1
+    "pl_datum": "2027-02-09",
+    "europa_erna": 2
    }
   },
   "26": {
@@ -967,24 +967,7 @@
     "pl_datum": "2027-02-20",
     "europa_erna": 3
    },
-   "BHA": {
-    "rustdagen": 2,
-    "rustdagen_max": 2,
-    "toernooi": "Conference League",
-    "exact": false,
-    "zwaarte": "krap",
-    "pl_datum": "2027-02-20"
-   },
    "AVL": {
-    "rustdagen": 3,
-    "rustdagen_max": 4,
-    "toernooi": "Champions League",
-    "exact": true,
-    "zwaarte": "mogelijk krap",
-    "pl_datum": "2027-02-20",
-    "europa_erna": 3
-   },
-   "LIV": {
     "rustdagen": 3,
     "rustdagen_max": 4,
     "toernooi": "Champions League",
@@ -1002,18 +985,36 @@
     "pl_datum": "2027-02-20",
     "europa_erna": 3
    },
-   "MUN": {
-    "rustdagen": 3,
-    "rustdagen_max": 4,
+   "LIV": {
+    "rustdagen": 4,
+    "rustdagen_max": 5,
     "toernooi": "Champions League",
     "exact": true,
     "zwaarte": "mogelijk krap",
-    "pl_datum": "2027-02-20",
+    "pl_datum": "2027-02-21",
+    "europa_erna": 2
+   },
+   "MUN": {
+    "rustdagen": 4,
+    "rustdagen_max": 5,
+    "toernooi": "Champions League",
+    "exact": true,
+    "zwaarte": "mogelijk krap",
+    "pl_datum": "2027-02-21",
+    "europa_erna": 2
+   },
+   "BHA": {
+    "rustdagen": 4,
+    "rustdagen_max": 4,
+    "toernooi": "Conference League",
+    "exact": false,
+    "zwaarte": "normaal",
+    "pl_datum": "2027-02-22",
     "europa_erna": 3
    }
   },
   "27": {
-   "AVL": {
+   "MCI": {
     "rustdagen": 3,
     "rustdagen_max": 4,
     "toernooi": "Champions League",
@@ -1045,36 +1046,12 @@
     "zwaarte": "mogelijk krap",
     "pl_datum": "2027-02-27"
    },
-   "MCI": {
-    "rustdagen": 3,
-    "rustdagen_max": 4,
-    "toernooi": "Champions League",
-    "exact": true,
-    "zwaarte": "mogelijk krap",
-    "pl_datum": "2027-02-27"
-   },
    "BHA": {
     "rustdagen": 2,
     "rustdagen_max": 2,
     "toernooi": "Conference League",
     "exact": false,
     "zwaarte": "krap",
-    "pl_datum": "2027-02-27"
-   },
-   "MUN": {
-    "rustdagen": 3,
-    "rustdagen_max": 4,
-    "toernooi": "Champions League",
-    "exact": true,
-    "zwaarte": "mogelijk krap",
-    "pl_datum": "2027-02-27"
-   },
-   "ARS": {
-    "rustdagen": 3,
-    "rustdagen_max": 4,
-    "toernooi": "Champions League",
-    "exact": true,
-    "zwaarte": "mogelijk krap",
     "pl_datum": "2027-02-27"
    },
    "LIV": {
@@ -1084,6 +1061,30 @@
     "exact": true,
     "zwaarte": "mogelijk krap",
     "pl_datum": "2027-02-27"
+   },
+   "AVL": {
+    "rustdagen": 4,
+    "rustdagen_max": 5,
+    "toernooi": "Champions League",
+    "exact": true,
+    "zwaarte": "normaal",
+    "pl_datum": "2027-02-28"
+   },
+   "MUN": {
+    "rustdagen": 4,
+    "rustdagen_max": 5,
+    "toernooi": "Champions League",
+    "exact": true,
+    "zwaarte": "normaal",
+    "pl_datum": "2027-02-28"
+   },
+   "ARS": {
+    "rustdagen": 4,
+    "rustdagen_max": 5,
+    "toernooi": "Champions League",
+    "exact": true,
+    "zwaarte": "normaal",
+    "pl_datum": "2027-02-28"
    }
   },
   "28": {
