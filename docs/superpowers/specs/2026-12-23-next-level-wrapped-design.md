@@ -44,8 +44,8 @@ Vier tabs onderin (telefoon) en bovenin (pc):
 |---|---|
 | Week | Ingang Wrapped, stemmelding, jouw plek en punten, deadline, jouw duel |
 | Prijzen | Prijskaarten, daaronder "Ook deze week" |
-| Arena | Duel, Stand, Voorspel, Onderling |
-| Seizoen | Stand, Race, Vorm, Trofeeën |
+| Arena | Duel, Stand, Voorspel, Beker, Onderling |
+| Seizoen | Stand, Race, Vorm, Records, Trofeeën |
 
 - Live is geen tab meer. Tijdens wedstrijden tonen Week en Arena de voorlopige stand met het label "voorlopig".
 - Oude `#awblad=`-links blijven werken en openen de nieuwe plek.
@@ -63,23 +63,43 @@ Vier tabs onderin (telefoon) en bovenin (pc):
 | Transferslag | Wisselbord | Punten eruit in rood, punten erin in groen |
 | Bankdrama | Dug-out met vier stoelen | Punten per bankspeler, winnaar in zwart-wit |
 | Spijttransfer (nieuw) | Shirt in de kleedkamer | Punten van een speler die je in de laatste drie weken verkocht |
-| Eigen doelpunt (nieuw) | Bal in het net | De slechtste basisspeler van de week |
+| Teamwaarde | Tien stapels geld | Groei van elke selectie sinds £100m |
 | Elftal van de league (nieuw) | Veld met elf spelers | Het beste elftal uit alle selecties samen, en wie er de meeste van had |
 
-De kaarten staan in drie groepen: Slim gespeeld, Au en De hele league.
+### Paren: beste tegenover slechtste
+
+De beste staat links in kleur, de slechtste rechts gedempt. Twee halve kaarten raken elkaar en vormen zo één geheel.
+
+| Groep | Links | Rechts |
+|---|---|---|
+| De stand | Klimmer | Daler |
+| De opstelling | Perfecte kapitein, met een strook "Verste mis" eronder | |
+| | Perfecte opstelling | Bankdrama (onder elkaar, tegen elkaar aan) |
+| De verdediging | De Muur | Het Vergiet: slechtste verdediging, met de bal in het net |
+| De transfers | Transferslag | Miskoop |
+| | Spijttransfer, volle breedte | |
+| Eigen koers | Beste gok, volle breedte | |
+| | Einzelgänger | Meeloper |
+| De hele league | Teamwaarde en Elftal van de league, volle breedte | |
+
+- Eigen doelpunt vervalt als losse prijs. Die speler zit al in Het Vergiet of Miskoop.
+- Beide helften van een paar openen dezelfde ranglijst.
+- Ontbreekt één kant (wel een klimmer, geen daler), dan wordt de andere kaart volle breedte. Ontbreken beide, dan vervalt de groep met zijn kop. In GW2 t/m GW16 was er elke week een klimmer en een daler.
+- Winnen of verliezen er meer dan twee, dan staan er twee gezichten en "+n".
+- Kaarten bouwen één keer op als je ze in beeld scrolt: treden, geldstapels, shirts en de bal.
 
 Rekenregels, getest op GW1 t/m GW16:
 - Beste gok: per manager telt zijn beste basisspeler met minstens 6 punten die hooguit 3 van de 10 hadden. De hoogste punten winnen en gelijk is delen. De oude regel koos eerst de zeldzaamste speler, waardoor Rafael in GW16 Cash kreeg in plaats van Barnes. De nieuwe regel geldt ook voor eerdere weken en kan daar oude winnaars en de trofeeënkast veranderen.
 - Klimmer: vergelijkt de totaalstand van deze week met die van vorige week. Vervalt als niemand steeg.
 - Perfecte opstelling: vergelijkt je elf met de beste geldige elf uit je 15, zonder aanvoerdersbonus. Nul is foutloos. De ranglijst noemt de speler die zat en de speler die in zijn plaats speelde. Weken met Bench Boost tellen voor die manager niet mee.
 - Spijttransfer: transfers van een Free Hit tellen niet mee. Vervalt als niemand een speler met punten verkocht.
-- Eigen doelpunt: alleen bij 0 punten of minder, en als hooguit drie managers hem hadden. Anders vervalt de kaart.
+- Miskoop: het laagste saldo van Transferslag, alleen onder nul. Managers zonder transfer doen niet mee.
 
 - Perfecte kapitein heeft een schakelaar Week / Seizoen. Seizoen telt de weken waarin je beste basisspeler je aanvoerder was. Een week waarin iedereen goed zat, telt niet mee (zoals GW7).
 - Had niemand de perfecte kapitein, dan toont de kaart wie het dichtst zat, met "Niemand zat perfect" als kop.
 - De aanvoerdersband wordt vooraf in de tien juichfoto's gezet door een script, met een vaste positie per foto.
-- "Ook deze week" is een korte lijst: Bonuskoning, Einzelgänger, Tweeling (meeste gelijke spelers) en Blanco's (was Nulliters). Pech in de Arena verschijnt alleen als iemand zijn duel verloor met meer punten dan een winnaar van een ander duel. In GW16 was dat niet zo.
-- Vervallen als weekprijs: Aanvoerder, Clubverslaving, Teamwaarde. Het archief blijft ongewijzigd en de bijbehorende trofeeën blijven in de kast.
+- "Ook deze week" is een korte lijst: Bonuskoning, Tweeling (meeste gelijke spelers) en Blanco's (was Nulliters). Pech in de Arena verschijnt alleen als iemand zijn duel verloor met meer punten dan een winnaar van een ander duel. In GW16 was dat niet zo.
+- Vervallen als weekprijs: Aanvoerder en Clubverslaving. Het archief blijft ongewijzigd en de bijbehorende trofeeën blijven in de kast.
 - Meer dan drie winnaars: gezichten in een raster, zelfde beeld erachter.
 - Tik op een kaart: de ranglijst van die prijs schuift omhoog, jouw rij gemarkeerd.
 
@@ -125,12 +145,41 @@ Regels:
 - Ingelogd tellen de stemmen uit de database. Zonder inlog tellen de stemmen op dit toestel.
 - Zonder keuze in "Wie ben jij?" vraagt de melding eerst wie je bent.
 
+## Arena
+
+### Voorbeschouwing onder het duel
+
+De poster met klassement, laatste week en Arena-stand blijft. Daaronder, voor elk duel:
+- **Linies:** punten van de laatste vijf weken achterin, op het middenveld, voorin en van de band (alleen de extra punten van de aanvoerder). De kop telt de gewonnen linies. Zo heeft de lagere manager ook een verhaal: Justin (8e) staat 2-2 tegen Roy (1e).
+- **Het verschil:** de spelers die maar één van de twee heeft, met hun punten van de laatste vier weken. Uit de laatst bekende selectie; na de deadline uit de echte.
+- **Zo win jij:** de linie waarin winst het sterkst samenhing met een gewonnen week in jullie eerdere weken. Vervalt onder de drie weken bewijs.
+- **Uitklappen:** de laatste vijf weken met beide scores en aanvoerders.
+
+### Joker
+
+- Eén per gameweek, op een duel dat je al hebt voorspeld. Goed is +2, fout is -2. Zonder joker is goed +1 en fout 0. Inzetten hoeft niet.
+- Op slot bij de deadline. De voorspelstand telt deze punten op.
+- Vraagt een kolom in de database en een aanpassing van `arena_stemmen`. De server bewaakt één joker per week.
+
+### Arena-beker
+
+- Knock-out met tien managers: voorronde GW20 (nummers 7 t/m 10), kwartfinale GW23, halve finale GW26, finale GW30.
+- Plaatsing volgens de totaalstand na GW19. 7 speelt tegen 10, 8 tegen 9. 1 treft de winnaar van 8-9, 2 die van 7-10, 3 speelt tegen 6 en 4 tegen 5.
+- De weekscore na strafpunten beslist. Gelijk: eerst de meeste punten van de aanvoerder, dan de hoogste plaatsing.
+
+## Records
+
+- Recordmuur van dit seizoen: hoogste en laagste weekscore, beste muur, beste band, volste bank (zonder Bench Boost), grootste verschil en meeste weekzeges. Een verbroken record licht die week op. Bijna geraakt krijgt een label.
+- Aartsrivaal: wie het vaakst een hogere weekscore had dan jij. Gelijk is delen.
+- Blinde liefde: de speler die je het vaakst opstelde terwijl hij 2 punten of minder pakte. Bij gelijk telt het laagste gemiddelde.
+
 ## Volgorde
 
 1. Vier tabs, de stemmelding en de nieuwe Prijzenpagina, inclusief Perfecte kapitein en de nieuwe prijzen. De dubbele lijst op Overzicht verdwijnt.
 2. Gameweek Wrapped.
-3. Arena en Seizoen opdelen.
-4. Op het beginscherm te zetten, met een melding zodra de Wrapped klaarstaat. Dit is de opstap naar de iPhone-app.
+3. Arena en Seizoen opdelen, met voorbeschouwing en Records.
+4. Joker en Arena-beker, klaar vóór GW20.
+5. Op het beginscherm te zetten, met een melding zodra de Wrapped klaarstaat. Dit is de opstap naar de iPhone-app.
 
 Per stap een eigen PR, getest op 390 en 1440 pixels, licht en donker, met minder beweging, zonder consolefouten.
 
