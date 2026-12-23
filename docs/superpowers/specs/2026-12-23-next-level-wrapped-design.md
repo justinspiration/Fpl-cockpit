@@ -158,6 +158,8 @@ Volgorde, zonder dubbele cijfers:
 4. **Weekgrafiek:** wie per week meer scoorde. Tik op een week voor de scores en de aanvoerders. Dit vervangt de uitklaptabel.
 5. **Zo win jij:** de linie waarin winst het sterkst samenhing met een gewonnen week. Beide groepen weken moeten minstens drie weken tellen, anders vervalt het blok. Zit jij niet in het paar, dan gaat het over de laagste van de twee.
 
+Op Week staat alleen de poster van jouw duel, met de andere duels eronder als knoppen. Elke knop opent Arena, Duel met dat paar. Met een muis staan de knoppen onder elkaar in plaats van in een schuifstrook.
+
 ### Joker
 
 - Eén per gameweek, op een duel dat je al hebt voorspeld. Goed is +2, fout is -2. Zonder joker is goed +1 en fout 0. Inzetten hoeft niet.
