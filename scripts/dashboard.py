@@ -25,7 +25,7 @@ BRONNEN PER VELD (Justins eis: nul verzonnen data)
 Gebruik:
   python3 dashboard.py [--out pad.html]
 """
-import json
+import hashlib, json
 import re
 import unicodedata, os, argparse, urllib.request, sys
 from datetime import datetime, timezone, timedelta
@@ -2094,14 +2094,21 @@ def awards_pagina(repo):
     kopscript = tpl[tpl.index("<script>"):kop_eind]
     css_alles = tpl[tpl.index("<style>", kop_eind) + len("<style>"):tpl.index("</style>", kop_eind)]
     js = zonder_inspringing(awards_js(tpl))
-    with open(os.path.join(HERE, "awards_trofeeen.js"), encoding="utf-8") as kast:
-        tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js + kast.read()))
+    los = ""
+    for naam in ("awards_trofeeen.js", "next_app.mjs"):
+        with open(os.path.join(HERE, naam), encoding="utf-8") as bron:
+            los += bron.read()
+    tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js + los))
     for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", zonder_inspringing(css_voor(zonder_cockpitdelen(css_alles), tokens))),
                        ("/*@@JS@@*/", js), ("__REPO__", repo)):
         if schil.count(merk) != 1:
             raise SystemExit("awards_schil.html: markering %s niet precies één keer" % merk)
         schil = schil.replace(merk, deel)
-    return schil
+    # Vingerafdruk per los bestand, zodat een nieuwe pagina nooit een oude app uit de cache pakt.
+    def vers(m):
+        with open(os.path.join(HERE, m.group(1)), "rb") as f:
+            return "scripts/%s?v=%s" % (m.group(1), hashlib.sha256(f.read()).hexdigest()[:10])
+    return re.sub(r"scripts/(next[\w.]*\.(?:mjs|css))\?v=0", vers, schil)
 
 
 def schrijf_awards(web, data, repo):
@@ -2232,7 +2239,7 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "vorm.py",

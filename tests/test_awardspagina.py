@@ -111,14 +111,15 @@ class AwardsPagina(unittest.TestCase):
         cls.js = re.search(r"<script>\n\(async function\(\)\{(.*)\}\)\(\);\n</script>", cls.html, re.S).group(1)
 
     def test_een_hoofdscript(self):
-        # themascript in de kop + één hoofdscript; nooit meer
-        self.assertEqual(self.html.count("<script"), 2)
+        # themascript in de kop, de regel die de pagina donker zet, en één hoofdscript; nooit meer
+        self.assertEqual(self.html.count("<script"), 3)
+        self.assertGreater(self.html.index('dataset.theme="dark"'), self.html.index("</script>"))
 
     def test_wereld_tokens(self):
         # PR 5: de Premier League- en Arena-wereld en het smalle koplettertype
         for t in ("--pl:#37003C", "--ar:#0c0710", "--diepte-show", "--diepte-kaart", "--f-kop"):
             self.assertIn(t, self.html)
-        self.assertEqual(self.html.count("Barlow+Condensed:ital,wght@1,800;1,900"), 2)
+        self.assertEqual(self.html.count("Barlow+Condensed:ital,wght@0,700;1,800;1,900"), 2)
 
     def test_kop_bedekt_scrolldoel_niet(self):
         # de plakkende kop: elk scrollIntoView en elke focus-scroll houdt er ruimte voor
@@ -135,14 +136,8 @@ class AwardsPagina(unittest.TestCase):
     def test_awards_zonder_commentaarregels(self):
         # hele regels commentaar in de JS gaan er bij het bouwen uit (scheelt ~8% gzip); code blijft staan
         # (het commentaar van de schil zelf staat buiten het ingevoegde deel en blijft)
-        self.assertNotIn("Versus-poster (awards.html): Arena-wereld", self.html)
-        self.assertNotIn("Compacte kop (awards.html): jouw plek", self.html)
-        self.assertIn("function mdVorigeGw(", self.js)
-
-    def test_poster_score_boven_namen(self):
-        # na de wedstrijd past "naam score naam" niet op één regel: de score krijgt een eigen regel boven de namen
-        self.assertIn(".mp-namen.gesp{flex-direction:column", self.html)
-        self.assertIn('class="mp-namen${gesp?" gesp":""}"', self.js)
+        self.assertNotIn("Ronde avatar uit de staande foto", self.html)
+        self.assertIn("const awAvatar=", self.js)
 
     def test_poster_zonder_foto_toont_initiaal(self):
         # geen VS-foto: een grote initiaal in het eigen licht, geen grijze cirkel
@@ -153,7 +148,6 @@ class AwardsPagina(unittest.TestCase):
         for sel in (':root[data-alleen] .ar-seg button[aria-pressed="true"]', ':root[data-alleen] #ixtip',
                     ':root[data-alleen] .aw-ar .ar-kaart', ':root[data-alleen] .ar-kop h4'):
             self.assertIn(sel, self.html)
-        self.assertIn('class="ar aw-ar', self.js.replace('${AWALLEEN?" aw-ar":""}', ' aw-ar'))
         cockpit = dashboard.render_web(_data())
         self.assertNotIn("\n.aw-sch", cockpit)
         self.assertNotIn("\n.ar-seg button[aria-pressed=\"true\"]{background:#fff", cockpit)
@@ -193,17 +187,20 @@ class AwardsPagina(unittest.TestCase):
         self.assertIn(".ar-kastkies{", cockpit)
         self.assertNotIn("\n.tk-vak", cockpit)
 
-    def test_prijzenwand_alleen_awards(self):
-        # tegels en schuifvenster op awards.html; de prijzentabs hebben ook het venster (niet alleen het overzicht)
-        for sel in (":root[data-alleen] .pw-wand{", ":root[data-alleen] .pw-t.pech", ":root[data-alleen] .awd-vinh{", ":root[data-alleen] .pw-stand{"):
+    def test_app_alleen_awards(self):
+        # de vier schermen komen uit losse modules met een vingerafdruk; de cockpit kent ze niet
+        import hashlib
+        for naam in ("next_app.mjs", "next_regels.mjs", "next.css"):
+            with open(os.path.join(dashboard.HERE, naam), "rb") as f:
+                merk = hashlib.sha256(f.read()).hexdigest()[:10]
+            self.assertIn("scripts/%s?v=%s" % (naam, merk), self.html)
+        self.assertIn("AWNEXT.maakApp(", self.js)
+        self.assertNotIn("scripts/next", dashboard.render_web(_data()))
+
+    def test_app_kent_zijn_klassen(self):
+        # klassen die de app van de oude posters leent, komen door het CSS-filter heen
+        for sel in (".mp-poster{", ".md-deel{", ".mp-score{", ":root[data-alleen] .awd-vinh{", ":root[data-alleen] .pw-sk{"):
             self.assertIn(sel, self.html)
-        wand = self.js.index("pw-wand")
-        tak = self.js[self.js.rindex("if", 0, wand):self.js.index(";", wand)]
-        self.assertRegex(tak, r"if\s*\(\s*AWALLEEN\s*\)")
-        self.assertRegex(tak, r"(?s)pw-wand.*pwTegel.*awdVenster\s*\(")
-        cockpit = dashboard.render_web(_data())
-        self.assertNotIn("\n.pw-wand", cockpit)
-        self.assertNotIn("\n.awd-vinh{position:relative", cockpit)
 
     def test_racebaan_alleen_awards(self):
         # Puntenrace en Vorm zijn banen op awards.html; de cockpit houdt zijn lijngrafieken
@@ -217,8 +214,7 @@ class AwardsPagina(unittest.TestCase):
         self.assertIn(".ar-vst{", cockpit)
 
     def test_onderling_alleen_awards(self):
-        # de nieuwe vergelijking vervangt de oude keuzelijsten alleen op awards.html
-        self.assertIn("function onderlingKaart(", self.html)
+        # het duel in de app vervangt de oude keuzelijsten alleen op awards.html
         self.assertNotIn("ar-ondk", self.html)
         self.assertIn("ar-ondk", dashboard.render_web(_data()))
 
@@ -240,7 +236,7 @@ class AwardsPagina(unittest.TestCase):
         self.assertEqual(dashboard.zonder_cockpitdelen("a\n/*@@COCKPIT@@*/\nb\n/*@@/COCKPIT@@*/\nc"), "a\n\nc")
         for naam in ("const groepTegel=", "const bandTegel=", "const strook="):
             self.assertNotIn(naam, self.js)
-        for naam in ("const spFoto=", "const spVan=", "const pwVenster="):
+        for naam in ("const spFoto=", "const spVan="):
             self.assertIn(naam, self.js)
         cockpit = dashboard.render_web(_data())
         self.assertIn("const groepTegel=", cockpit)
