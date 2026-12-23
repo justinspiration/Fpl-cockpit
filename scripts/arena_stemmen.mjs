@@ -11,7 +11,8 @@ export async function config(){
   }
   return configuratie;
 }
-const sleutel="fplcockpit_sessie_v1";
+import {alsApp,apple} from "./next_toestel.mjs";
+const sleutel="fplcockpit_sessie_v1", vorige="fplcockpit_sessie_oud";
 export function sessie(){
   try{return JSON.parse(localStorage.getItem(sleutel)||"null");}catch{return null;}
 }
@@ -34,6 +35,25 @@ export async function mail(email){
   // Rechtstreeks naar de awards: werkt ook als de mail in een andere browser opent.
   const doel=new URL("./awards.html",location.href);
   await vraag("/auth/v1/otp?redirect_to="+encodeURIComponent(doel.href),{email,create_user:true});
+}
+/* Een app op het beginscherm van een iPhone deelt niets met Safari, en de link uit de mail opent in Safari.
+   Daarom verhuist de sessie met een code die één keer werkt. Safari vergeet hem meteen: twee plekken met
+   dezelfde code zou de server als diefstal zien en overal uitloggen. */
+export async function pakCode(klembord=navigator.clipboard){
+  const s=sessie(); if(!s?.refresh_token) throw Error("Log eerst in.");
+  await klembord.writeText(s.refresh_token);
+  const oud=localStorage.getItem(vorige);
+  if(oud) localStorage.setItem(sleutel,oud); else localStorage.removeItem(sleutel);
+  localStorage.removeItem(vorige);
+  return !!oud;
+}
+export async function logInMetCode(code){
+  code=String(code||"").trim();
+  if(!/^[\w.-]{8,200}$/.test(code)) throw Error("Dit is geen inlogcode. Open de link uit je mail en tik daar op Kopieer inlogcode.");
+  const d=await vraag("/auth/v1/token?grant_type=refresh_token",{refresh_token:code}).catch(e=>{
+    throw e.status===400||e.status===401?Error("Deze inlogcode is verlopen of al gebruikt. Vraag een nieuwe inloglink aan."):e; });
+  if(!d.access_token||!d.refresh_token) throw Error("Inloggen lukte niet. Vraag een nieuwe inloglink aan.");
+  localStorage.setItem(sleutel,JSON.stringify({access_token:d.access_token,refresh_token:d.refresh_token,email:null,verloopt:Date.now()+(d.expires_in||3600)*1000}));
 }
 export async function stemmen(data){
   let s=sessie();
@@ -136,7 +156,7 @@ async function stemVraag(opt={}){
     const api={sessie,mail,stemmen};
     if(opt.email){
       await api.mail(opt.email);
-      STEMFOUT="Check je mail en open de link. Je komt dan ingelogd terug in de Arena.";
+      STEMFOUT=inApp()?"Check je mail en open de link. Tik daar op Kopieer inlogcode en kom terug naar de app.":"Check je mail en open de link. Je komt dan ingelogd terug in de Arena.";
     }else if(api.sessie()?.access_token){
       STEMDATA=await api.stemmen({ronde:D.gw,...opt});
       if(STEMDATA.entry)koppel(String(STEMDATA.entry));
@@ -159,6 +179,16 @@ async function stemVraag(opt={}){
     if(inArena()||STEMDATA?.entry) awardsPaneel();
   }
 }
+const inApp=()=>alsApp()&&apple();
+async function stemCode(taak){
+  if(STEMBEZIG) return;
+  STEMBEZIG=true; STEMFOUT=""; let gelukt="";
+  try{ gelukt=await taak()||""; }catch(err){ STEMFOUT=err.message||"Dat lukte niet. Probeer opnieuw."; }
+  STEMBEZIG=false; if(gelukt){ clearTimeout(STEMKLOK); STEMDATA=null; }
+  STEMFOUT=STEMFOUT||(gelukt===true?"":gelukt);
+  if(gelukt===true) return stemVraag();
+  awardsPaneel();
+}
 function stemPaneel(){
   const s=STEMDATA;
   const knop=(actie,label,attr="")=>`<button data-stem="${actie}" ${attr}>${label}</button>`;
@@ -170,7 +200,7 @@ function stemPaneel(){
     h="<p>Je team en stemmen ophalen…</p>";
   }else if(!s){
     h=`<p>Log in om mee te stemmen. Na de deadline ziet je league wie op wie stemde.</p>
-      <form id="stemmail"><input type="email" placeholder="Jouw e-mailadres" aria-label="E-mailadres" autocomplete="email" required><button>Stuur inloglink</button></form>`;
+      <form id="stemmail"><input type="email" placeholder="Jouw e-mailadres" aria-label="E-mailadres" autocomplete="email" required><button>Stuur inloglink</button></form>${inApp()?`<form id="stemcode"><input placeholder="Inlogcode uit Safari" aria-label="Inlogcode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Plak en log in</button></form>`:""}`;
   }else if(!s.entry){
     h=s.aangevraagd?`<p>Je aanvraag voor ${team(s.aangevraagd)} wacht op goedkeuring.</p>`:
       `<p>Kies je eigen team. Justin controleert de koppeling eenmalig.</p><select id="stemteam" aria-label="Eigen team">
@@ -221,7 +251,7 @@ function stemPaneel(){
       }).join("")}</details>`).join("");
   }
   return `<section class="ar-kaart stemvak" id="stemvak"><div class="stemkop"><h3>Leaguepoll</h3>${sessie()?.access_token?refresh:""}</div>
-    <div role="status">${esc(STEMFOUT)}</div>${h}</section>`;
+    <div role="status">${esc(STEMFOUT)}</div>${sessie()?.access_token&&apple()&&!alsApp()?`<div class="stemapp"><p>Gebruik je de app op je beginscherm? Neem je inlog dan mee.</p><button type="button" id="stempak">Kopieer inlogcode</button></div>`:""}${h}</section>`;
 }
 function stemBind(k){
   const vak=k.querySelector("#stemvak");
@@ -239,6 +269,13 @@ function stemBind(k){
   }
   const formulier=k.querySelector("#stemmail");
   if(formulier) formulier.onsubmit=e=>{e.preventDefault();stemVraag({email:formulier.querySelector("input").value.trim()});};
+  /* Zonder ingevulde code lezen we het klembord. Mag dat niet, dan vul je hem zelf in. */
+  const code=k.querySelector("#stemcode");
+  if(code) code.onsubmit=e=>{ e.preventDefault(); const vast=code.querySelector("input").value; stemCode(async()=>{
+    await logInMetCode(vast||await navigator.clipboard.readText().catch(()=>{ throw Error("Plak de inlogcode in het veld en tik nog een keer."); })); return true; }); };
+  const pak=k.querySelector("#stempak");
+  if(pak) pak.onclick=()=>stemCode(async()=>{ const nogIn=await pakCode().catch(()=>{ throw Error("Kopiëren lukte niet. Probeer het nog een keer."); });
+    return "Gekopieerd. Open Awards op je beginscherm en tik bij de Leaguepoll op Plak en log in."+(nogIn?"":" In Safari ben je nu uitgelogd."); });
   k.querySelectorAll("[data-stem]").forEach(b=>b.onclick=()=>{
     const actie=b.dataset.stem, team=b.dataset.team||k.querySelector("#stemteam")?.value;
     if(actie==="aanvragen"&&!team) return;

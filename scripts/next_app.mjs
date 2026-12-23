@@ -172,6 +172,11 @@ export function maakApp(o){
   }
   const wieKaart=t=>knop("wie",`<b>Wie ben jij?</b><p>${t}</p><span class="pr gez">${R.es(R.alle.at(-1)).slice(0,10).map(mini).join("")}</span>`,"stem");
 
+  /* Op het beginscherm zetten: Android vraagt het zelf, op een iPhone leggen we het uit. */
+  const appKaart=()=>o.toestel?.kanInstalleren()&&!lees("awApp").weg?`<div class="zetop">${knop("app",`<img src="img/app/icoon-192.png" alt="" width="56" height="56"><span><b>Maak er een app van</b>Zet de awards op je beginscherm</span>`)}${knop("app-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:"";
+  const APPSTAPPEN=[["Open het deelmenu","Tik in Safari op het deel-icoon. Zie je dat niet, tik dan eerst op de drie puntjes."],["Kies Zet op beginscherm","Staat het er niet tussen, scrol dan omlaag."],["Tik op Voeg toe","Zie je Open als webapp? Laat dat aan staan."],["Open Awards vanaf je beginscherm","Kies je team opnieuw. Wil je stemmen, log dan in de app één keer in."]];
+  const openUitleg=van=>{ maakDialogen(); dlgV.innerHTML=`<div class="vel"><header><h2>Awards als app</h2><p>Schermvullend en met één tik open.</p>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Sluiten"')}</header><ol class="stappen">${APPSTAPPEN.map(([t,u],i)=>`<li><i>${i+1}</i><div>${t}<small>${u}</small></div></li>`).join("")}</ol></div>`; openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
+
   /* ── Week ── */
   function week(g){
     const s=R.prijzen(g).score.rij, r=s.find(x=>isIk(x.e)), plek=r&&1+s.filter(x=>x.v>r.v).length, klaar=eindig(g), t=rest();
@@ -181,7 +186,7 @@ export function maakApp(o){
       :knop("blad:arena/live",`<b>Gameweek ${g}<br>is bezig</b><span>De Wrapped komt als alles vaststaat <em>Volg live</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing");
     const P=paren(), mijn=P.find(p=>isIk(p.a)||isIk(p.b)), held=mijn||P[0], rest4=P.filter(p=>p!==held);
     return `<div class="week"><div>${tegel}${ik()?stemkaart():wieKaart("Kies je team, dan zie je de week vanuit jouw kant.")}
-      <div class="regel">${r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${namen(s.filter(x=>x.v===s[0]?.v).map(x=>x.e))} bovenaan`)}<div>${t?`<b data-vsaftel>${t}</b>tot de deadline van GW${D.gw}`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div></div></div>
+      <div class="regel">${r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${namen(s.filter(x=>x.v===s[0]?.v).map(x=>x.e))} bovenaan`)}<div>${t?`<b data-vsaftel>${t}</b>tot de deadline van GW${D.gw}`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div></div>${appKaart()}</div>
       ${held?`<div class="wduel">${poster(held.a,held.b,V().gw,null,`<span class="nmw">${N(held.a)}<small>vs</small>${N(held.b)}</span><span class="bek">${mijn?"Bekijk jouw duel":"Bekijk dit duel"}</span>`,`role="button" tabindex="0" data-nx="duel:${held.a},${held.b}" aria-label="${mijn?"Bekijk jouw duel":"Bekijk"}: ${N(held.a)} tegen ${N(held.b)}"`)}<h3>${mijn?"De andere duels":"Alle duels"}</h3><div class="strook">${rest4.map(p=>knop(`duel:${p.a},${p.b}`,`${mini(p.a)}${mini(p.b)}${N(p.a)} - ${N(p.b)}`)).join("")}</div></div>`:""}</div>`;
   }
 
@@ -360,7 +365,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     const {blad,sub:gek}=o.plek(), live=delen.live(), subs=(SUBS[blad]||[]).filter(([k])=>k!=="live"||live), sub=subs.some(([k])=>k===gek)?gek:subs[0]?.[0], n=over();
     const i=R.alle.indexOf(g), titel=BLADEN.find(([k])=>k===blad)[1], p=ik();
     const pijl=(d,x,t)=>knop(`gw:${x??""}`,svg(d),"",`aria-label="${t}"${x==null?" disabled":""}`);
-    const kop=`<header class="n-top"><h2>${titel}</h2>${["week","prijzen"].includes(blad)?`<div class="wk" role="group" aria-label="Gameweek">${pijl(LINKS,R.alle[i-1],"Vorige gameweek")}<span aria-live="polite">GW${g}</span>${pijl(RECHTS,R.alle[i+1],"Volgende gameweek")}</div>`:""}<button type="button" class="wie" data-awjij aria-haspopup="dialog" aria-label="${p?`Jij bent ${N(p)}. Ander team kiezen`:"Kies je team"}">${p?mini(p):"Kies je team"}</button></header>${subs.length?`<div class="n-sub" role="group" aria-label="${titel}">${subs.map(([k,t])=>knop(`blad:${blad}/${k}`,t,"",`aria-pressed="${k===sub}"`)).join("")}</div>`:""}${["week","prijzen"].includes(blad)&&!eindig(g)?`<p class="voorl">GW${g} is nog bezig. Alles hier is voorlopig.</p>`:""}`;
+    const kop=`<header class="n-top"><h2>${titel}</h2>${["week","prijzen"].includes(blad)?`<div class="wk" role="group" aria-label="Gameweek">${pijl(LINKS,R.alle[i-1],"Vorige gameweek")}<span aria-live="polite">GW${g}</span>${pijl(RECHTS,R.alle[i+1],"Volgende gameweek")}</div>`:""}<button type="button" class="wie" data-awjij aria-haspopup="dialog" aria-label="${p?`Jij bent ${N(p)}. Ander team kiezen`:"Kies je team"}">${p?mini(p):"Kies je team"}</button></header>${subs.length?`<div class="n-sub" role="group" aria-label="${titel}">${subs.map(([k,t])=>knop(`blad:${blad}/${k}`,t,"",`aria-pressed="${k===sub}"`)).join("")}</div>`:""}${["week","prijzen"].includes(blad)&&!eindig(g)?`<p class="voorl">GW${g} is nog bezig. Alles hier is voorlopig.</p>`:""}${o.offline?.()?'<p class="voorl">Je bent offline. Dit is de laatst opgeslagen stand.</p>':""}`;
     const NX=h=>`<div class="nx">${h}</div>`, extra=(t,h)=>h?`<details class="nx-extra"><summary>${t}${svg(OMLAAG)}</summary><div>${h}</div></details>`:"";
     const inh=blad==="week"?NX(week(g)):blad==="prijzen"?NX(prijzen(g)):blad==="arena"?(sub==="duel"?NX(duel(delen)):sub==="voorspel"?NX(voorspel(delen)):sub==="beker"?NX(beker()):sub==="live"?'<div id="arena-live">Live stand ophalen…</div>':
         `<div class="aw-ar smal">${delen.arenaStand()}${NX(hoe("Hoe werkt de Arena?","Elke week speel je tegen één ander. Haalt je team meer punten, dan win je 3 Arena-punten. Gelijk is 1 punt.","Na 9 weken heb je iedereen één keer gehad en begint er een nieuwe ronde.","Sta je gelijk in punten? Dan telt eerst het verschil tussen je punten voor en tegen, daarna je punten voor en dan jullie onderlinge duels."))}</div>`)
@@ -379,6 +384,8 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="kap"){ ST.kap=+arg; return terug(zelf(el)); }
     if(act==="rang") return openVel(arg,dlgW?.open?WR.g:o.gw(),el);
     if(act==="vel-dicht") return sluitVel();
+    if(act==="app") return o.toestel.heeftVraag()?o.toestel.installeer().then(()=>o.teken()):openUitleg(el);
+    if(act==="app-weg"){ bewaar("awApp",{weg:1}); return o.teken(); }
     if(act==="wrapped") return openWrap(o.gw(),el);
     if(act==="wr-dicht") return sluitWrap();
     if(act==="wr-deel") return deelScherm();

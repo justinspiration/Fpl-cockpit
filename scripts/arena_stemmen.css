@@ -96,14 +96,14 @@
 .stemmer b{color:var(--fg)}
 .stemmer .aw-av{width:26px;height:26px;box-shadow:none}
 .stemvak p{color:var(--fg-2);margin:10px 0;text-wrap:pretty}
-.stemvak #stemmail button,.stemvak [data-stem=aanvragen],.stemvak [data-stem=toestaan]{background:white;color:var(--pl);font-weight:700}
-.stemvak #stemmail input::placeholder{color:var(--fg-3)}
+.stemvak #stemmail button,.stemvak #stemcode button,.stemvak #stempak,.stemvak [data-stem=aanvragen],.stemvak [data-stem=toestaan]{background:white;color:var(--pl);font-weight:700}
+.stemvak form input::placeholder{color:var(--fg-3)}
 .stemvak details{margin-top:12px;border-top:1px solid var(--line)}
 .stemvak article h4>span:not(.aw-av){color:var(--fg-3);font:500 13px var(--sans)}
 .stemvak article h4 .aw-av{width:32px;height:32px;box-shadow:none}
 .stemvak article h4+small{display:block;text-align:center;margin:4px 0 12px}
 .stemvak article h4+p{text-align:center}
-@media(max-width:540px){.stemvak #stemmail button{width:100%}.stemvak article h4{gap:5px}}
+@media(max-width:540px){.stemvak :is(#stemmail button,#stemcode button,#stempak){width:100%}.stemvak article h4{gap:5px}}
 
 .stemvak summary{font:750 20px/1.15 var(--f-kop)}
 .stemvak article{break-inside:avoid;padding:16px 0}
@@ -143,3 +143,7 @@
 .stemvak .stemfeit{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line)}
 .stemfeit b{text-align:right;overflow-wrap:anywhere}
 .orakel details summary{flex-wrap:wrap}
+
+.stemvak #stemcode{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.stemvak .stemapp{padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.stemvak form input{font-size:16px}
