@@ -57,7 +57,8 @@ Vier tabs onderin (telefoon) en bovenin (pc):
 |---|---|---|
 | Perfecte kapitein (was Verkeerde band) | Rugnaam en punten van de aanvoerder, winnaars met aanvoerdersband | Wie zijn beste speler aanwees |
 | De Muur | Bakstenen | Eén steen per punt van keeper en verdedigers |
-| Bondscoach (nieuw) | Tactiekbord | Punten die je opstelling miste vergeleken met het beste elftal uit je 15 |
+| Klimmer (nieuw) | Trap met plekken | Wie de meeste plekken steeg in de totaalstand |
+| Perfecte opstelling (nieuw, eerst Bondscoach) | Veld met de punten per basisspeler | Punten die je liet liggen doordat de verkeerde speler op je bank zat |
 | Beste gok | Lichtbak met tien lampen, alle winnaars samen in beeld | Eén brandende lamp per manager die hem had |
 | Transferslag | Wisselbord | Punten eruit in rood, punten erin in groen |
 | Bankdrama | Dug-out met vier stoelen | Punten per bankspeler, winnaar in zwart-wit |
@@ -69,14 +70,15 @@ De kaarten staan in drie groepen: Slim gespeeld, Au en De hele league.
 
 Rekenregels, getest op GW1 t/m GW16:
 - Beste gok: per manager telt zijn beste basisspeler met minstens 6 punten die hooguit 3 van de 10 hadden. De hoogste punten winnen en gelijk is delen. De oude regel koos eerst de zeldzaamste speler, waardoor Rafael in GW16 Cash kreeg in plaats van Barnes. De nieuwe regel geldt ook voor eerdere weken en kan daar oude winnaars en de trofeeënkast veranderen.
-- Bondscoach: geldige opstelling, zonder aanvoerdersbonus. Weken met Bench Boost tellen voor die manager niet mee.
+- Klimmer: vergelijkt de totaalstand van deze week met die van vorige week. Vervalt als niemand steeg.
+- Perfecte opstelling: vergelijkt je elf met de beste geldige elf uit je 15, zonder aanvoerdersbonus. Nul is foutloos. De ranglijst noemt de speler die zat en de speler die in zijn plaats speelde. Weken met Bench Boost tellen voor die manager niet mee.
 - Spijttransfer: transfers van een Free Hit tellen niet mee. Vervalt als niemand een speler met punten verkocht.
 - Eigen doelpunt: alleen bij 0 punten of minder, en als hooguit drie managers hem hadden. Anders vervalt de kaart.
 
 - Perfecte kapitein heeft een schakelaar Week / Seizoen. Seizoen telt de weken waarin je beste basisspeler je aanvoerder was. Een week waarin iedereen goed zat, telt niet mee (zoals GW7).
 - Had niemand de perfecte kapitein, dan toont de kaart wie het dichtst zat, met "Niemand zat perfect" als kop.
 - De aanvoerdersband wordt vooraf in de tien juichfoto's gezet door een script, met een vaste positie per foto.
-- "Ook deze week" is een korte lijst: Bonuskoning, Einzelgänger, Tweeling (meeste gelijke spelers), Pech in de Arena (hoogste score die toch verloor) en Blanco's (was Nulliters).
+- "Ook deze week" is een korte lijst: Bonuskoning, Einzelgänger, Tweeling (meeste gelijke spelers) en Blanco's (was Nulliters). Pech in de Arena verschijnt alleen als iemand zijn duel verloor met meer punten dan een winnaar van een ander duel. In GW16 was dat niet zo.
 - Vervallen als weekprijs: Aanvoerder, Clubverslaving, Teamwaarde. Het archief blijft ongewijzigd en de bijbehorende trofeeën blijven in de kast.
 - Meer dan drie winnaars: gezichten in een raster, zelfde beeld erachter.
 - Tik op een kaart: de ranglijst van die prijs schuift omhoog, jouw rij gemarkeerd.
@@ -87,7 +89,7 @@ Volgorde, dertien schermen:
 1. Opening met alle tien.
 2. Jouw week: je score tussen negen naamloze balken en het gemiddelde.
 3. Perfecte kapitein.
-4. Bondscoach.
+4. Perfecte opstelling.
 5. De Muur: stenen worden één voor één gelegd terwijl de teller loopt.
 6. Beste gok: lampen gaan uit tot alleen de bezitters overblijven.
 7. Transferslag: het bord telt op.
