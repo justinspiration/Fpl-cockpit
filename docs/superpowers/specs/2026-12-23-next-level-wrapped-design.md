@@ -22,7 +22,7 @@ Tien vrienden openen de app elke week. Justin wil leuke en unieke inzichten in d
 ## Anti-doelen
 
 - Druk: meer dan één beeldidee per kaart, of versiering die niets over de week zegt.
-- Een Wrapped die de weekwinnaar verklapt vóór het voorlaatste scherm.
+- Doen alsof de weekwinnaar een geheim is. Iedereen weet dat al; de vraag is wie de week besliste.
 - Een foto waarvan de snijlijn zichtbaar in beeld zweeft.
 
 ## Aanpakken
@@ -42,7 +42,7 @@ Vier tabs onderin (telefoon) en bovenin (pc):
 
 | Tab | Inhoud |
 |---|---|
-| Week | Ingang Wrapped, jouw plek en punten, deadline, jouw duel |
+| Week | Ingang Wrapped, stemmelding, jouw plek en punten, deadline, jouw duel |
 | Prijzen | Prijskaarten, daaronder "Ook deze week" |
 | Arena | Duel, Stand, Voorspel, Onderling |
 | Seizoen | Stand, Race, Vorm, Trofeeën |
@@ -57,32 +57,46 @@ Vier tabs onderin (telefoon) en bovenin (pc):
 |---|---|---|
 | Perfecte kapitein (was Verkeerde band) | Rugnaam en punten van de aanvoerder, winnaars met aanvoerdersband | Wie zijn beste speler aanwees |
 | De Muur | Bakstenen | Eén steen per punt van keeper en verdedigers |
-| Beste gok | Lichtbak met tien lampen | Eén brandende lamp per manager die hem had |
+| Bondscoach (nieuw) | Tactiekbord | Punten die je opstelling miste vergeleken met het beste elftal uit je 15 |
+| Beste gok | Lichtbak met tien lampen, alle winnaars samen in beeld | Eén brandende lamp per manager die hem had |
 | Transferslag | Wisselbord | Punten eruit in rood, punten erin in groen |
 | Bankdrama | Dug-out met vier stoelen | Punten per bankspeler, winnaar in zwart-wit |
+| Spijttransfer (nieuw) | Shirt in de kleedkamer | Punten van een speler die je in de laatste drie weken verkocht |
+| Eigen doelpunt (nieuw) | Bal in het net | De slechtste basisspeler van de week |
+| Elftal van de league (nieuw) | Veld met elf spelers | Het beste elftal uit alle selecties samen, en wie er de meeste van had |
+
+De kaarten staan in drie groepen: Slim gespeeld, Au en De hele league.
+
+Rekenregels, getest op GW1 t/m GW16:
+- Beste gok: per manager telt zijn beste basisspeler met minstens 6 punten die hooguit 3 van de 10 hadden. De hoogste punten winnen en gelijk is delen. De oude regel koos eerst de zeldzaamste speler, waardoor Rafael in GW16 Cash kreeg in plaats van Barnes. De nieuwe regel geldt ook voor eerdere weken en kan daar oude winnaars en de trofeeënkast veranderen.
+- Bondscoach: geldige opstelling, zonder aanvoerdersbonus. Weken met Bench Boost tellen voor die manager niet mee.
+- Spijttransfer: transfers van een Free Hit tellen niet mee. Vervalt als niemand een speler met punten verkocht.
+- Eigen doelpunt: alleen bij 0 punten of minder, en als hooguit drie managers hem hadden. Anders vervalt de kaart.
 
 - Perfecte kapitein heeft een schakelaar Week / Seizoen. Seizoen telt de weken waarin je beste basisspeler je aanvoerder was. Een week waarin iedereen goed zat, telt niet mee (zoals GW7).
 - Had niemand de perfecte kapitein, dan toont de kaart wie het dichtst zat, met "Niemand zat perfect" als kop.
 - De aanvoerdersband wordt vooraf in de tien juichfoto's gezet door een script, met een vaste positie per foto.
-- "Ook deze week" is een korte lijst: Bonuskoning, Einzelgänger en Blanco's (was Nulliters).
+- "Ook deze week" is een korte lijst: Bonuskoning, Einzelgänger, Tweeling (meeste gelijke spelers), Pech in de Arena (hoogste score die toch verloor) en Blanco's (was Nulliters).
 - Vervallen als weekprijs: Aanvoerder, Clubverslaving, Teamwaarde. Het archief blijft ongewijzigd en de bijbehorende trofeeën blijven in de kast.
 - Meer dan drie winnaars: gezichten in een raster, zelfde beeld erachter.
 - Tik op een kaart: de ranglijst van die prijs schuift omhoog, jouw rij gemarkeerd.
 
 ## Gameweek Wrapped
 
-Volgorde, elf schermen:
+Volgorde, dertien schermen:
 1. Opening met alle tien.
 2. Jouw week: je score tussen negen naamloze balken en het gemiddelde.
 3. Perfecte kapitein.
-4. De Muur: stenen worden één voor één gelegd terwijl de teller loopt.
-5. Beste gok: lampen gaan uit tot alleen de bezitters overblijven.
-6. Transferslag: het bord telt op.
-7. Bankdrama: de punten vallen in de stoelen.
-8. Jouw Arena-duel.
-9. Raad de weekwinnaar: drie gezichten.
-10. De weekwinnaar, met of je goed gokte.
-11. Je volgende duel, de deadline en een knop naar Voorspel.
+4. Bondscoach.
+5. De Muur: stenen worden één voor één gelegd terwijl de teller loopt.
+6. Beste gok: lampen gaan uit tot alleen de bezitters overblijven.
+7. Transferslag: het bord telt op.
+8. Bankdrama: de punten vallen in de stoelen.
+9. Elftal van de league.
+10. Jouw Arena-duel. Winnaar juicht en is groot, verliezer baalt en is kleiner en grijs. Ieder staat in zijn eigen vlak, zodat niets overlapt.
+11. Wie besliste de week? De winnaar staat er gewoon bij. Je kiest uit drie shirts welke speler het verschil maakte.
+12. Het antwoord: de winnaar zakt in de stand naar zijn plek zonder die speler. De beslisser is de speler met de meeste punten die nummer 2 en 3 niet in de basis hadden.
+13. Je volgende duel in vechthouding. De vuisten blijven aan weerszijden van het midden, de buitenste schouder valt buiten beeld. Met een knop naar Voorspel zolang je niet klaar bent.
 
 Bediening:
 - Tik rechts is verder, tik op het linker derde deel is terug. Opzij vegen werkt ook.
@@ -93,17 +107,25 @@ Bediening:
 
 Regels:
 - Beschikbaar zodra de gameweek definitief is, niet bij voorlopige punten.
-- De ingang op Week verklapt de winnaar niet. Nieuw is duidelijk zichtbaar; gezien wordt lokaal onthouden. Oude gameweken blijven terug te kijken.
-- Het gele zinnetje is altijd over jou. Is er niemand gekozen in "Wie ben jij?", dan vervallen scherm 2, 8 en de gele zinnen, en toont scherm 11 het duel van de week.
+- Nieuw is duidelijk zichtbaar; gezien wordt lokaal onthouden. Oude gameweken blijven terug te kijken.
+- Het gele zinnetje is altijd over jou. Is er niemand gekozen in "Wie ben jij?", dan vervallen scherm 2, 10 en de gele zinnen, en toont scherm 13 het duel van de week.
 - Een prijs zonder winnaar of met iedereen gelijk wordt overgeslagen.
-- Weken vóór GW16 hebben geen Arena-duel, dus scherm 8 vervalt daar.
+- Weken vóór GW16 hebben geen Arena-duel, dus scherm 10 vervalt daar.
 - Deelknop per scherm: een afbeelding van 1080 bij 1920 via het deelmenu van de telefoon. Niet in het prototype.
 - Bij "minder beweging" staan alle beelden direct in de eindstand.
 - Alle zinnen worden berekend uit de data. Geen verzonnen of door AI geschreven teksten.
 
+## Stemmelding op Week
+
+- Staat direct onder de Wrapped. Nog geen stem: "Je hebt nog niet gestemd". Een deel gedaan: "Nog 2 duels te gaan". De vier duels staan er als gezichten, gestemde duels met een vinkje.
+- Tik opent Arena, Voorspel. Het aantal openstaande duels staat ook op de Arena-tab.
+- Weg zodra alle duels zijn ingevuld, en ook na de deadline. Je eigen duel telt niet mee, want daar kun je niet op stemmen.
+- Ingelogd tellen de stemmen uit de database. Zonder inlog tellen de stemmen op dit toestel.
+- Zonder keuze in "Wie ben jij?" vraagt de melding eerst wie je bent.
+
 ## Volgorde
 
-1. Vier tabs en de nieuwe Prijzenpagina, inclusief Perfecte kapitein. De dubbele lijst op Overzicht verdwijnt.
+1. Vier tabs, de stemmelding en de nieuwe Prijzenpagina, inclusief Perfecte kapitein en de nieuwe prijzen. De dubbele lijst op Overzicht verdwijnt.
 2. Gameweek Wrapped.
 3. Arena en Seizoen opdelen.
 4. Op het beginscherm te zetten, met een melding zodra de Wrapped klaarstaat. Dit is de opstap naar de iPhone-app.
