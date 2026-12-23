@@ -44,7 +44,7 @@ Vier tabs onderin (telefoon) en bovenin (pc):
 |---|---|
 | Week | Ingang Wrapped, stemmelding, jouw plek en punten, deadline, jouw duel |
 | Prijzen | Prijskaarten, daaronder "Ook deze week" |
-| Arena | Duel, Stand, Voorspel, Beker, Onderling |
+| Arena | Duel, Stand, Voorspel, Beker |
 | Seizoen | Stand, Race, Vorm, Records, Trofeeën |
 
 - Live is geen tab meer. Tijdens wedstrijden tonen Week en Arena de voorlopige stand met het label "voorlopig".
@@ -147,13 +147,16 @@ Regels:
 
 ## Arena
 
-### Voorbeschouwing onder het duel
+### Duel, samengevoegd met Onderling
 
-De poster met klassement, laatste week en Arena-stand blijft. Daaronder, voor elk duel:
-- **Linies:** punten van de laatste vijf weken achterin, op het middenveld, voorin en van de band (alleen de extra punten van de aanvoerder). De kop telt de gewonnen linies. Zo heeft de lagere manager ook een verhaal: Justin (8e) staat 2-2 tegen Roy (1e).
-- **Het verschil:** de spelers die maar één van de twee heeft, met hun punten van de laatste vier weken. Uit de laatst bekende selectie; na de deadline uit de echte.
-- **Zo win jij:** de linie waarin winst het sterkst samenhing met een gewonnen week in jullie eerdere weken. Vervalt onder de drie weken bewijs.
-- **Uitklappen:** de laatste vijf weken met beide scores en aanvoerders.
+Eén pagina voor elk paar. Tik op een naam in de poster om iemand anders te kiezen, of tik een duel van deze ronde aan in de strook eronder. Hoort het paar niet bij deze ronde, dan staat er "Onderling" in plaats van "Matchday 17". Het scheve VS-blokje van de oude pagina vervalt.
+
+Volgorde, zonder dubbele cijfers:
+1. **Poster en cijfers:** totaalstand, gemiddelde, laatste week, beste week en Arena-stand. "Totaal" vervalt, want de plek in de stand zegt hetzelfde.
+2. **Linies:** punten van de laatste vijf weken achterin, op het middenveld, voorin en van de band (alleen de extra punten van de aanvoerder). De kop telt de gewonnen linies. Zo heeft de lagere manager ook een verhaal: Justin (8e) staat 2-2 tegen Roy (1e).
+3. **Verschilspelers:** alleen spelers die in de laatste gameweek bij precies één van de twee in de basis stonden. Hun punten tellen alleen in de weken dat die manager ze echt opstelde, hooguit vier weken terug, met het aantal weken erbij. Bankspelers en punten van vóór de aankoop tellen dus niet mee. Hooguit vier namen per kant, daarna "en nog n".
+4. **Weekgrafiek:** wie per week meer scoorde. Tik op een week voor de scores en de aanvoerders. Dit vervangt de uitklaptabel.
+5. **Zo win jij:** de linie waarin winst het sterkst samenhing met een gewonnen week. Beide groepen weken moeten minstens drie weken tellen, anders vervalt het blok. Zit jij niet in het paar, dan gaat het over de laagste van de twee.
 
 ### Joker
 
@@ -165,7 +168,12 @@ De poster met klassement, laatste week en Arena-stand blijft. Daaronder, voor el
 
 - Knock-out met tien managers: voorronde GW20 (nummers 7 t/m 10), kwartfinale GW23, halve finale GW26, finale GW30.
 - Plaatsing volgens de totaalstand na GW19. 7 speelt tegen 10, 8 tegen 9. 1 treft de winnaar van 8-9, 2 die van 7-10, 3 speelt tegen 6 en 4 tegen 5.
+- Op de pagina staat waarom er een voorronde is: in een kwartfinale passen er acht, dus de onderste vier spelen om twee plekken. Eronder jouw mogelijke tegenstanders per ronde en een uitklapbare uitleg.
 - De weekscore na strafpunten beslist. Gelijk: eerst de meeste punten van de aanvoerder, dan de hoogste plaatsing.
+
+## Uitleg op elke pagina
+
+Wat je nodig hebt om een pagina te snappen staat zichtbaar in één of twee zinnen. Spelregels staan onderaan in een uitklapper: "Hoe werkt de Arena?", "Hoe werkt de beker?" en "Hoe win je een trofee?". De uitleg van een prijs staat boven zijn ranglijst.
 
 ## Records
 
