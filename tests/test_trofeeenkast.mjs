@@ -20,7 +20,7 @@ test('profiel opent de gekozen plank, overzicht herstelt de vitrine', ()=>{
   const knop = {dataset:{arnaarkast:'7',tkprofiel:''}};
   const ctx = vm.createContext({
     k:{querySelectorAll:()=>[knop]}, AWALLEEN:true, AWBLAD:'arena', TKWEER:'vitrine',
-    arHerteken(){}, zetBlad(t){ctx.AWBLAD=t}, arRustig:()=>true,
+    arHerteken(){}, zetBlad(){assert.fail('awards.html gaat via awNaar')}, awNaar(b,s){ctx.AWBLAD=b+'/'+s}, arRustig:()=>true,
     $:sel=>({scrollIntoView:opt=>{ctx.doel=sel; ctx.blok=opt.block}})
   });
   vm.runInContext(handler,ctx);
@@ -29,9 +29,10 @@ test('profiel opent de gekozen plank, overzicht herstelt de vitrine', ()=>{
   assert.equal(ctx.ARKAST,'7');
   assert.equal(ctx.doel,'.tk-plank[aria-current]');
   delete knop.dataset.tkprofiel;
-  ctx.AWBLAD='overzicht';
+  assert.equal(ctx.AWBLAD,'seizoen/kast');
+  ctx.AWBLAD='week';
   knop.onclick({stopPropagation(){}});
-  assert.equal(ctx.AWBLAD,'arena');
+  assert.equal(ctx.AWBLAD,'seizoen/kast');
   assert.equal(ctx.TKWEER,'vitrine');
   assert.equal(ctx.doel,'#arkast');
   assert.equal(ctx.blok,'start');

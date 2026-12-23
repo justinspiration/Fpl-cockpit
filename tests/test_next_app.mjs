@@ -1,0 +1,39 @@
+// De awards-app: adressen, kleine rekenhulpjes, en alle schermen voor alle weken en managers zonder gaten in de tekst.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+globalThis.matchMedia=()=>({matches:false}); globalThis.document={addEventListener(){}}; globalThis.localStorage={getItem:()=>null,setItem(){}};
+const app=await import('../scripts/next_app.mjs'), regels=await import('../scripts/next_regels.mjs');
+const D=JSON.parse(readFileSync(new URL('../data/awards.json',import.meta.url)));
+
+test('oude en nieuwe adressen',()=>{
+  const l=h=>{ const {blad,sub}=app.leesAdres(h); return blad+'/'+(sub||''); };
+  assert.equal(l(''),'week/'); assert.equal(l('#awblad=overzicht'),'week/'); assert.equal(l('#awblad=Pech%20en%20profiel'),'prijzen/');
+  assert.equal(l('#awblad=arena'),'arena/'); assert.equal(l('#awblad=arena/voorspel'),'arena/voorspel'); assert.equal(l('#awblad=live'),'arena/live');
+  assert.equal(l('#awblad=seizoen/onzin'),'seizoen/');
+});
+test('rijtjes, plekken en stenen',()=>{
+  assert.equal(app.lijstje(['A']),'A'); assert.equal(app.lijstje(['A','B','C']),'A, B en C');
+  for(let n=1;n<6;n++) assert.equal(app.plaatsen(n).length,n);
+  assert.equal(app.stenen([{pt:5},{pt:3},{pt:-4}],4).length,4); assert.equal(app.stenen([{pt:2}],-3).length,0);
+});
+const doorloop=(D,ik)=>{
+  let blad='week', sub=null, n=0;
+  const a=app.maakApp({D,AWMAN:{},esc:s=>String(s??''),regels,awVs:()=>'',shirtKleur:()=>({hoofd:'#000',acc:'#fff',tekst:'#fff'}),vsAftel:()=>'1d 2u',vsOpSlot:()=>false,
+    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemBezig:()=>false});
+  const niets=()=>'', delen={live:()=>true,arenaStand:niets,league:niets,stemPaneel:niets,vorm:niets,kast:niets,szStand:niets,szRecords:niets};
+  const kijk=(h,w)=>{ n++; const m=h.match(/.{0,40}(undefined|NaN|\bnull\b|Infinity|\[object).{0,30}/); assert.equal(m&&m[0],null,w); };
+  for(const g of a.R.alle){ for(blad of ['week','prijzen']) kijk(a.pagina(g,delen),`${blad} GW${g}`);
+    if(a.R.gws.includes(g)) a.schermen(g).forEach(([,h],i)=>kijk(typeof h==='function'?h():h,`Wrapped GW${g} scherm ${i+1}`)); }
+  for(const [b,l] of Object.entries(app.SUBS)) for(const [k] of l){ blad=b; sub=k; kijk(a.pagina(a.R.alle.at(-1),delen),b+'/'+k); }
+  return n;
+};
+const ES=regels.maakRegels(D).es(Object.keys(D.archief.gameweeks).map(Number).sort((a,b)=>b-a)[0]);
+test('alle schermen kloppen voor elke manager en zonder gekozen team',()=>{ for(const e of [null,...ES]) assert.ok(doorloop(D,e)>20); });
+test('ook tijdens een lopende week, na één week en zonder Arena',()=>{
+  const lopend=structuredClone(D), g=String(Math.max(...Object.keys(D.archief.gameweeks).map(Number)));
+  lopend.archief.gameweeks[g].voorlopig=true; (lopend.arena.duels?.[g]||[]).forEach(d=>d.voorlopig=true); doorloop(lopend,ES[0]);
+  const eerste=structuredClone(D); for(const o of [eerste.archief.gameweeks,eerste.awards.gameweeks]) for(const k of Object.keys(o)) if(k!=='1') delete o[k];
+  eerste.arena.duels={}; eerste.arena.volgende=null; doorloop(eerste,ES[0]);
+  doorloop({...D,arena:{}},ES[0]);
+});

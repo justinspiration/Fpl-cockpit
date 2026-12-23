@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A0818">
+<meta name="theme-color" content="#1b0620">
 <title>Awards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Barlow mag het eerste beeld niet ophouden: laden zonder te blokkeren, de systeemletter staat er tot dan. -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap"></noscript>
+<link rel="preload" as="style" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@0,700;1,800;1,900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@0,700;1,800;1,900&display=swap"></noscript>
 <!--@@KOPSCRIPT@@-->
+<!-- De awards zijn altijd donker, wat er in de cockpit ook gekozen is. -->
+<script>document.documentElement.dataset.theme="dark"</script>
 <style>
 /*@@CSS@@*/
 #awalleen{max-width:1480px;margin:0 auto;padding:16px}
@@ -49,6 +51,7 @@
 <link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
+<link rel="stylesheet" href="scripts/next.css?v=0">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -90,11 +93,14 @@
      verbinding), dan raw.githubusercontent.com als terugval. "no-cache" vraagt
      de server of het bestand nog klopt; is het niet veranderd, dan komt er
      alleen een korte 304 terug. */
+  const fouten = [];
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
+  /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0"),import("./scripts/next_regels.mjs?v=0")]).then(([a,r])=>{ window.AWNEXT=a; window.AWREGELS=r; })
+    .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/__REPO__/main/data/awards.json"];
   let D = null, gebruikt = null;
-  const fouten = [];
   for (const bron of BRONNEN) {
     try {
       const r = await fetch(bron, {cache: "no-cache"});
@@ -117,7 +123,11 @@
     return;
   }
   window.__DATABRON = gebruikt;
-  await Promise.all([kastLaden,seizoenLaden]);
+  await Promise.all([kastLaden,seizoenLaden,appLaden]);
+  if (!window.AWNEXT) {
+    toonFout("De awards laden niet", "Waarschijnlijk is je verbinding even weg. Probeer het zo nog een keer.");
+    return;
+  }
   try {
 /*@@JS@@*/
   } catch (fout) {

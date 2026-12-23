@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import sjabloon from './sjabloon.mjs';
 const s=sjabloon.replace(/\r/g,'');
 function wissel(alleen,naar){
-  const i=s.indexOf('  const zetBlad='), code=s.slice(i,s.indexOf('\n  [...k.querySelectorAll("[data-awblad]")',i)), log=[];
+  const i=s.indexOf('  const zetBlad='), code=s.slice(i,s.indexOf('\n  k.querySelectorAll("[data-awblad]")',i)), log=[];
   assert.ok(i>0&&code.length<1500,'zetBlad niet gevonden');
   const r=s.split('\n').find(x=>x.startsWith('function naarBoven(')); assert.ok(r,'naarBoven ontbreekt');
   const el={focus:o=>log.push(o?.preventScroll?'focus-stil':'focus'),scrollIntoView:()=>log.push('naar award')};
