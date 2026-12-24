@@ -105,19 +105,16 @@ def tabel_voor_positie(kandidaten, aantal, max_cent, breedte):
     dp = [[[] for _ in range(max_cent + 1)] for _ in range(aantal + 1)]
     dp[0][0] = [(0.0, (), ())]
     for k in kandidaten:
-        prijs, xp = k["cent"], k["xp"]
+        prijs, xp, club = k["cent"], k["xp"], k["club"]
         for n in range(aantal - 1, -1, -1):
             for c in range(max_cent - prijs, -1, -1):
                 if not dp[n][c]:
                     continue
                 doel = dp[n + 1][c + prijs]
                 for (sx, clubs, spelers) in dp[n][c]:
-                    tel = defaultdict(int)
-                    for t in clubs:
-                        tel[t] += 1
-                    if tel[k["club"]] >= MAX_PER_CLUB:
+                    if clubs.count(club) >= MAX_PER_CLUB:
                         continue
-                    doel.append((sx + xp, tuple(sorted(clubs + (k["club"],))),
+                    doel.append((sx + xp, tuple(sorted(clubs + (club,))),
                                  spelers + (k["id"],)))
                 if len(doel) > breedte * 3:
                     doel.sort(key=lambda x: -x[0])
@@ -128,6 +125,54 @@ def tabel_voor_positie(kandidaten, aantal, max_cent, breedte):
                 dp[n][c].sort(key=lambda x: -x[0])
                 del dp[n][c][breedte:]
     return dp
+
+
+def _clubs_passen(a, b):
+    """Blijven twee invullingen samen binnen de drie per club?"""
+    for t in b:
+        if a.count(t) + b.count(t) > MAX_PER_CLUB:
+            return False
+    return True
+
+
+def voeg_samen(lopend, vakken, rest, nog, breedte):
+    """Elke lopende tak met elke invulling van de volgende positie, de beste `breedte` per prijs.
+
+    Dit was negentig procent van de bouwtijd: alle paren werden gemaakt en daarna
+    gesorteerd, terwijl er per prijs maar een handvol overblijft. Beide lijsten
+    staan al van hoog naar laag. Haalt een paar de laagste bewaarde score niet,
+    dan halen alle volgende in die lijst hem ook niet en stopt de lus. De uitkomst
+    is dezelfde, ook bij gelijke scores: wie het eerst kwam, blijft staan.
+    """
+    nieuw = {}
+    gevuld = [(c, vak) for c, vak in enumerate(vakken) if vak]
+    for kost, takken in lopend.items():
+        ruimte = rest - kost - nog
+        for c, vak in gevuld:
+            if c > ruimte:
+                break
+            doel = nieuw.get(kost + c)
+            top = vak[0][0]
+            for (xp, clubs, ids) in takken:
+                vol = doel is not None and len(doel) >= breedte
+                if vol and xp + top <= doel[-1][0]:
+                    break
+                for (sx, cl, sp) in vak:
+                    som = xp + sx
+                    if vol and som <= doel[-1][0]:
+                        break
+                    if not _clubs_passen(clubs, cl):
+                        continue
+                    if doel is None:
+                        doel = nieuw[kost + c] = []
+                    plek = len(doel)
+                    while plek and doel[plek - 1][0] < som:
+                        plek -= 1
+                    doel.insert(plek, (som, tuple(sorted(clubs + cl)), ids + sp))
+                    if len(doel) > breedte:
+                        doel.pop()
+                    vol = len(doel) >= breedte
+    return nieuw
 
 
 def voorfilter(db, vanaf, gws, per_positie=45):
@@ -213,33 +258,9 @@ def bouw(db, budget, vanaf, gws, breedte=60, vast=()):
     for i, P in enumerate(volgorde):
         dp, nodig = tabellen[P]
         nog = sum(bodem[q] for q in volgorde[i + 1:])
-        nieuw = defaultdict(list)
-        for kost, takken in lopend.items():
-            ruimte = rest - kost - nog
-            if ruimte < 0:
-                continue
-            for c in range(ruimte + 1):
-                vak = dp[nodig][c]
-                if not vak:
-                    continue
-                for (xp, clubs, ids) in takken:
-                    for (sx, cl, sp) in vak:
-                        tel = defaultdict(int)
-                        ok = True
-                        for t in clubs + cl:
-                            tel[t] += 1
-                            if tel[t] > MAX_PER_CLUB:
-                                ok = False
-                                break
-                        if ok:
-                            nieuw[kost + c].append(
-                                (xp + sx, tuple(sorted(clubs + cl)), ids + sp))
-        if not nieuw:
+        lopend = voeg_samen(lopend, dp[nodig], rest, nog, breedte)
+        if not lopend:
             return None
-        lopend = {}
-        for kost, lijst in nieuw.items():
-            lijst.sort(key=lambda x: -x[0])
-            lopend[kost] = lijst[:breedte]
 
     beste, besteKost = None, 0
     for kost, lijst in lopend.items():
