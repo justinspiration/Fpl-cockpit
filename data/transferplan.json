@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-24T18:00:38+00:00",
- "bron": "data/dashboard.json van 2026-12-24T18:00:23+00:00",
+ "gemaakt": "2026-12-24T22:53:06+00:00",
+ "bron": "data/dashboard.json van 2026-12-24T22:52:47+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Evanilson, Egan eruit, Branthwaite, Calvert-Lewin erin (+2.3 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.31,
+ "advies": "Wissel nu: Evanilson, Egan eruit, Branthwaite, Calvert-Lewin erin (+2.4 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.42,
  "beste": {
-  "waarde": 292.21,
+  "waarde": 292.0,
   "plan": [
    {
     "gw": 17,
@@ -98,7 +98,7 @@
   ]
  },
  "wachten": {
-  "waarde": 289.9,
+  "waarde": 289.58,
   "plan": [
    {
     "gw": 17,
@@ -137,7 +137,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": -0.0
+    "bank": 0
    },
    {
     "gw": 20,
@@ -150,7 +150,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 2,
-    "bank": 0
+    "bank": 0.0
    },
    {
     "gw": 21,
