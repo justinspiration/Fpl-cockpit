@@ -49,3 +49,17 @@ self.addEventListener("fetch",e=>{
   if(/\.(?:webp|png)$/.test(u.pathname)) return e.respondWith(opslagEerst(e,u,true));
   e.respondWith(netwerkEerst(e,u));
 });
+
+/* Een melding van de server, en waar je uitkomt als je erop tikt. */
+self.addEventListener("push",e=>{
+  let b={}; try{ b=e.data.json(); }catch{}
+  e.waitUntil(self.registration.showNotification(b.titel||"Awards",{body:b.tekst||"Er is iets nieuws te zien.",icon:"./img/app/icoon-192.png",tag:b.merk||"awards",lang:"nl",data:{naar:b.naar||"week"}}));
+});
+self.addEventListener("notificationclick",e=>{
+  e.notification.close(); const naar=e.notification.data?.naar||"week";
+  e.waitUntil((async()=>{
+    const open=(await self.clients.matchAll({type:"window",includeUncontrolled:true})).find(c=>new URL(c.url).pathname.endsWith("/awards.html"));
+    if(!open) return self.clients.openWindow("./awards.html#awblad="+naar);
+    await open.focus(); open.postMessage({naar});
+  })());
+});

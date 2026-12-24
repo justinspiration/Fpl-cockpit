@@ -20,7 +20,7 @@ test('rijtjes, plekken en stenen',()=>{
 const doorloop=(D,ik)=>{
   let blad='week', sub=null, n=0;
   const a=app.maakApp({D,AWMAN:{},esc:s=>String(s??''),regels,awVs:()=>'',shirtKleur:()=>({hoofd:'#000',acc:'#fff',tekst:'#fff'}),vsAftel:()=>'1d 2u',vsOpSlot:()=>false,
-    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemBezig:()=>false});
+    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null});
   const niets=()=>'', delen={live:()=>true,arenaStand:niets,league:niets,stemPaneel:niets,vorm:niets,kast:niets,szStand:niets,szRecords:niets};
   const kijk=(h,w)=>{ n++; const m=h.match(/.{0,40}(undefined|NaN|\bnull\b|Infinity|\[object).{0,30}/); assert.equal(m&&m[0],null,w); };
   for(const g of a.R.alle){ for(blad of ['week','prijzen']) kijk(a.pagina(g,delen),`${blad} GW${g}`);
