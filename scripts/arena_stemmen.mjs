@@ -26,7 +26,7 @@ export async function vraag(pad,data,token){
     const code=d?.error_code||d?.code;
     if(r.status===401) throw Object.assign(Error("Log opnieuw in om te stemmen."),{status:401,code});
     if(code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
-    if(r.status===429) throw Error("Te veel aanvragen. Probeer het later opnieuw.");
+    if(r.status===429) throw Object.assign(Error("Te veel aanvragen. Probeer het later opnieuw."),{status:429,code});
     if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel","Stem eerst op dit duel","Dit toestel wordt niet ondersteund","Wacht even met een nieuwe test"].includes(d?.message)) throw Error(d.message);
     throw Object.assign(Error("De server kon dit niet bevestigen. Probeer opnieuw."),{status:r.status,code});
   }

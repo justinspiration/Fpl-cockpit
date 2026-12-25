@@ -63,13 +63,13 @@ export function maakInlog(o){
     return juich+`<form class="veld-in" data-in="mail">${kop("Log in","Dan zie je de week vanuit jouw kant. Je blijft ingelogd.")}
       <label class="sr" for="inmail">Je mailadres</label><input id="inmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Je mailadres" value="${esc(st.email||"")}" required>${fout()}
       <button class="n-wit" ${dicht()}>${druk?"Even geduld…":"Stuur me een code"}</button>
-      ${face?`<button type="button" class="n-rand" data-in="face" ${dicht()}>Log in met ${gezicht}</button>`:""}${!app||st.net?`<button type="button" class="n-stil" data-in="kijk">${app?"Ga verder zonder inloggen":"Eerst rondkijken"}</button>`:""}</form>`;
+      ${face?`<button type="button" class="n-rand" data-in="face" ${dicht()}>Log in met ${gezicht}</button>`:""}${!app||st.vast?`<button type="button" class="n-stil" data-in="kijk">${app?"Ga verder zonder inloggen":"Eerst rondkijken"}</button>`:""}</form>`;
   }
   function teken(focus){ if(!dlg?.open) return; const oud=dlg.querySelector("input")?.value, zelfde=dlg.dataset.stap===st.stap; dlg.dataset.stap=st.stap; dlg.innerHTML=`<div class="in">${html()}</div>`;
     const i=dlg.querySelector("input"); if(i&&zelfde&&oud) i.value=oud; if(focus) (i||dlg.querySelector("button"))?.focus({preventScroll:true}); }
-  /* Eén ding tegelijk; een afgebroken Face ID is geen fout. */
+  /* Eén ding tegelijk; een afgebroken Face ID is geen fout. Ligt het aan het net of de server, dan mag je zonder inloggen verder. */
   async function doe(f){ if(druk) return; druk=true; st.fout=""; teken();
-    try{ await f(); }catch(e){ st.net=!!e.net||["TypeError","TimeoutError"].includes(e.name); st.fout=e.af?"":st.net?"Geen verbinding. Probeer het zo nog een keer.":e.message||"Dat lukte niet. Probeer het opnieuw."; if(!e.af) vraagWeer(); }
+    try{ await f(); }catch(e){ const net=!!e.net||["TypeError","TimeoutError"].includes(e.name); st.vast=net||e.status===429||e.status>=500; st.fout=e.af?"":net?"Geen verbinding. Probeer het zo nog een keer.":e.message||"Dat lukte niet. Probeer het opnieuw."; if(!e.af) vraagWeer(); }
     druk=false; teken(true); }
   const vraagWeer=()=>{ start=null; if(face&&st.stap==="mail") vraagKlaar("in"); };
   const stuurCode=email=>doe(async()=>{ await (await stem()).mail(email); zet(WACHT,{email,t:Date.now()}); st={stap:"code",email}; });
@@ -96,7 +96,7 @@ export function maakInlog(o){
     kanFace().then(j=>{ if(!j||!dlg.open||st.stap!=="mail") return; vraagKlaar("in"); if(!druk) teken(); });
   }
   /* Na elke keer tekenen: hoort de voordeur open te staan? Zonder verbinding laten we je gewoon binnen. */
-  const poort=()=>{ if(ingelogd()||dlg?.open||navigator.onLine===false||document.querySelector("dialog[open]")) return; if(app?!st.net:!lees(KIJK)&&!o.gekozen()) open(); };
+  const poort=()=>{ if(ingelogd()||dlg?.open||navigator.onLine===false||document.querySelector("dialog[open]")) return; if(app?!st.vast:!lees(KIJK)&&!o.gekozen()) open(); };
   return {open,poort,ingelogd,kanFace,heeftFace:()=>!!lees(FACE),
     faceAan:async()=>{ await faceMaak(); }, faceKlaar:()=>vraagKlaar("maak"), gezicht,
     uit:async()=>{ const m=await stem(); await m.logUit(); zet(WACHT,null); st={stap:"mail"}; }};
