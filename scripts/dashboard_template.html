@@ -12679,7 +12679,7 @@ function vrijeTransfers(g){
     if(gg>=g) break;
     const gebruikt=(PLAN.transfers[gg]||[]).length;
     const chip=PLAN.chips[gg];
-    if(chip==="Wildcard"||chip==="Free Hit"){ vrij=Math.min(5,vrij+1); continue; } // gratis, +1 loopt door
+    if(chip==="Wildcard"||chip==="Free Hit")continue; // gratis; aantal blijft gelijk, geen +1
     vrij=Math.min(5, vrij-gebruikt+1);
     if(vrij<1) vrij=1;
   }

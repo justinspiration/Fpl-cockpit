@@ -30,12 +30,12 @@ function team(){
 }
 const zet={uit:3,in:16,c_uit:5,c_in:5.5};
 for(const chip of ['Free Hit','Wildcard']){
-  test(chip+' geeft geen hit en spaart één transfer',()=>{
+  test(chip+' geeft geen hit en houdt het aantal vrije transfers gelijk',()=>{
     const c=team();
     c.PLAN.chips[4]=chip;
     c.PLAN.transfers[4]=[zet,{uit:4,in:17},{uit:5,in:18}];
     assert.equal(c.hitKosten(4),0);
-    assert.equal(c.vrijeTransfers(5),3);
+    assert.equal(c.vrijeTransfers(5),2);
     assert.equal(c.squadInGW(4)[2].id,16);
     assert.equal(c.transferSaldo(4),-.5);
     assert.equal(c.squadInGW(5)[2].id,chip==='Free Hit'?3:16);

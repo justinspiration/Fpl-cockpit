@@ -12,7 +12,7 @@ Deze repository is **publiek**. Lees dit volledig voor je iets verandert.
 
 ## FPL-regels die in de code moeten kloppen
 - +1 vrije transfer per gameweek, maximaal 5 gespaard, elke extra transfer -4.
-- **Wildcard en Free Hit kosten geen transfer.** Gespaarde transfers blijven staan en de +1 loopt door.
+- **Wildcard en Free Hit kosten geen transfer.** Je houdt het aantal gespaarde transfers dat je had; er komt die week geen +1 bij.
 - **Free Hit geldt één gameweek.** Daarna keren team, bank en teamwaarde terug naar de stand van vóór de Free Hit.
 - Verkoopprijs: je houdt de helft van een prijsstijging (naar beneden afgerond op 0,1).
 - Max 3 spelers per club.
