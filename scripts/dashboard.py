@@ -2108,7 +2108,7 @@ def awards_pagina(repo):
     def vers(m):
         with open(os.path.join(HERE, m.group(1)), "rb") as f:
             return "scripts/%s?v=%s" % (m.group(1), hashlib.sha256(f.read()).hexdigest()[:10])
-    return re.sub(r"scripts/(next[\w.]*\.(?:mjs|css))\?v=0", vers, schil)
+    return re.sub(r"scripts/((?:next|arena)[\w.]*\.(?:mjs|css))\?v=0", vers, schil)
 
 
 def schrijf_awards(web, data, repo):
@@ -2239,7 +2239,7 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "vorm.py",

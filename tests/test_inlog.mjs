@@ -97,9 +97,9 @@ test('verlopen sessie op een open pagina toont melding en formulier samen',async
   await api.stemVraag(); assert.match(api.stemPaneel(),/Je stemt als/);
   localStorage.setItem('fplcockpit_sessie_v1',JSON.stringify({access_token:'a',refresh_token:'r',verloopt:1}));
   await api.stemVraag();
-  assert.match(api.stemPaneel(),/Log opnieuw in[\s\S]*stemmail/);
+  assert.match(api.stemPaneel(),/Log opnieuw in[\s\S]*data-nx="inlog"/);
 });
 test('de melding van een verlopen link staat boven het inlogformulier',()=>{
   const api=maakStemmen({D:{arena:{duels:{}}},AWMAN:{},esc:String,vsPaar:()=>'',vsLees:()=>({}),awardsPaneel(){},inArena:()=>true,melding:'Verlopen link'});
-  assert.match(api.stemPaneel(),/Verlopen link[\s\S]*stemmail/);
+  assert.match(api.stemPaneel(),/Verlopen link[\s\S]*data-nx="inlog"/);
 });
