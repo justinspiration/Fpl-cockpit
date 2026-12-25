@@ -299,6 +299,7 @@ jobs:
           fi
           # Controleer eerst de exacte publicatie. Bij een afwijking blijft de vorige online.
           python3 controle_uitslagen.py
+          T 1m "meldingen" node meldingen_data.mjs || echo "::warning::meldingen klaarzetten mislukt, vorige stand blijft staan"
           T 1m "bronscore" python3 voorspellingen.py || echo "::warning::bronscore mislukt"
           T 4m "transferplan" python3 transferplan.py || echo "::warning::transferplan mislukt - vorig plan blijft staan"
           echo "einde: $(date -u '+%H:%M:%S') UTC, totaal ${SECONDS}s"

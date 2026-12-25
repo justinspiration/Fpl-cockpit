@@ -24,7 +24,7 @@ export function stenen(linie,totaal){
 }
 
 const svg=(d,k="")=>`<svg viewBox="0 0 24 24" ${k?`class="${k}" `:""}aria-hidden="true"><path d="${d}"/></svg>`;
-const KRUIS="M6 6l12 12M18 6L6 18", OMLAAG="M6 9l6 6 6-6", LINKS="M15 5l-7 7 7 7", RECHTS="M9 5l7 7-7 7", VINK="M5 13l4 4L19 7", DEEL="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8", RANG="M4 20V12M10 20V4M16 20v-6M22 20H2";
+const KRUIS="M6 6l12 12M18 6L6 18", OMLAAG="M6 9l6 6 6-6", LINKS="M15 5l-7 7 7 7", RECHTS="M9 5l7 7-7 7", VINK="M5 13l4 4L19 7", DEEL="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8", RANG="M4 20V12M10 20V4M16 20v-6M22 20H2", BEL="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5h4";
 const DUELKLEUR={mun:"#e03a4e",liv:"#e8552f",ars:"#f0574b",che:"#5b8cff",tot:"#e9e4f2",mci:"#6cc4f0"};
 
 export function maakApp(o){
@@ -173,8 +173,33 @@ export function maakApp(o){
   const wieKaart=t=>knop("wie",`<b>Wie ben jij?</b><p>${t}</p><span class="pr gez">${R.es(R.alle.at(-1)).slice(0,10).map(mini).join("")}</span>`,"stem");
 
   /* Op het beginscherm zetten: Android vraagt het zelf, op een iPhone leggen we het uit. */
-  const appKaart=()=>o.toestel?.kanInstalleren()&&!lees("awApp").weg?`<div class="zetop">${knop("app",`<img src="img/app/icoon-192.png" alt="" width="56" height="56"><span><b>Maak er een app van</b>Zet de awards op je beginscherm</span>`)}${knop("app-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:"";
-  const seinKaart=()=>{ const m=o.meld(); return m&&m.kan&&!m.aan&&!lees("awSein").weg?`<div class="zetop">${knop("sein",`<img src="img/app/icoon-192.png" alt="" width="56" height="56"><span><b>Krijg een seintje</b>${m.fout?esc(m.fout):"Als je nog moet stemmen, als de jokers open zijn en als Wrapped klaarstaat"}</span>`)}${knop("sein-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:""; };
+  const appKaart=()=>o.toestel?.kanInstalleren()&&!lees("awApp").weg?`<div class="zetop">${knop("app",`<img src="img/app/awards-192.png" alt="" width="56" height="56"><span><b>Maak er een app van</b>Zet de awards op je beginscherm</span>`)}${knop("app-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:"";
+  const seinKaart=()=>{ const m=o.meld(); return m&&m.kan&&!m.aan&&!lees("awSein").weg?`<div class="zetop">${knop("meldingen",`<img src="img/app/awards-192.png" alt="" width="56" height="56"><span><b>Krijg een seintje</b>Over je aanvoerder, je duel, je prijzen en de deadline</span>`)}${knop("sein-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:""; };
+  /* Meldingen: per onderdeel aan of uit. De sleutels zijn die van supabase/functions/arena-melding/momenten.mjs. */
+  const MELDINGEN=[["Wedstrijden",[["kapitein","Je aanvoerder","Als de wedstrijd bijna begint, en hoeveel punten het werden"],["spelers","Uitschieters","Een speler met 12 punten of meer, of 9 op je bank"]]],
+    ["Arena",[["duel","Jouw duel","Tegen wie je speelt, en als een van jullie de ander inhaalt"],["uitslag","Uitslag","Of je gewonnen hebt en waar je staat"],["beker","Arena-beker","Bekerweken, en of je door bent"]]],
+    ["Voorspellen",[["stem","Nog te stemmen","3 uur voor de deadline, alleen als je nog moet"],["jokers","Jokers","Na de deadline, zodra je ziet wie op wie gokt"]]],
+    ["Gameweek",[["deadline","Deadline","Een uur van tevoren"],["prijzen","Prijzen en Wrapped","Wat jij hebt gewonnen, zodra de gameweek klaar is"]]]];
+  const inlog=()=>{ try{ return !!JSON.parse(localStorage.getItem("fplcockpit_sessie_v1")||"null")?.access_token; }catch{ return false; } };
+  const schakel=(nx,t,u,aan,dicht)=>`<li><button type="button" role="switch" aria-checked="${aan}" data-nx="${nx}"${dicht?" disabled":""}><span>${t}<small>${u}</small></span><i></i></button></li>`;
+  const meldHtml=()=>{ const m=o.meld(), T=o.toestel, eerste=m?.aan&&!m.uit, uit=m?.uit||(eerste?["kapitein","spelers","duel","uitslag","beker","deadline"]:[]), bron=!T.kanMelden()
+      ?T.apple()&&!T.alsApp()?["Op een iPhone werken meldingen alleen in de app op je beginscherm.",knop("app","Laat zien hoe","n-wit")]:["Deze browser kan geen meldingen ontvangen. Probeer het op je telefoon.",""]
+      :!inlog()?["Log eerst in. Dan weten we welk team van jou is.",knop("sein-inlog","Naar inloggen","n-wit")]
+      :!m?["Je instellingen worden opgehaald. Lukt dat niet, kijk dan of je team al gekoppeld is.",knop("sein-inlog","Naar mijn koppeling","n-wit")]
+      :!m.kan?["Meldingen zijn geblokkeerd. Zet ze aan bij de instellingen van je telefoon of browser.",""]
+      :!m.aan?["Zet ze aan en kies daarna wat je wilt horen.",knop("sein",m.bezig?"Even geduld…":"Zet meldingen aan","n-wit",m.bezig?"disabled":"")]:null;
+    return `<div class="vel meldvel"><header><h2>Meldingen</h2>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Meldingen sluiten"')}${bron?`<p>${bron[0]}</p>${bron[1]}`:`<p>${eerste?"Je krijgt nu de meldingen die hieronder aanstaan. De andere komen er binnenkort bij.":"Tik aan wat je wilt horen op dit toestel."}</p>`}<p role="status" class="fout">${esc(m?.fout||"")}</p></header>
+      <div class="knoppen">${MELDINGEN.map(([t,l])=>`<h3>${t}</h3><ul>${l.map(([k,n,u])=>schakel("soort:"+k,n,u,!!m?.aan&&!uit.includes(k),!m?.aan||eerste)).join("")}</ul>`).join("")}
+      <h3>In de app</h3><ul>${schakel("geluid","Geluid","Bij een melding terwijl je de app open hebt, en als je Wrapped opent",o.geluid.geluidAan())}</ul>
+      <div class="acties">${knop("geluid-proef","Geluid beluisteren")}${m?.aan&&eerste?knop("sein-uit","Alles uitzetten"):m?.aan?knop("sein-test","Stuur een testmelding")+knop("sein-uit","Alles uitzetten"):""}</div></div></div>`; };
+  const meldNu=sel=>{ if(!dlgV?.open||!dlgV.querySelector(".meldvel")) return;
+    const y=dlgV.querySelector(".knoppen").scrollTop, hier=document.activeElement?.closest?.(".meldvel [data-nx]")?.dataset.nx; meldStand=JSON.stringify(o.meld());
+    dlgV.innerHTML=meldHtml(); veegVel(); dlgV.querySelector(".knoppen").scrollTop=y;
+    (dlgV.querySelector(sel||`[data-nx="${hier}"]`)||dlgV.querySelector(".x")).focus({preventScroll:true}); };
+  /* Komen de instellingen pas binnen als het scherm al open is, dan werkt het zichzelf bij. */
+  let meldStand="";
+  const meldBij=()=>{ const m=o.meld(); if(!m?.bezig&&JSON.stringify(m)!==meldStand) meldNu(); };
+  const openMeld=van=>{ maakDialogen(); dlgV.setAttribute("aria-label","Meldingen"); meldStand=JSON.stringify(o.meld()); dlgV.innerHTML=meldHtml(); openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
   const APPSTAPPEN=[["Open het deelmenu","Tik in Safari op het deel-icoon. Zie je dat niet, tik dan eerst op de drie puntjes."],["Kies Zet op beginscherm","Staat het er niet tussen, scrol dan omlaag."],["Tik op Voeg toe","Zie je Open als webapp? Laat dat aan staan."],["Open Awards vanaf je beginscherm","Kies je team opnieuw. Wil je stemmen, log dan in de app één keer in."]];
   const openUitleg=van=>{ maakDialogen(); dlgV.innerHTML=`<div class="vel"><header><h2>Awards als app</h2><p>Schermvullend en met één tik open.</p>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Sluiten"')}</header><ol class="stappen">${APPSTAPPEN.map(([t,u],i)=>`<li><i>${i+1}</i><div>${t}<small>${u}</small></div></li>`).join("")}</ol></div>`; openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
 
@@ -312,7 +337,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
       const t=d._terug; (t?.isConnected?t:document.querySelector(d._sel||"#x"))?.focus({preventScroll:true}); },naarMs(260)); };
   const sluitWrap=()=>sluitDialoog(dlgW,dlgW.querySelector(".wr")), sluitVel=()=>sluitDialoog(dlgV,dlgV.querySelector(".vel"));
   const openDialoog=(d,van)=>{ d._terug=van; d._sel=van?.dataset?.nx?`[data-nx="${CSS.escape(van.dataset.nx)}"]`:null; document.documentElement.classList.add("nx-vast"); if(!d.open) d.showModal(); };
-  const openVel=(k,g,van)=>{ maakDialogen(); dlgV.innerHTML=rangHtml(k,g); openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); dlgV.querySelector(".n-ik")?.scrollIntoView({block:"nearest"}); };
+  const openVel=(k,g,van)=>{ maakDialogen(); dlgV.setAttribute("aria-label","Ranglijst"); dlgV.innerHTML=rangHtml(k,g); openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); dlgV.querySelector(".n-ik")?.scrollIntoView({block:"nearest"}); };
   /* Tellende cijfers en de stand die verschuift; met minder beweging staat het eindbeeld er meteen. */
   const leef=(sl,vast)=>{ const later=(f,ms)=>WR.klok.push(setTimeout(f,ms));
     const val=sl.querySelector(".val"); if(val){ const p=+val.dataset.plek, w=val.querySelector(".w"), f=()=>{ w.querySelector("b").textContent=val.dataset.zonder; [...val.children].forEach((e,i)=>e.style.top=`calc(${i===0?p:i<=p?i-1:i}*var(--h))`); }; vast?f():later(f,1100); }
@@ -366,7 +391,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     const {blad,sub:gek}=o.plek(), live=delen.live(), subs=(SUBS[blad]||[]).filter(([k])=>k!=="live"||live), sub=subs.some(([k])=>k===gek)?gek:subs[0]?.[0], n=over();
     const i=R.alle.indexOf(g), titel=BLADEN.find(([k])=>k===blad)[1], p=ik();
     const pijl=(d,x,t)=>knop(`gw:${x??""}`,svg(d),"",`aria-label="${t}"${x==null?" disabled":""}`);
-    const kop=`<header class="n-top"><h2>${titel}</h2>${["week","prijzen"].includes(blad)?`<div class="wk" role="group" aria-label="Gameweek">${pijl(LINKS,R.alle[i-1],"Vorige gameweek")}<span aria-live="polite">GW${g}</span>${pijl(RECHTS,R.alle[i+1],"Volgende gameweek")}</div>`:""}<button type="button" class="wie" data-awjij aria-haspopup="dialog" aria-label="${p?`Jij bent ${N(p)}. Ander team kiezen`:"Kies je team"}">${p?mini(p):"Kies je team"}</button></header>${subs.length?`<div class="n-sub" role="group" aria-label="${titel}">${subs.map(([k,t])=>knop(`blad:${blad}/${k}`,t,"",`aria-pressed="${k===sub}"`)).join("")}</div>`:""}${["week","prijzen"].includes(blad)&&!eindig(g)?`<p class="voorl">GW${g} is nog bezig. Alles hier is voorlopig.</p>`:""}${o.offline?.()?'<p class="voorl">Je bent offline. Dit is de laatst opgeslagen stand.</p>':""}`;
+    const kop=`<header class="n-top"><h2>${titel}</h2>${["week","prijzen"].includes(blad)?`<div class="wk" role="group" aria-label="Gameweek">${pijl(LINKS,R.alle[i-1],"Vorige gameweek")}<span aria-live="polite">GW${g}</span>${pijl(RECHTS,R.alle[i+1],"Volgende gameweek")}</div>`:""}${knop("meldingen",svg(BEL),"bel"+(o.meld()?.aan?" n-aan":""),`aria-haspopup="dialog" aria-label="Meldingen${o.meld()?.aan?", staan aan":""}"`)}<button type="button" class="wie" data-awjij aria-haspopup="dialog" aria-label="${p?`Jij bent ${N(p)}. Ander team kiezen`:"Kies je team"}">${p?mini(p):"Kies je team"}</button></header>${subs.length?`<div class="n-sub" role="group" aria-label="${titel}">${subs.map(([k,t])=>knop(`blad:${blad}/${k}`,t,"",`aria-pressed="${k===sub}"`)).join("")}</div>`:""}${["week","prijzen"].includes(blad)&&!eindig(g)?`<p class="voorl">GW${g} is nog bezig. Alles hier is voorlopig.</p>`:""}${o.offline?.()?'<p class="voorl">Je bent offline. Dit is de laatst opgeslagen stand.</p>':""}`;
     const NX=h=>`<div class="nx">${h}</div>`, extra=(t,h)=>h?`<details class="nx-extra"><summary>${t}${svg(OMLAAG)}</summary><div>${h}</div></details>`:"";
     const inh=blad==="week"?NX(week(g)):blad==="prijzen"?NX(prijzen(g)):blad==="arena"?(sub==="duel"?NX(duel(delen)):sub==="voorspel"?NX(voorspel(delen)):sub==="beker"?NX(beker()):sub==="live"?'<div id="arena-live">Live stand ophalen…</div>':
         `<div class="aw-ar smal">${delen.arenaStand()}${NX(hoe("Hoe werkt de Arena?","Elke week speel je tegen één ander. Haalt je team meer punten, dan win je 3 Arena-punten. Gelijk is 1 punt.","Na 9 weken heb je iedereen één keer gehad en begint er een nieuwe ronde.","Sta je gelijk in punten? Dan telt eerst het verschil tussen je punten voor en tegen, daarna je punten voor en dan jullie onderlinge duels."))}</div>`)
@@ -387,9 +412,16 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="vel-dicht") return sluitVel();
     if(act==="app") return o.toestel.heeftVraag()?o.toestel.installeer().then(()=>o.teken()):openUitleg(el);
     if(act==="app-weg"){ bewaar("awApp",{weg:1}); return o.teken(); }
-    if(act==="sein") return o.meldAan();
+    if(act==="meldingen") return openMeld(el);
+    if(act==="sein"){ const was=o.meldZet(true); meldNu(); return Promise.resolve(was).then(()=>{ if(o.meld()?.aan) o.geluid.speel(); meldNu(); }); }
+    if(act==="sein-uit") return Promise.resolve(o.meldZet(false)).then(()=>meldNu());
+    if(act==="sein-test") return Promise.resolve(o.meldTest()).then(()=>meldNu('[data-nx="sein-test"]'));
+    if(act==="sein-inlog"){ sluitVel(); return o.naar("arena","voorspel"); }
+    if(act==="soort"){ const na=o.meldSoort(arg), sel=`[data-nx="soort:${arg}"]`; tril(); el.setAttribute("aria-checked",el.getAttribute("aria-checked")!=="true"); return Promise.resolve(na).then(()=>{ if(o.meld()?.fout) meldNu(sel); }); }
+    if(act==="geluid"){ const aan=!o.geluid.geluidAan(); o.geluid.zetGeluid(aan); el.setAttribute("aria-checked",aan); if(aan) o.geluid.speel(); return; }
+    if(act==="geluid-proef") return o.geluid.speel(true);
     if(act==="sein-weg"){ bewaar("awSein",{weg:1}); return o.teken(); }
-    if(act==="wrapped") return openWrap(o.gw(),el);
+    if(act==="wrapped"){ o.geluid.speel(); return openWrap(o.gw(),el); }
     if(act==="wr-dicht") return sluitWrap();
     if(act==="wr-deel") return deelScherm();
     if(act==="wr-stem"){ sluitWrap(); return o.naar("arena","voorspel"); }
@@ -409,11 +441,11 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
   document.addEventListener("change",e=>{ const k=e.target.dataset?.nxkies; if(k===undefined) return; const d=[...ST.duel]; d[k]=e.target.value; ST.duel=d; ST.wk=null; terug(`#awdeel [data-nxkies="${k}"]`); });
   document.addEventListener("error",e=>{ if(e.target.tagName==="IMG"&&e.target.closest(".nx")) e.target.style.visibility="hidden"; },true);
   let oog=null;
-  function bind(){
+  function bind(){ meldBij();
     oog?.disconnect(); const l=document.querySelectorAll("#awdeel [data-zien]:not(.zien)"); if(!l.length) return;
     const zie=x=>{ x.classList.add("zien"); ST.gezien.add(x.dataset.zien); };
     if(rustig.matches||!("IntersectionObserver" in window)) return l.forEach(zie);
     oog=new IntersectionObserver(r=>r.forEach(x=>{ if(x.isIntersecting){ zie(x.target); oog.unobserve(x.target); } }),{threshold:.35}); l.forEach(x=>oog.observe(x));
   }
-  return {pagina,nav,bind,toonDuel:(a,b)=>{ ST.duel=[a,b]; ST.wk=null; ST.ronde="volgende"; o.naar("arena","duel"); },openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
+  return {pagina,nav,bind,wrapped:()=>{ if(R.laatste==null) return; o.zetGw(R.laatste); o.teken(); openWrap(R.laatste,null); },toonDuel:(a,b)=>{ ST.duel=[a,b]; ST.wk=null; ST.ronde="volgende"; o.naar("arena","duel"); },openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
 }

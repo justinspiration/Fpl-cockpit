@@ -1,0 +1,109 @@
+/* Welke meldingen horen er nu bij? Puur: gegevens erin, berichten eruit. Verzenden en onthouden doet index.ts.
+   Elk bericht: {e, soort, sleutel, titel, tekst, naar}. Een sleutel gaat maar één keer de deur uit. */
+const MIN=60e3, UUR=60*MIN, VANAF=17;
+export const NAMEN={"258669":"Justin","7783945":"Aron","217359":"Jarno","42910":"Demio","718133":"Roy","354683":"Youp","1725885":"Sem","474518":"Wessel","423890":"Max","802270":"Rafael"};
+const N=e=>NAMEN[e]||"je tegenstander";
+const deel=(t,o)=>new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hourCycle:"h23",...o}).format(t);
+const klok=t=>deel(t,{hour:"2-digit",minute:"2-digit"});
+/* Tussen 9:00 en 22:30. Wat 's nachts klaar is, wacht tot de ochtend. */
+export const wakker=nu=>{ const [u,m]=klok(nu).split(":").map(Number); return u>=9&&(u<22||u===22&&m<=30); };
+const pt=n=>n===1?"1 punt":`${n} punten`;
+const lijstje=l=>l.length<2?l[0]||"":l.slice(0,-1).join(", ")+" en "+l.at(-1);
+const paarVan=(r,e)=>Object.entries(r?.duels||{}).find(([,d])=>d.slice(0,2).includes(e));
+
+/* Voor en rond de deadline. */
+function deadline(c,uit){
+  for(const r of c.rondes){
+    const dl=Date.parse(r.deadline), rest=dl-c.nu;
+    if(rest>0&&rest<=3*UUR) for(const e of c.leden){
+      const open=Object.entries(r.duels).filter(([k,d])=>!d.slice(0,2).includes(e)&&!r.stemmen.some(s=>s[0]===e&&s[1]===k)).length;
+      if(open) uit.push({e,soort:"stem",sleutel:`stem:${r.gw}:${e}`,titel:open===1?"Nog 1 duel te voorspellen":`Nog ${open} duels te voorspellen`,tekst:`Stemmen kan tot ${klok(dl)}. Vergeet je joker niet.`,naar:"arena/voorspel"});
+    }
+    if(rest>0&&rest<=UUR) for(const e of c.leden){
+      const b=c.week?.beker?.gw===r.gw?c.week.beker.paren.find(p=>p.includes(e)):null;
+      if(b) uit.push({e,soort:"beker",sleutel:`bekerweek:${r.gw}:${e}`,titel:`${c.week.beker.ronde} tegen ${N(b.find(x=>x!==e))}`,tekst:"Deze gameweek telt voor de Arena-beker. Verlies je, dan lig je eruit.",naar:"arena/beker"});
+      uit.push({e,soort:"deadline",sleutel:`deadline:${r.gw}:${e}`,titel:`GW${r.gw} gaat om ${klok(dl)} dicht`,tekst:`Nog ${Math.max(1,Math.round(rest/MIN))} minuten om je team en je aanvoerder goed te zetten.`,naar:"week"});
+    }
+    if(rest<=0&&rest>-2*UUR){ const j=r.stemmen.filter(s=>s[2]).length;
+      for(const e of c.leden) uit.push({e,soort:"jokers",sleutel:`jokers:${r.gw}:${e}`,titel:"De jokers liggen open",tekst:j?`${j===1?"1 joker":`${j} jokers`} ingezet voor GW${r.gw}. Kijk wie er in jou gelooft.`:`Niemand durfde een joker in te zetten voor GW${r.gw}. Kijk wie op wie stemde.`,naar:"arena/voorspel"}); }
+  }
+}
+
+/* Selecties compact bewaren: [speler, factor, aanvoerder, vice]. */
+export const kort=j=>({p:j.picks.map(p=>[p.element,p.multiplier,p.is_captain?1:0,p.is_vice_captain?1:0]),straf:j.entry_history?.event_transfers_cost||0});
+
+/* Tijdens de speelronde. live = {fixtures, elementen:Map(id→stats)}, geheugen g = {gw, picks, spelers, clubs, voor}. */
+function wedstrijden(c,uit){
+  const {live,g,ronde:r}=c; if(!live||!g?.picks) return;
+  const fx=live.fixtures, S=id=>g.spelers[id]||{n:"Je speler",t:0}, punten=id=>live.elementen.get(id)?.total_points, minuten=id=>live.elementen.get(id)?.minutes;
+  const van=t=>fx.filter(f=>f.team_h===t||f.team_a===t), klaar=t=>van(t).length>0&&van(t).every(f=>f.finished), begin=Math.min(...fx.filter(f=>f.kickoff_time).map(f=>Date.parse(f.kickoff_time)));
+  const cap=e=>g.picks[e]?.p.find(p=>p[2]), band=e=>S(cap(e)?.[0]).n;
+  const paren=new Map(c.leden.map(e=>[e,paarVan(r,e)]));
+  for(const e of c.leden){
+    const team=g.picks[e]; if(!team) continue; const k=cap(e), tegen=paren.get(e)?.[1].slice(0,2).find(x=>x!==e);
+    if(tegen&&g.picks[tegen]&&c.nu<begin) uit.push({e,soort:"duel",sleutel:`tegen:${r.gw}:${e}`,titel:`Jij tegen ${N(tegen)}`,naar:"arena/duel",
+      tekst:band(e)===band(tegen)?`Jullie gaven allebei ${band(e)} de band.`:`Jij gaf ${band(e)} de band, ${N(tegen)} koos ${band(tegen)}.`});
+    if(k){
+      for(const f of van(S(k[0]).t)){ const t=Date.parse(f.kickoff_time)-c.nu; if(!(t>0&&t<=20*MIN)) continue;
+        const thuis=f.team_h===S(k[0]).t;
+        uit.push({e,soort:"kapitein",sleutel:`aftrap:${r.gw}:${f.id}:${e}`,titel:`${band(e)} begint zo`,tekst:`Je aanvoerder speelt om ${klok(Date.parse(f.kickoff_time))} ${thuis?"thuis tegen":"uit bij"} ${g.clubs[thuis?f.team_a:f.team_h]}.`,naar:"week"}); }
+      if(klaar(S(k[0]).t)&&punten(k[0])!=null){
+        const p=punten(k[0]), x=k[1]>1?k[1]:2, v=team.p.find(q=>q[3]), o={e,soort:"kapitein",sleutel:`band:${r.gw}:${e}`,naar:"week"};
+        if(minuten(k[0])===0) uit.push({...o,titel:`${band(e)} kwam niet in actie`,tekst:v&&(minuten(v[0])>0||!klaar(S(v[0]).t))?`Speelt ${S(v[0]).n}, dan neemt die de band over.`:"En je vice-aanvoerder ook niet. Geen dubbele punten deze week."});
+        else uit.push({...o,titel:`${band(e)}: ${pt(p*x)} met de band`,tekst:p>=10?"Goud waard.":p>=5?"Een prima keuze.":p>=3?"Het had erger gekund.":"Daar had je meer van verwacht."});
+      }
+    }
+    /* Uitschieters van je andere spelers. Zijn het er meer tegelijk, dan kiest kies() de grootste. */
+    for(const [id,x] of team.p.filter(q=>!q[2]&&klaar(S(q[0]).t)&&punten(q[0])>=(q[1]?12:9)).sort((a,b)=>punten(b[0])-punten(a[0]))){
+      const ook=c.leden.filter(o=>o!==e&&g.picks[o]?.p.some(q=>q[0]===id)).length;
+      uit.push({e,soort:"spelers",sleutel:`speler:${r.gw}:${id}:${e}`,groep:"speler:"+e,naar:"week",titel:x?`${S(id).n} pakt ${pt(punten(id))}`:`${pt(punten(id))} op je bank`,
+        tekst:x?(ook?`${ook===1?"Eén andere manager heeft":`${ook} anderen hebben`} hem ook.`:"En jij bent de enige die hem heeft."):`${S(id).n} bleef bij jou aan de kant.`}); }
+  }
+  /* Inhalen. Pas melden als iemand twee metingen op rij voorstaat, zodat een bonuspunt dat heen en weer
+     springt niet telt. De eerste voorsprong van de week is geen nieuws. */
+  if(!fx.some(f=>f.started)||fx.every(f=>f.finished)) return;
+  const bezig=t=>van(t).some(f=>!f.finished&&!f.finished_provisional);
+  const score=e=>{ let n=-g.picks[e].straf, over=0; for(const [id,x] of g.picks[e].p){ const p=punten(id); if(p==null) return null; n+=p*x; if(x&&bezig(S(id).t)) over++; } return {n,over}; };
+  const voor={...g.voor};
+  for(const [k,[a,b]] of Object.entries(r.duels)){
+    if(!g.picks[a]||!g.picks[b]) continue; const x=score(a), y=score(b); if(!x||!y) continue;
+    const nu=x.n>y.n?a:y.n>x.n?b:null, oud=voor[k]||{l:null,k:null,n:0};
+    if(!nu||nu===oud.l) voor[k]={...oud,k:oud.l};
+    else if(!oud.l) voor[k]={l:nu,k:nu,n:0};
+    else if(oud.k!==nu) voor[k]={...oud,k:nu};
+    else { const n=oud.n+1; voor[k]={l:nu,k:nu,n};
+      for(const e of [a,b]){ const ik=e===a?x:y, an=e===a?y:x, t=e===a?b:a, wint=e===nu;
+        uit.push({e,soort:"duel",sleutel:`inhaal:${r.gw}:${n}:${e}`,naar:"arena/live",titel:wint?`Je haalt ${N(t)} in!`:`${N(t)} haalt je in`,
+          tekst:`${ik.n} tegen ${an.n}. ${ik.over?`Jij hebt nog ${ik.over===1?"1 speler":`${ik.over} spelers`}`:"Jij bent klaar"}, ${N(t)} ${an.over?`nog ${an.over}`:ik.over?"is klaar":"ook"}.`}); } }
+  }
+  g.voor=voor;
+}
+
+/* Na afloop, zodra de uitslag definitief is. */
+function uitslag(c,uit){
+  const w=c.week, r=c.rondes.find(x=>x.gw===w?.gw); if(!w||w.gw<VANAF||!r||c.nu-Date.parse(r.deadline)>10*24*UUR) return;
+  for(const e of c.leden){
+    const x=w.per[e]; if(!x) continue; const d=x.duel, a=x.arena;
+    if(d) uit.push({e,soort:"uitslag",sleutel:`uitslag:${w.gw}:${e}`,naar:"arena/stand",titel:d.uit==="g"?`Gelijk tegen ${N(d.tegen)}`:d.uit==="w"?`Gewonnen van ${N(d.tegen)}!`:`Verloren van ${N(d.tegen)}`,
+      tekst:`${d.ik} tegen ${d.ander}.${a?a.plek===1&&a.vorige!==1?" Je bent de nieuwe koploper van de Arena.":` Je staat ${a.plek}e in de Arena.`:""}`});
+    const b=x.beker;
+    if(b) uit.push({e,soort:"beker",sleutel:`beker:${w.gw}:${e}`,naar:"arena/beker",...(b.door?b.volgende?{titel:`Door in de beker!`,tekst:`${b.ik} tegen ${b.ander}, langs ${N(b.tegen)}. De ${b.volgende[0].toLowerCase()} is in GW${b.volgende[1]}.`}
+      :{titel:"Jij wint de Arena-beker!",tekst:`${b.ik} tegen ${b.ander} in de finale tegen ${N(b.tegen)}.`}:{titel:b.volgende?"Je ligt uit de beker":"Finale verloren",tekst:`${b.ik} tegen ${b.ander}. ${N(b.tegen)} ${b.volgende?"gaat door":"wint de beker"}.`})});
+    const g=x.gewonnen, p=x.pijnlijk, rec=x.records[0];
+    uit.push({e,soort:"prijzen",sleutel:`prijzen:${w.gw}:${e}`,naar:"wrapped",...(rec?{titel:"Je staat op de Recordmuur!",tekst:`${rec}. Bekijk je Wrapped van GW${w.gw}.`}
+      :g.length>1?{titel:`${g.length} prijzen voor jou!`,tekst:`${lijstje(g)}. Bekijk je Wrapped.`}:g.length?{titel:`Prijs voor jou: ${g[0]}`,tekst:`Bekijk je Wrapped van GW${w.gw}.`}
+      :p.length?{titel:`Pijnlijke prijs: ${p[0]}`,tekst:`Niet om trots op te zijn. Bekijk GW${w.gw} Wrapped.`}:{titel:`GW${w.gw} Wrapped staat klaar`,tekst:"Kijk wie er met de prijzen vandoor ging."})});
+  }
+}
+
+export function momenten(c){
+  const uit=[]; deadline(c,uit); if(wakker(c.nu)) wedstrijden(c,uit); if(wakker(c.nu)) uitslag(c,uit);
+  return uit;
+}
+/* Alleen wat nog niet verstuurd was, en uit een groep hooguit één. */
+export function kies(berichten,nieuw){
+  const al=new Set(); return berichten.filter(b=>{ if(!nieuw.has(b.sleutel)||b.groep&&al.has(b.groep)) return false; al.add(b.groep); return true; });
+}
+/* De ronde die nu gespeeld wordt: deadline voorbij, hooguit 6 dagen geleden. */
+export const bezigeRonde=(rondes,nu)=>rondes.filter(r=>{ const d=nu-Date.parse(r.deadline); return d>=0&&d<6*24*UUR; }).at(-1)||null;
+export const proef=()=>({titel:"Het werkt!",tekst:"Zo ziet een melding van Awards eruit.",naar:"week"});

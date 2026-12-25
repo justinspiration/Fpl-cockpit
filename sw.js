@@ -31,7 +31,7 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
   const r=await fetch("./awards.html",{cache:"no-cache"}), html=await r.clone().text();
   await bewaar("./awards.html",r);
   /* Alles wat de pagina zelf noemt alvast bewaren. Ontbreekt er iets, dan komt het bij het volgende bezoek. */
-  const lijst=new Set(["data/awards.json",...(html.match(/scripts\/[\w.]+\.(?:mjs|js|css)(?:\?v=\w+)?/g)||[]),...(html.match(/img\/app\/[\w.-]+\.png/g)||[]).filter(x=>!x.includes("start"))]);
+  const lijst=new Set(["data/awards.json",...(html.match(/scripts\/[\w.]+\.(?:mjs|js|css)(?:\?v=\w+)?/g)||[]),...(html.match(/img\/app\/[\w.-]+\.png/g)||[]).filter(x=>!x.includes("begin"))]);
   await Promise.all([...lijst].map(async p=>{ try{ await bewaar("./"+p,await fetch("./"+p)); }catch{} }));
   self.skipWaiting();
 })()));
@@ -53,7 +53,12 @@ self.addEventListener("fetch",e=>{
 /* Een melding van de server, en waar je uitkomt als je erop tikt. */
 self.addEventListener("push",e=>{
   let b={}; try{ b=e.data.json(); }catch{}
-  e.waitUntil(self.registration.showNotification(b.titel||"Awards",{body:b.tekst||"Er is iets nieuws te zien.",icon:"./img/app/icoon-192.png",tag:b.merk||"awards",lang:"nl",data:{naar:b.naar||"week"}}));
+  e.waitUntil((async()=>{
+    /* Heb je de app open, dan speelt die zijn eigen geluid en houdt de telefoon zich stil. */
+    const open=(await self.clients.matchAll({type:"window",includeUncontrolled:true})).filter(c=>c.visibilityState==="visible"&&new URL(c.url).pathname.endsWith("/awards.html"));
+    open.forEach(c=>c.postMessage({sein:1}));
+    await self.registration.showNotification(b.titel||"Awards",{silent:open.length>0,body:b.tekst||"Er is iets nieuws te zien.",icon:"./img/app/awards-192.png",tag:b.merk||"awards",lang:"nl",data:{naar:b.naar||"week"}});
+  })());
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close(); const naar=e.notification.data?.naar||"week";

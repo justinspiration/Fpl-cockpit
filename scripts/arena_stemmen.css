@@ -148,16 +148,6 @@
 .stemvak .stemapp{padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .stemvak form input{font-size:16px}
 
-.stemmeld{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:12px 0;border-block:1px solid var(--line)}
-.stemmeld b{font-size:16px}
-.stemvak .stemmeld p{margin:2px 0 0;font-size:14px}
-.stemvak #stemmeld{flex:none;width:56px;min-height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center}
-#stemmeld i{width:52px;height:32px;border-radius:16px;background:color-mix(in srgb,var(--fg) 24%,transparent);position:relative;transition:background .2s}
-#stemmeld i:after{content:"";position:absolute;inset:3px auto 3px 3px;width:26px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-#stemmeld[aria-checked=true] i{background:#00a86b}#stemmeld[aria-checked=true] i:after{transform:translateX(20px)}
-#stemmeld:disabled{opacity:.5}
-@media(prefers-reduced-motion:reduce){#stemmeld i,#stemmeld i:after{transition:none}}
-
 .stemvak .jokers{grid-column:1/-1;margin-top:18px}
 .stemvak .jokers h4{font:750 20px/1.15 var(--f-kop);margin:0 0 4px}
 .jokers ul{list-style:none;margin:0;padding:0}
@@ -173,4 +163,3 @@
 .stemhoofd{position:relative}
 .stemhoofd.metjoker:after{content:"x2";position:absolute;right:-7px;bottom:-5px;padding:1px 3px;border-radius:6px;background:#fff;color:#37003c;font:800 10px/1.2 var(--sans)}
 .keuzekolommen .stemhoofd.metjoker,.stempad .stemhoofd.metjoker{margin:0 7px 4px 0}
-.stemvak .stemmer{padding-bottom:4px}.stemvak .stemmeld{margin-top:12px}

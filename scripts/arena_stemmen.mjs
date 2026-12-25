@@ -26,7 +26,7 @@ async function vraag(pad,data,token){
     if(r.status===401) throw Object.assign(Error("Log opnieuw in om te stemmen."),{status:401});
     if(d?.code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
     if(r.status===429) throw Error("Te veel aanvragen. Probeer het later opnieuw.");
-    if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel","Stem eerst op dit duel","Dit toestel wordt niet ondersteund"].includes(d?.message)) throw Error(d.message);
+    if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel","Stem eerst op dit duel","Dit toestel wordt niet ondersteund","Wacht even met een nieuwe test"].includes(d?.message)) throw Error(d.message);
     throw Object.assign(Error("De server kon dit niet bevestigen. Probeer opnieuw."),{status:r.status});
   }
   return d;
@@ -202,13 +202,13 @@ function stemJoker(g){
   return r.stemmen.find(s=>s.joker&&String(s.entry)===String(STEMDATA.entry))?.paar||"";
 }
 
-/* Meldingen: MELD blijft leeg zolang dit toestel of de server ze niet kent. */
-async function meldLees(){
-  if(MELD||MELDLAAD||!kanMelden()) return;
+/* Meldingen: MELD blijft leeg zolang dit toestel of de server ze niet kent. Het scherm staat in next_app.mjs. */
+async function meldLees(weer){
+  if(MELD&&!weer||MELDLAAD||!kanMelden()) return;
   MELDLAAD=true;
   try{
     const oud=await abonnement(), d=await rpc("arena_melding",{actie:"lees",toestel:oud&&{adres:oud.adres}});
-    if(d?.x&&d?.y){ MELD={x:d.x,y:d.y,aan:!!d.aan&&!geblokkeerd()}; awardsPaneel(); }
+    if(d?.x&&d?.y){ MELD={fout:MELD?.fout,x:d.x,y:d.y,uit:d.uit||null,aan:!!d.aan&&!geblokkeerd()}; awardsPaneel(); }
   }catch{}finally{ MELDLAAD=false; }
 }
 async function meldZet(aan){
@@ -220,10 +220,28 @@ async function meldZet(aan){
     if(aan&&await mag!=="granted") MELD.fout=geblokkeerd()?"":"Je hebt nog geen toestemming gegeven.";
     else{
       const t=aan?await abonneer(MELD.x,MELD.y):await abonnement();
-      if(t) MELD.aan=!!(await rpc("arena_melding",{actie:aan?"aan":"uit",toestel:t})).aan; else MELD.aan=false;
+      if(t) meldNeem(await rpc("arena_melding",{actie:aan?"aan":"uit",toestel:t})); else MELD.aan=false;
     }
   }catch(err){ MELD.fout=err.message||"Dat lukte niet. Probeer het opnieuw."; }
   MELD.bezig=false; awardsPaneel();
+}
+const meldNeem=d=>{ MELD.aan=!!d.aan&&!geblokkeerd(); if(d.uit) MELD.uit=d.uit; };
+/* Eén onderdeel aan of uit. De schakelaar reageert meteen; tikken kort na elkaar gaan samen naar de server. */
+let MELDWACHT;
+function meldSoort(k){
+  if(!MELD?.aan||!MELD.uit) return Promise.resolve();
+  MELD.uit=MELD.uit.includes(k)?MELD.uit.filter(x=>x!==k):[...MELD.uit,k]; MELD.fout=""; clearTimeout(MELDWACHT);
+  return new Promise(klaar=>{ MELDWACHT=setTimeout(async()=>{
+    const wil=MELD.uit;
+    try{ const t=await abonnement(); if(!t) throw Error("Zet meldingen opnieuw aan op dit toestel.");
+      const d=await rpc("arena_melding",{actie:"aan",toestel:{...t,uit:wil}}); if(MELD.uit===wil) meldNeem(d); }
+    catch(err){ MELD.fout=err.message||"Je keuze is nog niet bewaard. Probeer het opnieuw."; MELDLAAD=false; await meldLees(true); }
+    klaar();
+  },350); });
+}
+async function meldTest(){
+  if(!MELD?.aan) return; MELD.fout="";
+  try{ await rpc("arena_melding",{actie:"test",toestel:await abonnement()}); MELD.fout="Onderweg. Het kan een paar tellen duren."; }catch(err){ MELD.fout=err.message; }
 }
 const inApp=()=>alsApp()&&apple();
 async function stemCode(taak){
@@ -234,12 +252,6 @@ async function stemCode(taak){
   STEMFOUT=STEMFOUT||(gelukt===true?"":gelukt);
   if(gelukt===true) return stemVraag();
   awardsPaneel();
-}
-function meldRegel(){
-  if(!MELD) return "";
-  const dicht=geblokkeerd();
-  return `<div class="stemmeld"><div><b>Meldingen</b><p>${dicht?"Geblokkeerd. Zet ze aan bij de instellingen van je telefoon of browser.":"Als je nog moet stemmen, als de jokers open zijn en als Wrapped klaarstaat."}</p>${MELD.fout?`<p role="alert">${esc(MELD.fout)}</p>`:""}</div>
-    <button type="button" id="stemmeld" role="switch" aria-checked="${MELD.aan}" aria-label="Meldingen"${dicht||MELD.bezig?" disabled":""}><i></i></button></div>`;
 }
 /* Wie zette de joker op wie: na de deadline voor de hele league zichtbaar. */
 function jokerLijst(r){
@@ -268,7 +280,7 @@ function stemPaneel(){
       <option value="">Kies je team</option>${Object.keys(D.arena.namen).map(e=>`<option value="${e}">${team(e)}</option>`).join("")}</select>${knop("aanvragen","Koppeling aanvragen")}`;
 
   }else{
-    h=`<div class="stemmer">${awAvatar(s.entry)}<span>Je stemt als <b>${naam(s.entry)}</b></span></div>${meldRegel()}`;
+    h=`<div class="stemmer">${awAvatar(s.entry)}<span>Je stemt als <b>${naam(s.entry)}</b></span></div>`;
     if(s.beheer&&s.aanvragen?.length){
       h+=`<h4>Teamkoppelingen</h4>${s.aanvragen.map(a=>`<div class="stemaanvraag">${esc(a.mail)} vraagt ${team(a.team)} aan.
         ${["toestaan","weigeren"].map(k=>knop(k,k==="toestaan"?"Goedkeuren":"Weigeren",`data-id="${a.id}" data-team="${a.team}"`)).join("")}</div>`).join("")}`;
@@ -335,8 +347,6 @@ function stemBind(k){
   const code=k.querySelector("#stemcode");
   if(code) code.onsubmit=e=>{ e.preventDefault(); const vast=code.querySelector("input").value; stemCode(async()=>{
     await logInMetCode(vast||await navigator.clipboard.readText().catch(()=>{ throw Error("Plak de inlogcode in het veld en tik nog een keer."); })); return true; }); };
-  const meld=k.querySelector("#stemmeld");
-  if(meld) meld.onclick=()=>meldZet(!MELD.aan);
   const pak=k.querySelector("#stempak");
   if(pak) pak.onclick=()=>stemCode(async()=>{ const nogIn=await pakCode().catch(()=>{ throw Error("Kopiëren lukte niet. Probeer het nog een keer."); });
     return "Gekopieerd. Open Awards op je beginscherm en tik bij de Leaguepoll op Plak en log in."+(nogIn?"":" In Safari ben je nu uitgelogd."); });
@@ -347,6 +357,6 @@ function stemBind(k){
   });
 }
 
-  return {stemJoker,meld:()=>MELD&&{aan:MELD.aan,kan:!geblokkeerd(),fout:MELD.fout||""},meldAan:()=>meldZet(true),entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
+  return {stemJoker,meld:()=>MELD&&{aan:MELD.aan,uit:MELD.uit,kan:!geblokkeerd(),bezig:!!MELD.bezig,fout:MELD.fout||""},meldZet,meldSoort,meldTest,entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
     wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG};
 }
