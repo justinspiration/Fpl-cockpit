@@ -4503,30 +4503,6 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
 .awd-wie.mijn{display:block}
 /* ── Telefoonbasis (PR 3) ── */
 .aw-onder button:focus-visible,.aw-gwknop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* Teamkeuze: Premier League-wereld, zoals de kop waar hij uit opent. Foto's in plaats van kleurstipjes. */
-.aw-sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:86vh;padding:6px 14px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;isolation:isolate;
-  background:radial-gradient(ellipse 120% 60% at 50% 0%,var(--pl-3,#5a0a66) 0%,var(--pl,#37003C) 55%,var(--pl-2,#22002A) 100%);color:#fff;box-shadow:var(--diepte-show,0 -12px 40px rgba(0,0,0,.3))}
-.aw-sheet::before{content:"";position:absolute;right:0;top:0;width:46%;height:120px;z-index:-1;pointer-events:none;
-  background:linear-gradient(160deg,rgba(150,60,255,.55),rgba(150,60,255,0) 70%);clip-path:polygon(40% 0,100% 0,100% 60%,0 18%)}
-.aw-sheet[open]{animation:awSheetIn .26s cubic-bezier(.16,1,.3,1)}
-.aw-sheet::backdrop{background:rgba(12,4,16,.62)}
-@keyframes awSheetIn{from{transform:translateY(40px);opacity:.4}}
-@media(min-width:769px){.aw-sheet{margin:auto;max-width:440px;padding-top:18px;border-radius:16px}.aw-greep{display:none}
-  .aw-sheet[open]{animation-name:awSheetMidden}}
-@keyframes awSheetMidden{from{transform:scale(.97);opacity:0}}
-.aw-greep{width:38px;height:4px;border-radius:2px;background:#fff;opacity:.35;margin:4px auto 12px}
-.aw-sheet h3{outline:0;margin:2px 0 0;font:900 italic 30px/1 var(--f-kop,"Barlow");text-transform:uppercase;letter-spacing:.01em}
-.aw-sheet p{margin:4px 0 12px;font-size:13.5px;color:rgba(255,255,255,.65)}
-.aw-sheet-l{display:flex;flex-direction:column;gap:4px}
-.aw-sheet-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 12px 0 8px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:15.5px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.aw-sheet-l button:hover{background:rgba(255,255,255,.1)}
-.aw-sheet-l button[aria-pressed="true"]{background:linear-gradient(90deg,rgba(184,107,255,.5),rgba(150,60,255,.18));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
-.aw-sheet-l .aw-av{width:40px;height:40px}
-.aw-sheet-l button>span:not(.aw-av){flex:1;min-width:0;display:flex;flex-direction:column}
-.aw-sheet-l b{font-weight:700} .aw-sheet-l button[aria-pressed="true"] b{font-weight:800}
-.aw-sheet-l small{font-size:12.5px;color:rgba(255,255,255,.6)}
-.aw-sheet-l button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.aw-vink{color:#fff}
 .aw-onder,.aw-gwknop{display:none}
 /* Puntenrace op smal scherm: de keuze Achterstand/Totaal staat boven de cijfers, niet eroverheen. */
 @media(max-width:520px){.race>.ix-acties{position:static;justify-content:flex-end;margin:0 0 10px;opacity:1;transform:none;pointer-events:auto}.race .race-kpi{margin-top:0}}
@@ -4549,7 +4525,7 @@ html[data-alleen] .awkeuze{display:none}
   .aw-gwknop button{display:grid;place-items:center;width:48px;height:44px;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .aw-gwknop button:disabled{opacity:.28;cursor:default}
 }
-@media(prefers-reduced-motion:reduce){.aw-sheet[open]{animation:none}.aw-onder svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.aw-onder svg{transition:none}}
 @media(pointer:coarse){#awdeel button:not([data-nx]),#awdeel select,#awalleen .awkop button,#racebox button{min-height:44px}#awdeel .ix-acties button{padding:0 18px}#awdeel .md-deel{width:44px;height:44px}}
 .awd-wiekop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .awd-wied{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 24px;margin-top:14px}
@@ -11703,6 +11679,12 @@ let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
 const stemRonde=g=>STEMAPI?.stemRonde(g);
 const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
+const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=0");
+/* De stemmen en je account. Komt pas binnen als iemand is ingelogd of de Arena opent. */
+let STEMBELOFTE=null;
+const stemLaad=()=>STEMBELOFTE||=stemMod().then(m=>{
+    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
+  }).catch(()=>{STEMMIS=true;STEMBELOFTE=null;});
 function stemBind(k){
   if(STEMAPI) return STEMAPI.stemBind(k);
   if(STEMLADEN)return;
@@ -11712,9 +11694,7 @@ function stemBind(k){
     return;
   }
   STEMLADEN=true;
-  import("./scripts/arena_stemmen.mjs").then(m=>{
-    STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
-  }).catch(()=>{STEMMIS=true;}).finally(()=>{
+  stemLaad().finally(()=>{
     STEMLADEN=false;
     if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
     /* Net terug uit de mail: meteen bij de Leaguepoll uitkomen. */
@@ -11723,11 +11703,19 @@ function stemBind(k){
 }
 /* awards.html: de app uit next_app.mjs, met de functies van deze module die hij nodig heeft. */
 let AWAPP=null;
+/* Net ingelogd: het team van dit account hoort nu bij "jij". */
+async function awBinnen(){
+  await stemLaad(); if(!STEMAPI) return {fout:"Geen verbinding. Probeer het zo nog een keer."};
+  return STEMAPI.opnieuw();
+}
+function awUitgelogd(){ AWWIE=""; try{ localStorage.removeItem("awWie"); }catch(_){} racebaan(); return STEMAPI?.opnieuw(); }
+function awPoort(){ awApp().poort(); }
 /* Vanaf een melding meteen in Wrapped. Een gewone functie, zodat de schil van awards.html erbij kan. */
 function awWrapped(){ history.replaceState(null,"","#awblad=week"); awApp().wrapped(); }
 const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,offline:()=>!!window.AWOFFLINE,AWMAN,esc,regels:window.AWREGELS,awVs,shirtKleur,vsAftel,vsOpSlot,stemRonde,stemEigen,stemKeuzes,
   gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
   posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
+  inlog:window.AWINLOGGEN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
   stemWacht:g=>!!STEMAPI?.wacht(g), stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
   stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
   stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
@@ -11764,17 +11752,6 @@ function awDeelkaart(blok,gw){
   let ikPlek="";
   if(score&&ikE){ const s=stand(score), i=s.findIndex(x=>x.e===ikE);
     if(i>=0) ikPlek=`<span class="awd-ik" data-tip="Jouw weekscore en plek in de league">${esc(ikT)} · ${plek(s,i)}e · ${s[i].v} pt</span>`; }
-  /* Deelpagina: eerst kiezen wie je bent, daarna jouw week in één regel. */
-  let sheet="";
-  if(AWALLEEN){
-    const lijstT=Object.keys(T).sort((a,b)=>naam(a).localeCompare(naam(b)));
-    const vink='<svg class="aw-vink" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    /* De knop om te kiezen zit in de compacte kop (awKop); de keuzelijst hoort bij elke tab. */
-    sheet=`<dialog class="aw-sheet" aria-labelledby="awsheetkop"><div class="aw-greep" aria-hidden="true"></div>
-        <h3 id="awsheetkop" tabindex="-1" autofocus>Wie ben jij?</h3><p>Dan zie je de week vanuit jouw kant.</p>
-        <div class="aw-sheet-l">${lijstT.map(e=>`<button data-awwie="${e}" aria-pressed="${e===ikE}">${awAvatar(e,"",true)}
-          <span><b>${esc(naam(e))}</b>${AWMAN[e]?`<small>${esc(AWMAN[e][0])}</small>`:""}</span>${e===ikE?vink:""}</button>`).join("")}</div></dialog>`;
-  }
   /* weekscore: rij per manager */
   let weekscore="";
 /*@@COCKPIT@@*/
@@ -12239,7 +12216,7 @@ function awDeelkaart(blok,gw){
   if(AWALLEEN) return `<div class="awd ix" id="awdeel">${awApp().pagina(gw,{
       live:()=>!vsAftel(D.deadline_utc,VSNU())||!!blok.voorlopig, arenaStand:()=>arenaBlad(true), league:()=>tvLeague(gw,ikE), vorm:vormBaan, kast:tkKast,
       stemPaneel:()=>STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':""),
-      szStand:()=>szKaart("stand"), szRecords:()=>szKaart("records")})}${sheet}</div><span class="awd-status" id="awdeelstatus" role="status"></span>${awApp().nav()}`;
+      szStand:()=>szKaart("stand"), szRecords:()=>szKaart("records")})}</div><span class="awd-status" id="awdeelstatus" role="status"></span>${awApp().nav()}`;
 /*@@COCKPIT@@*/
   const gws=Object.keys((D.awards||{}).gameweeks||{}).map(Number).sort((a,b)=>a-b);
   const vorige=gws.filter(g=>g<gw).pop(), volgende=gws.find(g=>g>gw);
@@ -12346,13 +12323,6 @@ function awBind(){
   const tabs=[...k.querySelectorAll('[role="tab"]')];
   tabs.forEach((b,i)=>b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!d) return; e.preventDefault();
     zetBlad(tabs[(i+d+tabs.length)%tabs.length].dataset.awblad); });
-  k.querySelectorAll("[data-awwie]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.awwie; if(!v) return;
-    AWWIE=v; try{ localStorage.setItem("awWie",v); }catch(_){} k.querySelector(".aw-sheet")?.close(); awardsPaneel();
-    if(AWALLEEN) racebaan(); $("#awdeel [data-awjij]")?.focus(); });
-  const sheet=k.querySelector(".aw-sheet"), jij=k.querySelector("[data-awjij]");
-  if(sheet&&jij){ jij.onclick=e=>{ e.stopPropagation(); if(sheet.showModal) sheet.showModal(); else sheet.setAttribute("open",""); };
-    sheet.addEventListener("click",e=>{ if(e.target===sheet) sheet.close(); });
-    sheet.addEventListener("close",()=>{ if(document.contains(jij)) jij.focus(); }); }
   k.querySelectorAll("[data-awgw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.awgw){ AWGW=+b.dataset.awgw; awardsPaneel(); }});
   const open=s=>{ AWOPEN=AWOPEN===s?null:s; awardsPaneel();
     requestAnimationFrame(()=>$(".awd-t.open")?.scrollIntoView({behavior:"smooth",block:"nearest"})); };
@@ -12709,8 +12679,6 @@ function awardsPaneel(){
   const box=$("#awseizoenbox"); if(!box) return;
   /* Staat de teamkeuze open (een aftelklok of synchronisatie ververst intussen), dan wacht het
      hertekenen tot hij dicht is: anders verdwijnt hij onder je duim. */
-  const sh=box.querySelector(".aw-sheet[open]");
-  if(sh){ if(!sh._wacht){ sh._wacht=1; sh.addEventListener("close",()=>{ if(sh.isConnected){ awardsPaneel(); $("#awdeel [data-awjij]")?.focus(); } },{once:true}); } return; }
   const A=D.awards||{};
   const gws=Object.keys(A.gameweeks||{}).map(Number).sort((a,b)=>b-a);
   if(!gws.length){

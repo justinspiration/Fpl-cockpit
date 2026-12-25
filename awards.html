@@ -143,7 +143,6 @@ Roboto,Helvetica,Arial,sans-serif;
 .tr,.cap{transition:background .16s ease,transform .16s ease,border-color .16s ease}
 .tr:hover{border-color:var(--accent);transform:translateY(-1px)}
 .cap:hover{transform:translateY(-1px)}
-.sheet{animation:fade .28s ease both}
 th.s{transition:color .14s ease}}
 @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
@@ -367,10 +366,6 @@ html{scroll-behavior:smooth}
 ::selection{background:var(--accent-vlak);color:#fff}
 .src a{text-decoration:none}
 .src a:hover code{background:var(--accent-dim);color:var(--accent)}
-.sheet{margin-top:7px;padding:9px 10px;border:1px dashed var(--line);border-radius:8px;
-background:var(--card-hi);display:none;font-size:12px}
-.sheet.open{display:block}
-.sheet .r{display:flex;justify-content:space-between;padding:2px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .doel2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:720px){.doel2{grid-template-columns:1fr}}
@@ -1402,37 +1397,11 @@ background:#0E0F16;box-shadow:0 22px 44px -22px rgba(0,0,0,.55)}
 .md-deel:hover{background:rgba(0,0,0,.45)}
 .md-deel:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .awd-wie.mijn{display:block}
-.aw-sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:86vh;padding:6px 14px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;isolation:isolate;
-background:radial-gradient(ellipse 120% 60% at 50% 0%,var(--pl-3,#5a0a66) 0%,var(--pl,#37003C) 55%,var(--pl-2,#22002A) 100%);color:#fff;box-shadow:var(--diepte-show,0 -12px 40px rgba(0,0,0,.3))}
-.aw-sheet::before{content:"";position:absolute;right:0;top:0;width:46%;height:120px;z-index:-1;pointer-events:none;
-background:linear-gradient(160deg,rgba(150,60,255,.55),rgba(150,60,255,0) 70%);clip-path:polygon(40% 0,100% 0,100% 60%,0 18%)}
-.aw-sheet[open]{animation:awSheetIn .26s cubic-bezier(.16,1,.3,1)}
-.aw-sheet::backdrop{background:rgba(12,4,16,.62)}
-@keyframes awSheetIn{from{transform:translateY(40px);opacity:.4}}
-@media(min-width:769px){.aw-sheet{margin:auto;max-width:440px;padding-top:18px;border-radius:16px}
-.aw-greep{display:none}
-.aw-sheet[open]{animation-name:awSheetMidden}}
-@keyframes awSheetMidden{from{transform:scale(.97);opacity:0}}
-.aw-greep{width:38px;height:4px;border-radius:2px;background:#fff;opacity:.35;margin:4px auto 12px}
-.aw-sheet h3{outline:0;margin:2px 0 0;font:900 italic 30px/1 var(--f-kop,"Barlow");text-transform:uppercase;letter-spacing:.01em}
-.aw-sheet p{margin:4px 0 12px;font-size:13.5px;color:rgba(255,255,255,.65)}
-.aw-sheet-l{display:flex;flex-direction:column;gap:4px}
-.aw-sheet-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 12px 0 8px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:15.5px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.aw-sheet-l button:hover{background:rgba(255,255,255,.1)}
-.aw-sheet-l button[aria-pressed="true"]{background:linear-gradient(90deg,rgba(184,107,255,.5),rgba(150,60,255,.18));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
-.aw-sheet-l .aw-av{width:40px;height:40px}
-.aw-sheet-l button>span:not(.aw-av){flex:1;min-width:0;display:flex;flex-direction:column}
-.aw-sheet-l b{font-weight:700}
-.aw-sheet-l button[aria-pressed="true"] b{font-weight:800}
-.aw-sheet-l small{font-size:12.5px;color:rgba(255,255,255,.6)}
-.aw-sheet-l button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.aw-vink{color:#fff}
 @media(max-width:520px){.race>.ix-acties{position:static;justify-content:flex-end;margin:0 0 10px;opacity:1;transform:none;pointer-events:auto}}
 html[data-alleen] .awkeuze{display:none}
 @media(max-width:768px){html[data-alleen] #awdeel .awd-tabs,html[data-alleen] #awdeel .ix-acties [data-awgw]{display:none}
 html[data-alleen] #awalleen{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 html[data-alleen] .awd-ban{touch-action:pan-y}}
-@media(prefers-reduced-motion:reduce){.aw-sheet[open]{animation:none}}
 @media(pointer:coarse){#awdeel button:not([data-nx]),#awdeel select,#awalleen .awkop button,#racebox button{min-height:44px}
 #awdeel .ix-acties button{padding:0 18px}
 #awdeel .md-deel{width:44px;height:44px}}
@@ -1899,8 +1868,6 @@ background:color-mix(in srgb,var(--t-plan) 18%,transparent); color:var(--t-plan)
 padding:var(--s3) var(--s4); margin-bottom:var(--s2); background-image:var(--glans);}
 .rec .t{color:var(--t-plan); font-size:var(--t-xs); letter-spacing:.1em; text-transform:uppercase; font-weight:700;}
 .rec .d{font-size:var(--t-md);}
-#league .sheet{display:none; padding:var(--s2) 0 var(--s3);}
-#league .sheet.open{display:block; animation:fade .2s ease both;}
 .awtopvak{border-radius:var(--r2); box-shadow:var(--e1);}
 :root{--bg-korrel:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
 body{background-color:var(--ink); background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent) 3%,var(--ink)),var(--ink) 38rem);}
@@ -2075,7 +2042,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 <link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=883376f041">
+<link rel="stylesheet" href="scripts/next.css?v=dae1739f27">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2105,13 +2072,10 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
     if(!at&&!p.get("error_code")&&!p.get("error")) return;
     window.AWINLOG=true;
     if(at&&rt) try{
-      /* Was je hier al ingelogd, dan komt die sessie terug zodra de nieuwe naar de app verhuist. */
-      const oud=localStorage.getItem("fplcockpit_sessie_v1");
-      if(oud) localStorage.setItem("fplcockpit_sessie_oud",oud); else localStorage.removeItem("fplcockpit_sessie_oud");
       localStorage.setItem("fplcockpit_sessie_v1",JSON.stringify({access_token:at,refresh_token:rt,email:null,
         verloopt:Date.now()+(+p.get("expires_in")||3600)*1000}));
     }catch{ window.AWINLOGFOUT="Deze browser bewaart je inlog niet. Open de link in je gewone browser, niet in een privévenster."; }
-    else window.AWINLOGFOUT="Deze inloglink is verlopen of al gebruikt. Vraag hieronder een nieuwe aan.";
+    else window.AWINLOGFOUT="Deze inloglink is verlopen of al gebruikt. Vraag een nieuwe aan.";
     history.replaceState(null,"",location.pathname+location.search+"#awblad=arena");
   })();
   /*@@/INLOG@@*/
@@ -2124,7 +2088,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0cb0554ca6"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0")]).then(([a,r,t,g])=>{ window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=d2bf390ac7"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39")]).then(([a,r,t,g,i])=>{ window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2476,6 +2440,11 @@ let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
 const stemRonde=g=>STEMAPI?.stemRonde(g);
 const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
+const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=bea8b44d58");
+let STEMBELOFTE=null;
+const stemLaad=()=>STEMBELOFTE||=stemMod().then(m=>{
+STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
+}).catch(()=>{STEMMIS=true;STEMBELOFTE=null;});
 function stemBind(k){
 if(STEMAPI) return STEMAPI.stemBind(k);
 if(STEMLADEN)return;
@@ -2485,19 +2454,24 @@ k.querySelector("[data-stemretry]")?.addEventListener("click",()=>{STEMMIS=false
 return;
 }
 STEMLADEN=true;
-import("./scripts/arena_stemmen.mjs").then(m=>{
-STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
-}).catch(()=>{STEMMIS=true;}).finally(()=>{
+stemLaad().finally(()=>{
 STEMLADEN=false;
 if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
 if(window.AWINLOG){ window.AWINLOG=false; $("#stemvak")?.scrollIntoView({block:"center"}); }
 });
 }
 let AWAPP=null;
+async function awBinnen(){
+await stemLaad(); if(!STEMAPI) return {fout:"Geen verbinding. Probeer het zo nog een keer."};
+return STEMAPI.opnieuw();
+}
+function awUitgelogd(){ AWWIE=""; try{ localStorage.removeItem("awWie"); }catch(_){} racebaan(); return STEMAPI?.opnieuw(); }
+function awPoort(){ awApp().poort(); }
 function awWrapped(){ history.replaceState(null,"","#awblad=week"); awApp().wrapped(); }
 const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,offline:()=>!!window.AWOFFLINE,AWMAN,esc,regels:window.AWREGELS,awVs,shirtKleur,vsAftel,vsOpSlot,stemRonde,stemEigen,stemKeuzes,
 gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
 posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
+inlog:window.AWINLOGGEN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
 stemWacht:g=>!!STEMAPI?.wacht(g), stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
 stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
 stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
@@ -2530,15 +2504,6 @@ const plek=(s,i)=>s.findIndex(x=>x.v===s[i].v)+1;
 let ikPlek="";
 if(score&&ikE){ const s=stand(score), i=s.findIndex(x=>x.e===ikE);
 if(i>=0) ikPlek=`<span class="awd-ik" data-tip="Jouw weekscore en plek in de league">${esc(ikT)} · ${plek(s,i)}e · ${s[i].v} pt</span>`; }
-let sheet="";
-if(AWALLEEN){
-const lijstT=Object.keys(T).sort((a,b)=>naam(a).localeCompare(naam(b)));
-const vink='<svg class="aw-vink" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-sheet=`<dialog class="aw-sheet" aria-labelledby="awsheetkop"><div class="aw-greep" aria-hidden="true"></div>
-<h3 id="awsheetkop" tabindex="-1" autofocus>Wie ben jij?</h3><p>Dan zie je de week vanuit jouw kant.</p>
-<div class="aw-sheet-l">${lijstT.map(e=>`<button data-awwie="${e}" aria-pressed="${e===ikE}">${awAvatar(e,"",true)}
-<span><b>${esc(naam(e))}</b>${AWMAN[e]?`<small>${esc(AWMAN[e][0])}</small>`:""}</span>${e===ikE?vink:""}</button>`).join("")}</div></dialog>`;
-}
 let weekscore="";
 const spFoto=sp=>{ const p=sp.id!=null?(D.db||[]).find(x=>x.id===sp.id):null, k=shirtKleur(sp.t||(p||{}).t);
 return `<span class="awd-spf" style="--k1:${k.hoofd};--kt:${k.tekst}">${p&&p.code?`<img alt="" loading="lazy" decoding="async" draggable="false" src="${spelerFoto(p,"110x140")}" data-alt="${fotoAlt(p,spelerFoto(p,"110x140"))}" onerror="fotoFout(this)">`:""}<i>${esc(sp.t||"")}</i></span>`; };
@@ -2613,7 +2578,7 @@ if(alleenStand) return arenaStand();
 if(AWALLEEN) return `<div class="awd ix" id="awdeel">${awApp().pagina(gw,{
 live:()=>!vsAftel(D.deadline_utc,VSNU())||!!blok.voorlopig, arenaStand:()=>arenaBlad(true), league:()=>tvLeague(gw,ikE), vorm:vormBaan, kast:tkKast,
 stemPaneel:()=>STEMAPI?.stemPaneel()||(STEMMIS?'<button data-stemretry>Leaguevoorspellingen opnieuw laden</button>':""),
-szStand:()=>szKaart("stand"), szRecords:()=>szKaart("records")})}${sheet}</div><span class="awd-status" id="awdeelstatus" role="status"></span>${awApp().nav()}`;
+szStand:()=>szKaart("stand"), szRecords:()=>szKaart("records")})}</div><span class="awd-status" id="awdeelstatus" role="status"></span>${awApp().nav()}`;
 }
 const arRustig=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function arHerteken(soort){
@@ -2682,13 +2647,6 @@ k.querySelectorAll("[data-pwnaar]").forEach(b=>b.onclick=e=>{ e.stopPropagation(
 const tabs=[...k.querySelectorAll('[role="tab"]')];
 tabs.forEach((b,i)=>b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!d) return; e.preventDefault();
 zetBlad(tabs[(i+d+tabs.length)%tabs.length].dataset.awblad); });
-k.querySelectorAll("[data-awwie]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.awwie; if(!v) return;
-AWWIE=v; try{ localStorage.setItem("awWie",v); }catch(_){} k.querySelector(".aw-sheet")?.close(); awardsPaneel();
-if(AWALLEEN) racebaan(); $("#awdeel [data-awjij]")?.focus(); });
-const sheet=k.querySelector(".aw-sheet"), jij=k.querySelector("[data-awjij]");
-if(sheet&&jij){ jij.onclick=e=>{ e.stopPropagation(); if(sheet.showModal) sheet.showModal(); else sheet.setAttribute("open",""); };
-sheet.addEventListener("click",e=>{ if(e.target===sheet) sheet.close(); });
-sheet.addEventListener("close",()=>{ if(document.contains(jij)) jij.focus(); }); }
 k.querySelectorAll("[data-awgw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.awgw){ AWGW=+b.dataset.awgw; awardsPaneel(); }});
 const open=s=>{ AWOPEN=AWOPEN===s?null:s; awardsPaneel();
 requestAnimationFrame(()=>$(".awd-t.open")?.scrollIntoView({behavior:"smooth",block:"nearest"})); };
@@ -2932,8 +2890,6 @@ function naarBoven(){ if(AWALLEEN) scrollTo({top:0,behavior:"instant"}); }
 function raceZichtbaar(blad,sub){ return blad==="seizoen"&&sub==="race"; }
 function awardsPaneel(){
 const box=$("#awseizoenbox"); if(!box) return;
-const sh=box.querySelector(".aw-sheet[open]");
-if(sh){ if(!sh._wacht){ sh._wacht=1; sh.addEventListener("close",()=>{ if(sh.isConnected){ awardsPaneel(); $("#awdeel [data-awjij]")?.focus(); } },{once:true}); } return; }
 const A=D.awards||{};
 const gws=Object.keys(A.gameweeks||{}).map(Number).sort((a,b)=>b-a);
 if(!gws.length){
@@ -3065,7 +3021,7 @@ racebaan();
   document.getElementById("awseizoenbox").removeAttribute("aria-busy");
   document.documentElement.dataset.alleen = "klaar";
   window.AWTOESTEL.start(() => awardsPaneel(), window.AWGELUID);
-  if (/awblad=wrapped/.test(location.hash)) awWrapped();
+  if (/awblad=wrapped/.test(location.hash)) awWrapped(); else awPoort();
 })();
 </script>
 </body>
