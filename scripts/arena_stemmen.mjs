@@ -11,23 +11,24 @@ export async function config(){
   }
   return configuratie;
 }
-import {alsApp,apple,kanMelden,geblokkeerd,abonneer,abonnement} from "./next_toestel.mjs";
-const sleutel="fplcockpit_sessie_v1", vorige="fplcockpit_sessie_oud";
+import {kanMelden,geblokkeerd,abonneer,abonnement} from "./next_toestel.mjs";
+const sleutel="fplcockpit_sessie_v1";
 export function sessie(){
   try{return JSON.parse(localStorage.getItem(sleutel)||"null");}catch{return null;}
 }
-async function vraag(pad,data,token){
+export async function vraag(pad,data,token){
   const c=await config();
   const r=await fetch(c.url+pad,{method:"POST",cache:"no-store",redirect:"error",
     headers:{"Content-Type":"application/json",apikey:c.sleutel,...(token?{Authorization:"Bearer "+token}:{})},
     signal:AbortSignal.timeout(15000),body:JSON.stringify(data)});
-  const d=await r.json();
+  const d=await r.json().catch(()=>({}));
   if(!r.ok){
-    if(r.status===401) throw Object.assign(Error("Log opnieuw in om te stemmen."),{status:401});
-    if(d?.code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
+    const code=d?.error_code||d?.code;
+    if(r.status===401) throw Object.assign(Error("Log opnieuw in om te stemmen."),{status:401,code});
+    if(code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
     if(r.status===429) throw Error("Te veel aanvragen. Probeer het later opnieuw.");
     if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel","Stem eerst op dit duel","Dit toestel wordt niet ondersteund","Wacht even met een nieuwe test"].includes(d?.message)) throw Error(d.message);
-    throw Object.assign(Error("De server kon dit niet bevestigen. Probeer opnieuw."),{status:r.status});
+    throw Object.assign(Error("De server kon dit niet bevestigen. Probeer opnieuw."),{status:r.status,code});
   }
   return d;
 }
@@ -36,27 +37,20 @@ export async function mail(email){
   const doel=new URL("./awards.html",location.href);
   await vraag("/auth/v1/otp?redirect_to="+encodeURIComponent(doel.href),{email,create_user:true});
 }
-/* Een app op het beginscherm van een iPhone deelt niets met Safari, en de link uit de mail opent in Safari.
-   Daarom verhuist de sessie met een code die één keer werkt. Safari vergeet hem meteen: twee plekken met
-   dezelfde code zou de server als diefstal zien en overal uitloggen. */
-export async function pakCode(klembord=navigator.clipboard){
-  const s=sessie(); if(!s?.refresh_token) throw Error("Log eerst in.");
-  await klembord.writeText(s.refresh_token);
-  const oud=localStorage.getItem(vorige);
-  if(oud) localStorage.setItem(sleutel,oud); else localStorage.removeItem(sleutel);
-  localStorage.removeItem(vorige);
-  return !!oud;
-}
-export async function logInMetCode(code){
-  code=String(code||"").trim();
-  if(!/^[\w.-]{8,200}$/.test(code)) throw Error("Dit is geen inlogcode. Open de link uit je mail en tik daar op Kopieer inlogcode.");
-  const d=await vraag("/auth/v1/token?grant_type=refresh_token",{refresh_token:code}).catch(e=>{
-    throw e.status===400||e.status===401?Error("Deze inlogcode is verlopen of al gebruikt. Vraag een nieuwe inloglink aan."):e; });
-  if(!d.access_token||!d.refresh_token) throw Error("Inloggen lukte niet. Vraag een nieuwe inloglink aan.");
+export const bewaarSessie=d=>{
+  if(!d?.access_token||!d.refresh_token) throw Error("Inloggen lukte niet. Probeer het opnieuw.");
   localStorage.setItem(sleutel,JSON.stringify({access_token:d.access_token,refresh_token:d.refresh_token,email:null,verloopt:Date.now()+(d.expires_in||3600)*1000}));
+};
+export async function instellingen(){
+  const c=await config(), r=await fetch(c.url+"/auth/v1/settings",{headers:{apikey:c.sleutel},signal:AbortSignal.timeout(10000)}); return r.ok?r.json():{};
+}
+/* Alleen dit toestel. Lukt afmelden bij de server niet, dan ben je hier toch uitgelogd. */
+export async function logUit(){
+  await alsIk("/auth/v1/logout?scope=local",{}).catch(()=>{}); localStorage.removeItem(sleutel);
 }
 export const stemmen=data=>rpc("arena_stemmen",data);
-async function rpc(naam,data){
+const rpc=(naam,data)=>alsIk("/rest/v1/rpc/"+naam,data);
+export async function alsIk(pad,data){
   let s=sessie();
   if(!s?.access_token) throw Error("Log eerst in.");
   if(s.verloopt&&s.verloopt<Date.now()+60000){
@@ -77,7 +71,7 @@ async function rpc(naam,data){
     localStorage.setItem(sleutel,JSON.stringify(s));
     }
   }
-  const antwoord=await vraag("/rest/v1/rpc/"+naam,data,s.access_token);
+  const antwoord=await vraag(pad,data,s.access_token);
   if(sessie()?.access_token!==s.access_token) throw Error("Je sessie is gewijzigd. Vernieuw de pagina.");
   return antwoord;
 }
@@ -160,11 +154,8 @@ async function stemVraag(opt={}){
   const knoppen=document.querySelectorAll("#arvoorsp button,#stemvak button");
   knoppen.forEach(b=>b.disabled=true);
   try{
-    const api={sessie,mail,stemmen};
-    if(opt.email){
-      await api.mail(opt.email);
-      STEMFOUT=inApp()?"Check je mail en open de link. Tik daar op Kopieer inlogcode en kom terug naar de app.":"Check je mail en open de link. Je komt dan ingelogd terug in de Arena.";
-    }else if(api.sessie()?.access_token){
+    const api={sessie,stemmen};
+    if(api.sessie()?.access_token){
       STEMDATA=await api.stemmen({ronde:D.gw,...opt});
       if(STEMDATA.entry)koppel(String(STEMDATA.entry));
       clearTimeout(STEMKLOK);
@@ -178,8 +169,8 @@ async function stemVraag(opt={}){
     }else STEMDATA=null;
   }catch(err){
     STEMFOUT="Niet bevestigd. "+(err.message||"Controleer je verbinding.");
-    if(!opt.email&&!sessie()?.access_token){ clearTimeout(STEMKLOK); STEMDATA=null; }
-    else if(!opt.email&&STEMDATA?.entry){
+    if(!sessie()?.access_token){ clearTimeout(STEMKLOK); STEMDATA=null; }
+    else if(STEMDATA?.entry){
       clearTimeout(STEMKLOK);
       STEMKLOK=setTimeout(()=>stemVraag(),opt.actie?500:30000);
     }
@@ -243,15 +234,10 @@ async function meldTest(){
   if(!MELD?.aan) return; MELD.fout="";
   try{ await rpc("arena_melding",{actie:"test",toestel:await abonnement()}); MELD.fout="Onderweg. Het kan een paar tellen duren."; }catch(err){ MELD.fout=err.message; }
 }
-const inApp=()=>alsApp()&&apple();
-async function stemCode(taak){
-  if(STEMBEZIG) return;
-  STEMBEZIG=true; STEMFOUT=""; let gelukt="";
-  try{ gelukt=await taak()||""; }catch(err){ STEMFOUT=err.message||"Dat lukte niet. Probeer opnieuw."; }
-  STEMBEZIG=false; if(gelukt){ clearTimeout(STEMKLOK); STEMDATA=null; }
-  STEMFOUT=STEMFOUT||(gelukt===true?"":gelukt);
-  if(gelukt===true) return stemVraag();
-  awardsPaneel();
+/* Net in- of uitgelogd: alles van het vorige account vergeten en opnieuw ophalen. */
+async function opnieuw(){
+  clearTimeout(STEMKLOK); STEMSTART=true; luister(); STEMDATA=null; STEMFOUT=""; MELD=null; STEMBEZIG=false;
+  await stemVraag(); awardsPaneel(); return {entry:STEMDATA?.entry&&String(STEMDATA.entry),fout:STEMDATA?"":STEMFOUT};
 }
 /* Wie zette de joker op wie: na de deadline voor de hele league zichtbaar. */
 function jokerLijst(r){
@@ -272,8 +258,7 @@ function stemPaneel(){
   if(!s&&sessie()?.access_token&&!STEMFOUT){
     h="<p>Je team en stemmen ophalen…</p>";
   }else if(!s){
-    h=`<p>Log in om mee te stemmen. Na de deadline ziet je league wie op wie stemde.</p>
-      <form id="stemmail"><input type="email" placeholder="Jouw e-mailadres" aria-label="E-mailadres" autocomplete="email" required><button>Stuur inloglink</button></form>${inApp()?`<form id="stemcode"><input placeholder="Inlogcode uit Safari" aria-label="Inlogcode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Plak en log in</button></form>`:""}`;
+    h=`<p>Log in om mee te stemmen. Na de deadline ziet je league wie op wie stemde.</p><button type="button" data-nx="inlog">Log in</button>`;
   }else if(!s.entry){
     h=s.aangevraagd?`<p>Je aanvraag voor ${team(s.aangevraagd)} wacht op goedkeuring.</p>`:
       `<p>Kies je eigen team. Justin controleert de koppeling eenmalig.</p><select id="stemteam" aria-label="Eigen team">
@@ -325,7 +310,16 @@ function stemPaneel(){
       }).join("")}</details>`).join("");
   }
   return `<section class="ar-kaart stemvak" id="stemvak"><div class="stemkop"><h3>Leaguepoll</h3>${sessie()?.access_token?refresh:""}</div>
-    <div role="status">${esc(STEMFOUT)}</div>${sessie()?.access_token&&apple()&&!alsApp()?`<div class="stemapp"><p>Gebruik je de app op je beginscherm? Neem je inlog dan mee. Meldingen zet je ook daar aan.</p><button type="button" id="stempak">Kopieer inlogcode</button></div>`:""}${h}</section>`;
+    <div role="status">${esc(STEMFOUT)}</div>${h}</section>`;
+}
+let LUISTERT=false;
+function luister(){
+  if(LUISTERT) return; LUISTERT=true;
+  const herlaad=()=>{ if(inArena()&&document.visibilityState==="visible"&&sessie()?.access_token) stemVraag(); };
+  document.addEventListener("visibilitychange",herlaad);
+  window.addEventListener("storage",e=>{
+    if(e.key==="fplcockpit_sessie_v1"||!e.key){ clearTimeout(STEMKLOK); STEMDATA=null; STEMFOUT=""; awardsPaneel(); herlaad(); }
+  });
 }
 function stemBind(k){
   const vak=k.querySelector("#stemvak");
@@ -334,22 +328,9 @@ function stemBind(k){
   if(STEMSTART&&!STEMBEZIG&&sessie()?.access_token&&!STEMDATA&&!STEMFOUT) stemVraag();
   if(!STEMSTART){
     STEMSTART=true;
-    const herlaad=()=>{ if(inArena()&&document.visibilityState==="visible"&&sessie()?.access_token) stemVraag(); };
-    document.addEventListener("visibilitychange",herlaad);
-    window.addEventListener("storage",e=>{
-      if(e.key==="fplcockpit_sessie_v1"||!e.key){ clearTimeout(STEMKLOK); STEMDATA=null; STEMFOUT=""; awardsPaneel(); herlaad(); }
-    });
+    luister();
     if(sessie()?.access_token)stemVraag();
   }
-  const formulier=k.querySelector("#stemmail");
-  if(formulier) formulier.onsubmit=e=>{e.preventDefault();stemVraag({email:formulier.querySelector("input").value.trim()});};
-  /* Zonder ingevulde code lezen we het klembord. Mag dat niet, dan vul je hem zelf in. */
-  const code=k.querySelector("#stemcode");
-  if(code) code.onsubmit=e=>{ e.preventDefault(); const vast=code.querySelector("input").value; stemCode(async()=>{
-    await logInMetCode(vast||await navigator.clipboard.readText().catch(()=>{ throw Error("Plak de inlogcode in het veld en tik nog een keer."); })); return true; }); };
-  const pak=k.querySelector("#stempak");
-  if(pak) pak.onclick=()=>stemCode(async()=>{ const nogIn=await pakCode().catch(()=>{ throw Error("Kopiëren lukte niet. Probeer het nog een keer."); });
-    return "Gekopieerd. Open Awards op je beginscherm en tik bij de Leaguepoll op Plak en log in."+(nogIn?"":" In Safari ben je nu uitgelogd."); });
   k.querySelectorAll("[data-stem]").forEach(b=>b.onclick=()=>{
     const actie=b.dataset.stem, team=b.dataset.team||k.querySelector("#stemteam")?.value;
     if(actie==="aanvragen"&&!team) return;
@@ -357,6 +338,6 @@ function stemBind(k){
   });
 }
 
-  return {stemJoker,meld:()=>MELD&&{aan:MELD.aan,uit:MELD.uit,kan:!geblokkeerd(),bezig:!!MELD.bezig,fout:MELD.fout||""},meldZet,meldSoort,meldTest,entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
+  return {stemJoker,meld:()=>MELD&&{aan:MELD.aan,uit:MELD.uit,kan:!geblokkeerd(),bezig:!!MELD.bezig,fout:MELD.fout||""},meldZet,meldSoort,meldTest,opnieuw,entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
     wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG};
 }

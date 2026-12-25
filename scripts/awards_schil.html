@@ -101,13 +101,10 @@
     if(!at&&!p.get("error_code")&&!p.get("error")) return;
     window.AWINLOG=true;
     if(at&&rt) try{
-      /* Was je hier al ingelogd, dan komt die sessie terug zodra de nieuwe naar de app verhuist. */
-      const oud=localStorage.getItem("fplcockpit_sessie_v1");
-      if(oud) localStorage.setItem("fplcockpit_sessie_oud",oud); else localStorage.removeItem("fplcockpit_sessie_oud");
       localStorage.setItem("fplcockpit_sessie_v1",JSON.stringify({access_token:at,refresh_token:rt,email:null,
         verloopt:Date.now()+(+p.get("expires_in")||3600)*1000}));
     }catch{ window.AWINLOGFOUT="Deze browser bewaart je inlog niet. Open de link in je gewone browser, niet in een privévenster."; }
-    else window.AWINLOGFOUT="Deze inloglink is verlopen of al gebruikt. Vraag hieronder een nieuwe aan.";
+    else window.AWINLOGFOUT="Deze inloglink is verlopen of al gebruikt. Vraag een nieuwe aan.";
     history.replaceState(null,"",location.pathname+location.search+"#awblad=arena");
   })();
   /*@@/INLOG@@*/
@@ -120,7 +117,7 @@
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0"),import("./scripts/next_regels.mjs?v=0"),import("./scripts/next_toestel.mjs?v=0"),import("./scripts/next_geluid.mjs?v=0")]).then(([a,r,t,g])=>{ window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0"),import("./scripts/next_regels.mjs?v=0"),import("./scripts/next_toestel.mjs?v=0"),import("./scripts/next_geluid.mjs?v=0"),import("./scripts/next_inlog.mjs?v=0")]).then(([a,r,t,g,i])=>{ window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/__REPO__/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -163,7 +160,7 @@
   document.getElementById("awseizoenbox").removeAttribute("aria-busy");
   document.documentElement.dataset.alleen = "klaar";
   window.AWTOESTEL.start(() => awardsPaneel(), window.AWGELUID);
-  if (/awblad=wrapped/.test(location.hash)) awWrapped();
+  if (/awblad=wrapped/.test(location.hash)) awWrapped(); else awPoort();
 })();
 </script>
 </body>

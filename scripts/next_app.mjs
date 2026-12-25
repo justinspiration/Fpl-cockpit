@@ -160,7 +160,7 @@ export function maakApp(o){
   function voorspel(delen){
     const g=V().gw, l=teKiezen(), K=keuzes(g), op=slot(), n=l.filter(p=>!K[paarsleutel(p.a,p.b)]).length, j=joker(g), s=score(), wacht=o.stemWacht(g);
     if(!paren().length) return `<p class="vkop">Voorspellen</p><p class="n-vp">De duels van de volgende ronde zijn nog niet bekend.</p>${delen.stemPaneel()}`;
-    if(!ik()) return `<p class="vkop">Wie wint in GW${g}?</p>${wieKaart("Kies eerst je team. Je eigen duel telt niet mee.")}${delen.stemPaneel()}`;
+    if(!ik()) return `<p class="vkop">Wie wint in GW${g}?</p>${wieKaart("Dan kun je meestemmen. Je eigen duel telt niet mee.")}${delen.stemPaneel()}`;
     const keus=(p,k,t)=>{ const key=paarsleutel(p.a,p.b), aan=K[key]===k; return knop(`stem:${key}|${k}`,`${j===key&&aan?"<em>x2</em>":""}${k==="g"?"":mini(k)}${t}`,"",`aria-pressed="${aan}" aria-label="${k==="g"?"Gelijk":t+" wint"}${j===key&&aan?", met joker":""}"${op||wacht?" disabled":""}`); };
     const wie=k=>k==="g"?"Gelijk":N(k);
     return `<div class="rijtjes"><div id="arvoorsp"><p class="vkop">Wie wint in GW${g}?</p><p class="n-vp" role="status">${op?"De deadline is geweest. Je keuzes staan vast.":wacht?"Je stemmen worden opgehaald.":n?`Nog ${n} van de ${l.length} duels. Je eigen duel telt niet mee.`:`Alles ingevuld. Aanpassen kan tot ${tijd()}.`}</p>
@@ -170,7 +170,7 @@ export function maakApp(o){
       ${s.laatst?`<div class="regel"><div><b>${s.laatst.goed} van ${s.laatst.totaal}</b>goed in GW${s.laatst.g}</div><div><b>${s.punten}</b>${s.punten===1?"voorspelpunt":"voorspelpunten"} dit seizoen</div></div>`:""}</div>
       <div>${delen.stemPaneel()}</div></div>`;
   }
-  const wieKaart=t=>knop("wie",`<b>Wie ben jij?</b><p>${t}</p><span class="pr gez">${R.es(R.alle.at(-1)).slice(0,10).map(mini).join("")}</span>`,"stem");
+  const wieKaart=t=>knop("inlog",`<b>Log in</b><p>${t}</p><span class="pr gez">${R.es(R.alle.at(-1)).slice(0,10).map(mini).join("")}</span>`,"stem");
 
   /* Op het beginscherm zetten: Android vraagt het zelf, op een iPhone leggen we het uit. */
   const appKaart=()=>o.toestel?.kanInstalleren()&&!lees("awApp").weg?`<div class="zetop">${knop("app",`<img src="img/app/awards-192.png" alt="" width="56" height="56"><span><b>Maak er een app van</b>Zet de awards op je beginscherm</span>`)}${knop("app-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:"";
@@ -180,11 +180,18 @@ export function maakApp(o){
     ["Arena",[["duel","Jouw duel","Tegen wie je speelt, en als een van jullie de ander inhaalt"],["uitslag","Uitslag","Of je gewonnen hebt en waar je staat"],["beker","Arena-beker","Bekerweken, en of je door bent"]]],
     ["Voorspellen",[["stem","Nog te stemmen","3 uur voor de deadline, alleen als je nog moet"],["jokers","Jokers","Na de deadline, zodra je ziet wie op wie gokt"]]],
     ["Gameweek",[["deadline","Deadline","Een uur van tevoren"],["prijzen","Prijzen en Wrapped","Wat jij hebt gewonnen, zodra de gameweek klaar is"]]]];
-  const inlog=()=>{ try{ return !!JSON.parse(localStorage.getItem("fplcockpit_sessie_v1")||"null")?.access_token; }catch{ return false; } };
+  const inlog=o.inlog.maakInlog({esc,knop,svg,foto,toestel:o.toestel,stem:o.stemMod,naam:N,gekozen:()=>!!ik(),binnen:o.binnen,dicht:()=>o.teken(),kiesTeam:()=>o.naar("arena","voorspel"),geluid:()=>o.geluid.speel(),
+    koppen:R.es(R.alle.at(-1)).slice(0,5)});
+  /* Je account: wie je bent op dit toestel, Face ID en uitloggen. */
+  const accountHtml=fout=>`<div class="vel meldvel account"><header>${ik()?mini(ik()):""}<h2>${ik()?N(ik()):"Je account"}</h2>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Account sluiten"')}<p>${ik()?"Je bent ingelogd en de app kent je team.":"Je team is nog niet gekoppeld."}</p><p role="status" class="fout">${esc(fout||"")}</p></header>
+      <div class="knoppen"><div class="acties">${ST.face&&!inlog.heeftFace()?knop("face",`Zet ${inlog.gezicht} aan`,"wit"):""}${ik()?"":knop("sein-inlog","Kies je team","wit")}${knop("uitlog","Uitloggen")}</div>${inlog.heeftFace()?`<p class="klein">Op dit toestel log je in met ${inlog.gezicht}.</p>`:""}</div></div>`;
+  const accountNu=fout=>{ if(!dlgV?.open||!dlgV.querySelector(".account")) return; dlgV.innerHTML=accountHtml(fout); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
+  const openAccount=van=>{ maakDialogen(); dlgV.setAttribute("aria-label","Je account"); dlgV.innerHTML=accountHtml(); openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true});
+    inlog.kanFace().then(k=>{ if(!k||inlog.heeftFace()) return; inlog.faceKlaar(); if(!ST.face){ ST.face=1; accountNu(); } }); };
   const schakel=(nx,t,u,aan,dicht)=>`<li><button type="button" role="switch" aria-checked="${aan}" data-nx="${nx}"${dicht?" disabled":""}><span>${t}<small>${u}</small></span><i></i></button></li>`;
   const meldHtml=()=>{ const m=o.meld(), T=o.toestel, eerste=m?.aan&&!m.uit, uit=m?.uit||(eerste?["kapitein","spelers","duel","uitslag","beker","deadline"]:[]), bron=!T.kanMelden()
       ?T.apple()&&!T.alsApp()?["Op een iPhone werken meldingen alleen in de app op je beginscherm.",knop("app","Laat zien hoe","n-wit")]:["Deze browser kan geen meldingen ontvangen. Probeer het op je telefoon.",""]
-      :!inlog()?["Log eerst in. Dan weten we welk team van jou is.",knop("sein-inlog","Naar inloggen","n-wit")]
+      :!inlog.ingelogd()?["Log eerst in. Dan weten we welk team van jou is.",knop("sein-inlog","Naar inloggen","n-wit")]
       :!m?["Je instellingen worden opgehaald. Lukt dat niet, kijk dan of je team al gekoppeld is.",knop("sein-inlog","Naar mijn koppeling","n-wit")]
       :!m.kan?["Meldingen zijn geblokkeerd. Zet ze aan bij de instellingen van je telefoon of browser.",""]
       :!m.aan?["Zet ze aan en kies daarna wat je wilt horen.",knop("sein",m.bezig?"Even geduld…":"Zet meldingen aan","n-wit",m.bezig?"disabled":"")]:null;
@@ -200,7 +207,7 @@ export function maakApp(o){
   let meldStand="";
   const meldBij=()=>{ const m=o.meld(); if(!m?.bezig&&JSON.stringify(m)!==meldStand) meldNu(); };
   const openMeld=van=>{ maakDialogen(); dlgV.setAttribute("aria-label","Meldingen"); meldStand=JSON.stringify(o.meld()); dlgV.innerHTML=meldHtml(); openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
-  const APPSTAPPEN=[["Open het deelmenu","Tik in Safari op het deel-icoon. Zie je dat niet, tik dan eerst op de drie puntjes."],["Kies Zet op beginscherm","Staat het er niet tussen, scrol dan omlaag."],["Tik op Voeg toe","Zie je Open als webapp? Laat dat aan staan."],["Open Awards vanaf je beginscherm","Kies je team opnieuw. Wil je stemmen, log dan in de app één keer in."]];
+  const APPSTAPPEN=[["Open het deelmenu","Tik in Safari op het deel-icoon. Zie je dat niet, tik dan eerst op de drie puntjes."],["Kies Zet op beginscherm","Staat het er niet tussen, scrol dan omlaag."],["Tik op Voeg toe","Zie je Open als webapp? Laat dat aan staan."],["Open Awards vanaf je beginscherm","Log één keer in met een code uit je mail. Daarna kent de app je team."]];
   const openUitleg=van=>{ maakDialogen(); dlgV.innerHTML=`<div class="vel"><header><h2>Awards als app</h2><p>Schermvullend en met één tik open.</p>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Sluiten"')}</header><ol class="stappen">${APPSTAPPEN.map(([t,u],i)=>`<li><i>${i+1}</i><div>${t}<small>${u}</small></div></li>`).join("")}</ol></div>`; openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
 
   /* ── Week ── */
@@ -211,7 +218,7 @@ export function maakApp(o){
     const tegel=klaar?knop("wrapped",`<b>Gameweek ${g}<br>Wrapped</b><span>${n} schermen <em>${bekeken?"Nog een keer":"Bekijk"}</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing")
       :knop("blad:arena/live",`<b>Gameweek ${g}<br>is bezig</b><span>De Wrapped komt als alles vaststaat <em>Volg live</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing");
     const P=paren(), mijn=P.find(p=>isIk(p.a)||isIk(p.b)), held=mijn||P[0], rest4=P.filter(p=>p!==held);
-    return `<div class="week"><div>${tegel}${ik()?stemkaart():wieKaart("Kies je team, dan zie je de week vanuit jouw kant.")}
+    return `<div class="week"><div>${tegel}${ik()?stemkaart():wieKaart("Dan zie je de week vanuit jouw kant.")}
       <div class="regel">${r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${namen(s.filter(x=>x.v===s[0]?.v).map(x=>x.e))} bovenaan`)}<div>${t?`<b data-vsaftel>${t}</b>tot de deadline van GW${D.gw}`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div></div>${appKaart()||seinKaart()}</div>
       ${held?`<div class="wduel">${poster(held.a,held.b,V().gw,null,`<span class="nmw">${N(held.a)}<small>vs</small>${N(held.b)}</span><span class="bek">${mijn?"Bekijk jouw duel":"Bekijk dit duel"}</span>`,`role="button" tabindex="0" data-nx="duel:${held.a},${held.b}" aria-label="${mijn?"Bekijk jouw duel":"Bekijk"}: ${N(held.a)} tegen ${N(held.b)}"`)}<h3>${mijn?"De andere duels":"Alle duels"}</h3><div class="strook">${rest4.map(p=>knop(`duel:${p.a},${p.b}`,`${mini(p.a)}${mini(p.b)}${N(p.a)} - ${N(p.b)}`)).join("")}</div></div>`:""}</div>`;
   }
@@ -391,7 +398,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     const {blad,sub:gek}=o.plek(), live=delen.live(), subs=(SUBS[blad]||[]).filter(([k])=>k!=="live"||live), sub=subs.some(([k])=>k===gek)?gek:subs[0]?.[0], n=over();
     const i=R.alle.indexOf(g), titel=BLADEN.find(([k])=>k===blad)[1], p=ik();
     const pijl=(d,x,t)=>knop(`gw:${x??""}`,svg(d),"",`aria-label="${t}"${x==null?" disabled":""}`);
-    const kop=`<header class="n-top"><h2>${titel}</h2>${["week","prijzen"].includes(blad)?`<div class="wk" role="group" aria-label="Gameweek">${pijl(LINKS,R.alle[i-1],"Vorige gameweek")}<span aria-live="polite">GW${g}</span>${pijl(RECHTS,R.alle[i+1],"Volgende gameweek")}</div>`:""}${knop("meldingen",svg(BEL),"bel"+(o.meld()?.aan?" n-aan":""),`aria-haspopup="dialog" aria-label="Meldingen${o.meld()?.aan?", staan aan":""}"`)}<button type="button" class="wie" data-awjij aria-haspopup="dialog" aria-label="${p?`Jij bent ${N(p)}. Ander team kiezen`:"Kies je team"}">${p?mini(p):"Kies je team"}</button></header>${subs.length?`<div class="n-sub" role="group" aria-label="${titel}">${subs.map(([k,t])=>knop(`blad:${blad}/${k}`,t,"",`aria-pressed="${k===sub}"`)).join("")}</div>`:""}${["week","prijzen"].includes(blad)&&!eindig(g)?`<p class="voorl">GW${g} is nog bezig. Alles hier is voorlopig.</p>`:""}${o.offline?.()?'<p class="voorl">Je bent offline. Dit is de laatst opgeslagen stand.</p>':""}`;
+    const kop=`<header class="n-top"><h2>${titel}</h2>${["week","prijzen"].includes(blad)?`<div class="wk" role="group" aria-label="Gameweek">${pijl(LINKS,R.alle[i-1],"Vorige gameweek")}<span aria-live="polite">GW${g}</span>${pijl(RECHTS,R.alle[i+1],"Volgende gameweek")}</div>`:""}${knop("meldingen",svg(BEL),"bel"+(o.meld()?.aan?" n-aan":""),`aria-haspopup="dialog" aria-label="Meldingen${o.meld()?.aan?", staan aan":""}"`)}${knop(inlog.ingelogd()?"account":"inlog",p&&inlog.ingelogd()?mini(p):inlog.ingelogd()?"Account":"Log in","wie",`aria-haspopup="dialog" aria-label="${inlog.ingelogd()?`Je account${p?`, ${N(p)}`:""}`:"Inloggen"}"`)}</header>${subs.length?`<div class="n-sub" role="group" aria-label="${titel}">${subs.map(([k,t])=>knop(`blad:${blad}/${k}`,t,"",`aria-pressed="${k===sub}"`)).join("")}</div>`:""}${["week","prijzen"].includes(blad)&&!eindig(g)?`<p class="voorl">GW${g} is nog bezig. Alles hier is voorlopig.</p>`:""}${o.offline?.()?'<p class="voorl">Je bent offline. Dit is de laatst opgeslagen stand.</p>':""}`;
     const NX=h=>`<div class="nx">${h}</div>`, extra=(t,h)=>h?`<details class="nx-extra"><summary>${t}${svg(OMLAAG)}</summary><div>${h}</div></details>`:"";
     const inh=blad==="week"?NX(week(g)):blad==="prijzen"?NX(prijzen(g)):blad==="arena"?(sub==="duel"?NX(duel(delen)):sub==="voorspel"?NX(voorspel(delen)):sub==="beker"?NX(beker()):sub==="live"?'<div id="arena-live">Live stand ophalen…</div>':
         `<div class="aw-ar smal">${delen.arenaStand()}${NX(hoe("Hoe werkt de Arena?","Elke week speel je tegen één ander. Haalt je team meer punten, dan win je 3 Arena-punten. Gelijk is 1 punt.","Na 9 weken heb je iedereen één keer gehad en begint er een nieuwe ronde.","Sta je gelijk in punten? Dan telt eerst het verschil tussen je punten voor en tegen, daarna je punten voor en dan jullie onderlinge duels."))}</div>`)
@@ -416,7 +423,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="sein"){ const was=o.meldZet(true); meldNu(); return Promise.resolve(was).then(()=>{ if(o.meld()?.aan) o.geluid.speel(); meldNu(); }); }
     if(act==="sein-uit") return Promise.resolve(o.meldZet(false)).then(()=>meldNu());
     if(act==="sein-test") return Promise.resolve(o.meldTest()).then(()=>meldNu('[data-nx="sein-test"]'));
-    if(act==="sein-inlog"){ sluitVel(); return o.naar("arena","voorspel"); }
+    if(act==="sein-inlog"){ sluitVel(); return inlog.ingelogd()?o.naar("arena","voorspel"):setTimeout(()=>inlog.open(),naarMs(280)); }
     if(act==="soort"){ const na=o.meldSoort(arg), sel=`[data-nx="soort:${arg}"]`; tril(); el.setAttribute("aria-checked",el.getAttribute("aria-checked")!=="true"); return Promise.resolve(na).then(()=>{ if(o.meld()?.fout) meldNu(sel); }); }
     if(act==="geluid"){ const aan=!o.geluid.geluidAan(); o.geluid.zetGeluid(aan); el.setAttribute("aria-checked",aan); if(aan) o.geluid.speel(); return; }
     if(act==="geluid-proef") return o.geluid.speel(true);
@@ -426,7 +433,10 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="wr-deel") return deelScherm();
     if(act==="wr-stem"){ sluitWrap(); return o.naar("arena","voorspel"); }
     if(act==="gok"){ WR.gok=arg; return toon(WR.n+1); }
-    if(act==="wie") return document.querySelector("#awdeel .aw-sheet")?.showModal();
+    if(act==="inlog") return inlog.open();
+    if(act==="account") return openAccount(el);
+    if(act==="face") return inlog.faceAan().then(()=>{ o.geluid.speel(); return accountNu(""); },e=>accountNu(e.af?"":"Dat lukte niet. Probeer het opnieuw."));
+    if(act==="uitlog"){ el.disabled=true; return Promise.resolve(o.meld()?.aan&&o.meldZet(false)).then(()=>inlog.uit()).then(()=>o.uitgelogd()).then(()=>{ sluitVel(); o.teken(); setTimeout(()=>inlog.poort(),naarMs(320)); }); }
     if(act==="duel"){ const p=arg.split(","), {blad,sub}=o.plek(); ST.duel=p; ST.wk=null; if(blad==="arena"&&(sub||"duel")==="duel") return terug(zelf(el)); ST.ronde="volgende"; o.naar("arena","duel"); return terug(null,1); }
     if(act==="ronde"){ ST.ronde=arg; ST.duel=null; ST.wk=null; return terug(zelf(el)); }
     if(act==="wk"){ ST.wk=+arg; return terug(zelf(el)); }
@@ -440,12 +450,12 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
   document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[data-nx][role="button"]')){ e.preventDefault(); doe(e.target,e); } });
   document.addEventListener("change",e=>{ const k=e.target.dataset?.nxkies; if(k===undefined) return; const d=[...ST.duel]; d[k]=e.target.value; ST.duel=d; ST.wk=null; terug(`#awdeel [data-nxkies="${k}"]`); });
   document.addEventListener("error",e=>{ if(e.target.tagName==="IMG"&&e.target.closest(".nx")) e.target.style.visibility="hidden"; },true);
-  let oog=null;
-  function bind(){ meldBij();
+  let oog=null, klaar=false;
+  function bind(){ meldBij(); if(klaar) inlog.poort();
     oog?.disconnect(); const l=document.querySelectorAll("#awdeel [data-zien]:not(.zien)"); if(!l.length) return;
     const zie=x=>{ x.classList.add("zien"); ST.gezien.add(x.dataset.zien); };
     if(rustig.matches||!("IntersectionObserver" in window)) return l.forEach(zie);
     oog=new IntersectionObserver(r=>r.forEach(x=>{ if(x.isIntersecting){ zie(x.target); oog.unobserve(x.target); } }),{threshold:.35}); l.forEach(x=>oog.observe(x));
   }
-  return {pagina,nav,bind,wrapped:()=>{ if(R.laatste==null) return; o.zetGw(R.laatste); o.teken(); openWrap(R.laatste,null); },toonDuel:(a,b)=>{ ST.duel=[a,b]; ST.wk=null; ST.ronde="volgende"; o.naar("arena","duel"); },openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
+  return {pagina,nav,bind,poort:()=>{ klaar=true; inlog.poort(); },wrapped:()=>{ if(R.laatste==null) return; o.zetGw(R.laatste); o.teken(); openWrap(R.laatste,null); },toonDuel:(a,b)=>{ ST.duel=[a,b]; ST.wk=null; ST.ronde="volgende"; o.naar("arena","duel"); },openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
 }

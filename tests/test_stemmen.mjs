@@ -10,7 +10,7 @@ test("Lokale keuzes zijn geen bevestigde stemmen",()=>{
   const api=maak();
   assert.equal(api.stemKeuzes()[16]['1-2'],'g');
   assert.equal(api.stemRonde(16),undefined);
-  assert.match(api.stemPaneel(),/inloglink/);
+  assert.match(api.stemPaneel(),/data-nx="inlog"/);
   assert.doesNotMatch(api.stemPaneel(),/stemgroep/);
 });
 test("Alleen bevestigde stemmen verschijnen per duel na serverdeadline",async t=>{
