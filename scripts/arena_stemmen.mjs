@@ -11,7 +11,7 @@ export async function config(){
   }
   return configuratie;
 }
-import {alsApp,apple} from "./next_toestel.mjs";
+import {alsApp,apple,kanMelden,geblokkeerd,abonneer,abonnement} from "./next_toestel.mjs";
 const sleutel="fplcockpit_sessie_v1", vorige="fplcockpit_sessie_oud";
 export function sessie(){
   try{return JSON.parse(localStorage.getItem(sleutel)||"null");}catch{return null;}
@@ -26,7 +26,7 @@ async function vraag(pad,data,token){
     if(r.status===401) throw Object.assign(Error("Log opnieuw in om te stemmen."),{status:401});
     if(d?.code==="email_address_not_authorized") throw Error("Dit adres mag nog geen inlogmail ontvangen. Vraag Justin om de mailinstellingen te controleren.");
     if(r.status===429) throw Error("Te veel aanvragen. Probeer het later opnieuw.");
-    if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel"].includes(d?.message)) throw Error(d.message);
+    if(["Geen stem op je eigen duel","Deadline verstreken","Team niet beschikbaar","Aanvraag gewijzigd","Onbekend duel","Stem eerst op dit duel","Dit toestel wordt niet ondersteund"].includes(d?.message)) throw Error(d.message);
     throw Object.assign(Error("De server kon dit niet bevestigen. Probeer opnieuw."),{status:r.status});
   }
   return d;
@@ -55,7 +55,8 @@ export async function logInMetCode(code){
   if(!d.access_token||!d.refresh_token) throw Error("Inloggen lukte niet. Vraag een nieuwe inloglink aan.");
   localStorage.setItem(sleutel,JSON.stringify({access_token:d.access_token,refresh_token:d.refresh_token,email:null,verloopt:Date.now()+(d.expires_in||3600)*1000}));
 }
-export async function stemmen(data){
+export const stemmen=data=>rpc("arena_stemmen",data);
+async function rpc(naam,data){
   let s=sessie();
   if(!s?.access_token) throw Error("Log eerst in.");
   if(s.verloopt&&s.verloopt<Date.now()+60000){
@@ -76,7 +77,7 @@ export async function stemmen(data){
     localStorage.setItem(sleutel,JSON.stringify(s));
     }
   }
-  const antwoord=await vraag("/rest/v1/rpc/arena_stemmen",data,s.access_token);
+  const antwoord=await vraag("/rest/v1/rpc/"+naam,data,s.access_token);
   if(sessie()?.access_token!==s.access_token) throw Error("Je sessie is gewijzigd. Vernieuw de pagina.");
   return antwoord;
 }
@@ -104,9 +105,15 @@ export function voorspellers(rondes,duels,vsPaar){
   return pollStand(rondes,duels,vsPaar).bord;
 }
 
+/* Op welk duel elke manager de joker zette. Voor de deadline geeft de server alleen je eigen joker. */
+export function jokers(ronde){
+  return (ronde?.stemmen||[]).filter(s=>s.joker===true&&ronde.duels?.[s.paar]?.includes(s.keuze)&&!ronde.duels[s.paar].slice(0,2).includes(String(s.entry)));
+}
+
 export function pollStand(rondes,duels,vsPaar){
   const per=new Map(), verrast=new Map(), gezien=new Set();
   for(const r of rondes.filter(r=>r.dicht===true).sort((a,b)=>a.gw-b.gw)){
+    const inzet=new Set(jokers(r).map(s=>s.entry+":"+s.paar));
     for(const [k,[a,b]] of Object.entries(r.duels)){
       const d=duels?.[r.gw]?.find(x=>x.b&&vsPaar(x.a,x.b)===k);
       const poll=peiling(r,k), sleutel=r.gw+":"+k;
@@ -117,12 +124,12 @@ export function pollStand(rondes,duels,vsPaar){
       const tegen=meerderheid!=null&&uit!=null&&meerderheid!==uit;
       if(tegen&&uit!=="g"&&poll.totaal>=3)verrast.set(uit,(verrast.get(uit)||0)+1);
       for(const {ids,keuze} of poll.groepen)for(const e of ids){
-        if(!per.has(e))per.set(e,{e,goed:0,klaar:0,reeks:0,langste:0,tegendraads:0,weken:new Map()});
+        if(!per.has(e))per.set(e,{e,punten:0,goed:0,klaar:0,reeks:0,langste:0,tegendraads:0,weken:new Map()});
         const m=per.get(e);
         if(!m.weken.has(r.gw))m.weken.set(r.gw,[]);
-        const raak=uit==null?null:keuze===uit;
-        m.weken.get(r.gw).push({a,b,keuze,raak});
-        if(raak!=null)m.klaar++;
+        const raak=uit==null?null:keuze===uit, joker=inzet.has(e+":"+k);
+        m.weken.get(r.gw).push({a,b,keuze,raak,joker});
+        if(raak!=null){ m.klaar++; m.punten+=raak?(joker?2:1):(joker?-2:0); }
         if(raak){
           m.goed++;
           m.langste=Math.max(m.langste,++m.reeks);
@@ -131,12 +138,12 @@ export function pollStand(rondes,duels,vsPaar){
       }
     }
   }
-  return {bord:[...per.values()].sort((a,b)=>b.goed-a.goed),verrast};
+  return {bord:[...per.values()].sort((a,b)=>b.punten-a.punten||b.goed-a.goed),verrast};
 }
 
 export function maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,stemEigen=()=>false,awAvatar=()=>"",koppel=()=>{},inArena,melding=""}){
 /* Bevestigde stemmen zijn accountgebonden. Lokale voorspellingen blijven privé. */
-let STEMDATA=null, STEMFOUT=melding, STEMBEZIG=false, STEMKLOK, STEMSTART=false;
+let STEMDATA=null, STEMFOUT=melding, STEMBEZIG=false, STEMKLOK, STEMSTART=false, MELD=null, MELDLAAD=false;
 function stemRonde(g){ return STEMDATA?.rondes?.find(r=>r.gw===+g); }
 function stemNaam(e){ return AWMAN[e]?.[0]||D.arena?.namen?.[e]||"Onbekend"; }
 function stemKeuzes(){
@@ -162,6 +169,8 @@ async function stemVraag(opt={}){
       if(STEMDATA.entry)koppel(String(STEMDATA.entry));
       clearTimeout(STEMKLOK);
       const r=STEMDATA.rondes?.find(x=>!x.dicht);
+      if(r&&STEMDATA.metjoker) await jokerMee(r,api);
+      if(STEMDATA.entry) meldLees();
       if(r){
         const wacht=Date.parse(r.deadline)-Date.parse(STEMDATA.nu);
         STEMKLOK=setTimeout(()=>stemVraag(),Math.min(2147483000,Math.max(150,wacht+50)));
@@ -179,6 +188,43 @@ async function stemVraag(opt={}){
     if(inArena()||STEMDATA?.entry) awardsPaneel();
   }
 }
+/* Een joker die je eerder alleen op dit apparaat zette, verhuist één keer mee naar de server. */
+async function jokerMee(r,api){
+  let l={}; try{ l=JSON.parse(localStorage.getItem("awJoker")||"{}")||{}; }catch{}
+  const k=l[r.gw]; if(!k) return;
+  const eigen=r.stemmen.filter(s=>String(s.entry)===String(STEMDATA.entry));
+  if(!eigen.some(s=>s.joker)&&eigen.some(s=>s.paar===k)) STEMDATA=await api.stemmen({actie:"joker",ronde:r.gw,duel:k});
+  delete l[r.gw]; localStorage.setItem("awJoker",JSON.stringify(l));
+}
+/* null: hier heeft de server geen joker voor. Anders het duel, of een lege tekst. */
+function stemJoker(g){
+  const r=stemRonde(g); if(!STEMDATA?.metjoker||!r) return null;
+  return r.stemmen.find(s=>s.joker&&String(s.entry)===String(STEMDATA.entry))?.paar||"";
+}
+
+/* Meldingen: MELD blijft leeg zolang dit toestel of de server ze niet kent. */
+async function meldLees(){
+  if(MELD||MELDLAAD||!kanMelden()) return;
+  MELDLAAD=true;
+  try{
+    const oud=await abonnement(), d=await rpc("arena_melding",{actie:"lees",toestel:oud&&{adres:oud.adres}});
+    if(d?.x&&d?.y){ MELD={x:d.x,y:d.y,aan:!!d.aan&&!geblokkeerd()}; awardsPaneel(); }
+  }catch{}finally{ MELDLAAD=false; }
+}
+async function meldZet(aan){
+  if(!MELD||MELD.bezig) return;
+  /* De toestemming moet in dezelfde tik gevraagd worden, anders weigert een iPhone hem. */
+  const mag=aan?Notification.requestPermission():null;
+  MELD.bezig=true; MELD.fout="";
+  try{
+    if(aan&&await mag!=="granted") MELD.fout=geblokkeerd()?"":"Je hebt nog geen toestemming gegeven.";
+    else{
+      const t=aan?await abonneer(MELD.x,MELD.y):await abonnement();
+      if(t) MELD.aan=!!(await rpc("arena_melding",{actie:aan?"aan":"uit",toestel:t})).aan; else MELD.aan=false;
+    }
+  }catch(err){ MELD.fout=err.message||"Dat lukte niet. Probeer het opnieuw."; }
+  MELD.bezig=false; awardsPaneel();
+}
 const inApp=()=>alsApp()&&apple();
 async function stemCode(taak){
   if(STEMBEZIG) return;
@@ -188,6 +234,21 @@ async function stemCode(taak){
   STEMFOUT=STEMFOUT||(gelukt===true?"":gelukt);
   if(gelukt===true) return stemVraag();
   awardsPaneel();
+}
+function meldRegel(){
+  if(!MELD) return "";
+  const dicht=geblokkeerd();
+  return `<div class="stemmeld"><div><b>Meldingen</b><p>${dicht?"Geblokkeerd. Zet ze aan bij de instellingen van je telefoon of browser.":"Als je nog moet stemmen, als de jokers open zijn en als Wrapped klaarstaat."}</p>${MELD.fout?`<p role="alert">${esc(MELD.fout)}</p>`:""}</div>
+    <button type="button" id="stemmeld" role="switch" aria-checked="${MELD.aan}" aria-label="Meldingen"${dicht||MELD.bezig?" disabled":""}><i></i></button></div>`;
+}
+/* Wie zette de joker op wie: na de deadline voor de hele league zichtbaar. */
+function jokerLijst(r){
+  const l=jokers(r); if(!l.length) return "";
+  const naam=e=>esc(stemNaam(e));
+  return `<div class="jokers"><h4>Jokers GW${r.gw}</h4><ul>${l.map(s=>{
+    const [a,b]=r.duels[s.paar], tegen=String(s.keuze)===String(a)?b:a, d=D.arena.duels?.[r.gw]?.find(x=>x.b&&vsPaar(x.a,x.b)===s.paar);
+    const raak=d?.gespeeld&&d.voorlopig===false?s.keuze===(d.winnaar?String(d.winnaar):"g"):null;
+    return `<li>${awAvatar(s.entry)}<div><b>${naam(s.entry)}</b><small>${s.keuze==="g"?`Gelijk bij ${naam(a)} tegen ${naam(b)}`:`${naam(s.keuze)} wint van ${naam(tegen)}`}</small></div>${s.keuze==="g"?'<span class="gelijk" aria-hidden="true">=</span>':awAvatar(s.keuze)}<em class="${raak===null?"":raak?"goed":"fout"}">${raak===null?"x2":raak?"+2":"−2"}</em></li>`; }).join("")}</ul></div>`;
 }
 function stemPaneel(){
   const s=STEMDATA;
@@ -207,14 +268,15 @@ function stemPaneel(){
       <option value="">Kies je team</option>${Object.keys(D.arena.namen).map(e=>`<option value="${e}">${team(e)}</option>`).join("")}</select>${knop("aanvragen","Koppeling aanvragen")}`;
 
   }else{
-    h=`<div class="stemmer">${awAvatar(s.entry)}<span>Je stemt als <b>${naam(s.entry)}</b></span></div>`;
+    h=`<div class="stemmer">${awAvatar(s.entry)}<span>Je stemt als <b>${naam(s.entry)}</b></span></div>${meldRegel()}`;
     if(s.beheer&&s.aanvragen?.length){
       h+=`<h4>Teamkoppelingen</h4>${s.aanvragen.map(a=>`<div class="stemaanvraag">${esc(a.mail)} vraagt ${team(a.team)} aan.
         ${["toestaan","weigeren"].map(k=>knop(k,k==="toestaan"?"Goedkeuren":"Weigeren",`data-id="${a.id}" data-team="${a.team}"`)).join("")}</div>`).join("")}`;
     }
     if(!stemRonde(D.gw)) h+="<p>De volgende stemronde is nog niet beschikbaar.</p>";
     const dicht=(s.rondes||[]).filter(r=>r.dicht===true);
-    if(s.rondes?.some(r=>!r.dicht)) h+="<p>Na de deadline ziet de league wie op wie stemde.</p>";
+    if(s.rondes?.some(r=>!r.dicht)) h+="<p>Na de deadline ziet de league wie op wie stemde"+(s.metjoker?" en waar je joker staat":"")+".</p>";
+    if(dicht[0]) h+=jokerLijst(dicht[0]);
     const {bord,verrast}=pollStand(dicht,D.arena.duels,vsPaar);
     const koplopers=paren=>{
       const max=Math.max(0,...paren.map(([,v])=>v));
@@ -226,32 +288,32 @@ function stemPaneel(){
       ["Meest onderschat",koplopers([...verrast]),"Meeste duels gewonnen terwijl de meerderheid een andere uitslag koos. Minimaal drie stemmen per duel."]
     ].filter(([,wie])=>wie).map(([t,wie,tip])=>`<div class="stemfeit" data-tip="${tip}" tabindex="0" aria-label="${t}. ${wie}. ${tip}"><span>${t}</span><b>${wie}</b></div>`).join("");
     const klaar=D.arena.duels?.[38]?.length&&D.arena.duels[38].every(d=>!d.b||d.gespeeld&&!d.voorlopig);
-    const top=bord.filter(m=>m.goed===bord[0].goed&&m.goed>0);
-    const kop=(e,label)=>`<span class="stemhoofd" data-tip="${label}" title="${label}" aria-label="${label}" role="img">${e==="g"?"=":awAvatar(e)}<span class="sr">${label}</span></span>`;
+    const top=bord.filter(m=>m.punten===bord[0].punten&&m.punten>0);
+    const kop=(e,label,joker)=>`<span class="stemhoofd${joker?" metjoker":""}" data-tip="${label}" title="${label}" aria-label="${label}" role="img">${e==="g"?"=":awAvatar(e)}<span class="sr">${label}</span></span>`;
     if(bord.length)h+=`<details class="orakel"><summary>De voorspeller van het seizoen</summary>
-      <p>${top.length?(klaar?"Trofee gewonnen door ":"Aan kop · ")+top.map(m=>naam(m.e)).join(" & ")+". ":""}Elk goed voorspeld duel levert één punt op. Alleen definitieve uitslagen tellen.</p>
+      <p>${top.length?(klaar?"Trofee gewonnen door ":"Aan kop · ")+top.map(m=>naam(m.e)).join(" & ")+". ":""}Goed voorspeld is 1 punt. Met de joker is het 2 punten erbij of 2 punten eraf. Alleen definitieve uitslagen tellen.</p>
       ${opvallend}
-      ${bord.map(m=>`<details><summary>${awAvatar(m.e)}${naam(m.e)}<b>${m.klaar?m.goed+" / "+m.klaar+" · "+Math.round(100*m.goed/m.klaar)+"%":"Nog open"}</b></summary>
+      ${bord.map(m=>`<details><summary>${awAvatar(m.e)}${naam(m.e)}<b>${m.klaar?m.punten+(m.punten===1?" punt · ":" punten · ")+m.goed+" van "+m.klaar:"Nog open"}</b></summary>
         ${m.klaar?`<p>Langste reeks ${m.langste} · Tegen de meerderheid goed ${m.tegendraads}</p>`:""}
         ${[...m.weken].map(([g,v])=>`<div class="stempad"><b>GW${g}</b>${v.map(x=>{
           const status=x.raak===null?"open":x.raak?"goed":"fout";
-          const label=naam(x.a)+" tegen "+naam(x.b)+" · "+(x.keuze==="g"?"Gelijk":naam(x.keuze))+" · "+status;
-          return `<button type="button" class="${status}" data-tip="${label}" aria-label="${label}">${kop(x.keuze,label)}<i>${x.raak===null?"…":x.raak?"✓":"×"}</i></button>`;
+          const label=naam(x.a)+" tegen "+naam(x.b)+" · "+(x.keuze==="g"?"Gelijk":naam(x.keuze))+(x.joker?" · joker":"")+" · "+status;
+          return `<button type="button" class="${status}" data-tip="${label}" aria-label="${label}">${kop(x.keuze,label,x.joker)}<i>${x.raak===null?"…":x.raak?"✓":"×"}</i></button>`;
         }).join("")}</div>`).join("")}</details>`).join("")}</details>`;
-    h+=dicht.map((r,i)=>`<details ${i===0&&!s.rondes.some(x=>!x.dicht)?"open":""}><summary>Stemmen GW${r.gw}</summary>
+    h+=dicht.map((r,i)=>`<details ${i===0&&!s.rondes.some(x=>!x.dicht)?"open":""}><summary>Stemmen GW${r.gw}</summary>${i?jokerLijst(r):""}
       ${Object.entries(r.duels).map(([k,[a,b]])=>{
         const duel=D.arena.duels?.[r.gw]?.find(d=>d.b&&vsPaar(d.a,d.b)===k);
         const uitslag=duel?.gespeeld&&duel.voorlopig===false?(duel.winnaar||"g"):null;
-        const poll=peiling(r,k); if(!poll)return ""; const {totaal,groepen}=poll;
+        const poll=peiling(r,k); if(!poll)return ""; const {totaal,groepen}=poll, inzet=new Set(jokers(r).filter(s=>s.paar===k).map(s=>String(s.entry)));
         return `<article class="pollpaar"><h4>${awAvatar(a)}${naam(a)}<span>${totaal} ${totaal===1?"stem":"stemmen"}</span>${naam(b)}${awAvatar(b)}</h4>
         ${totaal?`<div class="keuzekolommen">${groepen.map(({keuze:w,ids,percentage})=>`<div class="stemgroep">
           <b>${uitslag===w?"✓ ":""}${w==="g"?"Gelijk":naam(w)} (${ids.length})</b>
           <strong>${percentage.toLocaleString("nl-NL",{maximumFractionDigits:1})}%</strong>
-          <div>${ids.map(e=>kop(e,naam(e))).join("")}</div></div>`).join("")}</div>`:""}</article>`;
+          <div>${ids.map(e=>kop(e,naam(e)+(inzet.has(e)?", met joker":""),inzet.has(e))).join("")}</div></div>`).join("")}</div>`:""}</article>`;
       }).join("")}</details>`).join("");
   }
   return `<section class="ar-kaart stemvak" id="stemvak"><div class="stemkop"><h3>Leaguepoll</h3>${sessie()?.access_token?refresh:""}</div>
-    <div role="status">${esc(STEMFOUT)}</div>${sessie()?.access_token&&apple()&&!alsApp()?`<div class="stemapp"><p>Gebruik je de app op je beginscherm? Neem je inlog dan mee.</p><button type="button" id="stempak">Kopieer inlogcode</button></div>`:""}${h}</section>`;
+    <div role="status">${esc(STEMFOUT)}</div>${sessie()?.access_token&&apple()&&!alsApp()?`<div class="stemapp"><p>Gebruik je de app op je beginscherm? Neem je inlog dan mee. Meldingen zet je ook daar aan.</p><button type="button" id="stempak">Kopieer inlogcode</button></div>`:""}${h}</section>`;
 }
 function stemBind(k){
   const vak=k.querySelector("#stemvak");
@@ -273,6 +335,8 @@ function stemBind(k){
   const code=k.querySelector("#stemcode");
   if(code) code.onsubmit=e=>{ e.preventDefault(); const vast=code.querySelector("input").value; stemCode(async()=>{
     await logInMetCode(vast||await navigator.clipboard.readText().catch(()=>{ throw Error("Plak de inlogcode in het veld en tik nog een keer."); })); return true; }); };
+  const meld=k.querySelector("#stemmeld");
+  if(meld) meld.onclick=()=>meldZet(!MELD.aan);
   const pak=k.querySelector("#stempak");
   if(pak) pak.onclick=()=>stemCode(async()=>{ const nogIn=await pakCode().catch(()=>{ throw Error("Kopiëren lukte niet. Probeer het nog een keer."); });
     return "Gekopieerd. Open Awards op je beginscherm en tik bij de Leaguepoll op Plak en log in."+(nogIn?"":" In Safari ben je nu uitgelogd."); });
@@ -283,6 +347,6 @@ function stemBind(k){
   });
 }
 
-  return {entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
+  return {stemJoker,meld:()=>MELD&&{aan:MELD.aan,kan:!geblokkeerd(),fout:MELD.fout||""},meldAan:()=>meldZet(true),entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
     wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG};
 }

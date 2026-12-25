@@ -9,6 +9,23 @@ export const kanInstalleren=()=>!alsApp()&&(!!vraag||apple());
 export const heeftVraag=()=>!!vraag;
 export async function installeer(){ const v=vraag; vraag=null; await v?.prompt(); return (await v?.userChoice)?.outcome==="accepted"; }
 
+/* Meldingen. Op een iPhone bestaan ze alleen in de app op het beginscherm. */
+export const kanMelden=()=>!!wijzer.serviceWorker&&"PushManager" in globalThis&&"Notification" in globalThis;
+export const geblokkeerd=()=>globalThis.Notification?.permission==="denied";
+const plat=s=>s&&(j=>({adres:j.endpoint,p256dh:j.keys?.p256dh,auth:j.keys?.auth}))(s.toJSON());
+const dienst=async()=>(await wijzer.serviceWorker.ready).pushManager;
+export const abonnement=async()=>plat(await (await dienst()).getSubscription());
+export function sleutelBytes(x,y){
+  const uit=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+  return new Uint8Array([4,...uit(x),...uit(y)]);
+}
+export async function abonneer(x,y){
+  const p=await dienst(), sleutel=sleutelBytes(x,y), oud=await p.getSubscription(), had=oud&&new Uint8Array(oud.options?.applicationServerKey||[]);
+  /* Een abonnement op een andere sleutel kan onze berichten niet ontvangen. */
+  if(oud&&(had.length!==sleutel.length||had.some((b,i)=>b!==sleutel[i]))) await oud.unsubscribe();
+  return plat(await p.subscribe({userVisibleOnly:true,applicationServerKey:sleutel}));
+}
+
 /* In de app is er geen verversknop en blijft de pagina dagen openstaan. Terug na een kwartier: opnieuw laden,
    behalve als je midden in een venster of een invoerveld zit. */
 export const verouderd=(sinds,nu=Date.now())=>nu-sinds>15*60e3;
@@ -18,6 +35,9 @@ export function start(teken){
   if(alsApp()){ const geladen=Date.now();
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||!verouderd(geladen)||wijzer.onLine===false) return;
       if(!document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,select,textarea")) location.reload(); }); }
+  /* Op een melding getikt terwijl de app nog openstond: opnieuw laden, want er is iets nieuws te zien. */
+  wijzer.serviceWorker?.addEventListener?.("message",e=>{ const naar=e.data?.naar; if(!/^[a-z]+(\/[a-z]+)?$/.test(naar||"")) return;
+    history.replaceState(null,"","#awblad="+naar); location.reload(); });
   /* Alleen de awards: het bereik is deze ene pagina, de cockpit merkt er niets van. */
   wijzer.serviceWorker?.register("./sw.js",{scope:"./awards.html"}).catch(()=>{});
 }

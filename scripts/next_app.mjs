@@ -151,8 +151,8 @@ export function maakApp(o){
   const slot=()=>{ const g=V().gw; return g==null||(o.stemRonde(g)?.dicht??o.vsOpSlot(g,D.gw,D.deadline_utc,Date.now())); };
   const teKiezen=()=>paren().filter(p=>!o.stemEigen(paarsleutel(p.a,p.b)));
   const over=()=>ik()&&!slot()?teKiezen().filter(p=>!keuzes(V().gw)[paarsleutel(p.a,p.b)]).length:0;
-  const joker=g=>lees("awJoker")[g]||null;
-  const zetJoker=(g,k)=>{ const j=lees("awJoker"); if(k) j[g]=k; else delete j[g]; bewaar("awJoker",j); };
+  const joker=g=>{ const s=o.stemJoker(g); return s===null?lees("awJoker")[g]||null:s||null; };
+  const zetJoker=(g,k)=>{ if(o.stemJoker(g)!==null) return o.jokerNaarServer(g,k); const j=lees("awJoker"); if(k) j[g]=k; else delete j[g]; bewaar("awJoker",j); };
   const score=()=>{ const per=Object.entries(o.stemKeuzes()).map(([g,k])=>({g:+g,...voorspelScore(k,(A.duels||{})[g],joker(g))})).filter(s=>s.totaal).sort((a,b)=>b.g-a.g);
     return {laatst:per[0]||null,punten:per.reduce((t,s)=>t+s.punten,0),weken:per.length}; };
   const stemkaart=()=>{ const n=over(), l=teKiezen(), K=keuzes(V().gw); if(!n) return "";
@@ -166,7 +166,7 @@ export function maakApp(o){
     return `<div class="rijtjes"><div id="arvoorsp"><p class="vkop">Wie wint in GW${g}?</p><p class="n-vp" role="status">${op?"De deadline is geweest. Je keuzes staan vast.":wacht?"Je stemmen worden opgehaald.":n?`Nog ${n} van de ${l.length} duels. Je eigen duel telt niet mee.`:`Alles ingevuld. Aanpassen kan tot ${tijd()}.`}</p>
       ${l.map(p=>`<div class="n-vs" role="group" aria-label="${N(p.a)} tegen ${N(p.b)}">${keus(p,String(p.a),N(p.a))}${keus(p,"g","Gelijk")}${keus(p,String(p.b),N(p.b))}</div>`).join("")}
       <div class="jok"><h3>Jouw joker</h3><p>${op?(j&&K[j]?`Je joker staat op ${wie(K[j])}.`:"Je hebt geen joker ingezet."):n===l.length?"Stem eerst. Daarna zet je je joker op de uitslag waar je het zekerst van bent.":"Goed is 2 punten erbij, fout is 2 punten eraf. Zonder joker is goed 1 punt en fout 0."}</p>
-      <div>${l.map(p=>{ const key=paarsleutel(p.a,p.b), k=K[key]; return knop("joker:"+key,`${k&&k!=="g"?mini(k):""}${k?wie(k):"?"}`,"",`aria-pressed="${j===key&&!!k}"${k&&!op?"":" disabled"} aria-label="Joker op ${N(p.a)} tegen ${N(p.b)}"`); }).join("")}</div><small>Je joker en je punten staan op dit apparaat.</small></div>
+      <div>${l.map(p=>{ const key=paarsleutel(p.a,p.b), k=K[key]; return knop("joker:"+key,`${k&&k!=="g"?mini(k):""}${k?wie(k):"?"}`,"",`aria-pressed="${j===key&&!!k}"${k&&!op?"":" disabled"} aria-label="Joker op ${N(p.a)} tegen ${N(p.b)}"`); }).join("")}</div><small>${o.stemJoker(g)===null?"Log in, dan telt je joker mee voor de league.":op?"Hieronder zie je wie op wie een joker zette.":"Na de deadline ziet de league op wie je joker staat."}</small></div>
       ${s.laatst?`<div class="regel"><div><b>${s.laatst.goed} van ${s.laatst.totaal}</b>goed in GW${s.laatst.g}</div><div><b>${s.punten}</b>${s.punten===1?"voorspelpunt":"voorspelpunten"} dit seizoen</div></div>`:""}</div>
       <div>${delen.stemPaneel()}</div></div>`;
   }
@@ -174,6 +174,7 @@ export function maakApp(o){
 
   /* Op het beginscherm zetten: Android vraagt het zelf, op een iPhone leggen we het uit. */
   const appKaart=()=>o.toestel?.kanInstalleren()&&!lees("awApp").weg?`<div class="zetop">${knop("app",`<img src="img/app/icoon-192.png" alt="" width="56" height="56"><span><b>Maak er een app van</b>Zet de awards op je beginscherm</span>`)}${knop("app-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:"";
+  const seinKaart=()=>{ const m=o.meld(); return m&&m.kan&&!m.aan&&!lees("awSein").weg?`<div class="zetop">${knop("sein",`<img src="img/app/icoon-192.png" alt="" width="56" height="56"><span><b>Krijg een seintje</b>${m.fout?esc(m.fout):"Als je nog moet stemmen, als de jokers open zijn en als Wrapped klaarstaat"}</span>`)}${knop("sein-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:""; };
   const APPSTAPPEN=[["Open het deelmenu","Tik in Safari op het deel-icoon. Zie je dat niet, tik dan eerst op de drie puntjes."],["Kies Zet op beginscherm","Staat het er niet tussen, scrol dan omlaag."],["Tik op Voeg toe","Zie je Open als webapp? Laat dat aan staan."],["Open Awards vanaf je beginscherm","Kies je team opnieuw. Wil je stemmen, log dan in de app één keer in."]];
   const openUitleg=van=>{ maakDialogen(); dlgV.innerHTML=`<div class="vel"><header><h2>Awards als app</h2><p>Schermvullend en met één tik open.</p>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Sluiten"')}</header><ol class="stappen">${APPSTAPPEN.map(([t,u],i)=>`<li><i>${i+1}</i><div>${t}<small>${u}</small></div></li>`).join("")}</ol></div>`; openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
 
@@ -186,7 +187,7 @@ export function maakApp(o){
       :knop("blad:arena/live",`<b>Gameweek ${g}<br>is bezig</b><span>De Wrapped komt als alles vaststaat <em>Volg live</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing");
     const P=paren(), mijn=P.find(p=>isIk(p.a)||isIk(p.b)), held=mijn||P[0], rest4=P.filter(p=>p!==held);
     return `<div class="week"><div>${tegel}${ik()?stemkaart():wieKaart("Kies je team, dan zie je de week vanuit jouw kant.")}
-      <div class="regel">${r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${namen(s.filter(x=>x.v===s[0]?.v).map(x=>x.e))} bovenaan`)}<div>${t?`<b data-vsaftel>${t}</b>tot de deadline van GW${D.gw}`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div></div>${appKaart()}</div>
+      <div class="regel">${r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${namen(s.filter(x=>x.v===s[0]?.v).map(x=>x.e))} bovenaan`)}<div>${t?`<b data-vsaftel>${t}</b>tot de deadline van GW${D.gw}`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div></div>${appKaart()||seinKaart()}</div>
       ${held?`<div class="wduel">${poster(held.a,held.b,V().gw,null,`<span class="nmw">${N(held.a)}<small>vs</small>${N(held.b)}</span><span class="bek">${mijn?"Bekijk jouw duel":"Bekijk dit duel"}</span>`,`role="button" tabindex="0" data-nx="duel:${held.a},${held.b}" aria-label="${mijn?"Bekijk jouw duel":"Bekijk"}: ${N(held.a)} tegen ${N(held.b)}"`)}<h3>${mijn?"De andere duels":"Alle duels"}</h3><div class="strook">${rest4.map(p=>knop(`duel:${p.a},${p.b}`,`${mini(p.a)}${mini(p.b)}${N(p.a)} - ${N(p.b)}`)).join("")}</div></div>`:""}</div>`;
   }
 
@@ -386,6 +387,8 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="vel-dicht") return sluitVel();
     if(act==="app") return o.toestel.heeftVraag()?o.toestel.installeer().then(()=>o.teken()):openUitleg(el);
     if(act==="app-weg"){ bewaar("awApp",{weg:1}); return o.teken(); }
+    if(act==="sein") return o.meldAan();
+    if(act==="sein-weg"){ bewaar("awSein",{weg:1}); return o.teken(); }
     if(act==="wrapped") return openWrap(o.gw(),el);
     if(act==="wr-dicht") return sluitWrap();
     if(act==="wr-deel") return deelScherm();
@@ -396,9 +399,9 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="ronde"){ ST.ronde=arg; ST.duel=null; ST.wk=null; return terug(zelf(el)); }
     if(act==="wk"){ ST.wk=+arg; return terug(zelf(el)); }
     if(act==="deel") return o.deelPoster();
-    if(act==="joker"){ const g=V().gw; if(slot()||!keuzes(g)[arg]) return; zetJoker(g,joker(g)===arg?null:arg); tril(); return terug(zelf(el)); }
+    if(act==="joker"){ const g=V().gw; if(slot()||!keuzes(g)[arg]||o.stemBezig()) return; tril(); return Promise.resolve(zetJoker(g,joker(g)===arg?null:arg)).then(()=>terug(zelf(el))); }
     if(act==="stem"){ const g=V().gw, [k,w]=arg.split("|"); if(slot()) return o.teken(); if(o.stemWacht(g)||o.stemBezig()||o.stemEigen(k)) return;
-      const nieuw=keuzes(g)[k]===w?null:w; if(!nieuw&&joker(g)===k) zetJoker(g,null); tril();
+      const nieuw=keuzes(g)[k]===w?null:w; if(!nieuw&&joker(g)===k&&o.stemJoker(g)===null) zetJoker(g,null); tril();
       Promise.resolve(o.stem(g,k,nieuw)).then(()=>terug(zelf(el))); }
   }
   document.addEventListener("click",e=>{ const el=e.target.closest?.("[data-nx]"); if(el&&!el.disabled) doe(el,e); });

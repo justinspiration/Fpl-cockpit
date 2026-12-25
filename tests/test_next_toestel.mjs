@@ -39,3 +39,9 @@ test('manifest en pagina wijzen naar bestanden die er zijn',()=>{
   assert.ok(l.length>14); for(const f of l) assert.ok(existsSync(pad(f)),f);
   assert.match(schil,/status-bar-style" content="black-translucent"/);
 });
+
+test("de sleutel voor meldingen wordt een ongecomprimeerd punt van 65 bytes",async()=>{
+  const {sleutelBytes}=await import("../scripts/next_toestel.mjs"), x=Buffer.alloc(32,251), y=Buffer.alloc(32,7);
+  const b=sleutelBytes(x.toString("base64url"),y.toString("base64url"));
+  assert.equal(b.length,65); assert.equal(b[0],4); assert.deepEqual(Buffer.from(b.slice(1)),Buffer.concat([x,y]));
+});

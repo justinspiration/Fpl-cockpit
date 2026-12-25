@@ -73,3 +73,16 @@ test('Volgorde, hoogste reeks, meerderheid en een gecorrigeerde winnaar',async()
   assert.equal(stand().verrast.size,0);
   assert.equal(stand().bord[0].tegendraads,0);
 });
+
+test('Joker telt dubbel, fout kost 2 punten en de lijst toont alleen geldige jokers',async()=>{
+  const {pollStand,jokers}=await import('../scripts/arena_stemmen.mjs');
+  const r={gw:17,dicht:true,duels:{ab:['a','b','g'],cd:['c','d','g']},stemmen:[
+    {entry:'x',paar:'ab',keuze:'a',joker:true},{entry:'x',paar:'cd',keuze:'d',joker:false},
+    {entry:'y',paar:'ab',keuze:'b',joker:true},{entry:'y',paar:'cd',keuze:'c',joker:false},
+    {entry:'z',paar:'ab',keuze:'a'},{entry:'a',paar:'ab',keuze:'a',joker:true}]};
+  const duels={17:[{a:'a',b:'b',winnaar:'a',gespeeld:true,voorlopig:false},{a:'c',b:'d',winnaar:'c',gespeeld:true,voorlopig:false}]};
+  const {bord}=pollStand([r],duels,(a,b)=>a+b);
+  assert.deepEqual(bord.map(m=>[m.e,m.punten,m.goed]),[['x',2,1],['z',1,1],['y',-1,1]]);
+  assert.deepEqual(jokers(r).map(s=>s.entry),['x','y']);
+  assert.deepEqual(jokers(undefined),[]);
+});
