@@ -28,19 +28,12 @@ export async function handtekening(adres,jwk,nu=Date.now()){
   return `vapid t=${t}.${naar64(await subtle.sign({name:"ECDSA",hash:"SHA-256"},k,enc.encode(t)))}, k=${publiek(jwk)}`;
 }
 /* Geeft "weg" als het toestel is afgemeld, zodat we het adres vergeten. */
-export async function stuur(b,bericht,jwk,haal=fetch){
-  const opties={method:"POST",redirect:"error",headers:{Authorization:await handtekening(b.adres,jwk),"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:"10800",Urgency:"normal"},
+export async function stuur(b,bericht,jwk,ttl=10800,haal=fetch){
+  const opties={method:"POST",redirect:"error",headers:{Authorization:await handtekening(b.adres,jwk),"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:String(ttl),Urgency:"high"},
     body:await versleutel(JSON.stringify(bericht),b.p256dh,b.auth)};
   for(let i=0;i<2;i++){
     const r=await haal(b.adres,{...opties,signal:AbortSignal.timeout(9000)}).catch(()=>null);
     if(r?.ok) return "ok"; if(r&&(r.status===404||r.status===410)) return "weg"; if(r&&r.status<500&&r.status!==429) return "fout "+r.status;
   }
   return "fout";
-}
-
-export function bericht(b){
-  if(b.soort==="stem"){ const tijd=new Date(b.deadline).toLocaleTimeString("nl-NL",{timeZone:"Europe/Amsterdam",hour:"2-digit",minute:"2-digit"});
-    return {titel:b.open===1?"Nog 1 duel te voorspellen":`Nog ${b.open} duels te voorspellen`,tekst:`Stemmen voor GW${b.gw} kan tot ${tijd}. Vergeet je joker niet.`,naar:"arena/voorspel",merk:"stem"}; }
-  if(b.soort==="jokers") return {titel:`De stemmen voor GW${b.gw} zijn binnen`,tekst:b.jokers?`${b.jokers===1?"Er is 1 joker":`Er zijn ${b.jokers} jokers`} ingezet. Kijk wie op wie gokt.`:"Kijk wie op wie gokt.",naar:"arena/voorspel",merk:"stem"};
-  return {titel:`Gameweek ${b.gw} Wrapped staat klaar`,tekst:"Bekijk wie er won en wie zijn band weggooide.",naar:"week",merk:"wrapped"};
 }

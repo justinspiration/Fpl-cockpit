@@ -1,20 +1,49 @@
-import {nieuweSleutel,stuur,bericht} from "./push.mjs";
+import {nieuweSleutel,stuur} from "./push.mjs";
+import {momenten,kies,kort,bezigeRonde,wakker,proef} from "./momenten.mjs";
 /* Aangeroepen door de klok in de database, met een sein dat alleen die twee kennen. */
 const url=Deno.env.get("SUPABASE_URL"), key=Object.values(JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}"))[0] as string;
-const DATA="https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json";
+const WEEK="https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/meldingen.json", FPL="https://fantasy.premierleague.com/api/";
+const json=async(u:string)=>{ const r=await fetch(u,{signal:AbortSignal.timeout(12000)}); if(!r.ok) throw Error(r.status+" "+u.slice(0,80)); return r.json(); };
+
+/* Vult het geheugen aan met selecties en namen, en haalt de actuele punten op. */
+async function speelronde(gw:number,leden:string[],oud:any){
+  const g=oud?.gw===gw?oud:{gw,picks:{},spelers:{},clubs:{},voor:{}}, fixtures=await json(FPL+"fixtures/?event="+gw);
+  if(!fixtures.length) throw Error("geen programma");
+  const mist=leden.filter(e=>!g.picks[e]);
+  await Promise.all(mist.map(async e=>{ const j=await json(`${FPL}entry/${e}/event/${gw}/picks/`).catch(()=>null); if(j?.entry_history?.event===gw&&j.picks?.length===15) g.picks[e]=kort(j); }));
+  const ids=new Set(Object.values(g.picks).flatMap((t:any)=>t.p.map((p:any)=>p[0])));
+  if([...ids].some((id:any)=>!g.spelers[id])){ const b=await json(FPL+"bootstrap-static/");
+    for(const p of b.elements) if(ids.has(p.id)) g.spelers[p.id]={n:p.web_name,t:p.team}; for(const t of b.teams) g.clubs[t.id]=t.name; }
+  const live=fixtures.some((f:any)=>f.started)?await json(`${FPL}event/${gw}/live/`):{elements:[]};
+  return {g,live:{fixtures,elementen:new Map(live.elements.map((p:any)=>[p.id,p.stats]))}};
+}
+
 Deno.serve(async (req:Request)=>{
   const sein=req.headers.get("x-sein"); if(req.method!=="POST"||!sein) return new Response(null,{status:401});
   const dienst=async(actie:string,gegevens:unknown=null)=>{
     const r=await fetch(url+"/rest/v1/rpc/arena_melding_dienst",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({sein,actie,gegevens}),signal:AbortSignal.timeout(15000)});
     if(!r.ok) throw Object.assign(Error("dienst "+r.status),{status:r.status}); return r.json(); };
   try{
-    let d=await dienst("klaar"), lijst=d.berichten;
-    if(!d.vapid) d={...d,vapid:(await dienst("sleutel",await nieuweSleutel())).vapid};
-    if(d.wacht){ const j=await fetch(DATA,{signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null), w=j?.archief?.gameweeks?.[d.wacht];
-      if(w&&!w.voorlopig&&j.awards?.gameweeks?.[d.wacht]) lijst=lijst.concat((await dienst("wrapped",d.wacht)).berichten); }
-    const uit=await Promise.all(lijst.map((b:any)=>stuur(b,bericht(b),d.vapid)));
-    const weg=lijst.filter((_:unknown,i:number)=>uit[i]==="weg").map((b:any)=>b.adres); if(weg.length) await dienst("weg",weg);
-    if(uit.length) console.log("meldingen",JSON.stringify(uit));
-    return Response.json({verstuurd:uit.filter(x=>x==="ok").length,mislukt:uit.filter(x=>x!=="ok").length});
+    const {test}=await req.json().catch(()=>({}));
+    const d=await dienst("lees"); if(!d.vapid) d.vapid=(await dienst("sleutel",await nieuweSleutel())).vapid;
+    const zend=async(lijst:any[])=>{
+      const uit=await Promise.all(lijst.map(({t,b}:any)=>stuur(t,{titel:b.titel,tekst:b.tekst,naar:b.naar,merk:b.soort==="duel"?"duel":b.sleutel||"proef"},d.vapid,b.soort==="kapitein"?1800:b.soort==="prijzen"||b.soort==="uitslag"?86400:10800).catch(e=>"fout "+e)));
+      const weg=lijst.filter((_:unknown,i:number)=>uit[i]==="weg").map((x:any)=>x.t.adres); if(weg.length) await dienst("weg",weg);
+      if(uit.length) console.log("meldingen",JSON.stringify(uit.map((u,i)=>[lijst[i].b.sleutel||"proef",u])));
+      return Response.json({verstuurd:uit.filter(x=>x==="ok").length,mislukt:uit.filter(x=>x!=="ok").length}); };
+    if(test) return await zend(d.toestellen.filter((t:any)=>t.adres===test).map((t:any)=>({t,b:proef()})));
+
+    const nu=Date.parse(d.nu), ronde=bezigeRonde(d.rondes,nu), c:any={nu,leden:d.leden,rondes:d.rondes,ronde,week:null,live:null,g:null};
+    if(wakker(nu)){
+      const [week,spel]=await Promise.all([json(WEEK).catch(e=>{ console.error(String(e)); return null; }),
+        ronde&&!(d.geheugen?.gw===ronde.gw&&d.geheugen.af)?speelronde(ronde.gw,d.leden,d.geheugen).catch(e=>{ console.error(String(e)); return null; }):null]);
+      c.week=week; if(spel){ c.g=spel.g; c.live=spel.live; }
+    }
+    const voor=JSON.stringify(d.geheugen), alle=momenten(c);
+    /* Alles gespeeld en nagekeken: tot de volgende ronde hoeft de FPL-site niet meer belast te worden. */
+    if(c.g&&c.live.fixtures.every((f:any)=>f.finished)) c.g.af=true;
+    const nieuw=new Set(alle.length?await dienst("claim",alle.map((b:any)=>b.sleutel)):[]);
+    if(c.g&&JSON.stringify(c.g)!==voor) await dienst("onthoud",c.g);
+    return await zend(kies(alle,nieuw).flatMap((b:any)=>d.toestellen.filter((t:any)=>t.entry===b.e&&!t.uit.includes(b.soort)).map((t:any)=>({t,b}))));
   }catch(e){ console.error(String(e)); return new Response(null,{status:(e as any).status===400?401:503}); }
 });

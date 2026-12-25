@@ -29,14 +29,16 @@ export async function abonneer(x,y){
 /* In de app is er geen verversknop en blijft de pagina dagen openstaan. Terug na een kwartier: opnieuw laden,
    behalve als je midden in een venster of een invoerveld zit. */
 export const verouderd=(sinds,nu=Date.now())=>nu-sinds>15*60e3;
-export function start(teken){
+export function start(teken,geluid){
+  addEventListener("pointerdown",()=>geluid?.maakKlaar(),{once:true});
   addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); vraag=e; teken(); });
   addEventListener("appinstalled",()=>{ vraag=null; teken(); });
   if(alsApp()){ const geladen=Date.now();
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||!verouderd(geladen)||wijzer.onLine===false) return;
       if(!document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,select,textarea")) location.reload(); }); }
   /* Op een melding getikt terwijl de app nog openstond: opnieuw laden, want er is iets nieuws te zien. */
-  wijzer.serviceWorker?.addEventListener?.("message",e=>{ const naar=e.data?.naar; if(!/^[a-z]+(\/[a-z]+)?$/.test(naar||"")) return;
+  wijzer.serviceWorker?.addEventListener?.("message",e=>{ if(e.data?.sein) return geluid?.speel();
+    const naar=e.data?.naar; if(!/^[a-z]+(\/[a-z]+)?$/.test(naar||"")) return;
     history.replaceState(null,"","#awblad="+naar); location.reload(); });
   /* Alleen de awards: het bereik is deze ene pagina, de cockpit merkt er niets van. */
   wijzer.serviceWorker?.register("./sw.js",{scope:"./awards.html"}).catch(()=>{});

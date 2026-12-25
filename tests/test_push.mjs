@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import crypto from "node:crypto";
-import {nieuweSleutel,publiek,versleutel,handtekening,stuur,bericht,naar64,uit64} from "../supabase/functions/arena-melding/push.mjs";
+import {nieuweSleutel,publiek,versleutel,handtekening,stuur,naar64,uit64} from "../supabase/functions/arena-melding/push.mjs";
 
 /* Ontsleutelen zoals een telefoon dat doet, met Node's eigen crypto als onafhankelijke controle. */
 function open(body,ecdh,auth){
@@ -19,7 +19,4 @@ test("de handtekening klopt met de publieke sleutel",async()=>{ const k=await ni
   assert.ok(crypto.verify("sha256",Buffer.from(a+"."+b),{key:crypto.createPublicKey({key:{kty:"EC",crv:"P-256",x:k.x,y:k.y},format:"jwk"}),dsaEncoding:"ieee-p1363"},uit64(c)));
   const j=JSON.parse(Buffer.from(b,"base64url")); assert.equal(j.aud,"https://web.push.apple.com"); assert.ok(j.exp-1e9<=86400); });
 test("afgemeld toestel wordt vergeten, een storing niet",async()=>{ const t=toestel(), k=await nieuweSleutel(), b={adres:"https://web.push.apple.com/x",p256dh:t.p256dh,auth:t.a}, geef=(...s)=>async()=>({ok:s[0]<300,status:s.length>1?s.shift():s[0]});
-  assert.equal(await stuur(b,{},k,geef(201)),"ok"); assert.equal(await stuur(b,{},k,geef(410)),"weg"); assert.equal(await stuur(b,{},k,geef(403)),"fout 403"); assert.equal(await stuur(b,{},k,geef(500)),"fout"); });
-test("berichttekst volgt het aantal en de Nederlandse tijd",()=>{ const b={soort:"stem",gw:17,open:1,deadline:"2026-12-26T11:00:00+00:00"};
-  assert.equal(bericht(b).titel,"Nog 1 duel te voorspellen"); assert.match(bericht(b).tekst,/tot 12:00/); assert.equal(bericht({...b,open:3}).titel,"Nog 3 duels te voorspellen");
-  assert.match(bericht({soort:"jokers",gw:17,jokers:1}).tekst,/^Er is 1 joker ingezet/); assert.equal(bericht({soort:"jokers",gw:17,jokers:0}).tekst,"Kijk wie op wie gokt."); assert.equal(bericht({soort:"wrapped",gw:17}).naar,"week"); });
+  assert.equal(await stuur(b,{},k,60,geef(201)),"ok"); assert.equal(await stuur(b,{},k,60,geef(410)),"weg"); assert.equal(await stuur(b,{},k,60,geef(403)),"fout 403"); assert.equal(await stuur(b,{},k,60,geef(500)),"fout"); });
