@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-25T15:11:33+00:00",
- "bron": "data/dashboard.json van 2026-12-25T15:11:12+00:00",
+ "gemaakt": "2026-12-25T17:46:20+00:00",
+ "bron": "data/dashboard.json van 2026-12-25T17:46:01+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Evanilson, Egan eruit, Muharemović, Calvert-Lewin erin (+2.1 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.11,
+ "advies": "Wissel nu: Evanilson, Egan eruit, Branthwaite, Calvert-Lewin erin (+2.2 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.21,
  "beste": {
-  "waarde": 292.44,
+  "waarde": 293.18,
   "plan": [
    {
     "gw": 17,
@@ -20,7 +20,7 @@
      "Egan"
     ],
     "in": [
-     "Muharemović",
+     "Branthwaite",
      "Calvert-Lewin"
     ],
     "aanvoerder": "Wirtz",
@@ -31,8 +31,8 @@
    {
     "gw": 18,
     "uit": [
-     "Van Hecke",
-     "Palmer"
+     "Palmer",
+     "Branthwaite"
     ],
     "in": [
      "Gabriel",
@@ -41,12 +41,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": -0.0
+    "bank": 0.3
    },
    {
     "gw": 19,
     "uit": [
-     "Muharemović"
+     "Van Hecke"
     ],
     "in": [
      "Mukiele"
@@ -98,7 +98,7 @@
   ]
  },
  "wachten": {
-  "waarde": 290.33,
+  "waarde": 290.97,
   "plan": [
    {
     "gw": 17,
@@ -137,7 +137,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.0
+    "bank": 0
    },
    {
     "gw": 20,
