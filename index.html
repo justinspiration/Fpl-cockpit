@@ -11727,6 +11727,7 @@ const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,
   gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
   posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
   stemWacht:g=>!!STEMAPI?.wacht(g), stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
+  stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldAan:()=>STEMAPI?.meldAan(),
   stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
 function awNaar(blad,sub=null){
   if(sub) AWSUB[blad]=sub; AWBLAD=blad; TVOPEN=null; arStop();

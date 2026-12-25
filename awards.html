@@ -2122,7 +2122,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=137385442b"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=b552f19099")]).then(([a,r,t])=>{ window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=e556295c9f"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=698ccebf3d")]).then(([a,r,t])=>{ window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2496,6 +2496,7 @@ const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,
 gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
 posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
 stemWacht:g=>!!STEMAPI?.wacht(g), stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
+stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldAan:()=>STEMAPI?.meldAan(),
 stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
 function awNaar(blad,sub=null){
 if(sub) AWSUB[blad]=sub; AWBLAD=blad; TVOPEN=null; arStop();
