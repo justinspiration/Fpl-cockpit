@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {uitArchief,meegenomen,reken,formatie,gelijk,profiel,laatsteWeken,telNaam,opVolgorde,haal} from '../scripts/next_teams.mjs';
+import {uitArchief,meegenomen,reken,formatie,gelijk,profiel,laatsteWeken,telNaam,opVolgorde,haal,verschillen,daden} from '../scripts/next_teams.mjs';
 
 const P=['GKP','DEF','DEF','DEF','MID','MID','MID','MID','FWD','FWD','FWD','GKP','DEF','DEF','FWD'];
 const man=(entry,o={})=>({entry,chip:null,straf:0,vice:5,picks:P.map((p,i)=>({id:i+1,n:'S'+(i+1),t:i%2?'ARS':'CHE',p,basis:i<11,cap:i===8,pt:i,min:90})),...o});
@@ -43,4 +43,18 @@ test('opbouw in vaste volgorde, met enkelvoud en meervoud',()=>{
 test('een onvolledig antwoord van de server wordt geweigerd',async t=>{
   t.mock.method(globalThis,'fetch',async()=>Response.json({gw:17,ploegen:[{p:[[1,1,0,0]]}],wedstrijden:[],spelers:{}}));
   await assert.rejects(haal(0,async()=>({url:'x',sleutel:'y'})),/Onvolledig/);
+});
+
+test('verschil: alleen spelers die de ander niet of lichter heeft, samen precies het scoreverschil',()=>{
+  const p=(id,x,pt,st='na')=>({id,x,pt,st});
+  const a={lijst:[p(1,2,10),p(2,1,3),p(3,1,6),p(9,0,8)]}, b={lijst:[p(1,1,10),p(2,1,3),p(4,1,2),p(5,1,0,'straks')]};
+  const v=verschillen(a,b), s=t=>t.lijst.reduce((n,q)=>n+q.x*q.pt,0);
+  assert.deepEqual(v.a.map(q=>[q.id,q.netto,q.deels]),[[1,1,true],[3,1,false]]);
+  assert.deepEqual(v.b.map(q=>q.id),[4,5]);
+  assert.equal(v.pa-v.pb,s(a)-s(b));
+});
+
+test('daden: telt door over twee wedstrijden in één week',()=>{
+  assert.deepEqual(daden({op:[[1,[['goals_scored',1,4],['minutes',90,2]]],[2,[['goals_scored',2,8],['yellow_cards',1,-1]]]]}),{goal:3,assist:0,rood:0,geel:1});
+  assert.equal(daden({}).goal,0);
 });
