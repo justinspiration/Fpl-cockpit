@@ -1606,7 +1606,7 @@ const awIni=e=>String((AWMAN[e]||[""])[0]||"").slice(0,1).toUpperCase()||"?";
 const awFoto=(e,cls="")=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/managers/${e}.webp" alt=""${/awd-ban-foto/.test(cls)?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 /* Favoriete club per manager, voor de kleuren van de winnaarskaart. Geen clublogo's. */
 /* Vechtfoto voor de Versus-banner: "r" kijkt naar rechts (thuis, links), "l" naar links (uit, rechts). */
-const awVs=(e,kant,cls,eager)=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/vs/${e}-${kant}.webp" alt=""${eager?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+const awVs=(e,kant,cls,eager)=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/vs/${e}-${kant}.webp" alt=""${eager?' fetchpriority="high" decoding="sync"':' loading="lazy" decoding="async"'} draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 const AWMAN={"258669":["Justin","mci"],"7783945":["Aron","mci"],"217359":["Jarno","liv"],"42910":["Demio","liv"],
   "718133":["Roy","mun"],"354683":["Youp","mun"],"1725885":["Sem","che"],"474518":["Wessel","che"],"423890":["Max","ars"],"802270":["Rafael","tot"]};
 /* [basis, vlak, accent] */
@@ -1778,6 +1778,11 @@ const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
 const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=0");
 /* De stemmen en je account. Komt pas binnen als iemand is ingelogd of de Arena opent. */
 let STEMBELOFTE=null;
+/* Hertekenen midden in de opkomst van de poster geeft een sprong: wacht tot die klaar is. */
+function naOpkomst(doe){
+  const l=$("#mdhero")?.getAnimations?.({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)&&a.playState==="running")||[];
+  if(l.length) Promise.allSettled(l.map(a=>a.finished)).then(doe); else doe();
+}
 const stemLaad=()=>STEMBELOFTE||=stemMod().then(m=>{
     STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
   }).catch(()=>{STEMMIS=true;STEMBELOFTE=null;});
@@ -1792,7 +1797,7 @@ function stemBind(k){
   STEMLADEN=true;
   stemLaad().finally(()=>{
     STEMLADEN=false;
-    if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
+    if(AWBLAD==="arena") naOpkomst(()=>AWBLAD==="arena"?awardsPaneel():0); else STEMAPI?.stemBind(k);
     /* Net terug uit de mail: meteen bij de Leaguepoll uitkomen. */
     if(window.AWINLOG){ window.AWINLOG=false; $("#stemvak")?.scrollIntoView({block:"center"}); }
   });
@@ -2443,7 +2448,9 @@ function awBind(){
     else if(mdh.classList.contains("wacht")){
       const los=()=>{ MDGEZIEN.add(id); mdh.classList.remove("wacht"); mdh.classList.add("wissel"); };
       if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches) los();
-      else { const io=new IntersectionObserver(r=>{ if(r.some(x=>x.isIntersecting)){ io.disconnect(); los(); } },{threshold:.35}); io.observe(mdh); } } }
+      else { /* Beide foto's moeten er zijn, anders valt er één later in. */
+        const fotos=Promise.race([Promise.allSettled([...mdh.querySelectorAll("img")].map(i=>i.decode())),new Promise(r=>setTimeout(r,1200))]);
+        const io=new IntersectionObserver(r=>{ if(r.some(x=>x.isIntersecting)){ io.disconnect(); fotos.then(()=>mdh.isConnected&&los()); } },{threshold:.35}); io.observe(mdh); } } }
   k.querySelectorAll("[data-arpaar]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARPAAR=b.dataset.arpaar.split(","); arHerteken("ond");
     const o=$("#arond"); if(o){ o.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"}); o.querySelector("select")?.focus({preventScroll:true}); } });
   k.querySelectorAll("[data-arkies]").forEach(sl=>sl.onchange=()=>{ const o=$("#arond"), a=o.querySelector('[data-arkies="a"]').value, b=o.querySelector('[data-arkies="b"]').value;

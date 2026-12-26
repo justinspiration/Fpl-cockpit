@@ -31,7 +31,7 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
   const r=await fetch("./awards.html",{cache:"no-cache"}), html=await r.clone().text();
   await bewaar("./awards.html",r);
   /* Alles wat de pagina zelf noemt alvast bewaren. Ontbreekt er iets, dan komt het bij het volgende bezoek. */
-  const lijst=new Set(["data/awards.json",...(html.match(/scripts\/[\w.]+\.(?:mjs|js|css)(?:\?v=\w+)?/g)||[]),...(html.match(/img\/app\/[\w.-]+\.png/g)||[]).filter(x=>!x.includes("begin"))]);
+  const lijst=new Set(["data/awards.json",...(html.match(/scripts\/[\w.]+\.(?:mjs|js|css)(?:\?v=\w+)?/g)||[]),...(html.match(/img\/letters\/[\w.-]+\.woff2/g)||[]),...(html.match(/img\/app\/[\w.-]+\.png/g)||[]).filter(x=>!x.includes("begin"))]);
   await Promise.all([...lijst].map(async p=>{ try{ await bewaar("./"+p,await fetch("./"+p)); }catch{} }));
   self.skipWaiting();
 })()));
@@ -42,10 +42,9 @@ self.addEventListener("activate",e=>e.waitUntil((async()=>{
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=="GET") return;
-  if(u.origin==="https://fonts.googleapis.com"||u.origin==="https://fonts.gstatic.com") return e.respondWith(opslagEerst(e,u,false));
   /* index.html alleen voor de inloginstellingen: die horen vers te zijn. */
   if(u.origin!==location.origin||u.pathname.endsWith("/index.html")) return;
-  if(u.searchParams.has("v")) return e.respondWith(opslagEerst(e,u,false));
+  if(u.searchParams.has("v")||u.pathname.endsWith(".woff2")) return e.respondWith(opslagEerst(e,u,false));
   if(/\.(?:webp|png)$/.test(u.pathname)) return e.respondWith(opslagEerst(e,u,true));
   e.respondWith(netwerkEerst(e,u));
 });

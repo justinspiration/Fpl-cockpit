@@ -123,14 +123,22 @@ class AwardsPagina(unittest.TestCase):
 
     def test_een_hoofdscript(self):
         # themascript in de kop, de regel die de pagina donker zet, en één hoofdscript; nooit meer
-        self.assertEqual(self.html.count("<script"), 3)
+        # kopscript, donker thema, laadscherm (vóór het hoofdscript) en het hoofdscript zelf
+        self.assertEqual(self.html.count("<script"), 4)
         self.assertGreater(self.html.index('dataset.theme="dark"'), self.html.index("</script>"))
 
     def test_wereld_tokens(self):
         # PR 5: de Premier League- en Arena-wereld en het smalle koplettertype
         for t in ("--pl:#37003C", "--ar:#0c0710", "--diepte-show", "--diepte-kaart", "--f-kop"):
             self.assertIn(t, self.html)
-        self.assertEqual(self.html.count("Barlow+Condensed:ital,wght@0,700;1,800;1,900"), 2)
+        # de letters staan op de eigen site: geen verzoek naar Google en geen flits van een andere letter
+        self.assertNotIn("fonts.googleapis.com", self.html)
+        letters = set(re.findall(r"img/letters/[\w.-]+\.woff2", self.html))
+        self.assertEqual(len(letters), 9)
+        for pad in letters:
+            self.assertTrue(os.path.exists(os.path.join(HIER, "..", pad)), pad)
+        # het laadscherm toont hetzelfde menu als de app
+        self.assertEqual(re.findall(r'data-sk="(\w+)"', self.html), ["week", "prijzen", "arena", "seizoen"])
 
     def test_kop_bedekt_scrolldoel_niet(self):
         # de plakkende kop: elk scrollIntoView en elke focus-scroll houdt er ruimte voor

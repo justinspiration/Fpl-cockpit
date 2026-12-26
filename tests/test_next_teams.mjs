@@ -58,3 +58,14 @@ test('daden: telt door over twee wedstrijden in één week',()=>{
   assert.deepEqual(daden({op:[[1,[['goals_scored',1,4],['minutes',90,2]]],[2,[['goals_scored',2,8],['yellow_cards',1,-1]]]]}),{goal:3,assist:0,rood:0,geel:1});
   assert.equal(daden({}).goal,0);
 });
+
+test('na de deadline nooit een oud team tonen zolang het echte onderweg is, wel als ophalen mislukt',async()=>{
+  const {maakTeams}=await import('../scripts/next_teams.mjs'), {readFileSync}=await import('node:fs');
+  const D=structuredClone(JSON.parse(readFileSync(new URL('../data/awards.json',import.meta.url)))), gw=Math.max(...Object.keys(D.archief.gameweeks).map(Number))+1;
+  D.gw=gw; D.deadline_utc=new Date(Date.now()-36e5).toISOString();
+  const el={contains:()=>false}; globalThis.scrollY=0; globalThis.document={addEventListener(){},hidden:false,getElementById:i=>i==='nxteams'?el:null}; globalThis.localStorage={};
+  const [a,b]=D.archief.gameweeks[gw-1].managers.map(m=>String(m.entry));
+  const T=maakTeams({D,esc:String,knop:(d,h)=>`<button>${h}</button>`,N:String,isIk:()=>false,shirtKleur:()=>({hoofd:'',acc:'',tekst:''}),kruis:'',config:async()=>{ throw Error('stuk'); },bij(){}});
+  const h=T.veld(a,b,gw,false,{oud:''}); assert.match(h,/ts-laad/); assert.doesNotMatch(h,/favoriet|<text/); assert.match(T.keuzes(a,b,gw,false),/ts-laad/);
+  globalThis.setTimeout=()=>0; await T.ververs(); assert.match(el.outerHTML,new RegExp(`De teams van GW${gw-1}`)); assert.doesNotMatch(el.outerHTML,/ts-laad/);
+});
