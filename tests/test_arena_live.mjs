@@ -80,7 +80,7 @@ test("Teamsheets: volgorde, band, chip en de opbouw van de punten",()=>{
   const t=[{entry:"1",active_chip:"3xc",entry_history:{event_transfers_cost:4},picks:[{element:8,position:2,multiplier:0},{element:7,position:1,multiplier:3,is_captain:true}]}];
   const live=[{id:7,stats:{total_points:7,minutes:90},explain:[{fixture:5,stats:[{identifier:"minutes",value:90,points:2},{identifier:"goals_scored",value:1,points:5},{identifier:"saves",value:0,points:0}]}]}];
   const x=ploegen(t,live,[{id:5,team_h:1,team_a:2,started:true,finished_provisional:true,team_h_score:1,team_a_score:0,minutes:90,stats:[]}],bs);
-  assert.deepEqual(x.ploegen,[{e:"1",chip:"3xc",straf:4,p:[[7,3,1,0],[8,0,0,0]]}]);
+  assert.deepEqual(x.ploegen,[{e:"1",chip:"3xc",straf:4,w:[],p:[[7,3,1,0],[8,0,0,0]]}]);
   assert.deepEqual(x.spelers[7],{n:"Saka",t:"ARS",p:"MID",pt:7,min:90,op:[[5,[["minutes",90,2],["goals_scored",1,5]]]],vb:[]});
   assert.equal(x.spelers[8].pt,0); assert.equal(x.wedstrijden[0].st,2);
 });

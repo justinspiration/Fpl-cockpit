@@ -12,8 +12,8 @@ async function speelronde(gw:number,leden:string[],oud:any){
   const mist=leden.filter(e=>!g.picks[e]);
   await Promise.all(mist.map(async e=>{ const j=await json(`${FPL}entry/${e}/event/${gw}/picks/`).catch(()=>null); if(j?.entry_history?.event===gw&&j.picks?.length===15) g.picks[e]=kort(j); }));
   const ids=new Set(Object.values(g.picks).flatMap((t:any)=>t.p.map((p:any)=>p[0])));
-  if([...ids].some((id:any)=>!g.spelers[id])){ const b=await json(FPL+"bootstrap-static/");
-    for(const p of b.elements) if(ids.has(p.id)) g.spelers[p.id]={n:p.web_name,t:p.team}; for(const t of b.teams) g.clubs[t.id]=t.name; }
+  if([...ids].some((id:any)=>!g.spelers[id]?.p)){ const b=await json(FPL+"bootstrap-static/");
+    for(const p of b.elements) if(ids.has(p.id)) g.spelers[p.id]={n:p.web_name,t:p.team,p:["","GKP","DEF","MID","FWD"][p.element_type]}; for(const t of b.teams) g.clubs[t.id]=t.name; }
   const live=fixtures.some((f:any)=>f.started)?await json(`${FPL}event/${gw}/live/`):{elements:[]};
   return {g,live:{fixtures,elementen:new Map(live.elements.map((p:any)=>[p.id,p.stats]))}};
 }

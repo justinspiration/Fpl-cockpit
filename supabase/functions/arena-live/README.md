@@ -1,6 +1,6 @@
 # Arena live
 
-Publiceer de functie arena-live vóór de website. Gebruik de twee bestanden index.ts en feed.mjs.
+Publiceer de functie arena-live vóór de website. Gebruik de drie bestanden index.ts, feed.mjs en wissels.mjs. Dat laatste staat ook in arena-melding; houd ze gelijk.
 De functie verwerkt alleen openbare wedstrijdgegevens van de vaste league. De aanroep
 bevat geen account, e-mailadres of sessie. Gebruik de bestaande publieke browserconfiguratie.
 

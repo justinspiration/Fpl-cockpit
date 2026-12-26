@@ -63,7 +63,7 @@ export function kaart(x,arena,foto,naam,ik,oud=false,keuze=null){
       <ol><li><small>#</small><span>Manager</span><small>Nu</small><small>Straks</small><small>Pt</small></li>${stand}</ol>
       <p>Nu en straks tellen opgestelde spelers met een lopend of komend duel. Bij een dubbele speelronde kan een speler in beide kolommen staan.</p>
     </details></div>
-    <p>Voorlopige FPL-punten inclusief aanvoerder en minpunten. Bonus en wissels kunnen nog veranderen.</p></section>`;
+    <p>Voorlopige FPL-punten inclusief aanvoerder, automatische wissels en minpunten. De bonus kan nog veranderen.</p></section>`;
 }
 
 export function koppelLive(el,arena,foto,naam,ik){

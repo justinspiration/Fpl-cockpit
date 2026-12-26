@@ -1,3 +1,4 @@
+import {wissel,speelstaat} from "./wissels.mjs";
 // Alleen openbare FPL-data. De bezoeker kiest hooguit een gespeelde gameweek, nooit een bron of entry-id.
 const basis="https://fantasy.premierleague.com/api/";
 async function lees(pad){
@@ -29,6 +30,22 @@ export function stand(teams,spelers,duels){
   }).sort((a,b)=>b.punten-a.punten);
 }
 
+const SOORT=["","GKP","DEF","MID","FWD"];
+/* Zolang FPL de wissels niet heeft doorgevoerd, doen wij dat alvast. Daarna gelden die van FPL. */
+export function metWissels(teams,live,fx,bs){
+  const kaart=new Map(bs.elements.map(p=>[p.id,p])), stats=new Map(live.map(p=>[p.id,p.stats])), staat=new Map();
+  const van=id=>{
+    if(!staat.has(id)){const k=kaart.get(id);staat.set(id,{p:SOORT[k?.element_type],...speelstaat(stats.get(id),fx.filter(f=>f.team_h===k?.team||f.team_a===k?.team))});}
+    return staat.get(id);
+  };
+  return teams.map(t=>{
+    if(t.automatic_subs?.length)return t;
+    const rij=[...t.picks].sort((a,b)=>a.position-b.position), los=new Map(rij.map(p=>[p.element,p]));
+    const {p,w}=wissel(rij.map(p=>[p.element,p.multiplier,p.is_captain?1:0,p.is_vice_captain?1:0]),van);
+    return {...t,picks:p.map(([id,x],i)=>({...los.get(id),multiplier:x,position:i+1})),automatic_subs:w.map(([uit,erin])=>({element_out:uit,element_in:erin}))};
+  });
+}
+
 /* Bonus zoals die nu zou vallen: de drie hoogste BPS per wedstrijd, gelijken delen de plek. Zodra FPL de
    echte bonus heeft toegekend zit die al in de punten, en geeft dit niets meer. */
 export function voorlopigeBonus(f){
@@ -47,12 +64,13 @@ export function ploegen(teams,live,fx,bs){
     if(spelers[id])continue;
     const k=kaart.get(id), l=stats.get(id);
     if(!k)throw Error("Onbekende speler");
-    spelers[id]={n:k.web_name,t:club.get(k.team),p:["","GKP","DEF","MID","FWD"][k.element_type],pt:l?.stats.total_points??0,min:l?.stats.minutes??0,
+    spelers[id]={n:k.web_name,t:club.get(k.team),p:SOORT[k.element_type],pt:l?.stats.total_points??0,min:l?.stats.minutes??0,
       op:(l?.explain||[]).map(e=>[e.fixture,e.stats.filter(s=>s.points||s.identifier==="minutes"&&s.value).map(s=>[s.identifier,s.value,s.points])]).filter(e=>e[1].length),
       vb:bonus.filter(([,b])=>b[id]).map(([f,b])=>[f,b[id]])};
   }
   return {
     ploegen:teams.map(t=>({e:t.entry,chip:t.active_chip||null,straf:t.entry_history.event_transfers_cost,
+      w:(t.automatic_subs||[]).map(s=>[s.element_out,s.element_in]),
       p:[...t.picks].sort((a,b)=>a.position-b.position).map(p=>[p.element,p.multiplier,p.is_captain?1:0,p.is_vice_captain?1:0])})),
     spelers,
     wedstrijden:fx.map(f=>({id:f.id,h:club.get(f.team_h),a:club.get(f.team_a),k:f.kickoff_time,sh:f.team_h_score,sa:f.team_a_score,min:f.minutes,
@@ -78,9 +96,9 @@ export function maakFeed(get=lees,klok=Date.now){
     const lijst=[];
     for(let i=0;i<ids.length;i+=5){
       lijst.push(...await Promise.all(ids.slice(i,i+5).map(async entry=>{
-        const {picks,entry_history,active_chip}=await get("entry/"+entry+"/event/"+gw+"/picks/");
+        const {picks,entry_history,active_chip,automatic_subs}=await get("entry/"+entry+"/event/"+gw+"/picks/");
         if(entry_history?.event!==gw||picks?.length!==15)throw Error("Selectie nog niet gepubliceerd");
-        return {entry:String(entry),picks,entry_history,active_chip};
+        return {entry:String(entry),picks,entry_history,active_chip,automatic_subs};
       })));
     }
     return lijst;
@@ -97,8 +115,9 @@ export function maakFeed(get=lees,klok=Date.now){
     const begonnen=fx.some(f=>f.started);
     const telt=begonnen&&!event.finished;
     /* Vlak na de deadline staan de selecties er nog niet: dan alleen het programma. */
-    const teams=await selecties(gw,actief?600000:180000).catch(e=>{if(telt)throw e;return [];});
+    const kaal=await selecties(gw,actief?600000:180000).catch(e=>{if(telt)throw e;return [];});
     const data=begonnen?await get("event/"+gw+"/live/"):{elements:[]};
+    const teams=telt?metWissels(kaal,data.elements,fx,bs):kaal;
     const clubs=new Map(bs.elements.map(p=>[p.id,p.team]));
     const spelers=data.elements.map(p=>({id:p.id,stats:{...p.stats,team:clubs.get(p.id)}}));
     return {gw,tijd:new Date(klok()).toISOString(),actief,start,klaar:!!event.finished,
