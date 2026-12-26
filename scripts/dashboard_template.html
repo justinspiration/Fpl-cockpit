@@ -1755,6 +1755,13 @@ section.card:has(#askkop)>h2{padding-block:9px}
 .anmeter i.midden{height:17px;background:var(--warn)}
 .anmeter i.laag{height:9px;background:var(--fg-3);opacity:.55}
 
+.anregel{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.anregel:last-child{border:0}
+.anregel svg{color:var(--accent)}
+.anregel b,#analistbox .ankopje b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#analistbox .ankopje{display:flex;align-items:center}
+#analistbox .antekst{flex:1}
+
 .anlijst{display:flex;flex-direction:column;gap:7px}
 .anb{border:1px solid var(--line-2);border-radius:13px;overflow:hidden;background:var(--ink-2);
   transition:border-color .18s}
@@ -11535,6 +11542,7 @@ function analyseer(){
       .sort((a,b)=>(b.gw[G]||0)-(a.gw[G]||0))[0];
     const verschil=alt?((alt.gw[G]||0)-(c.gw[G]||0))*2:0;
     B.push({
+      actie:`Controleer de band van ${esc(c.n)}`, getal:c.gw[G],
       id:"cap", zwaarte:waarsch.length>=2?"hoog":waarsch.length?"midden":"laag",
       kop:waarsch.length>=2
         ? `Je aanvoerder draagt ${waarsch.length} risicosignalen tegelijk`
@@ -11565,6 +11573,7 @@ function analyseer(){
     afwijkend.sort((a,b)=>Math.abs(b.verschil)-Math.abs(a.verschil));
     const t=afwijkend[0];
     B.push({
+      actie:`Bekijk ${esc(t.p.n)} tegen ${esc(t.d.opp)}`, getal:t.p.gw[G],
       id:"markt", zwaarte:"midden",
       kop:`De markt denkt anders over ${esc(t.p.t)} dan de FDR suggereert`,
       kern:`Bij ${esc(t.p.t)}–${esc(t.d.opp)} geven de bookmakers ${t.d.cs}% kans op een clean sheet, terwijl mijn eigen berekening op ${t.d.eigen_cs}% uitkwam — ${Math.abs(t.verschil)} procentpunt verschil. De markt verwerkt blessures en opstellingsnieuws van vandaag; mijn model kent alleen vorig seizoen.`,
@@ -11592,6 +11601,7 @@ function analyseer(){
         link:nw?nw.link:null};
     });
     B.push({
+      actie:`Check de inzetbaarheid van ${esc((ernstig[0]||zorgen[0]).n)}`, getal:(ernstig[0]||zorgen[0]).gw[G],
       id:"besch", zwaarte:ernstig.length?"hoog":"midden",
       kop:ernstig.length
         ? `${ernstig.length} basisspeler${ernstig.length>1?"s":""} met een waarschuwing van FPL`
@@ -11619,7 +11629,8 @@ function analyseer(){
       const mist=I.ids.map(i=>D.db.find(p=>p.id===i)).filter(p=>p&&!lijst.some(x=>x.id===p.id))
         .sort((a,b)=>(b.gw[G]||0)-(a.gw[G]||0)).slice(0,3);
       B.push({
-        id:"plafond", zwaarte:gat>6?"midden":"laag",
+        actie:`Vergelijk met het droomelftal`, getal:gat,
+      id:"plafond", zwaarte:gat>6?"midden":"laag",
         kop:`Er ligt ${gat.toFixed(1)} punt tussen jouw selectie en het maximum voor dit budget`,
         kern:`De beste vijftien die met £${D.ideaal._budget}m te koop was, komt in gameweek ${G} op ${I.xp.toFixed(1)}; jij zit op ${mijn15.toFixed(1)}. Je deelt er ${gedeeld} van de 15 mee.`,
         bewijs:[
@@ -11640,6 +11651,7 @@ function analyseer(){
   if(komend.length){
     const eerste=komend[0];
     B.push({
+      actie:`Check rotatie bij ${esc(eerste.geraakt[0].n)} in GW${eerste.g}`, getal:eerste.geraakt[0].gw[eerste.g],
       id:"rotatie", zwaarte:eerste.g<=G+1?"midden":"laag",
       kop:`Gameweek ${eerste.g}: ${eerste.geraakt.length} van je basisspelers komen uit een Europees duel`,
       kern:`${eerste.geraakt.map(p=>`${esc(p.n)} (${esc(p.t)})`).join(", ")} spelen doordeweeks in Europa met drie dagen rust of minder. Vaste krachten spelen meestal door; het risico zit bij wie niet onmisbaar is.`,
@@ -11686,7 +11698,8 @@ function analyseer(){
         if(tegen) paren.push({in:a,uit:tegen});
       });
       B.push({
-        id:"bank", zwaarte:winst>1.5?"midden":"laag",
+        actie:`Optimaliseer je basis`, getal:winst,
+      id:"bank", zwaarte:winst>1.5?"midden":"laag",
         kop:paren.length===1
           ? `${esc(paren[0].in.n)} hoort in je basis in plaats van ${esc(paren[0].uit.n)}`
           : `Je opstelling laat ${winst.toFixed(1)} punt liggen`,
@@ -11709,6 +11722,7 @@ function analyseer(){
     .sort((a,b)=>(b.own/100*(b.gw[G]||0))-(a.own/100*(a.gw[G]||0))).slice(0,3);
   if(mist.length){
     B.push({
+      actie:`Vergelijk je team met het veld`, getal:netto,
       id:"veld", zwaarte:netto<0?"midden":"laag",
       kop:netto>=0
         ? `Je selectie staat ${netto.toFixed(1)} punt voor op die van het veld`
@@ -11735,47 +11749,32 @@ function analyseer(){
 function beslissingen(G){
   const lijst=squadInGW(G), xi=lijst.filter(p=>p.slot<=11), bank=lijst.filter(p=>p.slot>11);
   const band=bandVan(G,lijst);
-  const eo=(D.league&&D.league.eo)||[], eoGW=D.league&&D.league.eo_gw;
-  // de EO-lijst bevat alle picks van je league in die gameweek; staat iemand
-  // er niet in, dan had niemand hem — dat is 0%, geen "onbekend"
-  const eoVan=p=>{ if(!eo.length) return null; const e=eo.find(x=>x.n===p.n&&x.t===p.t); return e?e:{eo:0,capt:0,wereld:p.own,mijn:true}; };
-  const veld=[]; // kaarten
+  const veld=[];
+  const regel=(icoon,actie,waarde,bron)=>veld.push(`<div class="anregel" data-tip="${esc(bron+" · "+(D.gegenereerd||"datum onbekend"))}">
+    ${ik(icoon,17)}<span>${actie}</span><b>${waarde}</b></div>`);
 
   // 1. aanvoerder
-  const kand=xi.filter(p=>p.p!=="GKP"&&p.status==="a").map(p=>({p,x:p.gw[G]||0,e:eoVan(p)})).sort((a,b)=>b.x-a.x).slice(0,3);
+  const kand=xi.filter(p=>p.p!=="GKP"&&p.status==="a").map(p=>({p,x:p.gw[G]||0})).sort((a,b)=>b.x-a.x).slice(0,3);
   if(kand.length){
-    const beste=kand[0], nu=band.cap;
-    const diff=kand.find(k=>k.e&&k.e.capt<=30&&k.x>=beste.x-0.8&&k.p.id!==beste.p.id);
-    veld.push(`<article class="besluit"><h5>${ik("vonk",14)}Aanvoerder</h5>
-      <div class="besluitkeuze">${kand.map((k,i)=>`<span class="bkand${nu&&nu.id===k.p.id?" nu":""}${i===0?" top":""}">${portret(k.p)}<b>${esc(k.p.n)}</b>
-        <span>${k.x.toFixed(1)} xP${k.e?` · ${k.e.capt}% capt (GW${eoGW})`:""}</span></span>`).join("")}</div>
-      <p><b>${esc(beste.p.n)}</b> heeft de hoogste verwachting (${beste.x.toFixed(1)} → ${(beste.x*2).toFixed(1)} met de band).${
-        nu&&nu.id!==beste.p.id?` Jij hebt nu <b>${esc(nu.n)}</b> (${(nu.gw[G]||0).toFixed(1)}); dat kost ${(((beste.x)-(nu.gw[G]||0))*2).toFixed(1)} punt verwachting.`:""}${
-        diff?` Wil je afwijken van je league: <b>${esc(diff.p.n)}</b> zit maar ${diff.x>=beste.x?0:(beste.x-diff.x).toFixed(1)} punt lager en wordt door ${diff.e.capt}% gecapt.`:""}${
-        beste.e?` In GW${eoGW} zette ${beste.e.capt}% van je league de band op ${esc(beste.p.n)}${beste.e.capt>=60?" — met hem ga je gelijk op, zonder hem loop je achter zodra hij scoort":beste.e.eo===0?" en had niemand hem in het team: scoort hij, dan win je op iedereen":""}.`:" (nog geen league-picks beschikbaar)"}</p>
-    </article>`);
+    const {p}=kand[0];
+    regel("vonk","Geef de band aan "+spnm(p),Number.isFinite(p.gw[G])?(p.gw[G]*2).toFixed(1)+" xP":"—","Dashboard · inclusief dubbele punten");
   }
 
   // 2. transfer
   const N=hzVan("transfers"); const R=transferRoutes(G,N);
   const r0=R.routes[0];
-  veld.push(`<article class="besluit"><h5>${ik("wissel",14)}Transfer</h5>
-    ${r0?`<div class="besluitkeuze">${r0.moves.map(m=>`<span class="bkand">${portret(m.uit)}<b>${esc(m.uit.n)} → ${esc(m.in.n)}</b><span>+${m.winst.toFixed(1)} over ${N===1?"GW"+G:N+" GW"}</span></span>`).join("")}</div>
-      <p>${r0.netto>=4?`<b>Doen: ${esc(r0.naam.toLowerCase())}</b> — ${r0.netto.toFixed(1)} punt netto over ${N===1?"deze gameweek":N+" gameweeks"}${r0.hit?` (na −${r0.hit})`:""}, £${Math.abs(r0.kost).toFixed(1)}m ${r0.kost>0?"duurder":"goedkoper"}.`
-        :`<b>Niets doen${geplandeTransfers(G).length?" bovenop wat je al plande":""}.</b> De beste route levert maar ${r0.netto.toFixed(1)} punt netto op${r0.hit?` (na −${r0.hit} strafpunten)`:""}; onder de ~4 is een gespaarde transfer meer waard. Vrije transfers: ${R.vrij===Infinity?"onbeperkt":R.vrij}${geplandeTransfers(G).length?`, waarvan ${geplandeTransfers(G).length} al ingepland voor GW${G}`:""}.`}
-      Alle routes staan onder Transfers → Voorstellen.</p>`
-      :`<p><b>Niets doen.</b> Geen wissel gevonden die binnen budget en clubregel meer oplevert dan wat je hebt.</p>`}
-  </article>`);
+  const doen=r0&&r0.netto>=4;
+  regel("wissel",doen?r0.moves.map(m=>spnm(m.uit)+" → "+spnm(m.in)).join(", "):"Bewaar je transfer",
+    doen?"+"+r0.netto.toFixed(1)+" xP":"£"+R.bank.toFixed(1)+"m",
+    doen?`Dashboard · netto over ${N} GW`:"FPL · beschikbaar budget");
 
   // 3. opstelling
   const beste=besteElftal(lijst,G);
   if(beste){
     const nuSom=xi.reduce((a,p)=>a+(p.gw[G]||0),0), winst=beste.som-nuSom;
     const nuIds=new Set(xi.map(p=>p.id)); const erin=beste.xi.filter(p=>!nuIds.has(p.id));
-    veld.push(`<article class="besluit"><h5>${ik("shirt",14)}Opstelling</h5>
-      <p>${winst>0.4?`<b>${erin.map(p=>esc(p.n)).join(", ")} in de basis</b> — dat is ${winst.toFixed(1)} punt beter dan wat er nu staat (${nuSom.toFixed(1)} → ${beste.som.toFixed(1)}). Klik <b>Optimaliseer</b> bij je squad.`
-        :`<b>Laat staan.</b> Je huidige elf is de best mogelijke uit je vijftien (${nuSom.toFixed(1)} verwachte punten); de bank is samen ${bank.reduce((a,p)=>a+(p.gw[G]||0),0).toFixed(1)} waard.`}</p>
-    </article>`);
+    regel("shirt",winst>0.4?"Stel "+erin.map(p=>spnm(p)).join(", ")+" op":"Houd je basis",
+      winst>0.4?"+"+winst.toFixed(1)+" xP":nuSom.toFixed(1)+" xP","Dashboard · basis zonder aanvoerdersbonus");
   }
 
   // 4. chip: waarde nu tegenover de beste week binnen acht
@@ -11786,16 +11785,12 @@ function beslissingen(G){
   const tcBest=gws.map(g=>({g,v:Math.max(0,...lijst.filter(p=>p.p!=="GKP").map(p=>p.gw[g]||0))})).sort((a,b)=>b.v-a.v)[0];
   const chipsOp=(D.chips_gebruikt||[]).filter(c=>c.helft===helftVan(G)).map(c=>c.naam);
   const bbOp=chipsOp.includes("bboost"), tcOp=chipsOp.includes("3xc");
-  veld.push(`<article class="besluit"><h5>${ik("beker",14)}Chip</h5>
-    <p>${PLAN.chips[G]?`Je hebt <b>${esc(PLAN.chips[G])}</b> gepland voor GW${G}. `:""}
-      ${tcOp?"Triple Captain is al gebruikt deze seizoenshelft. ":`Triple Captain nu: +${tcNu.toFixed(1)} extra; beste week binnen acht is GW${tcBest.g} (+${tcBest.v.toFixed(1)}). `}
-      ${bbOp?"Bench Boost is al gebruikt. ":`Bench Boost nu: +${bbNu.toFixed(1)}; beste week GW${bbBest.g} (+${bbBest.v.toFixed(1)}). `}
-      <b>${(!tcOp&&tcBest.g===G&&tcNu>=8)||(!bbOp&&bbBest.g===G&&bbNu>=14)?"Dit is een goede week voor die chip.":"Geen chip deze week."}</b>
-      Dit rekent op je eigen selectie zoals die nu staat; de chipplanner kijkt verder.</p>
-  </article>`);
-
-  return `<div class="briefing"><div class="briefingkop"><b>Besluiten voor gameweek ${G}</b><span>aanvoerder · transfer · opstelling · chip — op de projecties van ${esc((D.gegenereerd||"").slice(0,10))}</span></div>
-    <div class="besluiten">${veld.join("")}</div></div>`;
+  const tc=!tcOp&&tcBest.g===G&&tcNu>=8, bb=!bbOp&&bbBest.g===G&&bbNu>=14;
+  const actie=[tc&&"Triple Captain",bb&&"Bench Boost"].filter(Boolean).join(" of ");
+  regel("beker",actie?"Overweeg "+actie:"Geen chip deze week",
+    actie?"+"+Math.max(tc?tcNu:0,bb?bbNu:0).toFixed(1)+" xP":"—",
+    "FPL-chipgebruik en dashboardprojecties"+(PLAN.chips[G]?" · gepland "+PLAN.chips[G]:""));
+  return `<div class="briefing"><b>Gameweek ${G}</b>${veld.join("")}</div>`;
 }
 
 let ANOPEN={};
@@ -11807,27 +11802,14 @@ function analist(){
   if(!B.length){ box.innerHTML=`<div class="empty"><b>Niets bijzonders gevonden.</b>
     Je opstelling, je aanvoerder en je programma geven geen signaal dat om actie vraagt.</div>`; return; }
 
-  const hoog=B.filter(x=>x.zwaarte==="hoog").length;
-  box.innerHTML=beslissingen(G)+`<h4 class="adviesh4">Signalen uit de data</h4><div class="ankop">
-      <div class="ansam">
-        <span class="anlbl">De hoofdzaak voor gameweek ${G}</span>
-        <b>${B[0].kop}</b>
-        <span class="ansub">${B.length} bevinding${B.length>1?"en":""}${
-          hoog?`, waarvan ${hoog} dringend`:""} · verbonden uit ${
-          [...new Set(B.flatMap(x=>x.bewijs.map(e=>e.bron)))].length} databronnen</span>
-      </div>
-      <div class="anmeter" title="Hoe dringend het beeld is">
-        ${B.slice(0,7).map(x=>`<i class="${x.zwaarte}"></i>`).join("")}
-      </div>
-    </div>
-    <div class="anlijst">${B.map((x,i)=>{
-      const open=ANOPEN[x.id]??(i===0);
+  box.innerHTML=beslissingen(G)+`<h4 class="adviesh4">Signalen</h4>
+    <div class="anlijst">${B.map(x=>{
+      const open=ANOPEN[x.id]??false;
       const z=ZEKER[x.zekerheid]||ZEKER[1];
       return `<article class="anb ${x.zwaarte}${open?" open":""}" data-an="${x.id}">
-        <button class="ankopje" aria-expanded="${open}">
-          <span class="anpunt"></span>
-          <span class="antekst"><b>${x.kop}</b>
-            <span class="anzeker">zekerheid ${z[0]} · ${x.bewijs.length} ${x.bewijs.length===1?"bron":"bronnen"}</span></span>
+        <button class="ankopje" aria-expanded="${open}" data-tip="${esc([...new Set(x.bewijs.map(e=>e.bron))].join(", "))}">
+          <span class="anpunt"></span><span class="antekst">${x.actie||x.kop}</span>
+          <b>${Number.isFinite(x.getal)?x.getal.toFixed(1)+" xP":"—"}</b>
           ${ik("chevron",14)}
         </button>
         <div class="aninhoud">
@@ -11844,9 +11826,7 @@ function analist(){
           <div class="andoen"><span class="anbl">Wat ik zou doen</span><p>${x.doen}</p></div>
         </div>
       </article>`;}).join("")}</div>
-    <p class="anvoet">Deze analyse rekent live mee met je opstelling, je transfers en de gameweek die je kiest.
-      Er zit geen taalmodel in deze pagina: dit zijn verbanden tussen de datalagen die er al liggen,
-      elk met zijn bron erbij zodat je ze kunt narekenen.</p>`;
+    `;
 
   // Eén bevinding tegelijk open, net als bij de transfervoorstellen. Anders
   // staat na drie klikken het halve scherm vol en scroll je jezelf kwijt.
