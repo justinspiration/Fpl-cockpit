@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {stand,maakFeed} from "../supabase/functions/arena-live/feed.mjs";
+import {stand,maakFeed,voorlopigeBonus,ploegen} from "../supabase/functions/arena-live/feed.mjs";
 import {kaart} from "../scripts/arena_live.mjs";
 
 const spelers=Array.from({length:15},(_,id)=>({id,stats:{total_points:id===0?8:id===1?-2:id===14?12:0,team:id+1}}));
@@ -25,7 +25,7 @@ test("Geen gedeeltelijke score bij een ontbrekende bron",()=>{
 test("Twee kijkers delen een feed en krijgen na een minuut nieuwe scores",async()=>{
   let nu=0,live=0,picks=0;
   const feed=maakFeed(async pad=>{
-    if(pad==="bootstrap-static/")return {events:[{id:16,is_current:true}],elements:spelers.map(x=>({id:x.id,team:x.stats.team}))};
+    if(pad==="bootstrap-static/")return {events:[{id:16,is_current:true}],teams:[{id:1,short_name:"ARS"}],elements:spelers.map(x=>({id:x.id,team:x.stats.team,web_name:"S"+x.id,element_type:3}))};
     if(pad.startsWith("fixtures/"))return wedstrijden;
     if(pad.startsWith("leagues-classic/"))return {standings:{results:[{entry:1}]}};
     if(pad.startsWith("entry/")){picks++;return team;}
@@ -65,4 +65,36 @@ test("Kies ander duel en behoud de persoonlijke aanduiding in de stand",()=>{
   assert.match(render("3"),/img\/vs\/3-r/);
   assert.match(render("3"),/aria-pressed="true" data-duel="3"/);
   assert.match(render("3"),/al-ik/);
+});
+
+test("Voorlopige bonus: gelijken delen de plek, en niets meer zodra de echte bonus er is",()=>{
+  const f=(h,a,bonus=[])=>({started:true,stats:[{identifier:"bps",h,a},{identifier:"bonus",h:bonus,a:[]}]}), x=(element,value)=>({element,value});
+  assert.deepEqual(voorlopigeBonus(f([x(1,30),x(2,20)],[x(3,25),x(4,10)])),{1:3,3:2,2:1});
+  assert.deepEqual(voorlopigeBonus(f([x(1,30),x(2,30)],[x(3,25)])),{1:3,2:3,3:1});
+  assert.deepEqual(voorlopigeBonus(f([x(1,30)],[],[x(1,3)])),{});
+  assert.deepEqual(voorlopigeBonus({started:false,stats:[]}),{});
+});
+
+test("Teamsheets: volgorde, band, chip en de opbouw van de punten",()=>{
+  const bs={teams:[{id:1,short_name:"ARS"},{id:2,short_name:"CHE"}],elements:[{id:7,web_name:"Saka",team:1,element_type:3},{id:8,web_name:"Palmer",team:2,element_type:3}]};
+  const t=[{entry:"1",active_chip:"3xc",entry_history:{event_transfers_cost:4},picks:[{element:8,position:2,multiplier:0},{element:7,position:1,multiplier:3,is_captain:true}]}];
+  const live=[{id:7,stats:{total_points:7,minutes:90},explain:[{fixture:5,stats:[{identifier:"minutes",value:90,points:2},{identifier:"goals_scored",value:1,points:5},{identifier:"saves",value:0,points:0}]}]}];
+  const x=ploegen(t,live,[{id:5,team_h:1,team_a:2,started:true,finished_provisional:true,team_h_score:1,team_a_score:0,minutes:90,stats:[]}],bs);
+  assert.deepEqual(x.ploegen,[{e:"1",chip:"3xc",straf:4,p:[[7,3,1,0],[8,0,0,0]]}]);
+  assert.deepEqual(x.spelers[7],{n:"Saka",t:"ARS",p:"MID",pt:7,min:90,op:[[5,[["minutes",90,2],["goals_scored",1,5]]]],vb:[]});
+  assert.equal(x.spelers[8].pt,0); assert.equal(x.wedstrijden[0].st,2);
+});
+
+test("Een eerdere gameweek mag, een toekomstige niet; zonder selecties blijft het programma staan",async()=>{
+  const feed=maakFeed(async pad=>{
+    if(pad==="bootstrap-static/")return {events:[{id:17,is_current:true}],teams:[],elements:spelers.map(x=>({id:x.id,team:1,web_name:"S",element_type:3}))};
+    if(pad.startsWith("fixtures/"))return [{id:1,started:pad.endsWith("16"),finished:pad.endsWith("16"),team_h:1,team_a:2,stats:[]}];
+    if(pad.startsWith("leagues-classic/"))return {standings:{results:[{entry:1}]}};
+    if(pad==="entry/1/event/16/picks/")return team;
+    if(pad==="event/16/live/")return {elements:spelers.map(x=>({...x,explain:[]}))};
+    throw Error(pad);
+  });
+  assert.equal((await feed(16)).ploegen.length,1);
+  const nu=await feed(); assert.deepEqual([nu.gw,nu.ploegen.length,nu.wedstrijden.length,nu.rijen.length],[17,0,1,0]);
+  await assert.rejects(feed(18),e=>e.status===400); await assert.rejects(feed(NaN),e=>e.status===400);
 });

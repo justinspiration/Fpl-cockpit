@@ -9,6 +9,8 @@ Deno.serve(async (req:Request)=>{
   if(req.method!=="GET")return new Response(null,{headers,status:405});
   const key=req.headers.get("apikey");
   if(!key||!keys.includes(key))return new Response(null,{headers,status:401});
-  try{return Response.json(await feed(),{headers});}
-  catch{return Response.json({fout:"FPL niet beschikbaar"},{headers,status:503});}
+  const gw=new URL(req.url).searchParams.get("gw");
+  try{return Response.json(await feed(gw===null?null:/^\d{1,2}$/.test(gw)?+gw:NaN),{headers});}
+  catch(e){if((e as any).status===400)return new Response(null,{headers,status:400});
+    return Response.json({fout:"FPL niet beschikbaar"},{headers,status:503});}
 });

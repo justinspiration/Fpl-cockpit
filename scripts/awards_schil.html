@@ -117,7 +117,7 @@
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0"),import("./scripts/next_regels.mjs?v=0"),import("./scripts/next_toestel.mjs?v=0"),import("./scripts/next_geluid.mjs?v=0"),import("./scripts/next_inlog.mjs?v=0")]).then(([a,r,t,g,i])=>{ window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0"),import("./scripts/next_regels.mjs?v=0"),import("./scripts/next_toestel.mjs?v=0"),import("./scripts/next_geluid.mjs?v=0"),import("./scripts/next_inlog.mjs?v=0"),import("./scripts/next_teams.mjs?v=0")]).then(([a,r,t,g,i,s])=>{ window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/__REPO__/main/data/awards.json"];
   let D = null, gebruikt = null;

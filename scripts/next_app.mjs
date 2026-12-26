@@ -224,6 +224,8 @@ export function maakApp(o){
   }
 
   /* ── Duel ── */
+  const T=o.teams.maakTeams({D,esc,knop,N,isIk,shirtKleur:o.shirtKleur,kruis:svg(KRUIS),config:()=>o.stemMod().then(m=>m.config()),bij:()=>{ const v=dlgV?.open&&dlgV.querySelector(".spelervel"); if(!v) return; const y=v.querySelector(".knoppen").scrollTop, f=dlgV.contains(document.activeElement); dlgV.innerHTML=T.kaartje(ST.speler)||dlgV.innerHTML; veegVel(); dlgV.querySelector(".knoppen").scrollTop=y; if(f) dlgV.querySelector(".x").focus({preventScroll:true}); }});
+  const openSpeler=(id,van)=>{ const h=T.kaartje(id); if(!h) return; ST.speler=id; maakDialogen(); dlgV.setAttribute("aria-label","Punten van deze speler"); dlgV.innerHTML=h; openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
   const poster=(a,b,gw,d,onder,attr="",deel="")=>{ const id=`${a}-${b}${gw||"x"}${d?"u":""}`, uit=d&&!d.voorlopig&&d.winnaar;
     const kant=(e,r)=>{ const pose=uit?(d.winnaar===e?"juich":"verlies"):null; return `<div class="mp-kant ${r?"r":"l"}${uit&&d.winnaar!==e?" ver":""}${pose?` pose ${pose}`:""}">${pose?`<span class="aw-foto mp-foto">${foto(pose,e)}</span>`:o.awVs(e,r?"l":"r","mp-foto",true)}</div>`; };
     return `<figure class="md-hero mp${o.posterKlasse(id)}" id="mdhero" data-md="${id}" ${attr}><div class="mp-poster"><span class="mp-bg"></span><span class="mp-scherf l"></span><span class="mp-scherf r"></span><span class="mp-licht"></span>
@@ -249,11 +251,12 @@ export function maakApp(o){
     const D2=X.weken.map(w=>w.a.score-w.b.score), mx=Math.max(1,...D2.map(Math.abs)), nW=X.weken.length, wi=X.weken.findIndex(w=>w.g===ST.wk), wx=wi<0?nW-1:wi, W=X.weken[wx];
     const vs=X.verschil, nv=vs.a.length+vs.b.length, H=X.hoger, [h,l,hn]=H.a>=H.b?[a,b,H.a]:[b,a,H.b], rt=X.route;
     const wk=(p,q)=>`<span class="${cl(p.score,q.score)}"><b>${p.score}</b>${p.cap?`${esc(p.cap)} ${p.capPt}`:""}</span>`;
-    const schakel=volg.length&&ug?`<div class="n-sub klein" role="group" aria-label="Welke ronde">${[["volgende",`Volgende, GW${V().gw}`],["uitslag",`Uitslagen GW${ug}`]].map(([k,t])=>knop("ronde:"+k,t,"",`aria-pressed="${ronde===k}"`)).join("")}</div>`:"";
-    return `${schakel}<div class="duo2"><div>${poster(a,b,f?gw:null,uit,`${uit?`<span class="mp-score nx-score"><b class="${uit.winnaar&&String(uit.winnaar)!==a?"ver":""}">${uit.sa}</b><i></i><b class="${uit.winnaar&&String(uit.winnaar)!==b?"ver":""}">${uit.sb}</b></span>`:""}<div class="nm">${kies(0,a,b)}<span>vs</span>${kies(1,b,a)}</div>`,"",knop("deel",svg(DEEL),"md-deel",'aria-label="Deel dit duel"'))}
+    const schakel=volg.length&&ug?`<div class="n-sub klein" role="group" aria-label="Welke ronde">${[["volgende",`${slot()?"Nu":"Volgende"}, GW${V().gw}`],["uitslag",`Uitslagen GW${ug}`]].map(([k,t])=>knop("ronde:"+k,t,"",`aria-pressed="${ronde===k}"`)).join("")}</div>`:"";
+    return `${schakel}<div class="duo2${f?" n-ts":""}"><div>${poster(a,b,f?gw:null,uit,`${uit?`<span class="mp-score nx-score"><b class="${uit.winnaar&&String(uit.winnaar)!==a?"ver":""}">${uit.sa}</b><i></i><b class="${uit.winnaar&&String(uit.winnaar)!==b?"ver":""}">${uit.sb}</b></span>`:""}<div class="nm">${kies(0,a,b)}<span>vs</span>${kies(1,b,a)}</div>`,"",knop("deel",svg(DEEL),"md-deel",'aria-label="Deel dit duel"'))}
       ${uit?`<p class="uitslag">${uit.voorlopig?"Dit duel loopt nog.":uit.winnaar?`${Nm(String(uit.winnaar))} ${isIk(uit.winnaar)?"won":"won"} met ${pt(Math.abs(uit.sa-uit.sb))} verschil.`:"Het werd gelijk."}${uit.winnaar&&uit.verschilmaker?.n?` ${esc(uit.verschilmaker.n)} maakte het verschil met ${pt(uit.verschilmaker.pt)}.`:""}${tip&&!uit.voorlopig?`<b class="${raak?"goed":"mis"}">${raak?"Goed voorspeld":"Mis voorspeld"}${jk?`, joker ${raak?"+2":"-2"}`:""}</b>`:""}</p>`:""}
       <div class="tape">${rij("Totaalstand",X.a.plek,X.b.plek,1,v=>v+"e")}${rij("Gemiddeld",X.a.gem,X.b.gem,0,komma)}${rij(`GW${R.laatste}`,X.a.laatst,X.b.laatst)}${rij("Beste week",X.a.beste,X.b.beste)}${ra&&rb&&A.laatste_gw>=(A.start_gw||1)?`<div><span class="${cl(ra.punten,rb.punten)}">${rec(ra)}</span><small>Arena</small><span class="${cl(rb.punten,ra.punten)}">${rec(rb)}</span></div>`:""}${gesp?`<div><span class="${cl(on.w,on.v)}">${on.w}</span><small>Onderlinge zeges</small><span class="${cl(on.v,on.w)}">${on.v}</span></div>`:""}</div>
       ${FX.length?`<div class="strook" aria-label="Duels van GW${gw}">${FX.map(p=>knop(`duel:${p.a},${p.b}`,`${mini(p.a)}${mini(p.b)}${N(p.a)} ${ronde==="uitslag"?`${p.sa}-${p.sb}`:"-"} ${N(p.b)}`,"",`aria-pressed="${p===f}"`)).join("")}</div>`:""}</div><div>
+      ${f?T.veld(a,b,gw,ronde==="uitslag"):""}
       <section class="blk"><h3>${wa.length}-${wb.length} op de linies</h3><p>${[beter(a,wa),beter(b,wb)].filter(Boolean).join(" ")} Dit zijn de punten van de laatste ${X.vijf===1?"week":X.vijf+" weken"}. Bij de aanvoerder tellen alleen de extra punten.</p>${X.linies.map(q=>`<div class="lin"><small>${q.t}</small><b class="${cl(q.a,q.b)}">${q.a}</b><div><i style="flex:${Math.max(q.a,1)};background:${ca}" class="${q.a<q.b?"zw":""}"></i><i style="flex:${Math.max(q.b,1)};background:${cb}" class="${q.b<q.a?"zw":""}"></i></div><b class="${cl(q.b,q.a)}">${q.b}</b></div>`).join("")}</section>
       ${nv?`<section class="blk"><h3>${nv===1?"1 speler maakt":nv+" spelers maken"} het verschil</h3><p>Zij stonden in GW${R.laatste} bij maar één van deze twee teams in de basis. Je ziet de punten die ze in de laatste ${Math.min(4,nW)} weken echt voor dat team pakten.</p><div class="xi">${lijn(a,vs.a,ca)}${lijn(b,vs.b,cb)}</div></section>`:""}
       <section class="blk"><h3>${H.a===H.b?`Gelijk, ${H.a} om ${H.b}`:`${N(h)} was ${hn} keer beter`}</h3><p>${H.a===H.b?`${Nm(a)} en ${nm(b)} scoorden allebei in ${H.a} van de ${nW} weken meer.`:`${Nm(h)} scoorde in ${hn} van de ${nW} weken meer dan ${nm(l)}.`}${H.gelijk?` ${keer(H.gelijk)} was het gelijk.`:""} Tik op een week voor de aanvoerders.</p><div class="wkn">${D2.map((d,i)=>knop("wk:"+X.weken[i].g,`<i class="${d>=0?"bo":"n-on"}" style="--c:${d>0?ca:d<0?cb:"#fff"};height:${d?Math.max(3,Math.round(Math.abs(d)/mx*62)):3}px"></i>${(nW<14||i%3===0||i===wx)&&!(i!==wx&&Math.abs(i-wx)===1&&nW>=14)?`<small>${X.weken[i].g}</small>`:""}`,"",`aria-pressed="${i===wx}" aria-label="GW${X.weken[i].g}: ${X.weken[i].a.score} tegen ${X.weken[i].b.score}"`)).join("")}</div><p class="leg"><span style="--c:${ca}"><i></i>${N(a)} beter</span><span style="--c:${cb}"><i></i>${N(b)} beter</span></p><div class="wkd" role="status">${wk(W.a,W.b)}<span>GW${W.g}</span>${wk(W.b,W.a)}</div></section>
@@ -438,6 +441,9 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="face") return inlog.faceAan().then(()=>{ o.geluid.speel(); return accountNu(""); },e=>accountNu(e.af?"":"Dat lukte niet. Probeer het opnieuw."));
     if(act==="uitlog"){ el.disabled=true; return Promise.resolve(o.meld()?.aan&&o.meldZet(false)).then(()=>inlog.uit()).then(()=>o.uitgelogd()).then(()=>{ sluitVel(); o.teken(); setTimeout(()=>inlog.poort(),naarMs(320)); }); }
     if(act==="duel"){ const p=arg.split(","), {blad,sub}=o.plek(); ST.duel=p; ST.wk=null; if(blad==="arena"&&(sub||"duel")==="duel") return terug(zelf(el)); ST.ronde="volgende"; o.naar("arena","duel"); return terug(null,1); }
+    if(act==="speler") return openSpeler(arg,el);
+    if(act==="tsxp"){ tril(); return T.toon(arg); }
+    if(act==="tsver"){ tril(); return T.verschil(); }
     if(act==="ronde"){ ST.ronde=arg; ST.duel=null; ST.wk=null; return terug(zelf(el)); }
     if(act==="wk"){ ST.wk=+arg; return terug(zelf(el)); }
     if(act==="deel") return o.deelPoster();
@@ -451,7 +457,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
   document.addEventListener("change",e=>{ const k=e.target.dataset?.nxkies; if(k===undefined) return; const d=[...ST.duel]; d[k]=e.target.value; ST.duel=d; ST.wk=null; terug(`#awdeel [data-nxkies="${k}"]`); });
   document.addEventListener("error",e=>{ if(e.target.tagName==="IMG"&&e.target.closest(".nx")) e.target.style.visibility="hidden"; },true);
   let oog=null, klaar=false;
-  function bind(){ meldBij(); if(klaar) inlog.poort();
+  function bind(){ meldBij(); T.ververs(); if(klaar) inlog.poort();
     oog?.disconnect(); const l=document.querySelectorAll("#awdeel [data-zien]:not(.zien)"); if(!l.length) return;
     const zie=x=>{ x.classList.add("zien"); ST.gezien.add(x.dataset.zien); };
     if(rustig.matches||!("IntersectionObserver" in window)) return l.forEach(zie);

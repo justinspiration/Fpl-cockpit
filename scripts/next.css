@@ -631,3 +631,80 @@ dialog.nx-inlog::backdrop{background:#1b0620}
 .nx .account header img{width:56px;height:56px;border-radius:50%;background:#6a0c78;grid-row:span 2}
 .nx .account header .fout{grid-column:1/-1}
 .nx .account .klein{color:var(--w2);font-size:15px;margin-top:16px}
+
+/* ── Teamsheets: twee teams op één veld ── */
+.nx .ts{overflow:hidden}
+.nx .ts-stand{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:14px;font:900 italic 52px/1 var(--kop);font-variant-numeric:tabular-nums}
+.nx .ts-stand>:last-child{text-align:right}
+.nx .ts-stand span{font:700 15px/1.2 Barlow;color:var(--w2);text-align:center}
+.nx .ts-stand small{display:block;font-weight:500;font-size:13px}
+.nx .ts-stand .n-min{color:#ffffff8c}
+.nx .ts u{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--band);margin-right:5px;vertical-align:1px;animation:ts-puls 1.6s infinite}
+@keyframes ts-puls{50%{opacity:.3}}
+.nx .ts-nog{display:flex;justify-content:space-between;font-size:14px;color:var(--w2);margin-top:4px}
+.nx .ts-knop{display:flex;gap:8px;margin-top:14px}
+.nx .ts-knop .n-sub{flex:1;margin:0}
+.nx .ts-v{min-height:50px;border-radius:25px;padding:0 18px;background:#0f0713;font-weight:700;font-size:14px;flex:none;text-align:center}
+.nx .ts-v[aria-pressed=true]{background:#fff;color:#12061a}
+.nx .ts-veld{margin:14px -16px 0;background:#0b2f22}
+.nx .ts-gras{position:relative;background:repeating-linear-gradient(#13553b 0 78px,#115036 78px 156px);padding:10px 4px}
+.nx .ts-gras>i{position:absolute;inset:8px;border:2px solid #ffffff2e;border-radius:3px;pointer-events:none}
+.nx .ts-gras>i::before{content:"";position:absolute;inset:50% 0 auto;border-top:2px solid #ffffff2e}
+.nx .ts-gras>i::after{content:"";position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px;border:2px solid #ffffff2e;border-radius:50%}
+.nx .ts-helft{position:relative}
+.nx .ts-rij{display:flex;justify-content:space-evenly;height:82px;align-items:center}
+.nx .ts-wie,.nx .ts-chip{position:absolute;left:14px;top:8px;z-index:1;font-size:13px;line-height:1.2;color:#d5eadf}
+.nx .ts-wie b{display:block;font:900 italic 22px/1 var(--kop);color:#fff}
+.nx .ts-chip{left:auto;right:14px;text-align:right;font-weight:700;color:var(--band);max-width:92px}
+.nx .n-onder .ts-wie,.nx .n-onder .ts-chip{top:auto;bottom:8px}
+.nx .ts-p{position:relative;flex:0 1 88px;min-width:0;height:78px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .2s;touch-action:manipulation}
+.nx .ts-h{position:relative;width:46px;flex:none}
+.nx .ts-h svg{display:block;width:100%;filter:drop-shadow(0 2px 3px #0006)}
+.nx .ts-p b{display:block;max-width:100%;font-size:12.5px;font-weight:700;line-height:1.15;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx .ts-p small{display:block;font-size:12px;line-height:1.15;color:#d5eadf;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nx .ts-p.n-nu small{color:var(--band);font-weight:700}
+.nx .ts-p.n-nog .ts-h svg{opacity:.72}
+.nx .ts-p.n-nul .ts-h svg{filter:grayscale(1);opacity:.55}
+.nx .ts-p.n-zelf{opacity:.24}
+.nx .ts-p:active .ts-h{scale:.94}
+.nx .ts-c{position:absolute;right:-7px;top:-3px;min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:var(--band);color:#22002a;font:900 14px/20px var(--kop);box-shadow:0 0 0 2px #115036}
+.nx .ts-bank{display:flex;align-items:center;justify-content:space-evenly;padding:8px 4px 4px;position:relative}
+.nx .ts-bank>span{width:34px;font-size:13px;font-weight:600;color:#d5eadf;text-align:center}
+.nx .ts-bank .ts-h{width:38px}
+.nx .ts-bank .ts-p{height:70px}
+.nx .ts .ts-uit{font-size:14px;margin-top:12px}
+.nx .ts-kz>div{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:12px 0;border-top:1px solid #4b2156;font-size:14px;line-height:1.35;color:var(--w2)}
+.nx .ts-kz>div:first-child{border:0}
+.nx .ts-kz small{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--w2)}
+.nx .ts-kz p{min-width:0;overflow-wrap:anywhere;color:#fff}
+.nx .ts-kz p b{display:block;font-weight:700;font-size:16px;line-height:1.25;color:#fff}
+/* Kaartje van één speler */
+.nx .spelervel header{padding-left:100px;min-height:84px}
+.nx .spelervel .ts-g{position:absolute;left:20px;top:4px;width:66px}
+.nx .spelervel .knoppen{padding:0 20px max(24px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.nx .spelervel h3{font:900 italic 21px/1 var(--kop);margin:22px 0 10px}
+.nx .ts-tot{display:flex;gap:26px;padding:12px 0 16px}
+.nx .ts-tot b{display:block;font:900 italic 46px/1 var(--kop);font-variant-numeric:tabular-nums}
+.nx .ts-tot small{font-size:14px;color:var(--w2)}
+.nx .ts-w{display:grid;grid-template-columns:auto auto auto 1fr;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:12px;background:#3a0f43;font-weight:700}
+.nx .ts-w b{font:900 italic 24px/1 var(--kop)}
+.nx .ts-w small{text-align:right;color:var(--w2);font-size:14px;font-weight:500}
+.nx .spelervel ul{list-style:none;padding:0;margin:4px 0 14px}
+.nx .spelervel li{justify-content:space-between;min-height:44px;padding:6px 14px;border-radius:0;font-weight:600}
+.nx .spelervel li .n-min{color:#ffb3ad}
+.nx .ts-leeg{color:var(--w2);font-size:15px;padding:12px 14px}
+.nx .ts-wk{display:flex;gap:10px;align-items:flex-end;height:104px}
+.nx .ts-wk div{flex:1;max-width:64px;text-align:center}
+.nx .ts-wk b{font:900 italic 20px/1.2 var(--kop)}
+.nx .ts-wk i{display:block;border-radius:6px 6px 0 0;background:#c026ff}
+.nx .ts-wk small{display:block;margin-top:5px;font-size:13px;color:var(--w2)}
+@media(min-width:980px){.nx .ts-p{flex-basis:92px}.nx .ts-h{width:50px}}
+@media(prefers-reduced-motion:reduce){.nx .ts u{animation:none}}
+/* Op de telefoon komen de teams meteen onder de poster, daarna pas de cijfers van het seizoen. */
+@media(max-width:979px){
+  .nx .n-ts{display:flex;flex-direction:column}.nx .n-ts>div{display:contents}
+  .nx .n-ts .md-hero.mp{border-radius:20px}.nx .n-ts .md-hero:has(+.uitslag){border-radius:20px 20px 0 0}.nx .n-ts .uitslag{border-radius:0 0 20px 20px;padding-bottom:14px}
+  .nx .n-ts>div>*{order:3}.nx .n-ts .md-hero,.nx .n-ts .uitslag,.nx .n-ts .strook{order:1}.nx .n-ts #nxteams{order:2}
+  .nx .n-ts .tape{border-radius:18px;margin-top:12px}
+}
+.arena-live .al-teams,.al-poster .al-teams{display:block;width:100%;min-height:50px;border:0;background:#fff;color:#37003c;font:800 16px/1 Barlow,sans-serif;cursor:pointer}
