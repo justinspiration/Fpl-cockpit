@@ -1910,8 +1910,11 @@ def verwacht_bij(d, oud):
     if not gw:
         return oud or {}
     uit = {g: v for g, v in (oud or {}).items() if gw - 3 <= int(g) < gw}
-    xp = {str(p["id"]): p["gw"][str(gw)] for p in d.get("db") or [] if (p.get("gw") or {}).get(str(gw))}
-    prog = {r["team"]: [[c["opp"], 1 if c.get("h") else 0, c.get("kick")] for c in (r.get("cellen") or {}).get(str(gw)) or []]
+    # Tijdens het bouwen zijn gameweeks getallen, in dashboard.json tekst.
+    def van(per_gw):
+        return (per_gw or {}).get(gw) or (per_gw or {}).get(str(gw))
+    xp = {str(p["id"]): van(p.get("gw")) for p in d.get("db") or [] if van(p.get("gw"))}
+    prog = {r["team"]: [[c["opp"], 1 if c.get("h") else 0, c.get("kick")] for c in van(r.get("cellen")) or []]
             for r in d.get("ticker") or []}
     if xp:
         uit[str(gw)] = {"xp": xp, "prog": prog}
