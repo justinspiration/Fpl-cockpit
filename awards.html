@@ -402,7 +402,7 @@ transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .doe:active{transform:scale(.96)}
 .kandidaat:hover{background:var(--card-hi)}
 tbody tr:hover{background:var(--card-hi)}
-.n,.punt,.vp b,.gr{font-variant-numeric:tabular-nums}
+.n,.punt,.vp b,.vk,.gr{font-variant-numeric:tabular-nums}
 @keyframes tel{0%{color:var(--accent-2)}100%{color:inherit}}
 .empty{padding:22px 18px;text-align:center;color:var(--fg-2);font-size:12.5px;line-height:1.7;
 background:var(--card);border:1px dashed var(--line);border-radius:12px}
@@ -462,7 +462,7 @@ box-shadow .22s cubic-bezier(.2,.7,.3,1)}
 @media(max-width:560px){.wis,.weg,.ster{min-width:36px!important;min-height:36px!important;
 display:inline-flex!important;align-items:center;justify-content:center}
 .lrij,.kandidaat{min-height:46px}}
-.n,.v,.punt,.gr,.awdet{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv01" 1;
+.n,.v,.punt,.vk,.gr,.awdet{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv01" 1;
 letter-spacing:-.012em}
 h1,h2,h3{font-family:var(--kop)}
 h1,h3{letter-spacing:-.026em}
@@ -2059,7 +2059,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
 <link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=2aaa8ea95c">
+<link rel="stylesheet" href="scripts/next.css?v=dad750ce40">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2102,7 +2102,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=b2b15a5006"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=1b7cb4064e"),import("./scripts/next_tijdlijn.mjs?v=a4ba0dccfb")]).then(([a,r,t,g,i,s,l])=>{ window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=23ca335aba"),import("./scripts/next_regels.mjs?v=178fe1bb3c"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=fd22e4c610"),import("./scripts/next_tijdlijn.mjs?v=a4ba0dccfb")]).then(([a,r,t,g,i,s,l])=>{ window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2457,7 +2457,7 @@ let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
 const stemRonde=g=>STEMAPI?.stemRonde(g);
 const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
-const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=6a3ceae921");
+const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=26125a3fa3");
 let STEMBELOFTE=null;
 function naOpkomst(doe){
 const l=$("#mdhero")?.getAnimations?.({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)&&a.playState==="running")||[];

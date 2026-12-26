@@ -1,6 +1,6 @@
 {
  "_bron": "publieke RSS-feeds",
- "_beeld": "Uit de feed waar die het meegeeft, aangevuld met de og:image van het artikel zelf. De afbeeldingen zijn verkleind en in de pagina ingebakken als data-URI, omdat een gepubliceerd artifact geen externe hosts mag laden. Deze keer 8 extra gevonden, 12 ingebakken (579 KB).",
+ "_beeld": "Uit de feed waar die het meegeeft, aangevuld met de og:image van het artikel zelf. De afbeeldingen zijn verkleind en in de pagina ingebakken als data-URI, omdat een gepubliceerd artifact geen externe hosts mag laden. Deze keer 7 extra gevonden, 11 ingebakken (570 KB).",
  "_feeds": [
   {
    "naam": "Fantasy Football Scout",
@@ -33,10 +33,10 @@
    "soort": "nl"
   }
  ],
- "_opgehaald": "2026-12-26T22:10:48+00:00",
+ "_opgehaald": "2026-12-26T22:17:31+00:00",
  "_methode": "Berichten uit de laatste 10 dagen, gescoord op blessure- en opstellingswoorden, op vermelde spelers (zwaarder als ze in de selectie zitten) en op versheid. Onder de 5 punten valt af.",
  "_mislukt": [],
- "_aantal": 108,
+ "_aantal": 109,
  "berichten": [
   {
    "titel": "Hull v Liverpool team news: Wirtz a sub, no van Dijk, Gakpo or Barcola",
@@ -114,7 +114,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-26T19:35:00+00:00",
-   "score": 25.6,
+   "score": 25.5,
    "signalen": [
     "team news"
    ],
@@ -254,7 +254,7 @@
    "bron": "Fantasy Football Scout",
    "soort": "fpl",
    "datum": "2026-12-26T14:45:00+00:00",
-   "score": 20.8,
+   "score": 20.7,
    "signalen": [
     "team news"
    ],
@@ -411,7 +411,7 @@
    "samenvatting": "<p>⚽️ Updates from 8pm (GMT) kick-off at St James’ Park<br>⚽️ <a href=\"https://www.theguardian.com/football/live\">Live scores</a> | <a href=\"https://www.theguardian.com/football/premierleague/table\">Table</a> | <a href=\"https://www.theguardian.com/football/202",
    "bron": "The Guardian",
    "soort": "algemeen",
-   "datum": "2026-12-26T22:10:11+00:00",
+   "datum": "2026-12-26T22:16:39+00:00",
    "score": 16.0,
    "signalen": [],
    "spelers": [
@@ -431,9 +431,35 @@
    "beeld_bron": "https://i.guim.co.uk/img/media/748434b8cf1c0c48ebe4e04a8681ddf728947c21/116_0_1508_1206/master/1508.jpg?width=140&quality=85&auto=format&fit=max&s=f2b77cd4d208f6cd74144cb0aed5e9b5"
   },
   {
+   "titel": "Doku earns Manchester City win at Newcastle after another Donnarumma howler",
+   "link": "https://www.theguardian.com/football/2026/dec/26/newcastle-manchester-city-premier-league-match-report",
+   "beeld": "",
+   "samenvatting": "<p>For Gianluigi Donnarumma the sole consolation was that Manchester City won and his latest error was not a game changer after all.</p><p>As his club await the verdict of their appeal against those multiple breaches of the Premier League’s financial rules, th",
+   "bron": "The Guardian",
+   "soort": "algemeen",
+   "datum": "2026-12-26T22:11:36+00:00",
+   "score": 16.0,
+   "signalen": [],
+   "spelers": [
+    {
+     "n": "Donnarumma",
+     "t": "MCI",
+     "p": "GKP",
+     "mijn": false
+    },
+    {
+     "n": "Doku",
+     "t": "MCI",
+     "p": "MID",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://i.guim.co.uk/img/media/9d7765e784cc778b55f3463efbd040d3dccc57fb/63_0_1384_1108/master/1384.jpg?width=140&quality=85&auto=format&fit=max&s=d1fb2f72322ca15ab9ea827c2333cdd3"
+  },
+  {
    "titel": "Liverpool given surprise Premier League star they should sign if they cash in on Dominik Szoboszlai",
    "link": "https://talksport.com/football/4774831/liverpool-target-lewis-hall-dominik-szoboszlai-transfer/",
-   "beeld": "data:image/jpeg;base64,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",
+   "beeld": "",
    "samenvatting": "",
    "bron": "talkSPORT",
    "soort": "geruchten",
@@ -453,10 +479,7 @@
      "p": "MID",
      "mijn": true
     }
-   ],
-   "beeld_bron": "https://talksport.com/wp-content/uploads/2026/12/crop-4774962.jpg?strip=all&quality=100&w=1920&h=1080&crop=1",
-   "beeld_breedte": 340,
-   "beeld_scherp": true
+   ]
   },
   {
    "titel": "Nieuwe Donnarumma-blunder breekt Man City niet op tegen Newcastle",
@@ -562,7 +585,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-12-26T19:34:43+00:00",
-   "score": 15.6,
+   "score": 15.5,
    "signalen": [],
    "spelers": [
     {
@@ -786,7 +809,7 @@
    "bron": "The Guardian",
    "soort": "algemeen",
    "datum": "2026-12-26T18:53:46+00:00",
-   "score": 12.5,
+   "score": 12.4,
    "signalen": [
     "manager",
     "sack"
@@ -1098,7 +1121,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-12-26T18:20:02+00:00",
-   "score": 11.4,
+   "score": 11.3,
    "signalen": [],
    "spelers": [
     {
@@ -1109,26 +1132,6 @@
     }
    ],
    "beeld_bron": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/b977/live/f3d287b0-0157-11f2-857b-116d6e26972c.jpg"
-  },
-  {
-   "titel": "'Not enough for the level of Spurs' - De Zerbi on Marmoush and attacking issues",
-   "link": "https://www.skysports.com/football/news/12040/13627527/spurs-boss-roberto-de-zerbi-says-omar-marmoush-has-not-delivered-at-required-level-with-attacking-issues-in-focus",
-   "beeld": "",
-   "samenvatting": "Spurs boss Roberto De Zerbi gave a frank assessment of Omar Marmoush's performance levels after the forward was left out of the matchday squad for the Boxing Day win over Bournemouth.",
-   "bron": "Sky Sports",
-   "soort": "algemeen",
-   "datum": "2026-12-26T18:23:00+00:00",
-   "score": 11.4,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "Marmoush",
-     "t": "TOT",
-     "p": "FWD",
-     "mijn": false
-    }
-   ],
-   "beeld_bron": "https://e2.365dm.com/26/08/1920x1080/skysports-omar-marmoush-tottenham_7335149.jpg?20260829194618"
   },
   {
    "titel": "Man City beat Newcastle despite Donnarumma error LIVE on Sky!",
@@ -1151,6 +1154,26 @@
    "beeld_bron": "https://e1.365dm.com/26/12/1920x1080/skysports-jeremy-doku-man-city_7442199.jpg?20261226214741"
   },
   {
+   "titel": "'Not enough for the level of Spurs' - De Zerbi on Marmoush and attacking issues",
+   "link": "https://www.skysports.com/football/news/12040/13627527/spurs-boss-roberto-de-zerbi-says-omar-marmoush-has-not-delivered-at-required-level-with-attacking-issues-in-focus",
+   "beeld": "",
+   "samenvatting": "Spurs boss Roberto De Zerbi gave a frank assessment of Omar Marmoush's performance levels after the forward was left out of the matchday squad for the Boxing Day win over Bournemouth.",
+   "bron": "Sky Sports",
+   "soort": "algemeen",
+   "datum": "2026-12-26T18:23:00+00:00",
+   "score": 11.3,
+   "signalen": [],
+   "spelers": [
+    {
+     "n": "Marmoush",
+     "t": "TOT",
+     "p": "FWD",
+     "mijn": false
+    }
+   ],
+   "beeld_bron": "https://e2.365dm.com/26/08/1920x1080/skysports-omar-marmoush-tottenham_7335149.jpg?20260829194618"
+  },
+  {
    "titel": "Maddison rewards tenacious Spurs and extends Bournemouth’s lean run",
    "link": "https://www.theguardian.com/football/2026/dec/26/tottenham-bournemouth-premier-league-match-report",
    "beeld": "",
@@ -1158,7 +1181,7 @@
    "bron": "The Guardian",
    "soort": "algemeen",
    "datum": "2026-12-26T17:11:09+00:00",
-   "score": 11.2,
+   "score": 11.1,
    "signalen": [],
    "spelers": [
     {
@@ -1237,7 +1260,7 @@
    "bron": "BBC Sport",
    "soort": "algemeen",
    "datum": "2026-12-26T18:55:02+00:00",
-   "score": 10.5,
+   "score": 10.4,
    "signalen": [
     "transfer"
    ],
@@ -1306,25 +1329,6 @@
    ],
    "spelers": [],
    "beeld_bron": "https://i.guim.co.uk/img/media/7fc95924cb3f2346b172436743cc7ee5c97fc952/217_0_3949_3160/master/3949.jpg?width=140&quality=85&auto=format&fit=max&s=090971c2f0a79223a28579d82c15ca47"
-  },
-  {
-   "titel": "Premier League LIVE: Man City beat Newcastle but Donnarumma drops another clanger, Liverpool draw at Hull, pressure on Moyes and Arbeloa",
-   "link": "https://talksport.com/football/4518020/premier-league-live-today-stats-schedule-games-results-winners/",
-   "beeld": "",
-   "samenvatting": "",
-   "bron": "talkSPORT",
-   "soort": "geruchten",
-   "datum": "2026-12-26T09:16:00+00:00",
-   "score": 9.8,
-   "signalen": [],
-   "spelers": [
-    {
-     "n": "Donnarumma",
-     "t": "MCI",
-     "p": "GKP",
-     "mijn": false
-    }
-   ]
   }
  ]
 }
