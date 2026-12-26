@@ -63,6 +63,15 @@ export function arenaNu(tabel,paren,stand,onderling={}){
   return l.sort((x,y)=>gelijk(x,y)||H.get(y.e)-H.get(x.e)||x.team.localeCompare(y.team)).map((x,i)=>({...x,plek:i+1}));
 }
 
+/* Spelers uit een selectie die er de volgende keer misschien niet bij zijn. twijfel = {id:[status, kans]} uit scripts/dashboard.py.
+   Kent FPL geen kans (0 of 100 bij status d), dan komt de twijfel van de blessurepagina van de Premier League.
+   De basis eerst, en daarbinnen de kleinste kans. */
+export function twijfels(picks,twijfel){
+  const t=(s,k)=>s==="i"?"geblesseerd":s==="s"?"geschorst":s==="d"?k>0&&k<100?`${Math.round(k)}% kans`:"staat op de blessurelijst":"niet beschikbaar";
+  return (picks||[]).flatMap(p=>{ const x=twijfel?.[p.id]; if(!x) return []; const kans=x[0]==="d"?x[1]>0&&x[1]<100?x[1]:50:0; return [{id:p.id,n:p.n,club:p.t,cap:!!p.cap,bank:p.basis===false,kans,t:t(x[0],x[1])}]; })
+    .sort((a,b)=>a.bank-b.bank||a.kans-b.kans);
+}
+
 export function maakRegels(D){
   const G=(D.archief||{}).gameweeks||{}, AW=(D.awards||{}).gameweeks||{}, A=D.arena||{};
   const alle=Object.keys(G).map(Number).filter(g=>(G[g].managers||[]).length).sort((a,b)=>a-b);

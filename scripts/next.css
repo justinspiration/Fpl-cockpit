@@ -902,3 +902,11 @@ dialog.nx-inlog::backdrop{background:#1b0620}
 
 /* Vegen tussen duels */
 .nx #mdhero[data-veeg],.nx #mdhero[data-veeg] *{touch-action:pan-y pinch-zoom}.nx #mdhero[data-veeg] img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+
+/* Klaar voor de deadline */
+.nx .kk{margin-bottom:14px;padding-bottom:6px}.nx .kk ul{list-style:none;padding:0;margin:8px 0 0}.nx .kk li+li{border-top:1px solid #ffffff17}
+.nx .kk button{display:grid;grid-template-columns:30px minmax(0,1fr) 34px;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 0;text-align:left}
+.nx .kk i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#1d0a22;font:900 italic 20px/1 var(--kop)}.nx .kk .ok i{background:#1d7a4f;color:#fff}
+.nx .kk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nx .kk button>svg{justify-self:center;stroke-width:2.200;color:var(--w2)}
+.nx .kk li:last-child i{background:#ffffff1f}.nx .kk img{width:34px;height:34px;border-radius:50%;background:#5a0a66}
+.nx .kk b{display:block;font-weight:700;font-size:16.500px;line-height:1.25}.nx .kk small{display:block;font-size:14px;line-height:1.4;color:var(--w2);margin-top:2px}.nx .kk em{font-style:normal;color:#b79cc2}

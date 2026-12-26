@@ -38,7 +38,7 @@ def _spelers(x, uit):
 
 
 class AwardsData(unittest.TestCase):
-    SLEUTELS = {"verwacht", "gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
+    SLEUTELS = {"verwacht", "twijfel", "gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
                 "league", "awards", "archief", "arena", "clubkleur", "db"}
 
     def test_awards_data(self):

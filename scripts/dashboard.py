@@ -1938,6 +1938,9 @@ def awards_data(d):
         "league": d.get("league"), "awards": d.get("awards"), "archief": d.get("archief"),
         "arena": d.get("arena"), "clubkleur": d.get("clubkleur"), "db": db,
         "verwacht": d.get("verwacht") or {},
+        # Wie er in de selecties twijfelachtig is: [status van FPL, kans in procenten].
+        "twijfel": {p["id"]: [p["status"], p.get("speelkans")] for p in d.get("db") or []
+                    if p.get("id") in ids and p.get("status") in ("d", "i", "s", "u", "n")},
     }
 
 

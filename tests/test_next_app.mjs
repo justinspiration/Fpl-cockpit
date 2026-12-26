@@ -55,3 +55,11 @@ test('de Arena-stand als het nu afgelopen was',()=>{
   const g=regels.arenaNu([t('1',1,3,0,50),t('2',2,3,0,50)],[{a:'1',b:'9'}],()=>[1,1]); assert.equal(g,null);
   const h=regels.arenaNu([t('1',1,3,0,50),t('2',2,3,0,50),t('5',3,0,0,10),t('6',4,0,0,10)],[{a:'5',b:'6'}],()=>[1,1],{'2':{'1':{w:1,g:0,v:0}},'1':{'2':{w:0,g:0,v:1}}}); assert.deepEqual(h.slice(0,2).map(r=>r.e),['2','1']);
 });
+
+test("twijfels: basis eerst, kleinste kans eerst, geen verzonnen percentage",async()=>{
+  const {twijfels}=await import("../scripts/next_regels.mjs");
+  const p=(id,basis=true,cap=false)=>({id,n:"S"+id,t:"ARS",basis,cap}), tw={1:["d",75],2:["i",0],3:["d",100],4:["s",0],5:["d",0]};
+  const l=twijfels([p(1,true,true),p(2,false),p(3),p(4),p(5),p(6)],tw);
+  assert.deepEqual(l.map(x=>[x.id,x.t]),[[4,"geschorst"],[3,"staat op de blessurelijst"],[5,"staat op de blessurelijst"],[1,"75% kans"],[2,"geblesseerd"]]);
+  assert.equal(l[3].cap,true); assert.equal(l[4].bank,true); assert.deepEqual(twijfels(undefined,undefined),[]);
+});
