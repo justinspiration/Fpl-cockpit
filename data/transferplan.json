@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-26T10:40:37+00:00",
- "bron": "data/dashboard.json van 2026-12-26T10:40:16+00:00",
+ "gemaakt": "2026-12-26T12:44:48+00:00",
+ "bron": "data/dashboard.json van 2026-12-26T12:44:27+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,58 +8,45 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Evanilson, Egan eruit, Branthwaite, Calvert-Lewin erin (+2.6 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.58,
+ "advies": "Wissel nu: Van Hecke, João Pedro eruit, Muharemović, Calvert-Lewin erin (+2.8 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.84,
  "beste": {
-  "waarde": 298.64,
+  "waarde": 293.41,
   "plan": [
    {
-    "gw": 17,
+    "gw": 18,
     "uit": [
-     "Evanilson",
-     "Egan"
+     "Van Hecke",
+     "João Pedro"
     ],
     "in": [
-     "Branthwaite",
+     "Muharemović",
      "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.2
-   },
-   {
-    "gw": 18,
-    "uit": [
-     "Palmer",
-     "Branthwaite"
-    ],
-    "in": [
-     "Gabriel",
-     "Barnes"
-    ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.3
+    "bank": 1.2
    },
    {
     "gw": 19,
     "uit": [
-     "Van Hecke"
+     "De Cuyper",
+     "Palmer"
     ],
     "in": [
-     "Mukiele"
+     "Gabriel",
+     "Gakpo"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.2
+    "vrij": 2,
+    "bank": 1.2
    },
    {
     "gw": 20,
     "uit": [
-     "Mukiele"
+     "Muharemović"
     ],
     "in": [
      "Murillo"
@@ -67,7 +54,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 1.2
    },
    {
     "gw": 21,
@@ -80,49 +67,45 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 1.4
    },
    {
     "gw": 22,
-    "uit": [
-     "Barnes"
-    ],
-    "in": [
-     "Enciso"
-    ],
+    "uit": [],
+    "in": [],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.3
+    "bank": 1.4
+   },
+   {
+    "gw": 23,
+    "uit": [
+     "Gibbs-White",
+     "Gabriel"
+    ],
+    "in": [
+     "Van Hecke",
+     "B.Fernandes"
+    ],
+    "aanvoerder": "Wirtz",
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.8
    }
   ]
  },
  "wachten": {
-  "waarde": 296.06,
+  "waarde": 290.57,
   "plan": [
    {
-    "gw": 17,
+    "gw": 18,
     "uit": [],
     "in": [],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 1.6
-   },
-   {
-    "gw": 18,
-    "uit": [
-     "Evanilson",
-     "Egan"
-    ],
-    "in": [
-     "Muharemović",
-     "Calvert-Lewin"
-    ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 4,
-    "bank": 0.2
+    "bank": 0.5
    },
    {
     "gw": 19,
@@ -131,54 +114,69 @@
      "Palmer"
     ],
     "in": [
-     "Gabriel",
-     "Barnes"
+     "Mukiele",
+     "Gakpo"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 3,
-    "bank": 0
+    "vrij": 4,
+    "bank": 2.9
    },
    {
     "gw": 20,
     "uit": [
-     "Muharemović"
+     "De Cuyper",
+     "Mukiele"
     ],
     "in": [
+     "Gabriel",
      "Murillo"
     ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0
+    "vrij": 3,
+    "bank": 0.2
    },
    {
     "gw": 21,
     "uit": [
      "Gibbs-White",
-     "Murillo"
+     "Egan"
     ],
     "in": [
      "Silva",
-     "Ødegaard"
+     "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.4
+    "bank": 0.2
    },
    {
     "gw": 22,
     "uit": [
-     "Barnes"
+     "João Pedro"
     ],
     "in": [
-     "Gibbs-White"
+     "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 1.2
+   },
+   {
+    "gw": 23,
+    "uit": [
+     "Murillo"
+    ],
+    "in": [
+     "Van Hecke"
+    ],
+    "aanvoerder": "Wirtz",
+    "hits": 0,
+    "vrij": 1,
+    "bank": 1.5
    }
   ]
  }
