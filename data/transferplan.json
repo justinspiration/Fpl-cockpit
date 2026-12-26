@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-26T16:43:08+00:00",
- "bron": "data/dashboard.json van 2026-12-26T16:42:49+00:00",
+ "gemaakt": "2026-12-26T20:31:20+00:00",
+ "bron": "data/dashboard.json van 2026-12-26T20:30:52+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,45 +8,45 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Van Hecke, João Pedro eruit, Muharemović, Calvert-Lewin erin (+2.6 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.56,
+ "advies": "Wissel nu: João Pedro, Egan eruit, Hall, Calvert-Lewin erin (+2.2 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.23,
  "beste": {
-  "waarde": 293.38,
+  "waarde": 293.03,
   "plan": [
    {
     "gw": 18,
     "uit": [
-     "Van Hecke",
-     "João Pedro"
+     "João Pedro",
+     "Egan"
     ],
     "in": [
-     "Muharemović",
+     "Hall",
      "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 1.2
+    "bank": 0.2
    },
    {
     "gw": 19,
     "uit": [
-     "De Cuyper",
+     "Van Hecke",
      "Palmer"
     ],
     "in": [
      "Gabriel",
-     "Gakpo"
+     "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.2
+    "bank": 0
    },
    {
     "gw": 20,
     "uit": [
-     "Muharemović"
+     "De Cuyper"
     ],
     "in": [
      "Murillo"
@@ -54,7 +54,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.2
+    "bank": 0.3
    },
    {
     "gw": 21,
@@ -67,36 +67,38 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.4
+    "bank": 0.5
    },
    {
     "gw": 22,
-    "uit": [],
-    "in": [],
+    "uit": [
+     "Hall"
+    ],
+    "in": [
+     "Mukiele"
+    ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.4
+    "bank": 0.4
    },
    {
     "gw": 23,
     "uit": [
-     "Walle Egeli",
-     "Gabriel"
+     "Mukiele"
     ],
     "in": [
-     "Van Hecke",
-     "Thiago"
+     "Van Hecke"
     ],
     "aanvoerder": "Wirtz",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.9
+    "vrij": 1,
+    "bank": 0.5
    }
   ]
  },
  "wachten": {
-  "waarde": 290.82,
+  "waarde": 290.8,
   "plan": [
    {
     "gw": 18,
@@ -171,12 +173,12 @@
      "Gibbs-White"
     ],
     "in": [
-     "Gakpo"
+     "Tavernier"
     ],
     "aanvoerder": "Wirtz",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.6
+    "bank": 1.8
    }
   ]
  }
