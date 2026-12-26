@@ -63,9 +63,22 @@ test('na de deadline nooit een oud team tonen zolang het echte onderweg is, wel 
   const {maakTeams}=await import('../scripts/next_teams.mjs'), {readFileSync}=await import('node:fs');
   const D=structuredClone(JSON.parse(readFileSync(new URL('../data/awards.json',import.meta.url)))), gw=Math.max(...Object.keys(D.archief.gameweeks).map(Number))+1;
   D.gw=gw; D.deadline_utc=new Date(Date.now()-36e5).toISOString();
-  const el={contains:()=>false}; globalThis.scrollY=0; globalThis.document={addEventListener(){},hidden:false,getElementById:i=>i==='nxteams'?el:null}; globalThis.localStorage={};
+  const el={contains:()=>false}; globalThis.scrollY=0; globalThis.document={addEventListener(){},hidden:false,getElementById:i=>i==='nxteams'?el:null,querySelectorAll:()=>[],querySelector:()=>null}; globalThis.localStorage={};
   const [a,b]=D.archief.gameweeks[gw-1].managers.map(m=>String(m.entry));
   const T=maakTeams({D,esc:String,knop:(d,h)=>`<button>${h}</button>`,N:String,isIk:()=>false,shirtKleur:()=>({hoofd:'',acc:'',tekst:''}),kruis:'',config:async()=>{ throw Error('stuk'); },bij(){}});
   const h=T.veld(a,b,gw,false,{oud:''}); assert.match(h,/ts-laad/); assert.doesNotMatch(h,/favoriet|<text/); assert.match(T.keuzes(a,b,gw,false),/ts-laad/);
   globalThis.setTimeout=()=>0; await T.ververs(); assert.match(el.outerHTML,new RegExp(`De teams van GW${gw-1}`)); assert.doesNotMatch(el.outerHTML,/ts-laad/);
+});
+
+test('de live stand van een duel staat ook buiten de duelpagina, en pas als er gespeeld is',async()=>{
+  const {maakTeams}=await import('../scripts/next_teams.mjs'), nu=new Date().toISOString();
+  const D={gw:18,deadline_utc:new Date(Date.now()+36e5).toISOString(),archief:{gameweeks:{}},verwacht:{}};
+  const ids=[...Array(15).keys()].map(i=>i+1), pos=i=>i===1||i===12?'GKP':i<6?'DEF':i<11?'MID':'FWD';
+  const maak=(st,live)=>{ globalThis.localStorage=live?{awTeams:JSON.stringify({op:Date.now(),gw:17,tijd:nu,actief:true,klaar:false,start:null,rijen:[],
+    ploegen:[['1',2],['2',1]].map(([e,x])=>({e,chip:null,straf:e==='2'?4:0,p:ids.map((id,k)=>[id,k===0?x:k<11?1:0,k===0?1:0,0])})),
+    spelers:Object.fromEntries(ids.map(i=>[i,{n:'S'+i,t:'ARS',p:pos(i),pt:st?2:0,min:st?90:0,op:[],vb:[]}])),wedstrijden:[{id:1,h:'ARS',a:'CHE',k:nu,sh:0,sa:0,min:90,st}]})}:{};
+    globalThis.document={addEventListener(){},hidden:false,getElementById:()=>null,querySelectorAll:()=>[],querySelector:()=>null};
+    return maakTeams({D,esc:String,knop:()=>'',N:String,isIk:()=>false,shirtKleur:()=>({}),kruis:'',config:async()=>({}),bij(){}}); };
+  assert.match(maak(1,true).live('1','2',17,true),/>24-18</); assert.match(maak(1,true).live('1','2',17),/24<\/b><i><\/i><b class="ver"/);
+  assert.match(maak(0,true).live('1','2',17,true),/>-</); assert.match(maak(1,false).live('1','2',17,true),/>-</); assert.match(maak(1,false).live('1','2',17),/><\/span>/);
 });
