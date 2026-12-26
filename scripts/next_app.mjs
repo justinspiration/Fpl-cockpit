@@ -196,6 +196,18 @@ export function maakApp(o){
     return `<section class="blk al-nu"><h3>Als het nu afgelopen was</h3><p role="status">${zin}</p><ol>${l.map(r=>{ const v=r.was-r.plek, s=r.a&&T.cijfers(r.a,r.b,g), [x,y]=s?r.e===r.a?s:[s[1],s[0]]:[];
       return `<li class="${isIk(r.e)?"n-ik":""}"><i>${r.plek}</i>${mini(r.e)}<b>${N(r.e)}</b><small>${s?`${x}-${y} tegen ${N(r.tegen)}`:"Speelt niet"}</small><u class="${v>0?"op":v<0?"neer":""}" aria-label="${v?`${Math.abs(v)} ${v>0?"omhoog":"omlaag"}`:"zelfde plek"}">${v?(v>0?"▲":"▼")+Math.abs(v):""}</u><strong>${r.punten}<small>${r.erbij?"+"+r.erbij:""}</small></strong></li>`; }).join("")}</ol></section>${haak}`;
   }
+  /* Op Week, tussen twee rondes: wat moet je nog doen, wie twijfelt er en tegen wie speel je? */
+  function klaarKaart(){
+    const g=V().gw, mijn=paren().find(p=>isIk(p.a)||isIk(p.b)); if(slot()||g!==D.gw||!rest()||!mijn||o.stemWacht(g)) return "";
+    const n=over(), K=keuzes(g), j=joker(g), wie=j&&K[j], gws=Object.keys(D.archief?.gameweeks||{}).map(Number), laatste=Math.max(...gws), team=D.archief.gameweeks[laatste]?.managers?.find(m=>isIk(m.entry));
+    const tw=team?.picks?.length?o.regels.twijfels(team.picks,D.twijfel):null, tegen=String(isIk(mijn.a)?mijn.b:mijn.a), on=A.onderling?.[ik()]?.[tegen], gesp=on&&on.w+on.g+on.v;
+    const rij=(ok,naar,kop,sub,rechts)=>`<li class="${ok?"ok":""}">${knop(naar,`<i>${ok===null?"":ok?svg(VINK):"!"}</i><span><b>${kop}</b><small>${sub}</small></span>${rechts||svg(RECHTS)}`)}</li>`;
+    const basis=(tw||[]).filter(x=>!x.bank), namen=(tw||[]).slice(0,3).map(x=>`${esc(x.n)}${x.cap?" (C)":""} ${x.t}${x.bank?", op je bank":""}`).join("<br>")+(tw?.length>3?`<br>en nog ${tw.length-3}`:"");
+    return `<section class="blk kk"><h3>Klaar voor GW${g}?</h3><ul>
+      ${rij(!n,"blad:arena/voorspel",n?`Nog ${n===1?"1 duel":`${n} duels`} te voorspellen`:"Je voorspellingen staan",n?`Dat kan tot ${tijd()}.`:wie?`Je joker staat op ${wie==="g"?"gelijkspel":N(wie)}. Aanpassen kan tot ${tijd()}.`:"Je hebt nog geen joker ingezet.")}
+      ${tw?rij(!basis.length,`duel:${mijn.a},${mijn.b}`,tw.length?tw.length===1?"1 speler om op te letten":`${tw.length} spelers om op te letten`:"Je hele team is fit",tw.length?`${namen}<br><em>Uit je team van GW${laatste}. Nieuwe transfers zijn nog geheim.</em>`:`Je team van GW${laatste}. Nieuwe transfers zijn nog geheim.`):""}
+      ${rij(null,`duel:${mijn.a},${mijn.b}`,`Je speelt tegen ${N(tegen)}`,gesp?`Onderling staat het ${on.w}-${on.v}${on.w>on.v?" voor jou":on.w<on.v?` voor ${N(tegen)}`:""}.`:"Jullie eerste duel in de Arena.",mini(tegen))}</ul></section>`;
+  }
   const wieKaart=t=>knop("inlog",`<b>Log in</b><p>${t}</p><span class="pr gez">${R.es(R.alle.at(-1)).slice(0,10).map(mini).join("")}</span>`,"stem");
 
   /* Op het beginscherm zetten: Android vraagt het zelf, op een iPhone leggen we het uit. */
@@ -246,7 +258,7 @@ export function maakApp(o){
     const tegel=klaar?knop("wrapped",`<b>Gameweek ${g}<br>Wrapped</b><span>${n} schermen <em>${bekeken?"Nog een keer":"Bekijk"}</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing")
       :knop("blad:arena/live",`<b>Gameweek ${g}<br>is bezig</b><span>De Wrapped komt als alles vaststaat <em>Volg live</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing");
     const P=paren(), mijn=P.find(p=>isIk(p.a)||isIk(p.b)), held=mijn||P[0], rest4=P.filter(p=>p!==held);
-    return `<div class="week"><div>${tegel}${ik()?stemkaart():wieKaart("Dan zie je de week vanuit jouw kant.")}
+    return `<div class="week"><div>${tegel}${ik()?klaarKaart()||stemkaart():wieKaart("Dan zie je de week vanuit jouw kant.")}
       <div class="regel">${r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${namen(s.filter(x=>x.v===s[0]?.v).map(x=>x.e))} bovenaan`)}<div>${t?`<b data-vsaftel>${t}</b>tot GW${D.gw} sluit`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div></div>${appKaart()||seinKaart()}</div>
       ${held?`<div class="wduel">${poster(held.a,held.b,V().gw,null,`${T.live(held.a,held.b,V().gw)}<span class="nmw">${N(held.a)}<small>vs</small>${N(held.b)}</span><span class="bek">${mijn?"Bekijk jouw duel":"Bekijk dit duel"}</span>`,`role="button" tabindex="0" data-nx="duel:${held.a},${held.b}" aria-label="${mijn?"Bekijk jouw duel":"Bekijk"}: ${N(held.a)} tegen ${N(held.b)}"`)}${L.laatste()}<h3>${mijn?"De andere duels":"Alle duels"}</h3><div class="strook">${rest4.map(p=>knop(`duel:${p.a},${p.b}`,`${mini(p.a)}${mini(p.b)}${N(p.a)} ${T.live(p.a,p.b,V().gw,true)} ${N(p.b)}`)).join("")}</div></div>`:""}</div>`;
   }
