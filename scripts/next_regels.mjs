@@ -51,6 +51,18 @@ export function voorspelNu(ronde,stand){
   return {duels,rij:[...per.values()].sort((x,y)=>y.p-x.p||y.goed-x.goed||x.e.localeCompare(y.e))};
 }
 
+/* De Arena-stand als deze ronde nu klaar was. Zelfde volgorde als scripts/arena.py: punten, saldo, punten voor, onderling, naam. */
+export function arenaNu(tabel,paren,stand,onderling={}){
+  const rij=new Map((tabel||[]).map(r=>[String(r.entry),{e:String(r.entry),was:r.plek,punten:r.punten,saldo:r.saldo,voor:r.voor,team:String(r.team||"").toLowerCase(),erbij:0}])), extra={}; let bezig=false;
+  for(const p of paren||[]){ const a=String(p.a), b=String(p.b), s=stand(a,b); if(!s||!rij.has(a)||!rij.has(b)) continue; bezig=true;
+    for(const [x,y,i] of [[a,b,0],[b,a,1]]){ const r=rij.get(x), ik=s[i], hij=s[1-i], n=ik>hij?3:ik===hij?1:0; Object.assign(r,{tegen:y,a,b,erbij:n,punten:r.punten+n,saldo:r.saldo+ik-hij,voor:r.voor+ik}); extra[x]=[y,n]; } }
+  if(!bezig) return null;
+  const gelijk=(x,y)=>y.punten-x.punten||y.saldo-x.saldo||y.voor-x.voor, l=[...rij.values()].sort(gelijk);
+  /* Onderling telt alleen binnen een groep die op al het andere gelijk staat. */
+  const h2h=x=>l.filter(y=>y!==x&&!gelijk(x,y)).reduce((n,y)=>{ const u=onderling?.[x.e]?.[y.e]; return n+(u?u.w*3+u.g:0)+(extra[x.e]?.[0]===y.e?extra[x.e][1]:0); },0), H=new Map(l.map(x=>[x.e,h2h(x)]));
+  return l.sort((x,y)=>gelijk(x,y)||H.get(y.e)-H.get(x.e)||x.team.localeCompare(y.team)).map((x,i)=>({...x,plek:i+1}));
+}
+
 export function maakRegels(D){
   const G=(D.archief||{}).gameweeks||{}, AW=(D.awards||{}).gameweeks||{}, A=D.arena||{};
   const alle=Object.keys(G).map(Number).filter(g=>(G[g].managers||[]).length).sort((a,b)=>a-b);

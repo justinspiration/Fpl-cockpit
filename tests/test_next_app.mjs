@@ -47,3 +47,11 @@ test('voorspellingen na de deadline: wie heeft er nu gelijk, met joker en zonder
   assert.deepEqual(regels.voorspelNu(null,()=>null),{duels:[],rij:[]});
 });
 test('de pagina Voorspel na de deadline heeft geen gaten',()=>{ const p=D.arena.volgende?.paren?.filter(x=>x.b); if(p?.length) for(const ik of [null,...ES.slice(0,2)]) assert.ok(doorloop(D,ik,true)>20); });
+
+test('de Arena-stand als het nu afgelopen was',()=>{
+  const t=(entry,plek,punten,saldo,voor)=>({entry,plek,punten,saldo,voor,team:'T'+entry}), tab=[t('1',1,6,20,120),t('2',2,3,5,100),t('3',3,3,-5,90),t('4',4,0,-20,80)], paren=[{a:'1',b:'4'},{a:'2',b:'3'}];
+  const l=regels.arenaNu(tab,paren,a=>a==='1'?[40,60]:[50,50]); assert.deepEqual(l.map(r=>[r.e,r.plek,r.was,r.punten,r.erbij]),[['1',1,1,6,0],['2',2,2,4,1],['3',3,3,4,1],['4',4,4,3,3]]);
+  assert.equal(regels.arenaNu(tab,paren,()=>null),null);
+  const g=regels.arenaNu([t('1',1,3,0,50),t('2',2,3,0,50)],[{a:'1',b:'9'}],()=>[1,1]); assert.equal(g,null);
+  const h=regels.arenaNu([t('1',1,3,0,50),t('2',2,3,0,50),t('5',3,0,0,10),t('6',4,0,0,10)],[{a:'5',b:'6'}],()=>[1,1],{'2':{'1':{w:1,g:0,v:0}},'1':{'2':{w:0,g:0,v:1}}}); assert.deepEqual(h.slice(0,2).map(r=>r.e),['2','1']);
+});
