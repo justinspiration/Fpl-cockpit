@@ -175,10 +175,12 @@ export function maakApp(o){
   /* Op het beginscherm zetten: Android vraagt het zelf, op een iPhone leggen we het uit. */
   const appKaart=()=>o.toestel?.kanInstalleren()&&!lees("awApp").weg?`<div class="zetop">${knop("app",`<img src="img/app/awards-192.png" alt="" width="56" height="56"><span><b>Maak er een app van</b>Zet de awards op je beginscherm</span>`)}${knop("app-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:"";
   const seinKaart=()=>{ const m=o.meld(); return m&&m.kan&&!m.aan&&!lees("awSein").weg?`<div class="zetop">${knop("meldingen",`<img src="img/app/awards-192.png" alt="" width="56" height="56"><span><b>Krijg een seintje</b>Over je aanvoerder, je duel, je prijzen en de deadline</span>`)}${knop("sein-weg",svg(KRUIS),"",'aria-label="Niet meer tonen"')}</div>`:""; };
-  /* Meldingen: per onderdeel aan of uit. De sleutels zijn die van supabase/functions/arena-melding/momenten.mjs. */
-  const MELDINGEN=[["Wedstrijden",[["kapitein","Je aanvoerder","Als de wedstrijd bijna begint, en hoeveel punten het werden"],["spelers","Uitschieters","Een speler met 12 punten of meer, of 9 op je bank"]]],
-    ["Arena",[["duel","Jouw duel","Tegen wie je speelt, en als een van jullie de ander inhaalt"],["uitslag","Uitslag","Of je gewonnen hebt en waar je staat"],["beker","Arena-beker","Bekerweken, en of je door bent"]]],
-    ["Voorspellen",[["stem","Nog te stemmen","3 uur voor de deadline, alleen als je nog moet"],["jokers","Jokers","Na de deadline, zodra je ziet wie op wie gokt"]]],
+  /* Meldingen: per onderdeel aan of uit. De sleutels zijn die van supabase/functions/arena-melding/momenten.mjs.
+     Wat op "aan" eindigt staat uit totdat je het zelf aanzet. */
+  const MELDINGEN=[["Wedstrijden",[["kapitein","Je aanvoerder","Als de wedstrijd bijna begint, en hoeveel punten het werden"],["spelers","Uitschieters","Een speler met 12 punten of meer, of 9 op je bank"],["goalaan","Doelpunten en assists","Van al je spelers. Op een drukke dag zijn dat er veel"],["dag","Stand van de dag","Je plek in de league na elke speeldag"]]],
+    ["Arena",[["duel","Jouw duel","Tegen wie je speelt, en als een van jullie de ander inhaalt"],["rivaal","Aanvoerder van je tegenstander","Hoeveel punten die opleverde"],["slot","Spannend slot","Als één speler je duel nog kan beslissen"],["uitslag","Uitslag","Of je gewonnen hebt en waar je staat"],["beker","Arena-beker","Bekerweken, en of je door bent"]]],
+    ["Voorspellen",[["stem","Nog te stemmen","3 uur voor de deadline, alleen als je nog moet"],["jokers","Jokers","Na de deadline, zodra je ziet wie op wie gokt"],["jokerop","Joker op jou","Als iemand de joker op jou zet"]]],
+    ["Je spelers",[["nieuws","Blessures","Als een speler twijfelachtig, geblesseerd, geschorst of weer fit is"],["prijs","Prijzen van spelers","Als een speler duurder of goedkoper wordt"]]],
     ["Gameweek",[["deadline","Deadline","Een uur van tevoren"],["prijzen","Prijzen en Wrapped","Wat jij hebt gewonnen, zodra de gameweek klaar is"]]]];
   const inlog=o.inlog.maakInlog({esc,knop,svg,foto,toestel:o.toestel,stem:o.stemMod,naam:N,gekozen:()=>!!ik(),binnen:o.binnen,dicht:()=>o.teken(),kiesTeam:()=>o.naar("arena","voorspel"),geluid:()=>o.geluid.speel(),
     koppen:R.es(R.alle.at(-1)).slice(0,5)});
@@ -196,7 +198,7 @@ export function maakApp(o){
       :!m.kan?["Meldingen zijn geblokkeerd. Zet ze aan bij de instellingen van je telefoon of browser.",""]
       :!m.aan?["Zet ze aan en kies daarna wat je wilt horen.",knop("sein",m.bezig?"Even geduld…":"Zet meldingen aan","n-wit",m.bezig?"disabled":"")]:null;
     return `<div class="vel meldvel"><header><h2>Meldingen</h2>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Meldingen sluiten"')}${bron?`<p>${bron[0]}</p>${bron[1]}`:`<p>${eerste?"Je krijgt nu de meldingen die hieronder aanstaan. De andere komen er binnenkort bij.":"Tik aan wat je wilt horen op dit toestel."}</p>`}<p role="status" class="fout">${esc(m?.fout||"")}</p></header>
-      <div class="knoppen">${MELDINGEN.map(([t,l])=>`<h3>${t}</h3><ul>${l.map(([k,n,u])=>schakel("soort:"+k,n,u,!!m?.aan&&!uit.includes(k),!m?.aan||eerste)).join("")}</ul>`).join("")}
+      <div class="knoppen">${MELDINGEN.map(([t,l])=>`<h3>${t}</h3><ul>${l.map(([k,n,u])=>schakel("soort:"+k,n,u,!!m?.aan&&uit.includes(k)===k.endsWith("aan"),!m?.aan||eerste)).join("")}</ul>`).join("")}
       <h3>In de app</h3><ul>${schakel("geluid","Geluid","Bij een melding terwijl je de app open hebt, en als je Wrapped opent",o.geluid.geluidAan())}</ul>
       <div class="acties">${knop("geluid-proef","Geluid beluisteren")}${m?.aan&&eerste?knop("sein-uit","Alles uitzetten"):m?.aan?knop("sein-test","Stuur een testmelding")+knop("sein-uit","Alles uitzetten"):""}</div></div></div>`; };
   const meldNu=sel=>{ if(!dlgV?.open||!dlgV.querySelector(".meldvel")) return;

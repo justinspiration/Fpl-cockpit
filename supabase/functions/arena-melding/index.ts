@@ -1,5 +1,5 @@
 import {nieuweSleutel,stuur} from "./push.mjs";
-import {momenten,kies,kort,bezigeRonde,wakker,proef} from "./momenten.mjs";
+import {momenten,kies,kort,bezigeRonde,wakker,proef,meet,wil} from "./momenten.mjs";
 /* Aangeroepen door de klok in de database, met een sein dat alleen die twee kennen. */
 const url=Deno.env.get("SUPABASE_URL"), key=Object.values(JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}"))[0] as string;
 const WEEK="https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/meldingen.json", FPL="https://fantasy.premierleague.com/api/";
@@ -7,7 +7,7 @@ const json=async(u:string)=>{ const r=await fetch(u,{signal:AbortSignal.timeout(
 
 /* Vult het geheugen aan met selecties en namen, en haalt de actuele punten op. */
 async function speelronde(gw:number,leden:string[],oud:any){
-  const g=oud?.gw===gw?oud:{gw,picks:{},spelers:{},clubs:{},voor:{}}, fixtures=await json(FPL+"fixtures/?event="+gw);
+  const g=oud?.gw===gw?oud:{gw,picks:{},spelers:{},clubs:{},voor:{},nieuws:oud?.nieuws}, fixtures=await json(FPL+"fixtures/?event="+gw);
   if(!fixtures.length) throw Error("geen programma");
   const mist=leden.filter(e=>!g.picks[e]);
   await Promise.all(mist.map(async e=>{ const j=await json(`${FPL}entry/${e}/event/${gw}/picks/`).catch(()=>null); if(j?.entry_history?.event===gw&&j.picks?.length===15) g.picks[e]=kort(j); }));
@@ -27,23 +27,27 @@ Deno.serve(async (req:Request)=>{
     const {test}=await req.json().catch(()=>({}));
     const d=await dienst("lees"); if(!d.vapid) d.vapid=(await dienst("sleutel",await nieuweSleutel())).vapid;
     const zend=async(lijst:any[])=>{
-      const uit=await Promise.all(lijst.map(({t,b}:any)=>stuur(t,{titel:b.titel,tekst:b.tekst,naar:b.naar,merk:b.soort==="duel"?"duel":b.sleutel||"proef"},d.vapid,b.soort==="kapitein"?1800:b.soort==="prijzen"||b.soort==="uitslag"?86400:10800).catch(e=>"fout "+e)));
+      const uit=await Promise.all(lijst.map(({t,b}:any)=>stuur(t,{titel:b.titel,tekst:b.tekst,naar:b.naar,merk:b.soort==="duel"?"duel":b.sleutel||"proef"},d.vapid,b.soort==="kapitein"||b.soort==="goal"?1800:b.soort==="prijzen"||b.soort==="uitslag"||b.soort==="nieuws"||b.soort==="prijs"?86400:10800).catch(e=>"fout "+e)));
       const weg=lijst.filter((_:unknown,i:number)=>uit[i]==="weg").map((x:any)=>x.t.adres); if(weg.length) await dienst("weg",weg);
       if(uit.length) console.log("meldingen",JSON.stringify(uit.map((u,i)=>[lijst[i].b.sleutel||"proef",u])));
       return Response.json({verstuurd:uit.filter(x=>x==="ok").length,mislukt:uit.filter(x=>x!=="ok").length}); };
     if(test) return await zend(d.toestellen.filter((t:any)=>t.adres===test).map((t:any)=>({t,b:proef()})));
 
-    const nu=Date.parse(d.nu), ronde=bezigeRonde(d.rondes,nu), c:any={nu,leden:d.leden,rondes:d.rondes,ronde,week:null,live:null,g:null};
+    const nu=Date.parse(d.nu), ronde=bezigeRonde(d.rondes,nu), c:any={nu,leden:d.leden,rondes:d.rondes,ronde,week:null,live:null,g:null,bron:null}, voor=JSON.stringify(d.geheugen);
     if(wakker(nu)){
-      const [week,spel]=await Promise.all([json(WEEK).catch(e=>{ console.error(String(e)); return null; }),
-        ronde&&!(d.geheugen?.gw===ronde.gw&&d.geheugen.af)?speelronde(ronde.gw,d.leden,d.geheugen).catch(e=>{ console.error(String(e)); return null; }):null]);
-      c.week=week; if(spel){ c.g=spel.g; c.live=spel.live; }
+      /* Blessures en prijzen veranderen niet elke 5 minuten: een keer per kwartier kijken is genoeg. */
+      const kwartier=new Date(nu).getUTCMinutes()%15<5;
+      const [week,spel,bron]=await Promise.all([json(WEEK).catch(e=>{ console.error(String(e)); return null; }),
+        ronde&&!(d.geheugen?.gw===ronde.gw&&d.geheugen.af)?speelronde(ronde.gw,d.leden,d.geheugen).catch(e=>{ console.error(String(e)); return null; }):null,
+        kwartier?json(FPL+"bootstrap-static/").catch(e=>{ console.error(String(e)); return null; }):null]);
+      c.week=week; if(spel){ c.g=spel.g; c.live=spel.live; } else c.g=d.geheugen;
+      if(bron) c.bron=new Map(bron.elements.map((p:any)=>[p.id,meet(p)]));
     }
-    const voor=JSON.stringify(d.geheugen), alle=momenten(c);
+    const alle=momenten(c);
     /* Alles gespeeld en nagekeken: tot de volgende ronde hoeft de FPL-site niet meer belast te worden. */
-    if(c.g&&c.live.fixtures.every((f:any)=>f.finished)) c.g.af=true;
+    if(c.g&&c.live?.fixtures.every((f:any)=>f.finished)) c.g.af=true;
     const nieuw=new Set(alle.length?await dienst("claim",alle.map((b:any)=>b.sleutel)):[]);
     if(c.g&&JSON.stringify(c.g)!==voor) await dienst("onthoud",c.g);
-    return await zend(kies(alle,nieuw).flatMap((b:any)=>d.toestellen.filter((t:any)=>t.entry===b.e&&!t.uit.includes(b.soort)).map((t:any)=>({t,b}))));
+    return await zend(d.toestellen.flatMap((t:any)=>kies(alle.filter((b:any)=>b.e===t.entry&&wil(t.uit,b.soort)),nieuw).map((b:any)=>({t,b}))));
   }catch(e){ console.error(String(e)); return new Response(null,{status:(e as any).status===400?401:503}); }
 });
