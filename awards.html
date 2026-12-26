@@ -25,10 +25,11 @@
 <link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="img/app/begin-1206x2622.png">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="img/app/begin-1320x2868.png">
 <link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="img/app/begin-1260x2736.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Barlow mag het eerste beeld niet ophouden: laden zonder te blokkeren, de systeemletter staat er tot dan. -->
-<link rel="preload" as="style" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@0,700;1,800;1,900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@0,700;1,800;1,900&display=swap"></noscript>
+<!-- Barlow staat op de eigen site en wordt meteen opgehaald: zo zie je nooit eerst een andere letter. -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-latin-500-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-latin-600-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-latin-700-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-condensed-latin-900-italic.woff2">
 <script>
 (function(){ if(!document.querySelector('meta[name=viewport]')){
   var m=document.createElement('meta'); m.name='viewport';
@@ -53,6 +54,15 @@
 <!-- De awards zijn altijd donker, wat er in de cockpit ook gekozen is. -->
 <script>document.documentElement.dataset.theme="dark"</script>
 <style>
+@font-face{font-family:"Barlow";font-weight:500;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:800;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:800;font-style:italic;font-display:block;src:url(img/letters/barlow-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:900;font-style:italic;font-display:block;src:url(img/letters/barlow-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:block;src:url(img/letters/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:block;src:url(img/letters/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:900;font-style:italic;font-display:block;src:url(img/letters/barlow-condensed-latin-900-italic.woff2) format("woff2")}
 :root{--s1:4px;  --s2:8px;  --s3:12px; --s4:16px;
 --s5:22px; --s6:30px; --s7:44px;
 --r1:9px;  --r2:13px; --r3:18px; --r4:24px;
@@ -2012,20 +2022,17 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 /* Spelersnamen zijn hier geen link: het spelermenu hoort bij de cockpit. */
 #awalleen [data-sp]{cursor:auto;text-decoration:none}
 
-/* Laden: dezelfde vorm als de echte kaart (zelfde klassen, zelfde maten), zodat
-   er niets verspringt als de data er is. Geen draaiend wiel: het vlak licht één
-   keer per 1,6 s zacht op. Met minder-beweging staat het stil. */
-.sk{display:block;border-radius:8px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
-.sk-kop{display:flex;align-items:center;height:40px;margin-bottom:16px}
-.sk-kop>div{display:flex;align-items:center;gap:14px}
-.sk-ban .awd-ban-bg{--a:rgba(255,255,255,.18);--v:#2A2350;--b:#1B1830}
-.sk-ban .sk-gw{position:absolute;left:28px;top:50%;transform:translateY(-50%);display:grid;gap:12px}
-.sk-ban .sk-gw i{display:block;height:14px;width:120px;border-radius:3px;background:rgba(255,255,255,.14);transform:skewX(-14deg)}
-.sk-ban .sk-gw i+i{height:84px;width:110px}
-.sk-glans{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);
-  background-size:250% 100%;animation:sk-glans 1.6s ease-in-out infinite}
-@keyframes sk-glans{from{background-position:120% 0}to{background-position:-20% 0}}
-.sk-tekst{margin:14px 0 0;font-size:13px;color:var(--fg-3)}
+/* Laden: het menu en de titel staan er meteen, zoals ze straks ook staan. Daaronder lichten de vlakken zacht op. */
+.sk{background:#2a0932;border-radius:18px;animation:sk-adem 1.5s ease-in-out infinite alternate}
+.sk-doos{padding-top:12px}
+/* Pas tonen als het juiste onderdeel gekozen is. De hoogte houdt je plek op de pagina vast bij het verversen. */
+html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
+#awseizoenbox[aria-busy]{min-height:3600px}
+.nx .sk-kies{height:46px;border-radius:23px;margin:0 auto 14px;max-width:520px}
+.sk-twee{display:grid;gap:12px}.sk-twee .sk{height:1700px}
+#awseizoenbox .sk-nav button{cursor:default}
+@media(min-width:980px){.sk-twee{grid-template-columns:1fr 1fr;gap:28px}}
+@keyframes sk-adem{from{opacity:.55}}
 .sk-fout{max-width:400px;margin:56px auto;padding:0 8px;text-align:center;line-height:1.5;color:var(--fg-2)}
 .sk-fout b{display:block;font:800 italic 26px/1.05 var(--kop,inherit);text-transform:uppercase;letter-spacing:-.005em;color:var(--fg)}
 .sk-fout p{margin:10px 0 22px;font-size:15px}
@@ -2035,28 +2042,25 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 .sk-fout details{margin-top:28px;font-size:12.5px;color:var(--fg-3)}
 .sk-fout summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
 .sk-fout code{display:block;margin-top:4px;font-size:11.5px;word-break:break-all;text-align:left}
-@media (prefers-reduced-motion:reduce){.sk-glans{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 <link rel="stylesheet" href="scripts/awards_overzicht.css">
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
 <link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=080ed910be">
+<link rel="stylesheet" href="scripts/next.css?v=3f18fe097a">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
   <div class="body" id="awseizoenbox" aria-busy="true">
-    <div class="sk-kop" aria-hidden="true">
-      <div><span class="sk" style="width:42px;height:24px;border-radius:99px"></span><span class="sk" style="width:130px;height:14px"></span></div>
-    </div>
-    <div class="awd" aria-hidden="true">
-      <header class="awd-kop awd-ban sk-ban">
-        <span class="awd-league">&nbsp;</span>
-        <div class="awd-ban-p"><div class="awd-ban-bg"></div><div class="sk-gw"><i></i><i></i></div><div class="sk-glans"></div></div>
-      </header>
-    </div>
-    <p class="sk-tekst" role="status">Awards van deze week ophalen…</p>
+    <div class="nx sk-doos" aria-hidden="true"><div class="n-top"><h2 id="sktitel">Week</h2></div><div class="sk sk-kies" id="skkies" hidden></div><div class="sk-twee"><div class="sk"></div><div class="sk"></div></div></div>
+    <nav class="nx nx-nav sk-nav" aria-hidden="true"><button type="button" tabindex="-1" data-nx="" data-sk="week"><svg viewBox="0 0 24 24"><rect class="v" x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 2.800v4M16 2.800v4"/><path d="M8.200 14.800h.01M12 14.800h.01M15.800 14.800h.01" stroke-width="2.600"/></svg>Week</button><button type="button" tabindex="-1" data-nx="" data-sk="prijzen"><svg viewBox="0 0 24 24"><path class="v" d="M7.200 3.500h9.600v6.300a4.800 4.800 0 0 1-9.600 0z"/><path d="M7.200 5.500H3.800c0 3.300 1.200 5.200 3.900 5.700M16.800 5.500h3.400c0 3.300-1.200 5.200-3.900 5.700M12 14.600v3.200M8 20.700c0-1.800 1.400-2.900 4-2.900s4 1.100 4 2.900z"/></svg>Prijzen</button><button type="button" tabindex="-1" data-nx="" data-sk="arena"><svg viewBox="0 0 24 24"><path class="v" d="M12 2.800v18.400c-4.600-1.700-7.800-5-7.800-9.700V6.700c2.900-.5 5.400-1.700 7.800-3.900z" stroke="none"/><path d="M12 2.800c2.400 2.200 4.900 3.400 7.800 3.900v4.800c0 4.700-3.200 8-7.800 9.700-4.600-1.700-7.800-5-7.800-9.700V6.700c2.900-.5 5.400-1.700 7.800-3.900zM12 2.800v18.400"/></svg>Arena</button><button type="button" tabindex="-1" data-nx="" data-sk="seizoen"><svg viewBox="0 0 24 24"><rect class="v" x="3" y="12" width="3.600" height="8.700" rx="1.300"/><rect class="v" x="10.200" y="3.500" width="3.600" height="17.200" rx="1.300"/><rect class="v" x="17.400" y="8.500" width="3.600" height="12.200" rx="1.300"/></svg>Seizoen</button></nav>
+    <p class="sr" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">De awards worden opgehaald</p>
+    <script>
+    (()=>{ const b=(/awblad=([a-z]+)/.exec(location.hash)||[])[1], n=document.querySelector("#awseizoenbox .nx-nav"), k=n.querySelector('[data-sk="'+(b==="live"?"arena":b)+'"]')||n.firstElementChild;
+      k.setAttribute("aria-current","page"); document.getElementById("sktitel").textContent=k.textContent; document.getElementById("skkies").hidden=!["arena","seizoen"].includes(k.dataset.sk); document.documentElement.dataset.sk=""; })();
+    </script>
   </div>
   <div class="grid awrace" hidden><section class="card">
     <h2><span class="dot"></span>Puntenrace <span class="tag">achterstand op de koploper</span></h2>
@@ -2088,7 +2092,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=4c3d479323"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=565ddeff3e")]).then(([a,r,t,g,i,s])=>{ window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=be686c2550"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=af7c87b0ee")]).then(([a,r,t,g,i,s])=>{ window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2119,6 +2123,9 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
     toonFout("De awards laden niet", "Waarschijnlijk is je verbinding even weg. Probeer het zo nog een keer.");
     return;
   }
+  /* De letters en de kleine foto's horen er te zijn vóór het eerste beeld. Lukt dat niet snel, dan gaat de pagina gewoon door. */
+  const mini = Object.values(D.archief?.gameweeks || {}).at(-1)?.managers || [];
+  await Promise.race([Promise.all(["500 16px Barlow","600 16px Barlow","700 16px Barlow","italic 900 38px 'Barlow Condensed'","700 20px 'Barlow Condensed'","italic 800 20px 'Barlow Condensed'"].map(l => document.fonts.load(l)).concat(mini.map(m => { const i = new Image(); i.src = "img/mini/" + m.entry + ".webp"; return i.decode().catch(() => 0); }))).catch(() => 0), new Promise(k => setTimeout(k, 900))]);
   try {
 function toonLeagueNamen(data){
 const id="7783945", naam="Aron";
@@ -2293,7 +2300,7 @@ return {k,gws};
 }
 const awIni=e=>String((AWMAN[e]||[""])[0]||"").slice(0,1).toUpperCase()||"?";
 const awFoto=(e,cls="")=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/managers/${e}.webp" alt=""${/awd-ban-foto/.test(cls)?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
-const awVs=(e,kant,cls,eager)=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/vs/${e}-${kant}.webp" alt=""${eager?' fetchpriority="high"':' loading="lazy"'} decoding="async" draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
+const awVs=(e,kant,cls,eager)=>`<span class="aw-foto ${cls}" data-ini="${awIni(e)}"><img src="img/vs/${e}-${kant}.webp" alt=""${eager?' fetchpriority="high" decoding="sync"':' loading="lazy" decoding="async"'} draggable="false" onerror="this.parentNode.classList.add('geen');this.remove()"></span>`;
 const AWMAN={"258669":["Justin","mci"],"7783945":["Aron","mci"],"217359":["Jarno","liv"],"42910":["Demio","liv"],
 "718133":["Roy","mun"],"354683":["Youp","mun"],"1725885":["Sem","che"],"474518":["Wessel","che"],"423890":["Max","ars"],"802270":["Rafael","tot"]};
 const AWCLUBKL={mci:["#1C2C5B","#6CABDD","#FFFFFF"],liv:["#5E0B15","#C8102E","#F6EB61"],mun:["#141414","#DA291C","#FBE122"],
@@ -2442,6 +2449,10 @@ const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
 const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=bea8b44d58");
 let STEMBELOFTE=null;
+function naOpkomst(doe){
+const l=$("#mdhero")?.getAnimations?.({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)&&a.playState==="running")||[];
+if(l.length) Promise.allSettled(l.map(a=>a.finished)).then(doe); else doe();
+}
 const stemLaad=()=>STEMBELOFTE||=stemMod().then(m=>{
 STEMAPI=m.maakStemmen({D,AWMAN,esc,vsPaar,vsLees,awardsPaneel,awAvatar,stemEigen,koppel:e=>{if(AWWIE===e)return;AWWIE=e;try{localStorage.setItem("awWie",e);}catch{} racebaan();},inArena:()=>AWBLAD==="arena",melding:window.AWINLOGFOUT||""});
 }).catch(()=>{STEMMIS=true;STEMBELOFTE=null;});
@@ -2456,7 +2467,7 @@ return;
 STEMLADEN=true;
 stemLaad().finally(()=>{
 STEMLADEN=false;
-if(AWBLAD==="arena") awardsPaneel(); else STEMAPI?.stemBind(k);
+if(AWBLAD==="arena") naOpkomst(()=>AWBLAD==="arena"?awardsPaneel():0); else STEMAPI?.stemBind(k);
 if(window.AWINLOG){ window.AWINLOG=false; $("#stemvak")?.scrollIntoView({block:"center"}); }
 });
 }
@@ -2666,7 +2677,9 @@ if(mdh.classList.contains("wissel")) MDGEZIEN.add(id);
 else if(mdh.classList.contains("wacht")){
 const los=()=>{ MDGEZIEN.add(id); mdh.classList.remove("wacht"); mdh.classList.add("wissel"); };
 if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches) los();
-else { const io=new IntersectionObserver(r=>{ if(r.some(x=>x.isIntersecting)){ io.disconnect(); los(); } },{threshold:.35}); io.observe(mdh); } } }
+else { /* Beide foto's moeten er zijn, anders valt er één later in. */
+const fotos=Promise.race([Promise.allSettled([...mdh.querySelectorAll("img")].map(i=>i.decode())),new Promise(r=>setTimeout(r,1200))]);
+const io=new IntersectionObserver(r=>{ if(r.some(x=>x.isIntersecting)){ io.disconnect(); fotos.then(()=>mdh.isConnected&&los()); } },{threshold:.35}); io.observe(mdh); } } }
 k.querySelectorAll("[data-arpaar]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); ARPAAR=b.dataset.arpaar.split(","); arHerteken("ond");
 const o=$("#arond"); if(o){ o.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"}); o.querySelector("select")?.focus({preventScroll:true}); } });
 k.querySelectorAll("[data-arkies]").forEach(sl=>sl.onchange=()=>{ const o=$("#arond"), a=o.querySelector('[data-arkies="a"]').value, b=o.querySelector('[data-arkies="b"]').value;
