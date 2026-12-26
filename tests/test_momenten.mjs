@@ -47,11 +47,11 @@ test("een voorsprong die heen en weer springt is geen nieuws",()=>{
   meet(1,1); meet(1,4); meet(4,1); meet(1,4);
   assert.deepEqual(gemeld,[0,0,0,0]);
 });
-test("wie er twee metingen op rij voorstaat, haalt in",()=>{
-  const fx=[F(1,10,13,"2026-12-26T12:30:00Z",{started:true}),F(2,11,12,"2026-12-26T12:30:00Z",{started:true})]; let voor={};
-  const meet=(a,b)=>{ const c=ctx("2026-12-26T13:30:00Z",spel(fx,{1:[a],2:[b],3:[1],4:[1]},{voor})); const l=momenten(c).filter(x=>x.sleutel.startsWith("inhaal")); voor=c.g.voor; return l; };
-  assert.equal(meet(5,1).length,0); assert.equal(meet(5,9).length,0); const l=meet(5,9);
-  assert.deepEqual(l.map(b=>[b.e,b.titel,b.tekst]),[[J,"Roy haalt je in","11 tegen 15. Jij hebt nog 2 spelers, Roy nog 2."],[R,"Je haalt Justin in!","15 tegen 11. Jij hebt nog 2 spelers, Justin nog 2."]]);
+test("wie na vier minuten nog voorstaat, haalt in",()=>{
+  const fx=[F(1,10,13,"2026-12-26T12:30:00Z",{started:true}),F(2,11,12,"2026-12-26T12:30:00Z",{started:true})]; let voor={}, min=10;
+  const meet=(a,b,na=5)=>{ min+=na; const c=ctx(`2026-12-26T13:${min}:00Z`,spel(fx,{1:[a],2:[b],3:[1],4:[1]},{voor})); const l=momenten(c).filter(x=>x.sleutel.startsWith("inhaal")); voor=c.g.voor; return l; };
+  assert.equal(meet(5,1).length,0); assert.equal(meet(5,9).length,0); assert.equal(meet(5,9,1).length,0,"na één minuut telt het nog niet"); const l=meet(5,9);
+  assert.deepEqual(l.map(b=>[b.e,b.titel,b.tekst]),[[R,"Je haalt Justin in!","15 tegen 11. Jij hebt nog 2 spelers, Justin nog 2."],[J,"Roy haalt je in","11 tegen 15. Jij hebt nog 2 spelers, Roy nog 2."]]);
   assert.equal(meet(5,9).length,0); meet(20,9); assert.equal(meet(20,9)[0].sleutel,`inhaal:17:2:${J}`);
 });
 test("'s nachts stil, en GW16 levert niets achteraf op",()=>{
@@ -72,7 +72,7 @@ test("beker en records",()=>{
   assert.equal(soort(l,"prijzen")[0].titel,"Je staat op de Recordmuur!"); assert.equal(soort(l,"prijzen",R)[0].titel,"Prijs voor jou: De Muur");
 });
 test("selectie compact en de bezige ronde",()=>{
-  assert.deepEqual(kort({picks:[{element:5,multiplier:3,is_captain:true}],entry_history:{event_transfers_cost:8}}),{p:[[5,3,1,0]],straf:8});
+  assert.deepEqual(kort({picks:[{element:5,multiplier:3,is_captain:true}],entry_history:{event_transfers_cost:8}}),{p:[[5,3,1,0]],straf:8,chip:null});
   assert.equal(bezigeRonde([ronde()],T("2026-12-26T10:59:00Z")),null); assert.equal(bezigeRonde([ronde()],T("2026-12-26T11:01:00Z")).gw,17);
 });
 
@@ -131,7 +131,7 @@ test("blessures en prijzen: alleen wat veranderde, en de eerste keer niets",()=>
   assert.equal(uitleg({status:"s",news:"Suspended until 30 Dec"}),"Geschorst tot 30 december."); assert.equal(uitleg({status:"i",news:"Achilles injury - Expected back 10 Jan"}),"Blessure: achillespees. Terug verwacht op 10 januari."); assert.equal(uitleg({status:"i",news:"Unspecified injury - Unknown return date"}),"");
 });
 test("elke schakelaar in de app hoort bij een melding, en andersom",()=>{
-  const app=readFileSync(new URL("../scripts/next_app.mjs",import.meta.url),"utf8"), srv=readFileSync(new URL("../supabase/functions/arena-melding/momenten.mjs",import.meta.url),"utf8");
+  const app=readFileSync(new URL("../scripts/next_app.mjs",import.meta.url),"utf8"), srv=["momenten","tijdlijn"].map(n=>readFileSync(new URL(`../supabase/functions/arena-melding/${n}.mjs`,import.meta.url),"utf8")).join("\n");
   const blok=app.slice(app.indexOf("const MELDINGEN="),app.indexOf("const inlog=")), hier=[...blok.matchAll(/\["([a-z]+)","[A-Z]/g)].map(m=>m[1]).sort(), daar=[...new Set([...srv.matchAll(/soort:"([a-z]+)"/g)].map(m=>APART.includes(m[1])?m[1]+"aan":m[1]))].sort();
-  assert.deepEqual(hier,daar); assert.equal(hier.length,16);
+  assert.deepEqual(hier,daar); assert.equal(hier.length,17);
 });

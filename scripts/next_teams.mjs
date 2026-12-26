@@ -234,5 +234,5 @@ export function maakTeams(o){
     if(f) document.querySelector(`#nxteams [data-nx="${CSS.escape(f)}"]`)?.focus({preventScroll:true}); o.bij();
   }
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ververs(); });
-  return {veld,stand,keuzes,kaartje,ververs,toon:k=>{ ST.toon=k; teken(); },verschil:()=>{ ST.verschil=!ST.verschil; teken(); }};
+  return {hemd,teken1,veld,stand,keuzes,kaartje,ververs,toon:k=>{ ST.toon=k; teken(); },verschil:()=>{ ST.verschil=!ST.verschil; teken(); }};
 }

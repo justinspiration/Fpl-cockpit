@@ -1,0 +1,37 @@
+import {wissel,speelstaat} from "./wissels.mjs";
+/* De stand van de speelronde, zoals de meldingen en de tijdlijn hem allebei gebruiken.
+   live = {fixtures, elementen:Map(id→stats)}, g = het geheugen {gw, picks, spelers, clubs, voor}. */
+export const MIN=60e3, UUR=60*MIN;
+export const deel=(t,o)=>new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hourCycle:"h23",...o}).format(t);
+
+export function spelstand({live,g}){
+  const fx=live.fixtures, S=id=>g.spelers[id]||{n:"Je speler",t:0}, punten=id=>live.elementen.get(id)?.total_points, minuten=id=>live.elementen.get(id)?.minutes;
+  const van=t=>fx.filter(f=>f.team_h===t||f.team_a===t), klaar=t=>van(t).length>0&&van(t).every(f=>f.finished);
+  const cap=e=>g.picks[e]?.p.find(p=>p[2]), bezig=t=>van(t).some(f=>!f.finished&&!f.finished_provisional);
+  /* De teams met automatische wissels en de band erin verwerkt, net als in de app. */
+  const P=Object.fromEntries(Object.entries(g.picks).map(([e,t])=>[e,{...t,...wissel(t.p,id=>({p:S(id).p,...speelstaat(live.elementen.get(id),van(S(id).t))}))}]));
+  const score=e=>{ if(!P[e]) return null; let n=-P[e].straf, over=0; for(const [id,x] of P[e].p){ const p=punten(id); if(p==null) return null; n+=p*x; if(x&&bezig(S(id).t)) over++; } return {n,over}; };
+  return {fx,S,punten,minuten,van,klaar,cap,bezig,P,score};
+}
+
+/* Een nieuwe leider telt pas als die 4 minuten later nog voorstaat, zodat een afgekeurde goal of een bonuspunt
+   dat heen en weer springt geen nieuws is. De eerste voorsprong van de week ook niet.
+   Per duel onthouden: l = leider, k = kandidaat, s = sinds wanneer, n = hoe vaak er al ingehaald is. */
+function voorsprong(oud,nu,t){
+  if(!nu||nu===oud.l) return [{l:oud.l,k:oud.l,n:oud.n}];
+  if(!oud.l) return [{l:nu,k:nu,n:0}];
+  if(oud.k!==nu) return [{...oud,k:nu,s:t}];
+  if(t-(oud.s||0)<4*MIN) return [oud];
+  return [{l:nu,k:nu,n:oud.n+1},oud.s||t];
+}
+/* Geeft terug wie er net is ingehaald, en werkt het geheugen bij. */
+export function inhalen(c,h){
+  const uit=[], {g,ronde:r}=c; if(!h.fx.some(f=>f.started)||h.fx.every(f=>f.finished)) return uit;
+  const voor={...g.voor};
+  for(const [paar,[a,b]] of Object.entries(r.duels)){
+    if(!g.picks[a]||!g.picks[b]) continue; const x=h.score(a), y=h.score(b); if(!x||!y) continue;
+    const nu=x.n>y.n?a:y.n>x.n?b:null, [na,sinds]=voorsprong(voor[paar]||{l:null,k:null,n:0},nu,c.nu); voor[paar]=na;
+    if(sinds) uit.push({paar,n:na.n,t:sinds,wint:nu,verliest:nu===a?b:a,w:nu===a?x:y,v:nu===a?y:x});
+  }
+  g.voor=voor; return uit;
+}
