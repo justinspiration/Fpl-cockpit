@@ -97,6 +97,7 @@
 .stemmer .aw-av{width:26px;height:26px;box-shadow:none}
 .stemvak p{color:var(--fg-2);margin:10px 0;text-wrap:pretty}
 .stemvak [data-nx=inlog],.stemvak [data-stem=aanvragen],.stemvak [data-stem=toestaan]{background:white;color:var(--pl);font-weight:700}
+.stemvak #stemteam{display:block;width:100%;margin-bottom:10px}
 .stemvak form input::placeholder{color:var(--fg-3)}
 .stemvak details{margin-top:12px;border-top:1px solid var(--line)}
 .stemvak article h4>span:not(.aw-av){color:var(--fg-3);font:500 13px var(--sans)}
