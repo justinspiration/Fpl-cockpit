@@ -21,7 +21,7 @@ const tijdlijn=await import('../scripts/next_tijdlijn.mjs'), teams=await import(
 const doorloop=(D,ik,dicht=false)=>{
   let blad='week', sub=null, n=0;
   const a=app.maakApp({D,AWMAN:{},esc:s=>String(s??''),regels,awVs:()=>'',shirtKleur:()=>({hoofd:'#000',acc:'#fff',tekst:'#fff'}),vsAftel:()=>'1d 2u',vsOpSlot:()=>dicht,
-    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null,inlog,toestel,teams,tijdlijn,stemMod:async()=>({config:async()=>({})})});
+    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemLaadt:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null,inlog,toestel,teams,tijdlijn,stemMod:async()=>({config:async()=>({})})});
   const niets=()=>'', delen={live:()=>true,arenaStand:niets,league:niets,stemPaneel:niets,vorm:niets,kast:niets,szStand:niets,szRecords:niets};
   const kijk=(h,w)=>{ n++; const m=h.match(/.{0,40}(undefined|NaN|\bnull\b|Infinity|\[object).{0,30}/); assert.equal(m&&m[0],null,w); };
   for(const g of a.R.alle){ for(blad of ['week','prijzen']) kijk(a.pagina(g,delen),`${blad} GW${g}`);
@@ -62,4 +62,13 @@ test("twijfels: basis eerst, kleinste kans eerst, geen verzonnen percentage",asy
   const l=twijfels([p(1,true,true),p(2,false),p(3),p(4),p(5),p(6)],tw);
   assert.deepEqual(l.map(x=>[x.id,x.t]),[[4,"geschorst"],[3,"staat op de blessurelijst"],[5,"staat op de blessurelijst"],[1,"75% kans"],[2,"geblesseerd"]]);
   assert.equal(l[3].cap,true); assert.equal(l[4].bank,true); assert.deepEqual(twijfels(undefined,undefined),[]);
+});
+
+test("manager: vorm, aanvoerder en onderlinge weken tellen alleen afgeronde weken",async()=>{
+  const {maakRegels}=await import("../scripts/next_regels.mjs");
+  const p=(id,pt)=>({id,n:"S"+id,t:"ARS",p:"MID",basis:true,pt,min:90}), m=(entry,punten,cap,straf=0)=>({entry,team:"T"+entry,punten,straf,cap,picks:[p(1,10),p(2,4)]});
+  const R=maakRegels({archief:{gameweeks:{1:{managers:[m(7,50,1),m(8,40,2)]},2:{managers:[m(7,60,1,8),m(8,55,1)]},3:{voorlopig:true,managers:[m(7,99,2),m(8,1,2)]}}},awards:{gameweeks:{}},arena:{}});
+  const x=R.manager("7","8");
+  assert.deepEqual(x.vorm.map(v=>[v.g,v.v,v.gem]),[[1,50,45],[2,52,53.5]]); assert.deepEqual([x.cap.n,x.cap.keer,x.cap.pt],["S1",2,20]);
+  assert.deepEqual(x.samen,{ik:1,ander:1,gelijk:0}); assert.equal(R.manager("7","7").samen,null); assert.equal(R.manager("9"),null);
 });

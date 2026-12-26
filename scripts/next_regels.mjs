@@ -258,5 +258,18 @@ export function maakRegels(D){
     return {vast,na:vast?19:laatste,seed,volgorde:S,namen:BEKER,rondes,weg,winnaar:fi[0].w||null};
   });
 
-  return {alle,gws,laatste,van,es,stand,cat,prijzen,kapiteinSeizoen,beslisser,week,weken,duel,records,rivaal,blind,beker};
+  /* Alles van één manager, uit afgeronde weken. ik = de kijker, voor jullie onderlinge weken. */
+  const TROFEE={score:["Beste van de week","Laatste van de week"],klim:["Klimmer","Daler"],bandfout:["Perfecte kapitein"],coach:["Perfecte opstelling"],muur:["De Muur","Het Vergiet"],
+    bank:[null,"Bankdrama"],transfer:["Transferslag","Miskoop"],gok:["Beste gok"],bonus:["Bonuskoning"]};
+  const manager=(e,ik=null)=>{ e=String(e);
+    const W=gws.filter(g=>van(g,e)); if(!W.length) return null;
+    const pt=(g,x)=>netto(van(g,x)), gem=g=>som(es(g),x=>pt(g,x))/es(g).length, s=stand(laatste)[e];
+    const caps={}; W.forEach(g=>{ const m=van(g,e), p=m.picks.find(x=>x.id===m.cap||x.cap); if(!p) return; const c=caps[p.id]=caps[p.id]||{n:p.n,t:p.t,keer:0,pt:0}; c.t=p.t; c.keer++; c.pt+=p.pt; });
+    const telt=kant=>Object.entries(TROFEE).filter(([,n])=>n[kant]).map(([k,n])=>({k,t:n[kant],v:W.filter(g=>prijzen(g)[k][kant?"ver":"win"].includes(e)).length})).filter(x=>x.v).sort((a,b)=>b.v-a.v).slice(0,3);
+    const S=ik&&String(ik)!==e?W.filter(g=>van(g,ik)):[], z=S.map(g=>Math.sign(pt(g,ik)-pt(g,e)));
+    return {e,plek:s?.plek??null,van:es(laatste).length,tot:s?.tot??null,gem:som(W,g=>pt(g,e))/W.length,weken:W.length,
+      vorm:W.slice(-5).map(g=>({g,v:pt(g,e),gem:gem(g)})),cap:Object.values(caps).sort((a,b)=>b.keer-a.keer||b.pt-a.pt)[0]||null,
+      goed:telt(0),slecht:telt(1),samen:S.length?{ik:z.filter(x=>x>0).length,ander:z.filter(x=>x<0).length,gelijk:z.filter(x=>!x).length}:null}; };
+
+  return {manager,alle,gws,laatste,van,es,stand,cat,prijzen,kapiteinSeizoen,beslisser,week,weken,duel,records,rivaal,blind,beker};
 }
