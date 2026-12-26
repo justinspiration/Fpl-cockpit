@@ -272,7 +272,7 @@ export function maakApp(o){
     let ronde=ST.ronde; if(ronde==="volgende"&&!volg.length) ronde="uitslag"; if(ronde==="uitslag"&&!ug) ronde="volgende";
     const FX=ronde==="uitslag"?(A.duels[ug]||[]).filter(d=>d.b&&d.gespeeld):volg, gw=ronde==="uitslag"?ug:V().gw;
     let [a,b]=ST.duel||[]; if(!E.includes(a)||!E.includes(b)||a===b){ const f=FX.find(p=>isIk(p.a)||isIk(p.b))||FX[0]; [a,b]=f?[String(f.a),String(f.b)]:[E[0],E[1]]; }
-    const f=FX.find(p=>paarsleutel(p.a,p.b)===paarsleutel(a,b)); if(f) [a,b]=[String(f.a),String(f.b)];
+    const f=FX.find(p=>paarsleutel(p.a,p.b)===paarsleutel(a,b)); ST.reeks=FX.map(p=>[String(p.a),String(p.b)]); if(f) [a,b]=[String(f.a),String(f.b)];
     ST.duel=[a,b]; const X=R.duel(a,b,ik()); if(!X) return `<p class="n-vp">Van deze twee zijn nog geen gezamenlijke weken bekend.</p>`;
     const kl=e=>DUELKLEUR[AWMAN[e]?.[1]]||"#b98cff", ca=kl(a), cb=kl(b)===ca||AWMAN[a]?.[1]==="mun"&&["liv","ars"].includes(AWMAN[b]?.[1])||AWMAN[b]?.[1]==="mun"&&["liv","ars"].includes(AWMAN[a]?.[1])||["liv","ars"].includes(AWMAN[a]?.[1])&&["liv","ars"].includes(AWMAN[b]?.[1])?"#e9e4f2":kl(b);
     const nm=e=>isIk(e)?"jij":N(e), Nm=e=>isIk(e)?"Jij":N(e), van=e=>isIk(e)?"jou":N(e), cl=(x,y)=>x<y?"n-min":"";
@@ -291,7 +291,7 @@ export function maakApp(o){
     const oud=nv?`<section class="blk"><h3>${nv===1?"1 speler maakt":nv+" spelers maken"} het verschil</h3><p>Zij stonden in GW${R.laatste} bij maar één van deze twee teams in de basis. Je ziet de punten die ze in de laatste ${Math.min(4,nW)} weken echt voor dat team pakten.</p><div class="xi">${lijn(a,vs.a,ca)}${lijn(b,vs.b,cb)}</div></section>`:"";
     /* Een definitieve uitslag staat vast. Loopt de week nog, dan houden de teams hieronder de stand op de poster bij. */
     const eind=uit?`<b class="${uit.winnaar&&String(uit.winnaar)!==a?"ver":""}">${uit.sa}</b><i></i><b class="${uit.winnaar&&String(uit.winnaar)!==b?"ver":""}">${uit.sb}</b>`:"";
-    return `${schakel}<div class="duo2 n-ts"><div>${poster(a,b,f?gw:null,uit,`${f?`<span class="mp-score nx-score"${uit&&!uit.voorlopig?"":' id="nxstand"'}>${uit&&!uit.voorlopig?eind:T.stand(a,b,gw,ronde==="uitslag")||eind}</span>`:""}<div class="nm">${kies(0,a,b)}<span>vs</span>${kies(1,b,a)}</div>`,"",knop("deel",svg(DEEL),"md-deel",'aria-label="Deel dit duel"'))}
+    return `${schakel}<div class="duo2 n-ts"><div>${poster(a,b,f?gw:null,uit,`${f?`<span class="mp-score nx-score"${uit&&!uit.voorlopig?"":' id="nxstand"'}>${uit&&!uit.voorlopig?eind:T.stand(a,b,gw,ronde==="uitslag")||eind}</span>`:""}<div class="nm">${kies(0,a,b)}<span>vs</span>${kies(1,b,a)}</div>`,f&&FX.length>1?"data-veeg":"",knop("deel",svg(DEEL),"md-deel",'aria-label="Deel dit duel"'))}
       ${uit?`<p class="uitslag">${uit.voorlopig?"Dit duel loopt nog.":uit.winnaar?`${Nm(String(uit.winnaar))} ${isIk(uit.winnaar)?"won":"won"} met ${pt(Math.abs(uit.sa-uit.sb))} verschil.`:"Het werd gelijk."}${uit.winnaar&&uit.verschilmaker?.n?` ${esc(uit.verschilmaker.n)} maakte het verschil met ${pt(uit.verschilmaker.pt)}.`:""}${tip&&!uit.voorlopig?`<b class="${raak?"goed":"mis"}">${raak?"Goed voorspeld":"Mis voorspeld"}${jk?`, joker ${raak?"+2":"-2"}`:""}</b>`:""}</p>`:""}
       <div class="tape"><div class="n-kop"><span>${N(a)}</span><small>Dit seizoen</small><span>${N(b)}</span></div>${rij("Totaalstand",X.a.plek,X.b.plek,1,v=>v+"e")}${rij("Gemiddeld",X.a.gem,X.b.gem,0,komma)}${rij(`GW${R.laatste}`,X.a.laatst,X.b.laatst)}${rij("Beste week",X.a.beste,X.b.beste)}${ra&&rb&&A.laatste_gw>=(A.start_gw||1)?`<div><span class="${cl(ra.punten,rb.punten)}">${rec(ra)}</span><small>Arena</small><span class="${cl(rb.punten,ra.punten)}">${rec(rb)}</span></div>`:""}${gesp?`<div><span class="${cl(on.w,on.v)}">${on.w}</span><small>Onderlinge zeges</small><span class="${cl(on.v,on.w)}">${on.v}</span></div>`:""}</div>
       ${FX.length?`<div class="strook" aria-label="Duels van GW${gw}">${FX.map(p=>knop(`duel:${p.a},${p.b}`,`${mini(p.a)}${mini(p.b)}${N(p.a)} ${ronde==="uitslag"?`${p.sa}-${p.sb}`:T.live(p.a,p.b,gw,true)} ${N(p.b)}`,"",`aria-pressed="${p===f}"`)).join("")}</div>`:""}
@@ -411,6 +411,22 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     W.addEventListener("pointerup",los); W.addEventListener("pointercancel",los);
     dlgW.addEventListener("keydown",e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(d){ e.preventDefault(); stap(d); } });
   }
+  /* Op de duelpagina veeg je over de poster naar het volgende duel. Op en neer blijft gewoon scrollen. */
+  function veegDuel(){
+    let g=null; const buur=d=>{ const l=ST.reeks||[], i=l.findIndex(([a,b])=>paarsleutel(a,b)===paarsleutel(...ST.duel)); return i<0?null:l[(i+d+l.length)%l.length]; };
+    document.addEventListener("pointerdown",e=>{ const h=e.isPrimary&&e.pointerType!=="mouse"&&e.target.closest?.("#mdhero[data-veeg]"); g=h&&!e.target.closest(".md-deel")?{h,v:h.querySelector(".mp-poster"),x:e.clientX,y:e.clientY,t:e.timeStamp}:null; });
+    document.addEventListener("pointermove",e=>{ if(!g) return; const dx=e.clientX-g.x, dy=e.clientY-g.y;
+      if(!g.op){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)) return g=null; if(Math.abs(dx)<10) return; g.op=1; g.h.setPointerCapture?.(e.pointerId);
+        for(const d of [1,-1]){ const p=buur(d); if(p){ new Image().src=`img/vs/${p[0]}-r.webp`; new Image().src=`img/vs/${p[1]}-l.webp`; } } }
+      g.v.style.transform=`translateX(${dx}px)`; });
+    const los=e=>{ if(!g) return; const {v,op,x,t}=g, dx=e.clientX-x, ms=Math.max(1,e.timeStamp-t); g=null; if(!op) return;
+      const d=dx<0?1:-1, p=e.type==="pointerup"&&(Math.abs(dx)>70||Math.abs(dx)>25&&Math.abs(dx)/ms>.45)&&buur(d), kalm=rustig.matches, van=v.style.transform; v.style.transform="";
+      if(!p) return void(kalm||v.animate([{transform:van},{transform:"none"}],{duration:260,easing:"cubic-bezier(.16,1,.3,1)"}));
+      const wissel=()=>{ if(!v.isConnected) return; ST.duel=p; ST.wk=null; tril(); terug(null,1); if(!kalm) document.querySelector("#mdhero .mp-poster")?.animate([{transform:`translateX(${d*100}%)`},{transform:"none"}],{duration:300,easing:"cubic-bezier(.16,1,.3,1)"}); };
+      if(kalm) return wissel(); v.style.transform=`translateX(${-d*100}%)`; v.animate([{transform:van},{transform:`translateX(${-d*100}%)`}],{duration:130,easing:"ease-in"}).finished.then(wissel,()=>{}); };
+    document.addEventListener("pointerup",los); document.addEventListener("pointercancel",los);
+  }
+  veegDuel();
   const stap=d=>{ if(d>0&&WR.n===WR.S.length-1) sluitWrap(); else if(!(d<0&&WR.n===0)) toon(WR.n+d); };
   function veegVel(){ const v=dlgV.querySelector(".vel"), kop=v.querySelector("header"); let q=null;
     v.addEventListener("pointerdown",e=>{ if(e.target.closest("button")||!(kop.contains(e.target)||e.target===v)) return; q=e.clientY; v.setPointerCapture(e.pointerId); });
