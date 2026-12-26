@@ -25,14 +25,24 @@
 <link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="img/app/begin-1206x2622.png">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="img/app/begin-1320x2868.png">
 <link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="img/app/begin-1260x2736.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Barlow mag het eerste beeld niet ophouden: laden zonder te blokkeren, de systeemletter staat er tot dan. -->
-<link rel="preload" as="style" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@0,700;1,800;1,900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:ital,wght@0,700;1,800;1,900&display=swap"></noscript>
+<!-- Barlow staat op de eigen site en wordt meteen opgehaald: zo zie je nooit eerst een andere letter. -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-latin-500-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-latin-600-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-latin-700-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="img/letters/barlow-condensed-latin-900-italic.woff2">
 <!--@@KOPSCRIPT@@-->
 <!-- De awards zijn altijd donker, wat er in de cockpit ook gekozen is. -->
 <script>document.documentElement.dataset.theme="dark"</script>
 <style>
+@font-face{font-family:"Barlow";font-weight:500;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:800;font-style:normal;font-display:block;src:url(img/letters/barlow-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:800;font-style:italic;font-display:block;src:url(img/letters/barlow-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:900;font-style:italic;font-display:block;src:url(img/letters/barlow-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:block;src:url(img/letters/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:block;src:url(img/letters/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:900;font-style:italic;font-display:block;src:url(img/letters/barlow-condensed-latin-900-italic.woff2) format("woff2")}
 /*@@CSS@@*/
 #awalleen{max-width:1480px;margin:0 auto;padding:16px}
 #awalleen .awrace{margin-top:20px}
@@ -41,20 +51,17 @@
 /* Spelersnamen zijn hier geen link: het spelermenu hoort bij de cockpit. */
 #awalleen [data-sp]{cursor:auto;text-decoration:none}
 
-/* Laden: dezelfde vorm als de echte kaart (zelfde klassen, zelfde maten), zodat
-   er niets verspringt als de data er is. Geen draaiend wiel: het vlak licht één
-   keer per 1,6 s zacht op. Met minder-beweging staat het stil. */
-.sk{display:block;border-radius:8px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
-.sk-kop{display:flex;align-items:center;height:40px;margin-bottom:16px}
-.sk-kop>div{display:flex;align-items:center;gap:14px}
-.sk-ban .awd-ban-bg{--a:rgba(255,255,255,.18);--v:#2A2350;--b:#1B1830}
-.sk-ban .sk-gw{position:absolute;left:28px;top:50%;transform:translateY(-50%);display:grid;gap:12px}
-.sk-ban .sk-gw i{display:block;height:14px;width:120px;border-radius:3px;background:rgba(255,255,255,.14);transform:skewX(-14deg)}
-.sk-ban .sk-gw i+i{height:84px;width:110px}
-.sk-glans{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);
-  background-size:250% 100%;animation:sk-glans 1.6s ease-in-out infinite}
-@keyframes sk-glans{from{background-position:120% 0}to{background-position:-20% 0}}
-.sk-tekst{margin:14px 0 0;font-size:13px;color:var(--fg-3)}
+/* Laden: het menu en de titel staan er meteen, zoals ze straks ook staan. Daaronder lichten de vlakken zacht op. */
+.sk{background:#2a0932;border-radius:18px;animation:sk-adem 1.5s ease-in-out infinite alternate}
+.sk-doos{padding-top:12px}
+/* Pas tonen als het juiste onderdeel gekozen is. De hoogte houdt je plek op de pagina vast bij het verversen. */
+html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
+#awseizoenbox[aria-busy]{min-height:3600px}
+.nx .sk-kies{height:46px;border-radius:23px;margin:0 auto 14px;max-width:520px}
+.sk-twee{display:grid;gap:12px}.sk-twee .sk{height:1700px}
+#awseizoenbox .sk-nav button{cursor:default}
+@media(min-width:980px){.sk-twee{grid-template-columns:1fr 1fr;gap:28px}}
+@keyframes sk-adem{from{opacity:.55}}
 .sk-fout{max-width:400px;margin:56px auto;padding:0 8px;text-align:center;line-height:1.5;color:var(--fg-2)}
 .sk-fout b{display:block;font:800 italic 26px/1.05 var(--kop,inherit);text-transform:uppercase;letter-spacing:-.005em;color:var(--fg)}
 .sk-fout p{margin:10px 0 22px;font-size:15px}
@@ -64,7 +71,7 @@
 .sk-fout details{margin-top:28px;font-size:12.5px;color:var(--fg-3)}
 .sk-fout summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
 .sk-fout code{display:block;margin-top:4px;font-size:11.5px;word-break:break-all;text-align:left}
-@media (prefers-reduced-motion:reduce){.sk-glans{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 <link rel="stylesheet" href="scripts/awards_overzicht.css">
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
@@ -76,16 +83,13 @@
 <body data-vlak="leagues">
 <div id="awalleen">
   <div class="body" id="awseizoenbox" aria-busy="true">
-    <div class="sk-kop" aria-hidden="true">
-      <div><span class="sk" style="width:42px;height:24px;border-radius:99px"></span><span class="sk" style="width:130px;height:14px"></span></div>
-    </div>
-    <div class="awd" aria-hidden="true">
-      <header class="awd-kop awd-ban sk-ban">
-        <span class="awd-league">&nbsp;</span>
-        <div class="awd-ban-p"><div class="awd-ban-bg"></div><div class="sk-gw"><i></i><i></i></div><div class="sk-glans"></div></div>
-      </header>
-    </div>
-    <p class="sk-tekst" role="status">Awards van deze week ophalen…</p>
+    <div class="nx sk-doos" aria-hidden="true"><div class="n-top"><h2 id="sktitel">Week</h2></div><div class="sk sk-kies" id="skkies" hidden></div><div class="sk-twee"><div class="sk"></div><div class="sk"></div></div></div>
+    <!--@@NAV@@-->
+    <p class="sr" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">De awards worden opgehaald</p>
+    <script>
+    (()=>{ const b=(/awblad=([a-z]+)/.exec(location.hash)||[])[1], n=document.querySelector("#awseizoenbox .nx-nav"), k=n.querySelector('[data-sk="'+(b==="live"?"arena":b)+'"]')||n.firstElementChild;
+      k.setAttribute("aria-current","page"); document.getElementById("sktitel").textContent=k.textContent; document.getElementById("skkies").hidden=!["arena","seizoen"].includes(k.dataset.sk); document.documentElement.dataset.sk=""; })();
+    </script>
   </div>
   <div class="grid awrace" hidden><section class="card">
     <h2><span class="dot"></span>Puntenrace <span class="tag">achterstand op de koploper</span></h2>
@@ -148,6 +152,9 @@
     toonFout("De awards laden niet", "Waarschijnlijk is je verbinding even weg. Probeer het zo nog een keer.");
     return;
   }
+  /* De letters en de kleine foto's horen er te zijn vóór het eerste beeld. Lukt dat niet snel, dan gaat de pagina gewoon door. */
+  const mini = Object.values(D.archief?.gameweeks || {}).at(-1)?.managers || [];
+  await Promise.race([Promise.all(["500 16px Barlow","600 16px Barlow","700 16px Barlow","italic 900 38px 'Barlow Condensed'","700 20px 'Barlow Condensed'","italic 800 20px 'Barlow Condensed'"].map(l => document.fonts.load(l)).concat(mini.map(m => { const i = new Image(); i.src = "img/mini/" + m.entry + ".webp"; return i.decode().catch(() => 0); }))).catch(() => 0), new Promise(k => setTimeout(k, 900))]);
   try {
 /*@@JS@@*/
   } catch (fout) {

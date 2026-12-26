@@ -2121,8 +2121,14 @@ def awards_pagina(repo):
         with open(os.path.join(HERE, naam), encoding="utf-8") as bron:
             los += bron.read()
     tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js + los))
+    # Het laadscherm toont hetzelfde menu als de app, met de iconen uit BLADEN in next_app.mjs.
+    bladen = re.findall(r'\["(\w+)","(\w+)",\'(<[^\']+)\'\]', los[los.index("const BLADEN="):los.index("]];", los.index("const BLADEN="))+1])
+    if len(bladen) != 4:
+        raise SystemExit("awards_schil.html: menu voor het laadscherm niet gevonden")
+    nav = '<nav class="nx nx-nav sk-nav" aria-hidden="true">%s</nav>' % "".join(
+        '<button type="button" tabindex="-1" data-nx="" data-sk="%s"><svg viewBox="0 0 24 24">%s</svg>%s</button>' % (k, d, t) for k, t, d in bladen)
     for merk, deel in (("<!--@@KOPSCRIPT@@-->", kopscript), ("/*@@CSS@@*/", zonder_inspringing(css_voor(zonder_cockpitdelen(css_alles), tokens))),
-                       ("/*@@JS@@*/", js), ("__REPO__", repo)):
+                       ("/*@@JS@@*/", js), ("<!--@@NAV@@-->", nav), ("__REPO__", repo)):
         if schil.count(merk) != 1:
             raise SystemExit("awards_schil.html: markering %s niet precies één keer" % merk)
         schil = schil.replace(merk, deel)

@@ -67,12 +67,13 @@ export function laatsteWeken(archief,id,gw,n=5){
   const G=archief?.gameweeks||{}; return Object.keys(G).map(Number).filter(g=>g<gw).sort((a,b)=>b-a).slice(0,n).map(g=>{ const p=G[g].managers.flatMap(m=>m.picks).find(q=>q.id===id); return p&&{g,pt:p.pt,min:p.min}; }).filter(Boolean).reverse();
 }
 
+export const heel=x=>Number.isInteger(x?.gw)&&Array.isArray(x.ploegen)&&Array.isArray(x.wedstrijden)&&!!x.spelers&&x.ploegen.every(t=>t.p?.length===15&&t.p.every(p=>x.spelers[p[0]]));
 export async function haal(gw,config){
   const {url,sleutel}=await config();
-  const r=await fetch(`${url}/functions/v1/arena-live${gw?"?gw="+gw:""}`,{headers:{apikey:sleutel},credentials:"omit",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(22000)});
+  const r=await fetch(`${url}/functions/v1/arena-live${gw?"?gw="+gw:""}`,{headers:{apikey:sleutel},credentials:"omit",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!r.ok) throw Error("Geen live gegevens");
   const x=await r.json();
-  if(!Number.isInteger(x.gw)||!Array.isArray(x.ploegen)||!Array.isArray(x.wedstrijden)||!x.spelers||!x.ploegen.every(t=>t.p?.length===15&&t.p.every(p=>x.spelers[p[0]]))) throw Error("Onvolledige gegevens");
+  if(!heel(x)) throw Error("Onvolledige gegevens");
   return x;
 }
 
@@ -80,6 +81,8 @@ export async function haal(gw,config){
 export function maakTeams(o){
   const {D,esc,knop,N,isIk,shirtKleur,mini}=o, komma=v=>v.toFixed(1).replace(".",","), pt=n=>`${n} ${Math.abs(n)===1?"punt":"punten"}`;
   const LIVE=new Map(), FOUT=new Set(), ST={toon:null,verschil:false}; let bezig=null, klok=0, beeld=null;
+  /* Ververs je de pagina, dan staat de laatste stand er meteen weer. Ouder dan tien minuten telt niet meer. */
+  try{ const x=JSON.parse(localStorage.awTeams||"null"); if(x&&Date.now()-x.op<6e5&&x.op<=Date.now()&&heel(x)) LIVE.set(x.gw,x); }catch{}
   const dag=(k,lang)=>{ if(!k) return ""; const d=new Date(k), z={timeZone:"Europe/Amsterdam"}, u=d.toLocaleTimeString("nl-NL",{...z,hour:"2-digit",minute:"2-digit"}), v=x=>new Date(x).toLocaleDateString("nl-NL",z);
     return v(d)===v(Date.now())?lang?`vandaag ${u}`:u:`${d.toLocaleDateString("nl-NL",{...z,weekday:lang?"long":"short"}).replace(".","")} ${u}`; };
   let teller=0; const VORIG=new Map();
@@ -101,8 +104,12 @@ export function maakTeams(o){
     return `<svg viewBox="0 0 200 190" aria-hidden="true"><defs><clipPath id="${id}"><path d="M62 8Q100 30 138 8L176 24 198 78 164 94 158 80V186H42V80L36 94 2 78 24 24Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="200" height="190" fill="${s?"#241f20":hoofd}"/>${s?'<path d="M20 0h18v190H20zM162 0h18v190h-18zM58 0h14v190H58zM128 0h14v190h-14z" fill="#f4f1ee"/>':""}<path d="M62 8Q100 30 138 8" fill="none" stroke="${s?"#fff":acc}" stroke-width="9"/></g>${t?`<text x="100" y="${t.length>2?128:134}" text-anchor="middle" fill="${s?"#fff":tk}" font-family="Barlow Condensed" font-weight="700" font-size="${t.length>3?66:t.length>2?76:96}">${t}</text>`:""}</svg>`; };
 
   /* Vooraf, tijdens of na: welke gegevens horen bij dit duel? */
+  const naDeadline=gw=>gw<D.gw||!!D.deadline_utc&&Date.now()>=Date.parse(D.deadline_utc);
+  /* Na de deadline tonen we nooit alvast een oud team. Tot het echte er is, staat er een leeg veld. */
+  const wacht=(gw,uitslag)=>!uitslag&&naDeadline(gw)&&!LIVE.has(gw)&&!FOUT.has(gw);
   function lees(a,b,gw,uitslag){
-    const live=LIVE.get(gw), V=D.verwacht?.[gw]||null, prog=V?.prog||{}, dicht=uitslag||gw<D.gw||D.deadline_utc&&Date.now()>=Date.parse(D.deadline_utc);
+    if(wacht(gw,uitslag)) return null;
+    const live=LIVE.get(gw), V=D.verwacht?.[gw]||null, prog=V?.prog||{}, dicht=uitslag||naDeadline(gw);
     const klaar=(x,bron,fase,extra)=>({gw,fase,bron,xp:V?.xp||null,a:reken(x[0],bron,V?.xp||null),b:reken(x[1],bron,V?.xp||null),rauw:x,...extra});
     if(dicht&&live){ const x=[a,b].map(e=>live.ploegen.find(t=>t.e===e)); if(x.every(Boolean)) return klaar(x,live,live.klaar||live.wedstrijden.every(f=>f.st===2)?"klaar":live.wedstrijden.some(f=>f.st)?"bezig":"aftrap",{opbouw:true,tijd:live.tijd,actief:live.actief}); }
     const uit=G=>{ const s=[a,b].map(e=>G(e)); return s.every(Boolean)?s:null; };
@@ -133,7 +140,7 @@ export function maakTeams(o){
     if(fase==="klaar"){ const v=a.nu-b.nu; return [v?`${Wie((v>0?a:b).e)} pakte er ${Math.abs(v)} meer`:"Precies gelijk",heeft&&a.verwacht!=null?`Vooraf verwacht: ${r(a.verwacht)} tegen ${r(b.verwacht)}.`:""]; }
     if(!heeft) return [fase==="vooraf"?"De teams":"De teams van deze week",""];
     if(fase==="bezig") return [!nog?"Alles is gespeeld":dicht?"Het kan nog alle kanten op":`${Wie(w.e)} ligt op koers`,nog?`Verwachte eindstand: ${r(a.eind)} tegen ${r(b.eind)}. Samen hebben jullie nog ${nog} ${nog===1?"speler":"spelers"} te gaan.`.replace("jullie",isIk(a.e)||isIk(b.e)?"jullie":"ze"):"Bonuspunten en wissels kunnen nog iets veranderen."];
-    return [dicht?"Nek aan nek":`${Wie(w.e)} ${isIk(w.e)?"bent":"is"} favoriet`,fase==="vooraf"?S.dicht?`${FOUT.has(S.gw)?"De teams van deze week zijn nu niet op te halen.":LIVE.has(S.gw)?"FPL heeft de teams van deze week nog niet vrijgegeven.":"De teams van deze week worden opgehaald."} Dit zijn de teams van GW${S.van}.`:`Dit is het team van GW${S.van}. Nieuwe transfers en aanvoerders zie je pas na de deadline.`:`De teams staan vast. De eerste wedstrijd is ${dag(S.bron.wedstrijden.map(f=>f.k).filter(Boolean).sort()[0],1)}.`];
+    return [S.dicht&&fase==="vooraf"?`De teams van GW${S.van}`:dicht?"Nek aan nek":`${Wie(w.e)} ${isIk(w.e)?"bent":"is"} favoriet`,fase==="vooraf"?S.dicht?`${FOUT.has(S.gw)?"De teams van deze week zijn nu niet op te halen.":"FPL heeft de teams van deze week nog niet vrijgegeven."} Dit zijn de teams van GW${S.van}.`:`Dit is het team van GW${S.van}. Nieuwe transfers en aanvoerders zie je pas na de deadline.`:`De teams staan vast. De eerste wedstrijd is ${dag(S.bron.wedstrijden.map(f=>f.k).filter(Boolean).sort()[0],1)}.`];
   }
   function profielen(S){
     const L=[S.a,S.b].map((t,i)=>({t,q:profiel(D.archief,t.e,S.gw,S.fase==="vooraf"?null:S.rauw[i])})), rij=(k,f)=>{ const [x,y]=L.map(f); return x||y?`<div><small>${k}</small><p>${x||"-"}</p><p>${y||"-"}</p></div>`:""; };
@@ -143,7 +150,17 @@ export function maakTeams(o){
       ${S.fase==="vooraf"||leeg?"":rij("Nieuw in het team",({t,q})=>q.erin?.length?`<b>${q.erin.length>4?`${q.erin.length} spelers`:q.erin.map(id=>esc(S.bron.spelers[id]?.n||"")).join(", ")}</b>${q.eruit.length&&q.eruit.length<5?`Voor ${q.eruit.map(esc).join(", ")}`:""}${t.straf?` (kostte ${pt(t.straf)})`:""}`:"<b>Niemand</b>")}
       ${S.fase==="klaar"?"":rij("Chips over",({q})=>q.over.length?q.over.map(c=>CHIP[c]).join(", "):"Geen")}</div></section>`;
   }
-  const keuzes=(a,b,gw,uitslag)=>{ const S=lees(a,b,gw,uitslag); return `<div id="nxkeuzes">${S?profielen(S):""}</div>`; };
+  const keuzes=(a,b,gw,uitslag)=>{ const S=lees(a,b,gw,uitslag); return `<div id="nxkeuzes">${S?profielen(S):wacht(gw,uitslag)?leegBlok(`De keuzes van ${duo(a,b)}`,3):""}</div>`; };
+  const duo=(a,b)=>isIk(a)?`jou en ${N(b)}`:isIk(b)?`${N(a)} en jou`:`${N(a)} en ${N(b)}`;
+  const leegBlok=(t,n)=>`<section class="blk ts-laad" aria-hidden="true"><h3>${t}</h3>${"<i></i>".repeat(n)}</section>`;
+  /* Zelfde maten als het echte veld, zodat er niets verspringt als de teams binnenkomen. */
+  function laadveld(a,b,gw){
+    const shirt=`<span class="ts-p"><span class="ts-h"><svg viewBox="0 0 200 190"><path d="M62 8Q100 30 138 8L176 24 198 78 164 94 158 80V186H42V80L36 94 2 78 24 24Z"/></svg></span></span>`;
+    const kant=e=>`<div style="--c:${beeld.stijl[e]||"#fff"}"><p>${mini?.(e)||""}${N(e)}</p><b>-</b></div>`, bank=`<div class="ts-bank"><span>Bank</span>${shirt.repeat(4)}</div>`;
+    const helft=(e,onder)=>{ const r=[1,4,4,2].map((n,i)=>`<div class="ts-rij${i%2?" n-l":""}">${shirt.repeat(n)}</div>`); if(onder) r.reverse(); return `<div class="ts-helft${onder?" n-onder":""}"><p class="ts-wie" style="--c:${beeld.stijl[e]||"#fff"}"><b>${N(e)}</b></p>${r.join("")}</div>`; };
+    return `<div id="nxteams"><section class="blk ts ts-laad" aria-busy="true"><h3>De teams van GW${gw}</h3><p role="status">De opstellingen en punten komen eraan.</p><div class="ts-stand">${kant(a)}<span></span>${kant(b)}</div><div class="ts-nog"><span>&nbsp;</span></div><div class="ts-knop"><u></u></div>
+      <div class="ts-veld" aria-hidden="true">${bank}<div class="ts-gras"><i></i>${helft(a,false)}${helft(b,true)}</div>${bank}</div><p class="ts-uit">&nbsp;</p></section></div><div id="nxverschil">${leegBlok("Wie maakt het verschil?",3)}</div>`;
+  }
   /* Zodra de echte teams er zijn: wie levert er iets op dat de ander niet heeft? */
   function verschilBlok(S){
     if(!S||S.fase==="vooraf") return beeld.oud||"";
@@ -155,6 +172,7 @@ export function maakTeams(o){
   }
   function veld(a,b,gw,uitslag,extra){
     const S=lees(a,b,gw,uitslag); beeld={a,b,gw,uitslag,S,stijl:{[a]:extra?.ca,[b]:extra?.cb},oud:extra?.oud,extra};
+    if(wacht(gw,uitslag)) return laadveld(a,b,gw);
     if(!S) return `<div id="nxteams"></div><div id="nxverschil">${extra?.oud||""}</div>`;
     if(ST.voor!==gw+S.fase){ ST.voor=gw+S.fase; ST.toon=["vooraf","aftrap"].includes(S.fase)?"verwacht":"punten"; }
     if(!S.xp&&ST.toon==="verwacht") ST.toon="punten";
@@ -190,7 +208,7 @@ export function maakTeams(o){
     const {gw,uitslag}=beeld, oud=LIVE.get(gw); if(oud?.klaar) return;
     if(oud&&Date.now()-oud.op<50000){ klok=setTimeout(ververs,50000-(Date.now()-oud.op)); return; }
     let wacht=60000; bezig=haal(uitslag?gw:0,o.config);
-    try{ const x=await bezig; x.op=Date.now(); LIVE.set(x.gw,x); if(x.gw===gw) FOUT.delete(gw); else FOUT.add(gw); if(!x.actief) wacht=300000; if(x.gw===gw&&x.start) wacht=Math.min(wacht,Math.max(60000,Date.parse(x.start)-Date.now())); }
+    try{ const x=await bezig; x.op=Date.now(); LIVE.set(x.gw,x); if(!uitslag) try{ localStorage.awTeams=JSON.stringify(x); }catch{} if(x.gw===gw) FOUT.delete(gw); else FOUT.add(gw); if(!x.actief) wacht=300000; if(x.gw===gw&&x.start) wacht=Math.min(wacht,Math.max(60000,Date.parse(x.start)-Date.now())); }
     catch{ FOUT.add(gw); wacht=120000; }
     bezig=null; teken(); if(beeld&&beeld.gw!==gw) return ververs(); if(!LIVE.get(gw)?.klaar) klok=setTimeout(ververs,wacht);
   }

@@ -36,8 +36,8 @@ export function maakApp(o){
   /* Jij staat vooraan in een rijtje namen. */
   const orden=l=>[...l].sort((a,b)=>isIk(b)-isIk(a));
   const namen=(l,max=3)=>l.length>max?`${l.length} managers`:lijstje(l.map(N));
-  const foto=(s,e,k="",stijl="",alt="")=>`<img src="img/${s}/${e}${s==="vs"?k:""}.webp" alt="${alt}"${k&&s!=="vs"?` class="${k}"`:""}${stijl?` style="${stijl}"`:""} decoding="async" draggable="false">`;
-  const mini=e=>`<img src="img/mini/${e}.webp" alt="" loading="lazy" decoding="async" draggable="false">`;
+  const foto=(s,e,k="",stijl="",alt="")=>`<img src="img/${s}/${e}${s==="vs"?k:""}.webp" alt="${alt}"${k&&s!=="vs"?` class="${k}"`:""}${stijl?` style="${stijl}"`:""} decoding="sync" draggable="false">`;
+  const mini=e=>`<img src="img/mini/${e}.webp" alt="" decoding="sync" draggable="false">`;
   const pt=n=>`${n} ${Math.abs(n)===1?"punt":"punten"}`, plus=v=>v>0?"+"+v:String(v), keer=n=>`${n} keer`;
   const komma=v=>v.toFixed(1).replace(".",","), pond=v=>`£${String(v).replace(".",",")}m`;
   const tijd=()=>D.deadline_utc?new Date(D.deadline_utc).toLocaleString("nl-NL",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}).replace(/ om /," "):"";
