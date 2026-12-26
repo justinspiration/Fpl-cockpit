@@ -1,0 +1,34 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {verhaal,inDuel,perTeken,tik,heel,rijtje,TEKENS} from '../scripts/next_tijdlijn.mjs';
+import {TEKENS as SERVER} from '../supabase/functions/arena-melding/tijdlijn.mjs';
+const namen={1:'Justin',2:'Roy',3:'Max',4:'Aron'}, o={N:e=>namen[e],is:e=>e==='1',gw:17}, w={thuis:'NEW',uit:'MCI',st:[1,2]};
+test('een goal vertelt wie hem heeft, op de bank had of verkocht, jij vooraan',()=>{
+  const v=verhaal({k:'goal',n:'Haaland',c:'MCI',x:1,...w,w:[['3','h',1],['1','h',2],['4','b'],['2','v',16]],a:{p:9,n:'Doku'},aw:[['4','h',1]]},o);
+  assert.deepEqual([v.kop,v.sub],['Haaland scoort','NEW 1-2 MCI, assist van Doku']);
+  assert.deepEqual(v.wie,[['Goal voor',['1','3'],'goed'],['Op de bank bij',['4'],''],['Verkocht door',['2'],'pijn'],['Assist voor',['4'],'goed']]); assert.deepEqual([...v.cap],['1']);
+  assert.equal(verhaal({k:'goal',n:'X',x:2,...w,w:[]},o).kop,'X scoort de 2e'); assert.equal(verhaal({k:'goal',n:'X',x:3,...w,w:[]},o).kop,'Hattrick van X');
+  assert.deepEqual(verhaal({k:'goal',n:'X',x:1,...w,w:[],a:{n:'Doku'},aw:[['2','b']]},o).wie,[['Doku: op de bank bij',['2'],'']]);
+});
+test('de aanvoerder: met de band, met Triple Captain, of niet gespeeld',()=>{
+  const v=verhaal({k:'cap',n:'Palmer',pt:9,nb:1,w:[['2','h',2],['1','h',3]]},o); assert.deepEqual([v.kop,v.sub],['Aanvoerder Palmer: 9 punten','De bonus moet nog komen']);
+  assert.deepEqual(v.wie.map(x=>x.slice(0,2)),[['18 met de band voor',['2']],['27 met de Triple Captain voor',['1']]]);
+  assert.deepEqual(verhaal({k:'cap',n:'Saka',pt:0,dnp:1,w:[['3','h',2,'Wirtz'],['2','h',2]]},o).wie.map(x=>x[0]),['De band gaat naar Wirtz bij','Geen dubbele punten voor']);
+});
+test('inhalen, uitslag en de stand van de dag, vanuit jou bekeken',()=>{
+  const k=d=>verhaal(d,o).kop;
+  assert.equal(k({k:'inhaal',e:'1',o:'2',st:[5,3]}),'Jij haalt Roy in'); assert.equal(k({k:'inhaal',e:'2',o:'1',st:[5,3]}),'Roy haalt jou in');
+  assert.equal(k({k:'duel',e:'3',o:'4',st:[50,50]}),'Max en Aron spelen gelijk'); assert.equal(k({k:'duel',e:'3',o:'1',st:[51,50]}),'Max wint van jou');
+  assert.equal(k({k:'dag',dag:'zaterdag',top:[['3',50],['1',50],['2',4]]}),'Jij en Max staan bovenaan na zaterdag'); assert.equal(k({k:'dag',dag:'zondag',einde:1,top:[['3',50],['1',49]]}),'Max wint GW17');
+  assert.equal(k({k:'wis',e:'1',n:'Doku',voor:'Saka',pt:1}),'Doku valt in bij jou'); assert.equal(verhaal({k:'iets nieuws'},o),null);
+});
+test('het verloop van een duel laat weg wat voor allebei even zwaar telt',()=>{
+  const d=(...l)=>({k:'goal',w:l});
+  assert.ok(!inDuel(d(['1','h',1],['2','h',1]),'1','2')); assert.ok(inDuel(d(['1','h',2],['2','h',1]),'1','2')); assert.ok(inDuel(d(['1','v',16]),'1','2')); assert.ok(!inDuel(d(['3','h',1]),'1','2'));
+  assert.ok(inDuel({k:'inhaal',e:'1',o:'2'},'2','1')); assert.ok(!inDuel({k:'duel',e:'1',o:'3'},'1','2')); assert.ok(inDuel({k:'wis',e:'2'},'1','2')); assert.ok(!inDuel({k:'dag',top:[]},'1','2'));
+});
+test('reageren: één per persoon, nog een tik haalt hem weg',()=>{
+  const r=[['2','lach'],['1','vuur']]; assert.deepEqual(tik(r,'1','lach'),{nieuw:'lach',r:[['2','lach'],['1','lach']]}); assert.deepEqual(tik(r,'1','vuur'),{nieuw:null,r:[['2','lach']]});
+  assert.deepEqual(perTeken([['1','klap'],['2','lach'],['3','lach']]),[['lach',['2','3']],['klap',['1']]]);
+  assert.deepEqual(TEKENS.map(([k,t])=>[k,t]),Object.entries(SERVER),'app en meldingen kennen dezelfde zes');
+});
+test('onvolledige antwoorden worden geweigerd',()=>{ assert.ok(!heel({})); assert.ok(!heel({momenten:[{s:'a',d:{},t:'x',r:[]}],weken:[]})); assert.ok(heel({momenten:[],weken:[]})); assert.equal(rijtje(['A','B','C']),'A, B en C'); });
