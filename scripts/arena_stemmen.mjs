@@ -338,5 +338,5 @@ function stemBind(k){
 }
 
   return {stemJoker,meld:()=>MELD&&{aan:MELD.aan,uit:MELD.uit,kan:!geblokkeerd(),bezig:!!MELD.bezig,fout:MELD.fout||""},meldZet,meldSoort,meldTest,opnieuw,entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
-    wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG};
+    wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG,laadt:()=>!!sessie()?.access_token&&!STEMDATA&&!STEMFOUT};
 }
