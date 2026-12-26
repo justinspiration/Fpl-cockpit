@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-26T20:31:20+00:00",
- "bron": "data/dashboard.json van 2026-12-26T20:30:52+00:00",
+ "gemaakt": "2026-12-26T20:54:31+00:00",
+ "bron": "data/dashboard.json van 2026-12-26T20:54:09+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,30 +8,30 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: João Pedro, Egan eruit, Hall, Calvert-Lewin erin (+2.2 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.23,
+ "advies": "Wissel nu: Van Hecke, João Pedro eruit, Muharemović, Calvert-Lewin erin (+2.1 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.07,
  "beste": {
-  "waarde": 293.03,
+  "waarde": 293.16,
   "plan": [
    {
     "gw": 18,
     "uit": [
-     "João Pedro",
-     "Egan"
+     "Van Hecke",
+     "João Pedro"
     ],
     "in": [
-     "Hall",
+     "Muharemović",
      "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.2
+    "bank": 1.2
    },
    {
     "gw": 19,
     "uit": [
-     "Van Hecke",
+     "De Cuyper",
      "Palmer"
     ],
     "in": [
@@ -41,12 +41,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0
+    "bank": 1.6
    },
    {
     "gw": 20,
     "uit": [
-     "De Cuyper"
+     "Egan"
     ],
     "in": [
      "Murillo"
@@ -54,7 +54,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.3
+    "bank": 0
    },
    {
     "gw": 21,
@@ -67,38 +67,36 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.5
+    "bank": 0.2
    },
    {
     "gw": 22,
-    "uit": [
-     "Hall"
-    ],
-    "in": [
-     "Mukiele"
-    ],
+    "uit": [],
+    "in": [],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.4
+    "bank": 0.2
    },
    {
     "gw": 23,
     "uit": [
-     "Mukiele"
+     "Gibbs-White",
+     "Gabriel"
     ],
     "in": [
-     "Van Hecke"
+     "Disasi",
+     "B.Fernandes"
     ],
-    "aanvoerder": "Wirtz",
+    "aanvoerder": "B.Fernandes",
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.5
+    "vrij": 2,
+    "bank": 0.4
    }
   ]
  },
  "wachten": {
-  "waarde": 290.8,
+  "waarde": 291.09,
   "plan": [
    {
     "gw": 18,
