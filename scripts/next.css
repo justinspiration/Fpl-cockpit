@@ -448,6 +448,8 @@ html.nx-vast{overflow:hidden}
 .nx .nm option{color:#000;background:#fff}
 .nx .nm svg{width:17px;flex:none;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .nx .nx-score{position:absolute;z-index:5;left:0;right:0;bottom:92px;justify-content:center}
+.nx .nx-score:empty{display:none}.nx #nxstand b.ver{color:#d3c2dd}.nx .nx-score .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:no-preference){.nx .nx-score.n-komt{animation:nx-komt .35s cubic-bezier(.16,1,.3,1)}@keyframes nx-komt{from{opacity:0;translate:0 10px}}}
 .nx .uitslag{background:#24002a;padding:14px 16px 6px;font-weight:600;line-height:1.4}
 .nx .uitslag b{display:block;font-weight:700}
 .nx .uitslag .goed{color:#7df0a8}
@@ -664,7 +666,7 @@ dialog.nx-inlog::backdrop{background:#1b0620}
 .nx .ts-p small{display:block;font-size:12px;line-height:1.15;color:#d5eadf;white-space:nowrap;font-variant-numeric:tabular-nums}
 .nx .ts-p.n-nu small{color:var(--band);font-weight:700}
 .nx .ts-p.n-nog .ts-h svg{opacity:.72}
-.nx .ts-p.n-nul .ts-h svg{filter:grayscale(1);opacity:.55}
+.nx .ts-p.n-nul .ts-h>svg{filter:grayscale(1);opacity:.55}
 .nx .ts-p.n-zelf{opacity:.24}
 .nx .ts-p:active .ts-h{scale:.94}
 .nx .ts-c{position:absolute;right:-7px;top:-3px;min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:var(--band);color:#22002a;font:900 14px/20px var(--kop);box-shadow:0 0 0 2px #115036}
@@ -722,6 +724,9 @@ dialog.nx-inlog::backdrop{background:#1b0620}
 .nx .ts-d i{display:flex;align-items:center;gap:1px;min-width:18px;height:18px;padding:0 1.500px;border-radius:9px;background:#1b0620;color:#fff;font:700 12px/1 Barlow,sans-serif;font-style:normal}
 .nx .ts-d i:has(svg+*),.nx .ts-d i{padding-right:2px}
 .nx .ts-h .ts-d svg{width:15px;height:15px;filter:none;opacity:1}
+/* Ingevallen en eruit gewisseld: zelfde plek als de band */
+.nx .ts-c:is(.n-in,.n-uit){display:grid;place-items:center;padding:0;background:#7df0a8;color:#0b3a22}.nx .ts-c.n-uit{background:#ffb3ad;color:#4d0f0a}
+.nx .ts-p .ts-h .ts-c svg{width:14px;height:14px;filter:none;opacity:1}
 .nx .ts-bank{display:grid;grid-template-columns:40px repeat(4,minmax(0,1fr));justify-items:center}
 .nx .ts-bank .ts-p{width:100%}.nx .ts-bank>span{width:auto}
 .nx .ts-kz .ts-kk{padding:14px 0 10px}.nx .ts-kk b{display:flex;align-items:center;gap:8px;font:900 italic 21px/1 var(--kop);color:#fff}

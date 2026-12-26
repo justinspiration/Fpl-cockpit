@@ -80,7 +80,7 @@ test("selectie compact en de bezige ronde",()=>{
 const elf=(cap,x=[],o={})=>({straf:0,...o,p:[90,...x,cap].concat(Array(15).fill(0).map((_,i)=>60+i)).slice(0,15).map((id,i)=>[id,i>10?0:id===cap?2:1,id===cap?1:0,0])});
 /* Alleen de spelers uit nr hebben een eigen club; de rest speelde al bij club 20. */
 const groot=(fx,pt,picks,o={})=>({live:{fixtures:[F(9,20,21,"2026-12-26T12:30:00Z",{started:true,finished:true}),...fx],elementen:new Map([90,...Array(15).fill(0).map((_,i)=>60+i)].map(id=>[id,{total_points:2,minutes:90}]).concat(Object.entries(pt).map(([id,x])=>[+id,{total_points:x[0],minutes:x[1]??90,...x[2]}])))},
-  g:{gw:17,voor:{},clubs:{},spelers:{...Object.fromEntries([90,...Array(15).fill(0).map((_,i)=>60+i)].map(id=>[id,{n:"X"+id,t:20}])),1:{n:"Haaland",t:10},2:{n:"Palmer",t:11},3:{n:"Saka",t:12}},picks,...o}});
+  g:{gw:17,voor:{},clubs:{},spelers:{...Object.fromEntries([90,...Array(15).fill(0).map((_,i)=>60+i)].map(id=>[id,{n:"X"+id,t:20,p:id===90?"GKP":id<64?"DEF":"MID"}])),1:{n:"Haaland",t:10,p:"FWD"},2:{n:"Palmer",t:11,p:"MID"},3:{n:"Saka",t:12,p:"MID"}},picks,...o}});
 test("spannend slot: precies één speler kan het nog beslissen",()=>{
   const fx=(s={})=>[F(1,10,13,"2026-12-27T14:00:00Z",{started:true,finished:true}),F(2,12,14,"2026-12-27T19:00:00Z",s)], nu="2026-12-27T18:40:00Z";
   const picks={[J]:elf(1),[R]:elf(1,[3])}, l=(pt,s,p=picks)=>momenten(ctx(nu,groot(fx(s),pt,p))).filter(b=>b.soort==="slot");
@@ -90,7 +90,10 @@ test("spannend slot: precies één speler kan het nog beslissen",()=>{
   assert.equal(soort(a,"slot")[0].tekst,"Roy wint met 3 punten van Saka. Het staat 30 tegen 28.");
   assert.match(soort(l({1:[5],3:[1,40]},{started:true}),"slot",R)[0].tekst,/^Met 2 punten erbij van Saka/);
   assert.equal(l({1:[5],3:[3,60]},{started:true}).length,0,"wie al voorstaat heeft niets meer nodig");
-  assert.equal(l({1:[5],3:[0,0],60:[0,0]}).length,0,"FPL kan nog iemand van de bank halen");
+  /* X60 speelde niet. De bank valt in en telt al mee, dus de stand blijft gelijk aan die in de app. */
+  assert.equal(soort(l({1:[5],3:[0,0],60:[0,0]}),"slot",R)[0].tekst,"Met 3 punten van Saka win je van Justin. Het staat 28 tegen 30.");
+  const later=groot(fx(),{1:[5],3:[0,0],60:[0,0],69:[0,0]},picks); later.g.spelers[69]={n:"Invaller",t:14,p:"DEF"};
+  assert.equal(momenten(ctx(nu,later)).filter(b=>b.soort==="slot").length,0,"de invaller moet zelf nog spelen");
   assert.equal(l({1:[5],3:[5]},{started:true,finished:true}).length,0);
   assert.equal(l({1:[5],3:[0,0]},{},{[J]:elf(1,[3]),[R]:elf(1,[3])}).length,0,"allebei Saka maakt geen verschil");
 });
