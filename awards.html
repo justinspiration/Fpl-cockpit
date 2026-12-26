@@ -384,6 +384,23 @@ html{scroll-behavior:smooth}
 .dk h5{font-size:10px;letter-spacing:.11em;text-transform:uppercase;margin:0 0 4px;font-weight:700}
 .knop.geblokkeerd{background:var(--card);color:var(--fg-3);border-color:var(--line-2);
 cursor:not-allowed;opacity:.72}
+.vrij{display:grid;grid-template-columns:minmax(0,1fr) 58px 62px 44px auto;gap:9px;
+align-items:center;padding:9px 11px;border-radius:10px;background:var(--card);
+border:1px solid var(--line-2)}
+.vrij.nu{border-color:var(--accent);background:var(--accent-dim)}
+.vrij.top .vp b{color:var(--good)}
+.vrij .vk{font-family:var(--mono);font-size:11px;color:var(--fg-2);text-align:right}
+.vrij .vp{text-align:right}
+.vrij .vp b{font-family:var(--mono);font-size:14px;font-weight:750;display:block;line-height:1}
+.vrij .vp small{font-size:9px;letter-spacing:.07em;color:var(--fg-3)}
+.vrij .vb{display:flex;gap:4px}
+.vrij .vb button{background:var(--card-hi);border:1px solid var(--line);border-radius:6px;
+padding:4px 9px;color:var(--fg-2);font-size:10.5px;cursor:pointer;font-family:inherit}
+.vrij .vb button:hover{background:var(--accent-vlak);color:#fff;border-color:var(--accent)}
+.vrij .vb .wis:hover{background:var(--bad);border-color:var(--bad)}
+@media(max-width:620px){.vrij{grid-template-columns:minmax(0,1fr) 56px auto}
+.vrij .vk{display:none}}
+.kandidaat.boven{opacity:.86}
 @keyframes geldin{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
 .kandidaat .rest{font-family:var(--mono);font-size:10.5px;font-weight:650;min-width:62px;
 text-align:right;color:var(--fg-3);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -397,7 +414,7 @@ transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :where(button,a,input,select,[tabindex]):focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px}
 .ster,.weg{position:relative}
 .ster::after,.weg::after{content:"";position:absolute;inset:-9px}
-.sp,.lrij,.kandidaat{transition:transform .16s cubic-bezier(.34,1.4,.64,1),background .16s,border-color .16s}
+.sp,.lrij,.kandidaat,.vrij{transition:transform .16s cubic-bezier(.34,1.4,.64,1),background .16s,border-color .16s}
 .sp:active,.kandidaat:active{transform:scale(.982)}
 .doe:active{transform:scale(.96)}
 .kandidaat:hover{background:var(--card-hi)}
@@ -2059,7 +2076,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
 <link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=dad750ce40">
+<link rel="stylesheet" href="scripts/next.css?v=29db1ed737">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2102,7 +2119,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=23ca335aba"),import("./scripts/next_regels.mjs?v=178fe1bb3c"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=fd22e4c610"),import("./scripts/next_tijdlijn.mjs?v=a4ba0dccfb")]).then(([a,r,t,g,i,s,l])=>{ window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=a2d4f055a9"),import("./scripts/next_regels.mjs?v=3454dd6828"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=1c4bd8d848"),import("./scripts/next_tijdlijn.mjs?v=97369350e4")]).then(([a,r,t,g,i,s,l])=>{ window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2387,7 +2404,7 @@ rijen.sort((a,b)=>week?b.punten-a.punten:a.plek-b.plek);
 if(week) rijen.forEach(r=>r.plek=1+rijen.findIndex(x=>x.punten===r.punten));
 return rijen;
 }
-let TVKEUZE="totaal", TVOPEN=null;
+let TVKEUZE="totaal";
 const tvNaam=r=>AWMAN[r.e]?.[0]||r.manager?.split(" ")[0]||r.team||"—";
 const tvTeam=r=>r.e==="7783945"?"Aron Knibbe":r.team||"—";
 const tvPlus=n=>Number.isFinite(n)?(n>0?"+":"")+n:"—";
@@ -2403,37 +2420,26 @@ return `<div class="tv-kop"><h3>${arena?'<i>VS</i> Arena':'Stand'}</h3><span>${e
 ${kies?`<div class="tv-kies" role="group" aria-label="Stand kiezen">${[["totaal","Totaal"],["week","Deze week"]].map(([k,t])=>
 `<button data-tvkeuze="${k}" aria-pressed="${TVKEUZE===k}">${t}</button>`).join("")}</div>`:""}`;
 }
-function tvDetails(e,gw){
-const weken=Object.entries(D.archief.gameweeks).filter(([g])=>+g<=gw).sort(([a],[b])=>a-b).slice(-5);
-const speler=w=>w?.managers?.find(m=>String(m.entry)===e);
-const m=speler(D.archief.gameweeks[gw]);
-const netto=x=>x?.punten==null?"—":x.punten-(x.straf||0);
-const cap=m?.picks?.find(p=>p.id===m.cap||p.cap);
-return `<div class="tv-detail">Laatste gameweeks<div>${weken.map(([g,w])=>
-`<span>GW${g} <b>${netto(speler(w))}</b></span>`).join("")}</div>
-Aanvoerder GW${gw} <b>${esc(cap?.n||"—")}</b></div>`;
-}
 function tvLeague(gw,ik){
 const week=TVKEUZE==="week", g=week?gw:D.league?.awards_gw;
 const rijen=tvRijen(D.league,D.archief,g,week);
 const label=g?(D.archief?.gameweeks?.[g]?.voorlopig?`GW${g} voorlopig`:week?`GW${g}`:`na GW${g}`):"Totaal";
 const juicht=week&&!D.archief?.gameweeks?.[g]?.voorlopig;
 const tegel=(r,i)=>{
-const top=i<3, mijn=ik&&r.e===ik, open=r.e&&r.e===TVOPEN&&D.archief?.gameweeks?.[g];
+const top=i<3, mijn=ik&&r.e===ik;
 const v=r.verschil, pijl=v==null?"":`<span class="tv-pijl">${v===0?"–":`<i class="${v>0?"op":"neer"}">${v>0?"▲":"▼"}${Math.abs(v)}</i>`}</span>`;
 const chip=r.chip?`<em>${esc(AWCHIP[r.chip]||r.chip)}</em>`:"";
 const naam=`<span class="tv-naam"><b>${esc(tvNaam(r))}</b>${chip}<small>${esc(tvTeam(r))}</small></span>`;
 const extra=week?"":`<span class="tv-week">${tvPlus(r.week)}</span>`;
 const plek=`<span class="tv-nr">${r.plek??"–"}</span>`;
-return `<button class="${top?"tv-top":"tv-rij"}${mijn?" eigen":""}" ${r.e&&D.archief?.gameweeks?.[g]?`data-tvopen="${r.e}" aria-expanded="${!!open}"`:"disabled"}>
+return `<button class="${top?"tv-top":"tv-rij"}${mijn?" eigen":""}" ${r.e?`data-nx="man:${r.e}" aria-haspopup="dialog"`:"disabled"}>
 ${top?`${tvFoto(r,true,juicht&&r.plek===1)}<span class="tv-sokkel">${plek}${naam}<strong>${r.punten}</strong>${extra}${pijl}</span>`:
 `${plek}${tvFoto(r)}${naam}${pijl}${extra}<strong>${r.punten}<small>${tvPlus(r.punten-rijen[0].punten)}</small></strong>`}
-</button>${open&&!top?tvDetails(r.e,g):""}`;
+</button>`;
 };
 const top=rijen.slice(0,3);
 return `<section class="tv-stand aw-show" aria-label="League-stand">${tvKop(false,label,true)}
 ${rijen.length?`<div class="tv-podium">${top.map(tegel).join("")}</div>
-${TVOPEN&&D.archief?.gameweeks?.[g]&&top.some(r=>r.e===TVOPEN)?tvDetails(TVOPEN,g):""}
 ${rijen.slice(3).map((r,i)=>tegel(r,i+3)).join("")}`:"Geen stand beschikbaar voor deze gameweek."}</section>`;
 }
 function tvArena(tab,start,g,ik,kies,tijd,tekenProfiel){
@@ -2457,7 +2463,7 @@ let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
 const stemRonde=g=>STEMAPI?.stemRonde(g);
 const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
-const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=26125a3fa3");
+const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=427e9b3793");
 let STEMBELOFTE=null;
 function naOpkomst(doe){
 const l=$("#mdhero")?.getAnimations?.({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)&&a.playState==="running")||[];
@@ -2493,11 +2499,11 @@ const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,
 gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
 posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
 inlog:window.AWINLOGGEN, teams:window.AWTEAMS, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
-stemWacht:g=>!!STEMAPI?.wacht(g), stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
+stemWacht:g=>!!STEMAPI?.wacht(g), stemLaadt:()=>STEMAPI?STEMAPI.laadt():!STEMMIS, stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
 stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
 stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
 function awNaar(blad,sub=null){
-if(sub) AWSUB[blad]=sub; AWBLAD=blad; TVOPEN=null; arStop();
+if(sub) AWSUB[blad]=sub; AWBLAD=blad; arStop();
 const s=AWSUB[blad]; try{ history.replaceState(null,"","#awblad="+blad+(s?"/"+s:"")); }catch(_){}
 awardsPaneel(); naarBoven();
 }
@@ -2623,21 +2629,19 @@ ARSTANDGW=nu+1; ARSPEEL=setTimeout(arStap,arRustig()?1100:900); arHerteken("tabe
 function awBind(){
 const k=$("#awdeel"); if(!k) return;
 if(AWALLEEN) awApp().bind();
-k.querySelectorAll("[data-tvkeuze],[data-tvopen]").forEach(b=>b.onclick=e=>{
+k.querySelectorAll("[data-tvkeuze]").forEach(b=>b.onclick=e=>{
 e.preventDefault(); e.stopPropagation();
 const y=window.scrollY;
 arStop();
-const {tvkeuze,tvopen}=b.dataset;
-if(tvkeuze){ TVKEUZE=tvkeuze; TVOPEN=null; ARRIJ=null; ARSTANDGW=null; }
-else TVOPEN=TVOPEN===tvopen?null:tvopen;
+const {tvkeuze}=b.dataset;
+TVKEUZE=tvkeuze; ARRIJ=null; ARSTANDGW=null;
 awardsPaneel();
-const terug=document.querySelector(tvkeuze?`[data-tvkeuze="${tvkeuze}"]`:`[data-tvopen="${tvopen}"]`);
+const terug=document.querySelector(`[data-tvkeuze="${tvkeuze}"]`);
 terug?.focus({preventScroll:true});
-if(tvkeuze&&terug){
+if(terug){
 const herstel=()=>{if(terug.isConnected&&window.scrollY!==y)scrollTo({top:y,behavior:"instant"});};
 herstel(); requestAnimationFrame(herstel);
 }
-if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
 });
 if(AWALLEEN){
 stemBind(k);

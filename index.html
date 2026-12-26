@@ -11606,7 +11606,7 @@ function tvRijen(league,archief,gw,week){
   if(week) rijen.forEach(r=>r.plek=1+rijen.findIndex(x=>x.punten===r.punten));
   return rijen;
 }
-let TVKEUZE="totaal", TVOPEN=null;
+let TVKEUZE="totaal";
 const tvNaam=r=>AWMAN[r.e]?.[0]||r.manager?.split(" ")[0]||r.team||"—";
 const tvTeam=r=>r.e==="7783945"?"Aron Knibbe":r.team||"—";
 const tvPlus=n=>Number.isFinite(n)?(n>0?"+":"")+n:"—";
@@ -11622,16 +11622,6 @@ function tvKop(arena,tekst,kies){
     ${kies?`<div class="tv-kies" role="group" aria-label="Stand kiezen">${[["totaal","Totaal"],["week","Deze week"]].map(([k,t])=>
       `<button data-tvkeuze="${k}" aria-pressed="${TVKEUZE===k}">${t}</button>`).join("")}</div>`:""}`;
 }
-function tvDetails(e,gw){
-  const weken=Object.entries(D.archief.gameweeks).filter(([g])=>+g<=gw).sort(([a],[b])=>a-b).slice(-5);
-  const speler=w=>w?.managers?.find(m=>String(m.entry)===e);
-  const m=speler(D.archief.gameweeks[gw]);
-  const netto=x=>x?.punten==null?"—":x.punten-(x.straf||0);
-  const cap=m?.picks?.find(p=>p.id===m.cap||p.cap);
-  return `<div class="tv-detail">Laatste gameweeks<div>${weken.map(([g,w])=>
-    `<span>GW${g} <b>${netto(speler(w))}</b></span>`).join("")}</div>
-    Aanvoerder GW${gw} <b>${esc(cap?.n||"—")}</b></div>`;
-}
 function tvLeague(gw,ik){
   const week=TVKEUZE==="week", g=week?gw:D.league?.awards_gw;
   const rijen=tvRijen(D.league,D.archief,g,week);
@@ -11639,21 +11629,20 @@ function tvLeague(gw,ik){
   /* De weekwinnaar juicht pas als de week definitief is. */
   const juicht=week&&!D.archief?.gameweeks?.[g]?.voorlopig;
   const tegel=(r,i)=>{
-    const top=i<3, mijn=ik&&r.e===ik, open=r.e&&r.e===TVOPEN&&D.archief?.gameweeks?.[g];
+    const top=i<3, mijn=ik&&r.e===ik;
     const v=r.verschil, pijl=v==null?"":`<span class="tv-pijl">${v===0?"–":`<i class="${v>0?"op":"neer"}">${v>0?"▲":"▼"}${Math.abs(v)}</i>`}</span>`;
     const chip=r.chip?`<em>${esc(AWCHIP[r.chip]||r.chip)}</em>`:"";
     const naam=`<span class="tv-naam"><b>${esc(tvNaam(r))}</b>${chip}<small>${esc(tvTeam(r))}</small></span>`;
     const extra=week?"":`<span class="tv-week">${tvPlus(r.week)}</span>`;
     const plek=`<span class="tv-nr">${r.plek??"–"}</span>`;
-    return `<button class="${top?"tv-top":"tv-rij"}${mijn?" eigen":""}" ${r.e&&D.archief?.gameweeks?.[g]?`data-tvopen="${r.e}" aria-expanded="${!!open}"`:"disabled"}>
+    return `<button class="${top?"tv-top":"tv-rij"}${mijn?" eigen":""}" ${r.e?`data-nx="man:${r.e}" aria-haspopup="dialog"`:"disabled"}>
       ${top?`${tvFoto(r,true,juicht&&r.plek===1)}<span class="tv-sokkel">${plek}${naam}<strong>${r.punten}</strong>${extra}${pijl}</span>`:
         `${plek}${tvFoto(r)}${naam}${pijl}${extra}<strong>${r.punten}<small>${tvPlus(r.punten-rijen[0].punten)}</small></strong>`}
-    </button>${open&&!top?tvDetails(r.e,g):""}`;
+    </button>`;
   };
   const top=rijen.slice(0,3);
   return `<section class="tv-stand aw-show" aria-label="League-stand">${tvKop(false,label,true)}
     ${rijen.length?`<div class="tv-podium">${top.map(tegel).join("")}</div>
-    ${TVOPEN&&D.archief?.gameweeks?.[g]&&top.some(r=>r.e===TVOPEN)?tvDetails(TVOPEN,g):""}
     ${rijen.slice(3).map((r,i)=>tegel(r,i+3)).join("")}`:"Geen stand beschikbaar voor deze gameweek."}</section>`;
 }
 function tvArena(tab,start,g,ik,kies,tijd,tekenProfiel){
@@ -11721,11 +11710,11 @@ const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,
   gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
   posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
   inlog:window.AWINLOGGEN, teams:window.AWTEAMS, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
-  stemWacht:g=>!!STEMAPI?.wacht(g), stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
+  stemWacht:g=>!!STEMAPI?.wacht(g), stemLaadt:()=>STEMAPI?STEMAPI.laadt():!STEMMIS, stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
   stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
   stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
 function awNaar(blad,sub=null){
-  if(sub) AWSUB[blad]=sub; AWBLAD=blad; TVOPEN=null; arStop();
+  if(sub) AWSUB[blad]=sub; AWBLAD=blad; arStop();
   const s=AWSUB[blad]; try{ history.replaceState(null,"","#awblad="+blad+(s?"/"+s:"")); }catch(_){}
   awardsPaneel(); naarBoven();
 }
@@ -12281,21 +12270,19 @@ function arStap(){
 function awBind(){
   const k=$("#awdeel"); if(!k) return;
   if(AWALLEEN) awApp().bind();
-  k.querySelectorAll("[data-tvkeuze],[data-tvopen]").forEach(b=>b.onclick=e=>{
+  k.querySelectorAll("[data-tvkeuze]").forEach(b=>b.onclick=e=>{
     e.preventDefault(); e.stopPropagation();
     const y=window.scrollY;
     arStop();
-    const {tvkeuze,tvopen}=b.dataset;
-    if(tvkeuze){ TVKEUZE=tvkeuze; TVOPEN=null; ARRIJ=null; ARSTANDGW=null; }
-    else TVOPEN=TVOPEN===tvopen?null:tvopen;
+    const {tvkeuze}=b.dataset;
+    TVKEUZE=tvkeuze; ARRIJ=null; ARSTANDGW=null;
     awardsPaneel();
-    const terug=document.querySelector(tvkeuze?`[data-tvkeuze="${tvkeuze}"]`:`[data-tvopen="${tvopen}"]`);
+    const terug=document.querySelector(`[data-tvkeuze="${tvkeuze}"]`);
     terug?.focus({preventScroll:true});
-    if(tvkeuze&&terug){
+    if(terug){
       const herstel=()=>{if(terug.isConnected&&window.scrollY!==y)scrollTo({top:y,behavior:"instant"});};
       herstel(); requestAnimationFrame(herstel);
     }
-    if(TVOPEN) document.querySelector(".tv-detail")?.scrollIntoView({block:"nearest"});
   });
   if(AWALLEEN){
     stemBind(k);
