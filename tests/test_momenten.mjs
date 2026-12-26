@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import {readFileSync} from "node:fs";
-import {momenten,kies,kort,bezigeRonde,wakker} from "../supabase/functions/arena-melding/momenten.mjs";
+import {momenten,kies,kort,bezigeRonde,wakker,wil,meet,uitleg,APART} from "../supabase/functions/arena-melding/momenten.mjs";
 import {maak} from "../scripts/meldingen_data.mjs";
 
 const J="258669", R="718133", W="474518", M="423890", T=s=>Date.parse(s), DL="2026-12-26T11:00:00+00:00";
@@ -74,4 +74,61 @@ test("beker en records",()=>{
 test("selectie compact en de bezige ronde",()=>{
   assert.deepEqual(kort({picks:[{element:5,multiplier:3,is_captain:true}],entry_history:{event_transfers_cost:8}}),{p:[[5,3,1,0]],straf:8});
   assert.equal(bezigeRonde([ronde()],T("2026-12-26T10:59:00Z")),null); assert.equal(bezigeRonde([ronde()],T("2026-12-26T11:01:00Z")).gw,17);
+});
+
+/* ── Zeven meldingen erbij ── */
+const elf=(cap,x=[],o={})=>({straf:0,...o,p:[90,...x,cap].concat(Array(15).fill(0).map((_,i)=>60+i)).slice(0,15).map((id,i)=>[id,i>10?0:id===cap?2:1,id===cap?1:0,0])});
+/* Alleen de spelers uit nr hebben een eigen club; de rest speelde al bij club 20. */
+const groot=(fx,pt,picks,o={})=>({live:{fixtures:[F(9,20,21,"2026-12-26T12:30:00Z",{started:true,finished:true}),...fx],elementen:new Map([90,...Array(15).fill(0).map((_,i)=>60+i)].map(id=>[id,{total_points:2,minutes:90}]).concat(Object.entries(pt).map(([id,x])=>[+id,{total_points:x[0],minutes:x[1]??90,...x[2]}])))},
+  g:{gw:17,voor:{},clubs:{},spelers:{...Object.fromEntries([90,...Array(15).fill(0).map((_,i)=>60+i)].map(id=>[id,{n:"X"+id,t:20}])),1:{n:"Haaland",t:10},2:{n:"Palmer",t:11},3:{n:"Saka",t:12}},picks,...o}});
+test("spannend slot: precies één speler kan het nog beslissen",()=>{
+  const fx=(s={})=>[F(1,10,13,"2026-12-27T14:00:00Z",{started:true,finished:true}),F(2,12,14,"2026-12-27T19:00:00Z",s)], nu="2026-12-27T18:40:00Z";
+  const picks={[J]:elf(1),[R]:elf(1,[3])}, l=(pt,s,p=picks)=>momenten(ctx(nu,groot(fx(s),pt,p))).filter(b=>b.soort==="slot");
+  /* Roy heeft Saka waar Justin X69 (2 punten) heeft: Roy staat 2 achter en heeft er 3 nodig. */
+  const a=l({1:[5],3:[0,0]}); assert.equal(a.length,2);
+  assert.equal(soort(a,"slot",R)[0].tekst,"Met 3 punten van Saka win je van Justin. Het staat 28 tegen 30."); assert.equal(soort(a,"slot")[0].titel,"Alleen Saka kan je nog inhalen");
+  assert.equal(soort(a,"slot")[0].tekst,"Roy wint met 3 punten van Saka. Het staat 30 tegen 28.");
+  assert.match(soort(l({1:[5],3:[1,40]},{started:true}),"slot",R)[0].tekst,/^Met 2 punten erbij van Saka/);
+  assert.equal(l({1:[5],3:[3,60]},{started:true}).length,0,"wie al voorstaat heeft niets meer nodig");
+  assert.equal(l({1:[5],3:[0,0],60:[0,0]}).length,0,"FPL kan nog iemand van de bank halen");
+  assert.equal(l({1:[5],3:[5]},{started:true,finished:true}).length,0);
+  assert.equal(l({1:[5],3:[0,0]},{},{[J]:elf(1,[3]),[R]:elf(1,[3])}).length,0,"allebei Saka maakt geen verschil");
+});
+test("doelpunt en assist: één keer, met je duel erbij, en nooit van gisteren",()=>{
+  const fx=[F(1,10,13,"2026-12-26T15:00:00Z",{started:true}),F(2,11,12,"2026-12-26T15:00:00Z",{started:true})], o=()=>spel(fx,{1:[12,60,{}],2:[2],3:[8],4:[2]});
+  const c=o(); c.live.elementen.get(1).goals_scored=2; c.live.elementen.get(3).assists=1; c.live.elementen.get(4).goals_scored=1;
+  const l=soort(momenten(ctx("2026-12-26T16:00:00Z",c)),"goal");
+  assert.deepEqual(kies(l,new Set(l.map(b=>b.sleutel))).map(b=>b.titel),["Haaland scoort de 2e!","Assist van Saka","Rice scoort!"]);
+  assert.equal(l[0].tekst,"Je aanvoerder! Roy heeft hem niet. Jij staat voor, 32 tegen 8."); assert.match(l[2].tekst,/^Roy heeft hem ook\./); assert.match(l[3].tekst,/^Maar hij zit bij jou op de bank/);
+  assert.equal(soort(momenten(ctx("2026-12-27T08:05:00Z",c)),"goal").length,0);
+  assert.ok(!wil([],"goal")&&wil(["goalaan"],"goal")&&wil([],"slot")&&!wil(["slot"],"slot"));
+});
+test("de aanvoerder van je tegenstander, alleen als die een andere koos",()=>{
+  const af=[F(1,10,13,"2026-12-26T12:30:00Z",{started:true,finished:true}),F(2,11,12,"2026-12-27T15:00:00Z")], c=spel(af,{1:[13],2:[0,0],3:[0,0],4:[0,0]}), l=momenten(ctx("2026-12-26T16:00:00Z",c));
+  assert.deepEqual([soort(l,"rivaal",R)[0].titel,soort(l,"rivaal",R)[0].tekst],["Haaland: 26 punten voor Justin","De aanvoerder van Justin is klaar. Jij staat achter, -4 tegen 26."]); assert.equal(soort(l,"rivaal").length,0);
+  const z=spel(af,{1:[13],2:[0],3:[0],4:[0]}); z.g.picks[R].p[0]=[1,2,1,0]; assert.equal(momenten(ctx("2026-12-26T16:00:00Z",z)).filter(b=>b.soort==="rivaal").length,0);
+});
+test("dagstand: na een volle speeldag, niet zodra de volgende begint en niet op de laatste dag",()=>{
+  const p={[J]:elf(1),[R]:elf(2),[W]:elf(1),[M]:elf(3)}, pt={1:[10],2:[4],3:[1]}, l=(s,nu="2026-12-27T08:05:00Z",t={})=>momenten(ctx(nu,groot([F(1,10,11,"2026-12-26T20:00:00Z",{started:true,finished:true}),F(2,12,14,"2026-12-27T14:00:00Z",s)],pt,p))).filter(b=>b.soort==="dag");
+  const a=l({}); assert.equal(soort(a,"dag")[0].titel,"Na zaterdag sta je bovenaan!"); assert.equal(soort(a,"dag")[0].tekst,"Samen met Wessel, met 40 punten."); assert.equal(soort(a,"dag",R)[0].titel,"Na zaterdag sta je 3e"); assert.equal(soort(a,"dag",R)[0].tekst,"28 punten in GW17, 12 achter Justin en Wessel.");
+  assert.equal(l({started:true}).length,0); assert.equal(l({started:true,finished:true}).length,0);
+});
+test("joker op jou komt in plaats van de algemene jokermelding",()=>{
+  const l=soort(momenten(ctx("2026-12-26T11:03:00Z",{stemmen:[[W,"a",true,J],[M,"a",true,J],[R,"b",true,"g"]]})),"jokerop"); assert.equal(l[0].titel,"2 jokers op jou!"); assert.equal(l[0].tekst,"Wessel en Max rekenen op jou tegen Roy.");
+  const x=momenten(ctx("2026-12-26T11:03:00Z",{stemmen:[[W,"a",true,J]]})).filter(b=>b.e===J); assert.equal(kies(x,new Set(x.map(b=>b.sleutel))).length,1); assert.match(x[0].tekst,/Win je van Roy, dan krijgt Wessel/);
+  assert.equal(momenten(ctx("2026-12-26T10:30:00Z",{stemmen:[[W,"a",true]]})).filter(b=>b.soort==="jokerop").length,0);
+});
+test("blessures en prijzen: alleen wat veranderde, en de eerste keer niets",()=>{
+  const el=(id,o)=>({id,web_name:{1:"Haaland",2:"Palmer",3:"Saka",4:"Rice"}[id],status:"a",chance_of_playing_next_round:null,now_cost:100,news:"",...o}), bron=(...l)=>new Map(l.map(p=>[p.id,meet(p)]));
+  const c=(b,nieuws)=>{ const s=spel([],{}); s.live=null; s.g.nieuws=nieuws; return ctx("2026-12-28T10:00:00Z",{...s,bron:b,rondes:[ronde(),{...ronde(),gw:18,deadline:"2026-12-29T17:30:00Z"}]}); };
+  const een=c(bron(el(1),el(3),el(4,{status:"i",chance_of_playing_next_round:0}))); assert.equal(momenten(een).length,0);
+  const twee=c(bron(el(1,{status:"d",chance_of_playing_next_round:75,news:"Knee injury - 75% chance of playing"}),el(3,{now_cost:101}),el(4,{now_cost:99})),een.g.nieuws), l=momenten(twee);
+  assert.deepEqual(soort(l,"nieuws").map(b=>[b.titel,b.tekst]),[["Haaland is een twijfelgeval","75% kans om te spelen. Blessure: knie. GW18 sluit dinsdag om 18:30."],["Rice is weer fit","Er is geen twijfel meer over meedoen. GW18 sluit dinsdag om 18:30."]]);
+  assert.equal(soort(l,"prijs")[0].tekst,"Saka omhoog naar £10,1m, Rice omlaag naar £9,9m."); assert.equal(soort(l,"prijs",R)[0].titel,"Saka is duurder geworden"); assert.equal(momenten(c(twee.bron,twee.g.nieuws)).length,0);
+  assert.equal(uitleg({status:"s",news:"Suspended until 30 Dec"}),"Geschorst tot 30 december."); assert.equal(uitleg({status:"i",news:"Achilles injury - Expected back 10 Jan"}),"Blessure: achillespees. Terug verwacht op 10 januari."); assert.equal(uitleg({status:"i",news:"Unspecified injury - Unknown return date"}),"");
+});
+test("elke schakelaar in de app hoort bij een melding, en andersom",()=>{
+  const app=readFileSync(new URL("../scripts/next_app.mjs",import.meta.url),"utf8"), srv=readFileSync(new URL("../supabase/functions/arena-melding/momenten.mjs",import.meta.url),"utf8");
+  const blok=app.slice(app.indexOf("const MELDINGEN="),app.indexOf("const inlog=")), hier=[...blok.matchAll(/\["([a-z]+)","[A-Z]/g)].map(m=>m[1]).sort(), daar=[...new Set([...srv.matchAll(/soort:"([a-z]+)"/g)].map(m=>APART.includes(m[1])?m[1]+"aan":m[1]))].sort();
+  assert.deepEqual(hier,daar); assert.equal(hier.length,16);
 });
