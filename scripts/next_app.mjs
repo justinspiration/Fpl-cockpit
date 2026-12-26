@@ -244,7 +244,10 @@ export function maakApp(o){
   /* ── Duel ── */
   const T=o.teams.maakTeams({nieuw:()=>{ const el=document.getElementById("nxraak"), h=el&&raak(); if(el&&el.innerHTML!==h) el.innerHTML=h; },D,esc,knop,N,isIk,mini,shirtKleur:o.shirtKleur,kruis:svg(KRUIS),config:()=>o.stemMod().then(m=>m.config()),bij:()=>{ const v=dlgV?.open&&dlgV.querySelector(".spelervel"); if(!v) return; const y=v.querySelector(".knoppen").scrollTop, f=dlgV.contains(document.activeElement); dlgV.innerHTML=T.kaartje(ST.speler)||dlgV.innerHTML; veegVel(); dlgV.querySelector(".knoppen").scrollTop=y; if(f) dlgV.querySelector(".x").focus({preventScroll:true}); }});
   const L=o.tijdlijn.maakTijdlijn({esc,knop,N,isIk,mini,T,ik,ingelogd:()=>inlog.ingelogd(),inlog:()=>inlog.open(),stemMod:o.stemMod,rustig:()=>rustig.matches,
-    iconen:{links:svg(LINKS),rechts:svg(RECHTS),deel:svg(DEEL),lach:svg("M20.500 11.200A8.700 8.700 0 1 1 12.800 3.500M8.700 14.200c.8 1.200 1.900 1.800 3.300 1.800s2.500-.6 3.300-1.800M9.200 9.600h.01M14.800 9.600h.01M19 2.500v5M16.500 5h5")}});
+    tipWeg:()=>bewaar("awTip",{weg:1}),
+    tip:()=>{ const m=o.meld(); if(lees("awTip").weg||m?.aan) return null; if(m?.kan) return {kop:"Hoor wie er op jou reageert",tekst:"En wie je inhaalt, en hoe je aanvoerder het doet.",knop:"Zet aan",doe:"seinnu"};
+      return !o.toestel.kanMelden()&&o.toestel.kanInstalleren()?{kop:"Hoor wie er op jou reageert",tekst:"Zet de app op je beginscherm, dan kan hij je een seintje geven.",knop:"Hoe dan?",doe:"app"}:null; },
+    iconen:{kruis:svg(KRUIS),links:svg(LINKS),rechts:svg(RECHTS),deel:svg(DEEL),lach:svg("M20.500 11.200A8.700 8.700 0 1 1 12.800 3.500M8.700 14.200c.8 1.200 1.900 1.800 3.300 1.800s2.500-.6 3.300-1.800M9.200 9.600h.01M14.800 9.600h.01M19 2.500v5M16.500 5h5")}});
   /* Live: op de telefoon de tijdlijn of de stand, op de computer naast elkaar. */
   const live=()=>`<div class="nx"><div class="n-sub klein tl-wissel" role="group" aria-label="Wat wil je zien">${[["lijn","Tijdlijn"],["stand","Stand"]].map(([k,t])=>knop("tlzie:"+k,t,"",`aria-pressed="${ST.live===k}"`)).join("")}</div></div><div class="tl-twee n-${ST.live}"><div class="nx">${L.lijn()}</div><div id="arena-live">Live stand ophalen…</div></div>`;
   const openSpeler=(id,van)=>{ const h=T.kaartje(id); if(!h) return; ST.speler=id; maakDialogen(); dlgV.setAttribute("aria-label","Punten van deze speler"); dlgV.innerHTML=h; openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
@@ -449,7 +452,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="app") return o.toestel.heeftVraag()?o.toestel.installeer().then(()=>o.teken()):openUitleg(el);
     if(act==="app-weg"){ bewaar("awApp",{weg:1}); return o.teken(); }
     if(act==="meldingen") return openMeld(el);
-    if(act==="sein"){ const was=o.meldZet(true); meldNu(); return Promise.resolve(was).then(()=>{ if(o.meld()?.aan) o.geluid.speel(); meldNu(); }); }
+    if(act==="seinnu"||act==="sein"){ if(act==="seinnu") openMeld(el); const was=o.meldZet(true); meldNu(); return Promise.resolve(was).then(()=>{ if(o.meld()?.aan) o.geluid.speel(); meldNu(); }); }
     if(act==="sein-uit") return Promise.resolve(o.meldZet(false)).then(()=>meldNu());
     if(act==="sein-test") return Promise.resolve(o.meldTest()).then(()=>meldNu('[data-nx="sein-test"]'));
     if(act==="sein-inlog"){ sluitVel(); return inlog.ingelogd()?o.naar("arena","voorspel"):setTimeout(()=>inlog.open(),naarMs(280)); }

@@ -64,7 +64,9 @@ export function maakTijdlijn(o){
       return dicht?`<span class="tl-pil" role="img" aria-label="${lees}"><u>${t[1]}</u><span class="tl-ks">${wie.map(e=>kop(e)).join("")}</span></span>`
         :knop(`tlr:${m.s}|${k}`,`<u>${t[1]}</u><span class="tl-ks">${wie.map(e=>kop(e)).join("")}</span>`,"tl-pil",`aria-pressed="${k===mijn}" aria-label="${lees}"`); };
     return `<div class="tl-r"><div>${per.map(pil).join("")}${dicht?"":knop(`tlopen:${m.s}`,iconen.lach,"tl-plus",`aria-expanded="${open}" aria-label="Reageer"`)}</div>${m.weg?"":knop(`tldeel:${m.s}`,iconen.deel,"tl-deel",'aria-label="Deel dit moment"')}</div>
-      ${open?`<div class="tl-bak" role="group" aria-label="Kies je reactie">${TEKENS.map(([k,t,n])=>knop(`tlr:${m.s}|${k}`,t,"",`aria-label="${n}" aria-pressed="${k===mijn}"`)).join("")}</div>`:""}${ST.fout&&ST.foutBij===m.s?`<p class="tl-fout" role="alert">${esc(ST.fout)}</p>`:""}`; };
+      ${open?`<div class="tl-bak" role="group" aria-label="Kies je reactie">${TEKENS.map(([k,t,n])=>knop(`tlr:${m.s}|${k}`,t,"",`aria-label="${n}" aria-pressed="${k===mijn}"`)).join("")}</div>`:""}${ST.fout&&ST.foutBij===m.s?`<p class="tl-fout" role="alert">${esc(ST.fout)}</p>`:""}${ST.tip===m.s?tip():""}`; };
+  /* Net gereageerd en nog geen meldingen: dan vertellen we waarom ze leuk zijn. */
+  const tip=()=>{ const t=o.tip?.(); return t?`<div class="tl-tip"><p><b>${t.kop}</b>${t.tekst}</p>${knop(t.doe,t.knop,"tl-aan")}${knop("tltipweg",iconen.kruis,"tl-tipx",'aria-label="Niet meer tonen"')}</div>`:""; };
   const item=(m,x,eerste)=>{ const v=verhaal(m.d,ctx(x)); if(!v) return "";
     return `<li class="tl-i${m.weg?" n-weg":""}${mij(m.d)?" n-mij":""}${ST.nieuw.has(m.s)?" n-vers":""}" data-tl="${esc(m.s)}">${beeld(v.beeld)}<div class="tl-b"><h4>${v.kop}</h4>${m.d.z?"":`<time datetime="${esc(m.t)}">${uur(m.t)}</time>`}
       ${v.sub||m.weg?`<p>${m.weg?"<em>Telt niet meer.</em> ":""}${v.sub}</p>`:""}${v.stand?`<ol class="tl-top">${v.stand.map(([e,n],i)=>`<li><i>${1+v.stand.findIndex(q=>q[1]===n)}</i>${mini(e)}<span>${isIk(e)?"Jij":N(e)}</span><b>${n}</b></li>`).join("")}</ol>`:""}
@@ -116,7 +118,7 @@ export function maakTijdlijn(o){
     const was=m.r, t=tik(m.r,ik,k); m.r=t.r; ST.open=t.nieuw?"-"+s:ST.open; ST.fout=""; ST.bezig.add(s); ST.nieuw.clear(); teken();
     const pil=t.nieuw&&document.querySelector(`[data-tl="${CSS.escape(s)}"] .tl-pil[aria-pressed=true] u`);
     if(!o.rustig()) pil?.animate?.([{transform:"scale(.4)"},{transform:"scale(1.5) rotate(-9deg)",offset:.55},{transform:"none"}],{duration:380,easing:"cubic-bezier(.2,1.2,.4,1)"});
-    try{ const y=await roep({actie:"reageer",moment:s,reactie:t.nieuw}); ST.bezig.delete(s); neem(y); }
+    try{ const y=await roep({actie:"reageer",moment:s,reactie:t.nieuw}); ST.bezig.delete(s); neem(y); if(t.nieuw) ST.tip=s; }
     catch(e){ ST.bezig.delete(s); m.r=was; ST.foutBij=s; ST.fout=/inloggen|Log/.test(e.message)?"Log opnieuw in om te reageren.":/afgesloten|bestaat|gekoppelde/.test(e.message)?e.message+".":"Je reactie kwam niet aan. Probeer het nog eens."; }
     ST.nieuw.clear(); teken();
   }
@@ -139,6 +141,7 @@ export function maakTijdlijn(o){
     if(act==="tlr"){ const [s,k]=arg.split("|"); reageer(s,k); }
     else if(act==="tlopen"){ ST.nieuw.clear(); ST.open=el.getAttribute("aria-expanded")==="true"?"-"+arg:arg; teken(); }
     else if(act==="tlmeer"){ ST.nieuw.clear(); ST.meer+=30; teken(); } else if(act==="tlduel"){ ST.duelopen=!ST.duelopen; teken(); } else if(act==="tldeel") deel(arg,el);
+    else if(act==="tltipweg"){ ST.tip=null; o.tipWeg(); teken(); }
     else if(act==="tlgw"){ if(arg){ ST.gw=+arg===ST.laatst?null:+arg; ST.meer=STUK; op=0; ververs(); } } else return false;
     return true;
   }
