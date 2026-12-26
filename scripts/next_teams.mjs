@@ -216,6 +216,8 @@ export function maakTeams(o){
 
   /* De stand van een duel buiten de duelpagina, zoals op Week. kort = alleen "41-38", voor tussen de namen. */
   const tussen=(a,b,gw,kort)=>{ const S=lees(a,b,gw,false), n=x=>String(x).replace("-","−"); return !kort?stand(a,b,gw,false):S&&["bezig","klaar"].includes(S.fase)&&S.opbouw?`${n(S.a.nu)}-${n(S.b.nu)}`:"-"; };
+  /* Alleen de cijfers, voor wie ermee wil rekenen. */
+  const cijfers=(a,b,gw)=>{ const S=lees(a,b,gw,false); return S&&["bezig","klaar"].includes(S.fase)&&S.opbouw?[S.a.nu,S.b.nu]:null; };
   const live=(a,b,gw,kort=false)=>`<span${kort?' class="nx-tussen"':' class="mp-score nx-score"'} data-nxlive="${a},${b},${gw}"${kort?" data-kort":""}>${tussen(a,b,gw,kort)}</span>`;
   const vul=()=>document.querySelectorAll("[data-nxlive]").forEach(el=>{ const [a,b,gw]=el.dataset.nxlive.split(","), h=tussen(a,b,+gw,"kort" in el.dataset); if(el.innerHTML!==h){ el.classList.toggle("n-komt",!el.innerHTML); el.innerHTML=h; } });
 
@@ -228,7 +230,7 @@ export function maakTeams(o){
     let wacht=60000; bezig=haal(uitslag?gw:0,o.config);
     try{ const x=await bezig; x.op=Date.now(); LIVE.set(x.gw,x); if(!uitslag) try{ localStorage.awTeams=JSON.stringify(x); }catch{} if(x.gw===gw) FOUT.delete(gw); else FOUT.add(gw); if(!x.actief) wacht=300000; if(x.gw===gw&&x.start) wacht=Math.min(wacht,Math.max(60000,Date.parse(x.start)-Date.now())); }
     catch{ FOUT.add(gw); wacht=120000; }
-    bezig=null; teken(); vul(); const na=doel(); if(na&&na.gw!==gw) return ververs(); if(!LIVE.get(gw)?.klaar) klok=setTimeout(ververs,wacht);
+    bezig=null; teken(); vul(); o.nieuw?.(); const na=doel(); if(na&&na.gw!==gw) return ververs(); if(!LIVE.get(gw)?.klaar) klok=setTimeout(ververs,wacht);
   }
   function teken(){
     const el=document.getElementById("nxteams"); if(!el||!beeld) return;
@@ -239,5 +241,5 @@ export function maakTeams(o){
     if(f) document.querySelector(`#nxteams [data-nx="${CSS.escape(f)}"]`)?.focus({preventScroll:true}); o.bij();
   }
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ververs(); });
-  return {hemd,teken1,veld,stand,live,keuzes,kaartje,ververs,toon:k=>{ ST.toon=k; teken(); },verschil:()=>{ ST.verschil=!ST.verschil; teken(); }};
+  return {hemd,teken1,veld,stand,live,cijfers,keuzes,kaartje,ververs,toon:k=>{ ST.toon=k; teken(); },verschil:()=>{ ST.verschil=!ST.verschil; teken(); }};
 }
