@@ -899,3 +899,6 @@ dialog.nx-inlog::backdrop{background:#1b0620}
 .nx .al-nu strong{grid-area:t;display:flex;justify-content:flex-end;align-items:baseline;gap:5px;font:900 italic 27px/1 var(--kop)}.nx .al-nu strong small{width:21px;font-size:18px;color:#7fe8a8}
 .nx .al-nu .n-ik img{box-shadow:0 0 0 2px #2a0932,0 0 0 4px #fff}
 .nx .al-nu.laadt li{border-color:#ffffff0d}
+
+/* Vegen tussen duels */
+.nx #mdhero[data-veeg],.nx #mdhero[data-veeg] *{touch-action:pan-y pinch-zoom}.nx #mdhero[data-veeg] img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
