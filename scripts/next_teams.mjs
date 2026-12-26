@@ -44,6 +44,15 @@ export const formatie=xi=>SOORT.slice(1).map(k=>xi.filter(p=>p.p===k).length).jo
 /* Spelers die voor allebei evenveel tellen, heffen elkaar op. */
 export const gelijk=(a,b)=>new Set(a.lijst.filter(p=>p.x&&b.lijst.some(q=>q.id===p.id&&q.x===p.x)).map(p=>p.id));
 
+/* Wat levert elk team op met spelers die de ander niet heeft, of minder zwaar laat tellen? */
+export function verschillen(a,b){
+  const x=t=>new Map(t.lijst.map(p=>[p.id,p.x])), xa=x(a), xb=x(b), een=(t,ander)=>t.lijst.map(p=>({...p,netto:p.x-(ander.get(p.id)||0),deels:!!ander.get(p.id)})).filter(p=>p.netto>0)
+    .sort((p,q)=>q.pt*q.netto-p.pt*p.netto||(p.st==="straks")-(q.st==="straks")||(q.xp||0)*q.netto-(p.xp||0)*p.netto);
+  const uit=[een(a,xb),een(b,xa)]; return {a:uit[0],b:uit[1],pa:uit[0].reduce((t,p)=>t+p.pt*p.netto,0),pb:uit[1].reduce((t,p)=>t+p.pt*p.netto,0)};
+}
+/* Doelpunten, assists en kaarten van een speler, voor de tekentjes bij het shirt. */
+export const daden=p=>{ const t=k=>(p.op||[]).reduce((n,[,l])=>n+l.filter(x=>x[0]===k).reduce((s,x)=>s+x[1],0),0); return {goal:t("goals_scored"),assist:t("assists"),rood:t("red_cards"),geel:t("yellow_cards")}; };
+
 /* Wat we van een manager weten: vaste aanvoerder, laatste transfers en welke chips er deze helft nog zijn. */
 export function profiel(archief,e,gw,ploeg){
   const G=archief?.gameweeks||{}, wk=Object.keys(G).map(Number).filter(g=>g<gw).sort((a,b)=>a-b).map(g=>({g,m:G[g].managers.find(y=>String(y.entry)===String(e))})).filter(x=>x.m);
@@ -69,11 +78,25 @@ export async function haal(gw,config){
 
 /* ── Hoe het eruitziet ── */
 export function maakTeams(o){
-  const {D,esc,knop,N,isIk,shirtKleur}=o, komma=v=>v.toFixed(1).replace(".",","), pt=n=>`${n} ${Math.abs(n)===1?"punt":"punten"}`;
+  const {D,esc,knop,N,isIk,shirtKleur,mini}=o, komma=v=>v.toFixed(1).replace(".",","), pt=n=>`${n} ${Math.abs(n)===1?"punt":"punten"}`;
   const LIVE=new Map(), FOUT=new Set(), ST={toon:null,verschil:false}; let bezig=null, klok=0, beeld=null;
   const dag=(k,lang)=>{ if(!k) return ""; const d=new Date(k), z={timeZone:"Europe/Amsterdam"}, u=d.toLocaleTimeString("nl-NL",{...z,hour:"2-digit",minute:"2-digit"}), v=x=>new Date(x).toLocaleDateString("nl-NL",z);
     return v(d)===v(Date.now())?lang?`vandaag ${u}`:u:`${d.toLocaleDateString("nl-NL",{...z,weekday:lang?"long":"short"}).replace(".","")} ${u}`; };
-  let teller=0;
+  let teller=0; const VORIG=new Map();
+  /* Eén familie tekens: 20 bij 20, zelfde lijndikte. De bal en de kaarten zijn gevuld, zodat ze ook klein te lezen zijn. */
+  const lijn=d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>`, kaart=c=>`<rect x="5" y="2.500" width="10" height="15" rx="2" fill="${c}"/>`;
+  const TEKEN={
+    minutes:'<circle cx="10" cy="10" r="7.500" fill="none" stroke="currentColor" stroke-width="1.800"/>'+lijn("M10 5.800V10l2.800 1.800"),
+    goals_scored:'<circle cx="10" cy="10" r="8.500" fill="#fff"/><path d="M10 6.300l3.500 2.600-1.300 4.100H7.800L6.500 8.900zM10 1.500l2.500 1.300L10 4.400 7.500 2.800zM18.300 8.300l-.4 3.200-2.200-1.900.7-2.700zM1.700 8.300l.4 3.200 2.200-1.900-.7-2.700zM15.300 16.700l-2.800 1.400.4-2.900 2.600-.8zM4.700 16.700l2.800 1.400-.4-2.900-2.600-.8z" fill="#1b0620"/>',
+    assists:'<path d="M2.200 5.200c0-.6.7-.9 1.200-.5 1.200 1 2.700 1 3.900.1.4-.3.900-.2 1.200.2l3.300 4.300c.4.5 1 .9 1.600 1l2.400.5c1.500.3 2.500 1.300 2.500 2.500v.5H4.400c-1.200 0-2.200-1-2.200-2.200z" fill="currentColor"/><path d="M4.500 14.800v1.900M8.200 14.800v1.900M12.800 14.800v1.900M16.200 14.800v1.900" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>',
+    clean_sheets:lijn("M10 2.300c1.900 1.500 4 2.300 6.500 2.600v4.600c0 3.900-2.600 6.700-6.500 8.200-3.900-1.500-6.500-4.300-6.500-8.200V4.900C6 4.600 8.100 3.800 10 2.300zM7.200 9.900l2 2 3.700-3.900"),
+    saves:lijn("M6 17.500v-3L3.600 10.800c-.5-.8.6-1.800 1.400-1.100L6.500 11V4.700c0-1.500 2-1.500 2 0V9 3.500c0-1.500 2-1.500 2 0V9 4.300c0-1.500 2-1.500 2 0V9.500 6c0-1.400 2-1.400 2 0v6c0 1.300-.4 2.300-1 3.200v2.300z"),
+    defensive_contribution:lijn("M10 2.300c1.900 1.500 4 2.300 6.500 2.600v4.600c0 3.900-2.600 6.700-6.500 8.200-3.900-1.500-6.500-4.300-6.500-8.200V4.900C6 4.600 8.100 3.800 10 2.300zM10 7v6M7 10h6"),
+    bonus:'<path d="M10 1.900l2.500 5.100 5.600.8-4 4 .9 5.600-5-2.700-5 2.700.9-5.600-4-4 5.600-.8z" fill="var(--band)"/>',
+    goals_conceded:lijn("M2.500 16V5.500c0-.8.7-1.500 1.500-1.500h12c.8 0 1.500.7 1.500 1.500V16M7.500 4v9M12.500 4v9M2.500 8.500h15M2.500 13h15"),
+    yellow_cards:kaart("var(--band)"),red_cards:kaart("#ff4d5e"),
+    penalties_saved:lijn("M3 10.500l4.500 4.500L17 5.500"),penalties_missed:lijn("M5 5l10 10M15 5L5 15"),own_goals:lijn("M8 4L3.500 8.500 8 13M4 8.500h8a4.500 4.500 0 0 1 0 9h-2")};
+  const teken1=(k,cls="ts-t")=>`<svg class="${cls}" viewBox="0 0 20 20" aria-hidden="true">${TEKEN[k]||'<circle cx="10" cy="10" r="3" fill="currentColor"/>'}</svg>`;
   const hemd=(club,tekst)=>{ const {hoofd,acc,tekst:tk}=shirtKleur(club), s=club==="NEW", id="nts"+(++teller), t=String(tekst);
     return `<svg viewBox="0 0 200 190" aria-hidden="true"><defs><clipPath id="${id}"><path d="M62 8Q100 30 138 8L176 24 198 78 164 94 158 80V186H42V80L36 94 2 78 24 24Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="200" height="190" fill="${s?"#241f20":hoofd}"/>${s?'<path d="M20 0h18v190H20zM162 0h18v190h-18zM58 0h14v190H58zM128 0h14v190h-14z" fill="#f4f1ee"/>':""}<path d="M62 8Q100 30 138 8" fill="none" stroke="${s?"#fff":acc}" stroke-width="9"/></g>${t?`<text x="100" y="${t.length>2?128:134}" text-anchor="middle" fill="${s?"#fff":tk}" font-family="Barlow Condensed" font-weight="700" font-size="${t.length>3?66:t.length>2?76:96}">${t}</text>`:""}</svg>`; };
 
@@ -94,10 +117,13 @@ export function maakTeams(o){
   const speler=(S,p,zelfde)=>{ const v=ST.toon==="verwacht", f=p.fx, live=f.find(x=>x.st===1), eerst=f.find(x=>x.st===0), nul=p.st==="na"&&!p.min;
     const getal=v?p.xp==null?"":komma(p.xp*(p.x||1)):p.st==="straks"||p.st==="geen"?"":p.pt*(p.x||1);
     const onder=v?f.length?f.map(x=>tegen(p,x)).join(", "):S.fase==="klaar"?"":"Vrij":live?`${live.min}'`:p.st==="straks"&&eerst?dag(eerst.k):p.st==="geen"?"Vrij":nul?"Speelde niet":"";
-    const zeg=`${p.n}${p.cap?", aanvoerder":""}, ${v?`verwacht ${getal||"onbekend"}`:getal===""?"moet nog spelen":pt(getal)}`;
-    return knop(`speler:${p.id}`,`<span class="ts-h">${hemd(p.t,getal)}${p.cap?`<i class="ts-c">${p.x===3?"3x":"C"}</i>`:""}</span><b>${esc(p.n)}</b><small>${live&&!v?"<u></u>":""}${onder}</small>`,`ts-p${p.st==="nu"&&!v?" n-nu":""}${!v&&getal===""?" n-nog":""}${nul&&!v?" n-nul":""}${ST.verschil&&zelfde.has(p.id)?" n-zelf":""}`,`aria-label="${esc(zeg)}"`); };
-  const helft=(S,t,zelfde,onder)=>{ const rij=SOORT.map(k=>`<div class="ts-rij">${t.xi.filter(p=>p.p===k).map(p=>speler(S,p,zelfde)).join("")}</div>`); if(onder) rij.reverse();
-    return `<div class="ts-helft${onder?" n-onder":""}"><p class="ts-wie"><b>${N(t.e)}</b><span>${formatie(t.xi)}</span></p>${t.chip?`<p class="ts-chip">${CHIP[t.chip]||esc(t.chip)}</p>`:""}${rij.join("")}</div>`; };
+    const d=v?{}:daden(p), bij=[...(d.goal?[["goals_scored",d.goal]]:[]),...(d.assist?[["assists",d.assist]]:[]),...(d.rood?[["red_cards",1]]:d.geel?[["yellow_cards",1]]:[])];
+    /* Verandert een getal terwijl je kijkt, dan licht dat shirt even op. */
+    const sl=`${S.gw}:${ST.toon}:${p.id}:${p.x}`, nieuw=VORIG.has(sl)&&VORIG.get(sl)!==getal; VORIG.set(sl,getal);
+    const zeg=`${p.n}${p.cap?", aanvoerder":""}${d.goal?`, ${telNaam("goals_scored",d.goal)}`:""}${d.assist?`, ${telNaam("assists",d.assist)}`:""}${d.rood?", rode kaart":d.geel?", gele kaart":""}, ${v?`verwacht ${getal||"onbekend"}`:getal===""?"moet nog spelen":pt(getal)}`;
+    return knop(`speler:${p.id}`,`<span class="ts-h">${hemd(p.t,getal)}${bij.length?`<span class="ts-d">${bij.map(([k,n])=>`<i>${teken1(k)}${n>1?n:""}</i>`).join("")}</span>`:""}${p.cap?`<i class="ts-c">${p.x===3?"3x":"C"}</i>`:""}</span><b>${esc(p.n)}</b><small>${live&&!v?"<u></u>":""}${onder}</small>`,`ts-p${p.st==="nu"&&!v?" n-nu":""}${!v&&getal===""?" n-nog":""}${nul&&!v?" n-nul":""}${ST.verschil&&zelfde.has(p.id)?" n-zelf":""}${nieuw?" n-nieuw":""}`,`aria-label="${esc(zeg)}"`); };
+  const helft=(S,t,zelfde,onder)=>{ const rij=SOORT.map((k,i)=>`<div class="ts-rij${i%2?" n-l":""}">${t.xi.filter(p=>p.p===k).map(p=>speler(S,p,zelfde)).join("")}</div>`); if(onder) rij.reverse();
+    return `<div class="ts-helft${onder?" n-onder":""}"><p class="ts-wie" style="--c:${beeld.stijl?.[t.e]||"#fff"}"><b>${N(t.e)}</b><span>${formatie(t.xi)}</span></p>${t.chip?`<p class="ts-chip">${CHIP[t.chip]||esc(t.chip)}</p>`:""}${rij.join("")}</div>`; };
   const bank=(S,t,zelfde)=>`<div class="ts-bank" aria-label="Bank van ${N(t.e)}"><span>Bank</span>${t.bank.map(p=>speler(S,p,zelfde)).join("")}</div>`;
   const wie=e=>isIk(e)?"jij":N(e), Wie=e=>isIk(e)?"Jij":N(e);
 
@@ -106,28 +132,40 @@ export function maakTeams(o){
     const r=v=>Math.round(v);
     if(fase==="klaar"){ const v=a.nu-b.nu; return [v?`${Wie((v>0?a:b).e)} pakte er ${Math.abs(v)} meer`:"Precies gelijk",heeft&&a.verwacht!=null?`Vooraf verwacht: ${r(a.verwacht)} tegen ${r(b.verwacht)}.`:""]; }
     if(!heeft) return [fase==="vooraf"?"De teams":"De teams van deze week",""];
-    if(fase==="bezig") return [!nog?"Alles is gespeeld":dicht?"Het kan nog alle kanten op":`${Wie(w.e)} ${isIk(w.e)?"ligt":"ligt"} op koers`,nog?`Verwachte eindstand: ${r(a.eind)} tegen ${r(b.eind)}. Samen hebben jullie nog ${nog} ${nog===1?"speler":"spelers"} te gaan.`.replace("jullie",isIk(a.e)||isIk(b.e)?"jullie":"ze"):"Bonuspunten en wissels kunnen nog iets veranderen."];
+    if(fase==="bezig") return [!nog?"Alles is gespeeld":dicht?"Het kan nog alle kanten op":`${Wie(w.e)} ligt op koers`,nog?`Verwachte eindstand: ${r(a.eind)} tegen ${r(b.eind)}. Samen hebben jullie nog ${nog} ${nog===1?"speler":"spelers"} te gaan.`.replace("jullie",isIk(a.e)||isIk(b.e)?"jullie":"ze"):"Bonuspunten en wissels kunnen nog iets veranderen."];
     return [dicht?"Nek aan nek":`${Wie(w.e)} ${isIk(w.e)?"bent":"is"} favoriet`,fase==="vooraf"?S.dicht?`${FOUT.has(S.gw)?"De teams van deze week zijn nu niet op te halen.":LIVE.has(S.gw)?"FPL heeft de teams van deze week nog niet vrijgegeven.":"De teams van deze week worden opgehaald."} Dit zijn de teams van GW${S.van}.`:`Dit is het team van GW${S.van}. Nieuwe transfers en aanvoerders zie je pas na de deadline.`:`De teams staan vast. De eerste wedstrijd is ${dag(S.bron.wedstrijden.map(f=>f.k).filter(Boolean).sort()[0],1)}.`];
   }
   function profielen(S){
     const L=[S.a,S.b].map((t,i)=>({t,q:profiel(D.archief,t.e,S.gw,S.fase==="vooraf"?null:S.rauw[i])})), rij=(k,f)=>{ const [x,y]=L.map(f); return x||y?`<div><small>${k}</small><p>${x||"-"}</p><p>${y||"-"}</p></div>`:""; };
     const cap=({t,q})=>{ if(!t.cap) return ""; const n=q.caps[t.cap.id]||0; return `<b>${esc(t.cap.n)}</b>${n?`Al ${n} van de ${q.weken} weken`:"Voor het eerst"}`; };
-    return `<section class="blk"><h3>De keuzes van ${isIk(S.a.e)?`jou en ${N(S.b.e)}`:isIk(S.b.e)?`${N(S.a.e)} en jou`:`${N(S.a.e)} en ${N(S.b.e)}`}</h3><div class="ts-kz">${rij(S.fase==="vooraf"?"Vorige aanvoerder":"Aanvoerder",cap)}
-      ${S.fase==="vooraf"?"":rij("Nieuw in het team",({t,q})=>q.erin?.length?`<b>${q.erin.length>4?`${q.erin.length} spelers`:q.erin.map(id=>esc(S.bron.spelers[id]?.n||"")).join(", ")}</b>${q.eruit.length&&q.eruit.length<5?`Voor ${q.eruit.map(esc).join(", ")}`:""}${t.straf?` (kostte ${pt(t.straf)})`:""}`:"<b>Niemand</b>")}
+    const leeg=S.fase!=="vooraf"&&L.every(({t,q})=>!q.erin?.length&&!t.straf);
+    return `<section class="blk"><h3>De keuzes van ${isIk(S.a.e)?`jou en ${N(S.b.e)}`:isIk(S.b.e)?`${N(S.a.e)} en jou`:`${N(S.a.e)} en ${N(S.b.e)}`}</h3><div class="ts-kz"><div class="ts-kk">${L.map(({t})=>`<b style="--c:${beeld?.stijl?.[t.e]||"#fff"}">${N(t.e)}</b>`).join("")}</div>${rij(S.fase==="vooraf"?"Vorige aanvoerder":"Aanvoerder",cap)}
+      ${S.fase==="vooraf"||leeg?"":rij("Nieuw in het team",({t,q})=>q.erin?.length?`<b>${q.erin.length>4?`${q.erin.length} spelers`:q.erin.map(id=>esc(S.bron.spelers[id]?.n||"")).join(", ")}</b>${q.eruit.length&&q.eruit.length<5?`Voor ${q.eruit.map(esc).join(", ")}`:""}${t.straf?` (kostte ${pt(t.straf)})`:""}`:"<b>Niemand</b>")}
       ${S.fase==="klaar"?"":rij("Chips over",({q})=>q.over.length?q.over.map(c=>CHIP[c]).join(", "):"Geen")}</div></section>`;
   }
-  function veld(a,b,gw,uitslag){
-    const S=lees(a,b,gw,uitslag); beeld={a,b,gw,uitslag,S};
-    if(!S) return '<div id="nxteams"></div>';
+  const keuzes=(a,b,gw,uitslag)=>{ const S=lees(a,b,gw,uitslag); return `<div id="nxkeuzes">${S?profielen(S):""}</div>`; };
+  /* Zodra de echte teams er zijn: wie levert er iets op dat de ander niet heeft? */
+  function verschilBlok(S){
+    if(!S||S.fase==="vooraf") return beeld.oud||"";
+    const v=verschillen(S.a,S.b), n=v.a.length+v.b.length; if(!n) return `<section class="blk"><h3>Precies hetzelfde team</h3><p>Jullie basis en aanvoerder zijn gelijk.</p></section>`.replace("Jullie",isIk(S.a.e)||isIk(S.b.e)?"Jullie":"Hun");
+    const wat=p=>p.deels?p.x===3?"Triple Captain":p.cap?"Als aanvoerder":"Telt zwaarder":p.st==="nu"?"Speelt nu":p.st==="straks"?dag(p.fx.find(f=>f.st===0)?.k)||"Moet nog":p.st==="geen"?"Vrij":!p.min?"Speelde niet":S.fase==="klaar"?`${p.min} minuten`:"Klaar";
+    const kol=(t,l)=>`<ul style="--c:${beeld.stijl?.[t.e]||"#fff"}"><li>${N(t.e)}</li>${l.slice(0,7).map(p=>`<li><button type="button" data-nx="speler:${p.id}"><span>${esc(p.n)}<small class="${p.st==="nu"?"n-nu":""}">${wat(p)}</small></span><b>${p.st==="straks"||p.st==="geen"?"-":p.pt*p.netto}</b></button></li>`).join("")}${l.length>7?`<li class="r0">en nog ${l.length-7}</li>`:""}</ul>`;
+    const aan=e=>isIk(e)?"jou":N(e), begon=S.fase!=="aftrap";
+    return `<section class="blk ts-vs"><h3>${n===1?"1 speler maakt":`${n} spelers maken`} het verschil</h3><p>${begon?`De rest telt voor ${isIk(S.a.e)||isIk(S.b.e)?"jullie allebei":"allebei"} even zwaar. ${S.fase==="klaar"?"Deze spelers leverden":"Tot nu toe leverden deze spelers"} ${aan(S.a.e)} ${pt(v.pa)} op en ${aan(S.b.e)} ${v.pb}.${S.a.straf||S.b.straf?" Strafpunten voor transfers zitten hier niet in.":""}`:`De rest telt voor ${isIk(S.a.e)||isIk(S.b.e)?"jullie allebei":"allebei"} even zwaar.`}</p><div class="xi">${kol(S.a,v.a)}${kol(S.b,v.b)}</div></section>`;
+  }
+  function veld(a,b,gw,uitslag,extra){
+    const S=lees(a,b,gw,uitslag); beeld={a,b,gw,uitslag,S,stijl:{[a]:extra?.ca,[b]:extra?.cb},oud:extra?.oud,extra};
+    if(!S) return `<div id="nxteams"></div><div id="nxverschil">${extra?.oud||""}</div>`;
     if(ST.voor!==gw+S.fase){ ST.voor=gw+S.fase; ST.toon=["vooraf","aftrap"].includes(S.fase)?"verwacht":"punten"; }
     if(!S.xp&&ST.toon==="verwacht") ST.toon="punten";
     const z=gelijk(S.a,S.b), [t,u]=kop(S), v=ST.toon==="verwacht", som=x=>v?x.verwacht==null?"-":komma(x.verwacht):x.nu, laag=(x,y)=>(v?x.verwacht<y.verwacht:x.nu<y.nu)?"n-min":"";
-    const stand=S.fase==="vooraf"&&!v?"":`<div class="ts-stand" role="status"><b class="${laag(S.a,S.b)}">${som(S.a)}</b><span>${v?"Verwacht":S.fase==="bezig"?S.actief?"<u></u>Live":"Tussenstand":S.fase==="klaar"?"Eindstand":"Stand"}${S.fase==="bezig"&&!v?`<small>${new Date(S.tijd).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"})}</small>`:""}</span><b class="${laag(S.b,S.a)}">${som(S.b)}</b></div>`;
+    const kant=(x,y)=>`<div style="--c:${beeld.stijl[x.e]||"#fff"}"><p>${mini?.(x.e)||""}${N(x.e)}</p><b class="${laag(x,y)}">${som(x)}</b></div>`;
+    const stand=S.fase==="vooraf"&&!v?"":`<div class="ts-stand" role="status">${kant(S.a,S.b)}<span>${v?"Verwacht":S.fase==="bezig"?S.actief?"<u></u>Live":"Tussenstand":S.fase==="klaar"?"Eindstand":"Stand"}${S.fase==="bezig"&&!v?`<small>${new Date(S.tijd).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"})}</small>`:""}</span>${kant(S.b,S.a)}</div>`;
     const nog=x=>[x.speelt&&`${x.speelt} in actie`,x.straks&&`${x.straks} te gaan`].filter(Boolean).join(", ")||"Klaar";
     return `<div id="nxteams"><section class="blk ts"><h3>${t}</h3>${u?`<p>${u}</p>`:""}${stand}${S.fase==="bezig"?`<div class="ts-nog"><span>${nog(S.a)}</span><span>${nog(S.b)}</span></div>`:""}
       <div class="ts-knop">${S.xp&&S.fase!=="vooraf"?`<div class="n-sub klein" role="group" aria-label="Wat staat er op het shirt">${[["punten","Punten"],["verwacht","Verwacht"]].map(([k,n])=>knop("tsxp:"+k,n,"",`aria-pressed="${ST.toon===k}"`)).join("")}</div>`:""}${z.size?knop("tsver","Verschillen","ts-v",`aria-pressed="${ST.verschil}"`):""}</div>
       <div class="ts-veld">${bank(S,S.a,z)}<div class="ts-gras"><i></i>${helft(S,S.a,z,false)}${helft(S,S.b,z,true)}</div>${bank(S,S.b,z)}</div>
-      <p class="ts-uit">${ST.verschil?`${z.size===1?"1 speler telt":`${z.size} spelers tellen`} voor allebei even zwaar. Die zijn nu vaag.`:"Tik op een speler voor zijn punten."}${FOUT.has(gw)&&!["vooraf","klaar"].includes(S.fase)?" Verversen lukte net niet.":""}</p></section>${profielen(S)}</div>`;
+      <p class="ts-uit">${ST.verschil?`${z.size===1?"1 speler telt":`${z.size} spelers tellen`} voor allebei even zwaar. Die zijn nu vaag.`:"Tik op een speler voor zijn punten."}${FOUT.has(gw)&&!["vooraf","klaar"].includes(S.fase)?" Verversen lukte net niet.":""}</p></section></div><div id="nxverschil">${verschilBlok(S)}</div>`;
   }
 
   /* Het kaartje van één speler. */
@@ -137,9 +175,9 @@ export function maakTeams(o){
     const rol=q=>q.bank&&!q.x?"op de bank":q.cap?q.x===3?"Triple Captain":"aanvoerder":q.vice?"vice-aanvoerder":"in de basis";
     const uitslag=f=>f.st?`<b>${f.sh??0}-${f.sa??0}</b>`:"<b>-</b>", wanneer=f=>f.st===2?"Afgelopen":f.st===1?`${f.min||0}e minuut`:dag(f.k,1);
     const blok=f=>{ const op=(p.op||[]).find(x=>x[0]===f.id), vb=(p.vb||[]).find(x=>x[0]===f.id);
-      return `<div class="ts-w"><span>${f.h}</span>${uitslag(f)}<span>${f.a}</span><small>${wanneer(f)}</small></div>${op?`<ul>${opVolgorde(op[1]).map(([k,n,x])=>`<li><span>${telNaam(k,n)}</span><b class="${x<0?"n-min":""}">${x>0?"+":""}${x}</b></li>`).join("")}</ul>`:f.st?`<p class="ts-leeg">${f.st===1?"Nog niet in actie gekomen.":"Kwam niet in actie."}</p>`:""}${vb?`<p class="ts-leeg">Staat nu op ${vb[1]===1?"1 bonuspunt":`${vb[1]} bonuspunten`}. Die ${vb[1]===1?"telt":"tellen"} pas mee als FPL ze toekent.</p>`:""}`; };
+      return `<div class="ts-w"><span>${f.h}</span>${uitslag(f)}<span>${f.a}</span><small>${wanneer(f)}</small></div>${op?`<ul>${opVolgorde(op[1]).map(([k,n,x])=>`<li>${teken1(k)}<span>${telNaam(k,n)}</span><b class="${x<0?"n-min":""}">${x>0?"+":""}${x}</b></li>`).join("")}</ul>`:f.st?`<p class="ts-leeg">${f.st===1?"Nog niet in actie gekomen.":"Kwam niet in actie."}</p>`:""}${vb?`<p class="ts-leeg">Staat nu op ${vb[1]===1?"1 bonuspunt":`${vb[1]} bonuspunten`}. Die ${vb[1]===1?"telt":"tellen"} pas mee als FPL ze toekent.</p>`:""}`; };
     const wk=laatsteWeken(D.archief,p.id,S.gw), top=Math.max(1,...wk.map(w=>w.pt)), begonnen=S.fase!=="vooraf"&&p.st!=="straks"&&p.st!=="geen";
-    return `<div class="vel spelervel"><header><div class="ts-g">${hemd(p.t,"")}</div><h2>${esc(p.n)}</h2>${knop("vel-dicht",o.kruis,"x",'aria-label="Sluiten"')}<p>${naam}${van.map(({t,q})=>`<br>${rol(q)[0].toUpperCase()+rol(q).slice(1)} bij ${isIk(t.e)?"jou":N(t.e)}`).join("")}</p></header>
+    return `<div class="vel spelervel"><header><div class="ts-g">${hemd(p.t,"")}</div><h2>${esc(p.n)}</h2>${knop("vel-dicht",o.kruis,"x",'aria-label="Sluiten"')}<p>${naam}${(van.length>1&&rol(van[0].q)===rol(van[1].q)?[[rol(van[0].q),van.map(x=>x.t)]]:van.map(x=>[rol(x.q),[x.t]])).map(([r,l])=>`<br>${r[0].toUpperCase()+r.slice(1)} bij ${l.map(t=>isIk(t.e)?"jou":N(t.e)).join(" en ")}`).join("")}</p></header>
       <div class="knoppen">${begonnen||p.xp!=null?`<div class="ts-tot">${begonnen?`<div><b>${p.pt}</b><small>${p.pt===1?"punt":"punten"}</small></div>`:""}${p.xp!=null?`<div><b>${komma(p.xp)}</b><small>${begonnen?"vooraf verwacht":"punten verwacht"}</small></div>`:""}${begonnen&&van.some(({q})=>q.x>1)?`<div><b>${p.pt*Math.max(...van.map(x=>x.q.x))}</b><small>met de band</small></div>`:""}</div>`:""}
       ${S.fase==="klaar"&&!S.opbouw?`<p class="ts-leeg">${FOUT.has(S.gw)?"De opbouw is nu niet op te halen. Probeer het later nog eens.":"De opbouw wordt opgehaald."}</p>`:p.fx.length?p.fx.map(blok).join(""):'<p class="ts-leeg">Speelt deze gameweek niet.</p>'}
       ${wk.length>1?`<h3>Laatste weken</h3><div class="ts-wk">${wk.map(w=>`<div><b>${w.pt}</b><i style="height:${Math.max(3,Math.round(Math.max(0,w.pt)/top*54))}px"></i><small>GW${w.g}</small></div>`).join("")}</div>`:""}</div></div>`;
@@ -159,9 +197,10 @@ export function maakTeams(o){
   function teken(){
     const el=document.getElementById("nxteams"); if(!el||!beeld) return;
     const f=el.contains(document.activeElement)?document.activeElement.dataset.nx:null, y=scrollY;
-    el.outerHTML=veld(beeld.a,beeld.b,beeld.gw,beeld.uitslag); if(scrollY!==y) scrollTo({top:y,behavior:"instant"});
+    const {a,b,gw,uitslag,extra}=beeld; document.getElementById("nxverschil")?.remove(); el.outerHTML=veld(a,b,gw,uitslag,extra);
+    const kz=document.getElementById("nxkeuzes"); if(kz) kz.outerHTML=keuzes(a,b,gw,uitslag); if(scrollY!==y) scrollTo({top:y,behavior:"instant"});
     if(f) document.querySelector(`#nxteams [data-nx="${CSS.escape(f)}"]`)?.focus({preventScroll:true}); o.bij();
   }
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ververs(); });
-  return {veld,kaartje,ververs,toon:k=>{ ST.toon=k; teken(); },verschil:()=>{ ST.verschil=!ST.verschil; teken(); }};
+  return {veld,keuzes,kaartje,ververs,toon:k=>{ ST.toon=k; teken(); },verschil:()=>{ ST.verschil=!ST.verschil; teken(); }};
 }

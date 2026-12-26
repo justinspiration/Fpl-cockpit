@@ -700,11 +700,69 @@ dialog.nx-inlog::backdrop{background:#1b0620}
 .nx .ts-wk small{display:block;margin-top:5px;font-size:13px;color:var(--w2)}
 @media(min-width:980px){.nx .ts-p{flex-basis:92px}.nx .ts-h{width:50px}}
 @media(prefers-reduced-motion:reduce){.nx .ts u{animation:none}}
+.nx .ts-t{width:20px;height:20px;flex:none;display:block}
+/* Namen boven de stand */
+.nx .ts-stand>div p{display:flex;align-items:center;gap:8px;font:700 16px/1.2 Barlow;margin-bottom:8px}
+.nx .ts-stand>div:last-child p{flex-direction:row-reverse}
+.nx .ts-stand>div p img{width:30px;height:30px;border-radius:50%;background:#5a0a66;box-shadow:0 0 0 2px var(--c)}
+.nx .ts-stand>div b{display:block}
+/* Lijnen op het gras: strafschopgebied, en lucht rond de middenlijn */
+.nx .ts-gras{background:#115036;padding:0}
+.nx .ts-rij{padding-inline:4px;background:#115036;height:84px}.nx .ts-rij.n-l{background:#14583c}
+.nx .ts-helft{padding:12px 0 14px;background:#115036}
+.nx .ts-helft{background:linear-gradient(#115036 50%,#14583c 50%)}.nx .ts-helft.n-onder{padding:14px 0 12px;background:linear-gradient(#14583c 50%,#115036 50%)}
+.nx .ts-helft::before{content:"";position:absolute;left:23%;right:23%;top:8px;height:92px;border:2px solid #ffffff24;border-top:0;pointer-events:none}
+.nx .ts-helft.n-onder::before{top:auto;bottom:8px;border-top:2px solid #ffffff24;border-bottom:0}
+.nx .ts-gras>i{z-index:1}.nx .ts-helft>*{position:relative}.nx .ts-helft>.ts-wie,.nx .ts-helft>.ts-chip{position:absolute;z-index:2}
+.nx .ts-helft::before{z-index:1}.nx .ts-rij .ts-p{position:relative;z-index:2}
+.nx .ts-wie b{display:flex;align-items:center;gap:7px}.nx .ts-wie b::before,.nx .ts-kk b::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--c);flex:none}
+.nx .ts-p.n-nog .ts-h svg{opacity:1}
+/* Doelpunt, assist en kaart links op het shirt, de band rechts */
+.nx .ts-d{position:absolute;left:-9px;top:-4px;display:grid;gap:2px;justify-items:center}
+.nx .ts-d i{display:flex;align-items:center;gap:1px;min-width:18px;height:18px;padding:0 1.500px;border-radius:9px;background:#1b0620;color:#fff;font:700 12px/1 Barlow;font-style:normal}
+.nx .ts-d i:has(svg+*),.nx .ts-d i{padding-right:2px}
+.nx .ts-h .ts-d svg{width:15px;height:15px;filter:none;opacity:1}
+.nx .ts-bank{display:grid;grid-template-columns:40px repeat(4,minmax(0,1fr));justify-items:center}
+.nx .ts-bank .ts-p{width:100%}.nx .ts-bank>span{width:auto}
+.nx .ts-kz .ts-kk{padding:14px 0 10px}.nx .ts-kk b{display:flex;align-items:center;gap:8px;font:900 italic 21px/1 var(--kop);color:#fff}
+.nx .ts-kz>.ts-kk+div{border-top:1px solid #4b2156}
+.nx .ts-vs .xi li:not(:first-child):not(.r0){padding:0}
+.nx .ts-vs .xi button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:52px;text-align:left}
+.nx .ts-vs .xi button span{min-width:0;overflow-wrap:anywhere}.nx .ts-vs .n-nu{color:var(--band);font-weight:700}
+.nx .spelervel li{justify-content:flex-start;gap:12px;color:#fff}.nx .spelervel li b{margin-left:auto}.nx .spelervel li .ts-t{color:#d9c4e0}
+.nx .ts-wk div{max-width:none}
+.nx .tape .n-kop{display:none}
+/* Icoon van het onderdeel waar je bent is gevuld, zodat je het ook zonder kleur herkent */
+.nx.nx-nav svg{width:24px;height:24px;stroke-width:1.900}
+.nx.nx-nav svg .v{fill:currentColor;fill-opacity:0;transition:fill-opacity .2s}
+.nx.nx-nav [aria-current] svg .v{fill-opacity:.32}
+.nx .n-top .bel svg{stroke-width:1.900}
+@media(prefers-reduced-motion:no-preference){
+  .nx .n-nieuw .ts-h{animation:ts-nieuw .9s cubic-bezier(.16,1,.3,1)}
+  @keyframes ts-nieuw{0%{scale:1}25%{scale:1.280}100%{scale:1}}
+}
+@media(hover:hover) and (pointer:fine){
+  .nx .ts-p .ts-h{transition:translate .2s cubic-bezier(.16,1,.3,1)}.nx .ts-p:hover .ts-h{translate:0 -4px}
+  .nx .ts-vs .xi button:hover{color:#f0c8ff}
+}
 /* Op de telefoon komen de teams meteen onder de poster, daarna pas de cijfers van het seizoen. */
 @media(max-width:979px){
   .nx .n-ts{display:flex;flex-direction:column}.nx .n-ts>div{display:contents}
   .nx .n-ts .md-hero.mp{border-radius:20px}.nx .n-ts .md-hero:has(+.uitslag){border-radius:20px 20px 0 0}.nx .n-ts .uitslag{border-radius:0 0 20px 20px;padding-bottom:14px}
-  .nx .n-ts>div>*{order:3}.nx .n-ts .md-hero,.nx .n-ts .uitslag,.nx .n-ts .strook{order:1}.nx .n-ts #nxteams{order:2}
-  .nx .n-ts .tape{border-radius:18px;margin-top:12px}
+  .nx .n-ts>div>*{order:9}.nx .n-ts .md-hero,.nx .n-ts .uitslag,.nx .n-ts .strook{order:1}.nx .n-ts #nxteams{order:2}.nx .n-ts #nxverschil{order:3}.nx .n-ts #nxkeuzes{order:4}
+  .nx .n-ts .tape{order:5}.nx .n-ts .d-lin{order:6}.nx .n-ts .d-wk{order:7}.nx .n-ts .d-route{order:8}
+  .nx .n-ts .tape{border-radius:18px;margin-top:12px;background:#2a0932}
+  .nx .tape .n-kop{display:grid;font-size:22px}.nx .tape .n-kop+div{border-top:1px solid #4b2156}
+  .nx .duo2~*,.nx .n-sub.klein:has(+.duo2){max-width:none}
+}
+/* Op de computer: grotere shirts, twee kolommen die samen eindigen, en een kaart in het midden in plaats van onderaan. */
+@media(min-width:980px){
+  .nx .ts-p{flex-basis:98px;height:92px}.nx .ts-h{width:58px}.nx .ts-rij{height:98px}.nx .ts-p b{font-size:14px}.nx .ts-p small{font-size:13px}
+  .nx .ts-bank .ts-p{height:80px}.nx .ts-bank .ts-h{width:46px}.nx .ts-helft::before{height:106px}
+  .nx .ts-d i{min-width:21px;height:21px;border-radius:11px}.nx .ts-h .ts-d svg{width:18px;height:18px}
+  .nx .ts-knop .n-sub{max-width:none}
+  .nx .duo2 #nxteams>.blk{margin-top:0}
+  dialog.nx.nx-vel .vel{inset:0 auto 0 50%;margin-block:auto;height:fit-content;max-height:min(86%,820px);border-radius:24px}
+  .nx .vel::before{height:0;margin:10px auto 6px}
 }
 .arena-live .al-teams,.al-poster .al-teams{display:block;width:100%;min-height:50px;border:0;background:#fff;color:#37003c;font:800 16px/1 Barlow,sans-serif;cursor:pointer}
