@@ -273,7 +273,6 @@ function stemPaneel(){
     if(!stemRonde(D.gw)) h+="<p>De volgende stemronde is nog niet beschikbaar.</p>";
     const dicht=(s.rondes||[]).filter(r=>r.dicht===true);
     if(s.rondes?.some(r=>!r.dicht)) h+="<p>Na de deadline ziet de league wie op wie stemde"+(s.metjoker?" en waar je joker staat":"")+".</p>";
-    if(dicht[0]) h+=jokerLijst(dicht[0]);
     const {bord,verrast}=pollStand(dicht,D.arena.duels,vsPaar);
     const koplopers=paren=>{
       const max=Math.max(0,...paren.map(([,v])=>v));
@@ -297,7 +296,7 @@ function stemPaneel(){
           const label=naam(x.a)+" tegen "+naam(x.b)+" · "+(x.keuze==="g"?"Gelijk":naam(x.keuze))+(x.joker?" · joker":"")+" · "+status;
           return `<button type="button" class="${status}" data-tip="${label}" aria-label="${label}">${kop(x.keuze,label,x.joker)}<i>${x.raak===null?"…":x.raak?"✓":"×"}</i></button>`;
         }).join("")}</div>`).join("")}</details>`).join("")}</details>`;
-    h+=dicht.map((r,i)=>`<details ${i===0&&!s.rondes.some(x=>!x.dicht)?"open":""}><summary>Stemmen GW${r.gw}</summary>${i?jokerLijst(r):""}
+    h+=dicht.map((r,i)=>`<details><summary>Stemmen GW${r.gw}</summary>${jokerLijst(r)}
       ${Object.entries(r.duels).map(([k,[a,b]])=>{
         const duel=D.arena.duels?.[r.gw]?.find(d=>d.b&&vsPaar(d.a,d.b)===k);
         const uitslag=duel?.gespeeld&&duel.voorlopig===false?(duel.winnaar||"g"):null;

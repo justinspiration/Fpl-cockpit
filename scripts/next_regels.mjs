@@ -38,6 +38,19 @@ export function voorspelScore(keuzes,duels,joker){
   return {goed,totaal,punten};
 }
 
+/* Wie heeft er gelijk als het nu afgelopen was? ronde = {duels:{sleutel:[a,b,"g"]}, stemmen:[{entry,paar,keuze,joker}]},
+   stand(a,b) = [punten, punten] of null als er nog niet gespeeld is. Dezelfde telling als de Leaguepoll:
+   goed is 1 punt, met joker 2 punten erbij of 2 eraf. Je eigen duel telt nooit mee. */
+export function voorspelNu(ronde,stand){
+  const per=new Map();
+  const duels=Object.entries(ronde?.duels||{}).map(([k,d])=>{ const [a,b]=d.map(String), s=stand(a,b), uit=s?s[0]===s[1]?"g":s[0]>s[1]?a:b:null, wie={[a]:[],g:[],[b]:[]};
+    const keus=new Map((ronde.stemmen||[]).filter(x=>x.paar===k&&x.entry!=null&&wie[x.keuze]&&![a,b].includes(String(x.entry))).map(x=>[String(x.entry),x]));
+    for(const [e,x] of keus){ const j=x.joker===true, m=per.get(e)||{e,p:0,goed:0,van:0,joker:null}; per.set(e,m); wie[x.keuze].push({e,j});
+      if(uit){ const ok=String(x.keuze)===uit; m.van++; m.goed+=ok; m.p+=ok?(j?2:1):(j?-2:0); if(j) m.joker=ok; } else if(j) m.joker??=null; }
+    return {k,a,b,s,uit,wie}; });
+  return {duels,rij:[...per.values()].sort((x,y)=>y.p-x.p||y.goed-x.goed||x.e.localeCompare(y.e))};
+}
+
 export function maakRegels(D){
   const G=(D.archief||{}).gameweeks||{}, AW=(D.awards||{}).gameweeks||{}, A=D.arena||{};
   const alle=Object.keys(G).map(Number).filter(g=>(G[g].managers||[]).length).sort((a,b)=>a-b);

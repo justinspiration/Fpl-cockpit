@@ -18,9 +18,9 @@ test('rijtjes, plekken en stenen',()=>{
   assert.equal(app.stenen([{pt:5},{pt:3},{pt:-4}],4).length,4); assert.equal(app.stenen([{pt:2}],-3).length,0);
 });
 const tijdlijn=await import('../scripts/next_tijdlijn.mjs'), teams=await import('../scripts/next_teams.mjs'), inlog=await import('../scripts/next_inlog.mjs'), toestel=await import('../scripts/next_toestel.mjs');
-const doorloop=(D,ik)=>{
+const doorloop=(D,ik,dicht=false)=>{
   let blad='week', sub=null, n=0;
-  const a=app.maakApp({D,AWMAN:{},esc:s=>String(s??''),regels,awVs:()=>'',shirtKleur:()=>({hoofd:'#000',acc:'#fff',tekst:'#fff'}),vsAftel:()=>'1d 2u',vsOpSlot:()=>false,
+  const a=app.maakApp({D,AWMAN:{},esc:s=>String(s??''),regels,awVs:()=>'',shirtKleur:()=>({hoofd:'#000',acc:'#fff',tekst:'#fff'}),vsAftel:()=>'1d 2u',vsOpSlot:()=>dicht,
     stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null,inlog,toestel,teams,tijdlijn,stemMod:async()=>({config:async()=>({})})});
   const niets=()=>'', delen={live:()=>true,arenaStand:niets,league:niets,stemPaneel:niets,vorm:niets,kast:niets,szStand:niets,szRecords:niets};
   const kijk=(h,w)=>{ n++; const m=h.match(/.{0,40}(undefined|NaN|\bnull\b|Infinity|\[object).{0,30}/); assert.equal(m&&m[0],null,w); };
@@ -38,3 +38,12 @@ test('ook tijdens een lopende week, na één week en zonder Arena',()=>{
   eerste.arena.duels={}; eerste.arena.volgende=null; doorloop(eerste,ES[0]);
   doorloop({...D,arena:{}},ES[0]);
 });
+
+test('voorspellingen na de deadline: wie heeft er nu gelijk, met joker en zonder je eigen duel',()=>{
+  const st=(entry,paar,keuze,joker=false)=>({entry,paar,keuze,joker}), r={duels:{'1-2':['1','2','g'],'3-4':['3','4','g'],'5-6':['5','6','g']},stemmen:[st('9','1-2','1',true),st('9','3-4','g'),st('9','5-6','5'),st('8','1-2','2',true),st(8,'3-4','3'),st('1','1-2','1'),st('7','1-2','x')]};
+  const X=regels.voorspelNu(r,(a)=>({1:[50,40],3:[30,30]})[a]||null);
+  assert.deepEqual(X.duels.map(d=>d.uit),['1','g',null]); assert.deepEqual(X.duels[0].wie['1'],[{e:'9',j:true}]);
+  assert.deepEqual(X.rij,[{e:'9',p:3,goed:2,van:2,joker:true},{e:'8',p:-2,goed:0,van:2,joker:false}]);
+  assert.deepEqual(regels.voorspelNu(null,()=>null),{duels:[],rij:[]});
+});
+test('de pagina Voorspel na de deadline heeft geen gaten',()=>{ const p=D.arena.volgende?.paren?.filter(x=>x.b); if(p?.length) for(const ik of [null,...ES.slice(0,2)]) assert.ok(doorloop(D,ik,true)>20); });
