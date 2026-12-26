@@ -288,6 +288,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 .tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--fg-3);
 padding:9px 14px;cursor:pointer;font-family:inherit;white-space:nowrap;
 display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.tabs .tl{font-size:13px;font-weight:650}
 @media(max-width:720px){.tabs button{padding:9px 11px}}
 .tabs button[aria-selected="true"]{color:var(--tk);border-bottom-color:var(--tk)}
 .tabs button{--tk:var(--accent)}
@@ -443,6 +444,7 @@ font-size:var(--t-xs);color:var(--fg-3);line-height:1.5}
 .tabs{gap:0;padding-bottom:0}
 .tabs button{padding:var(--s3) var(--s4);border-bottom:2px solid transparent;
 transition:color .2s,border-color .2s}
+.tabs .tl{font-size:var(--t-md);font-weight:600;letter-spacing:-.012em}
 .tabs button[aria-selected="true"]{color:var(--tk);border-bottom-color:var(--tk)}
 .tabs button[data-tab="overzicht"]{--tk:var(--t-nieuws)}
 .tabs button[data-tab="leagues"]{--tk:var(--t-league)}
@@ -1596,9 +1598,12 @@ border:1px solid var(--line-2);border-radius:var(--r1)}
 .sp{width:calc(33.333% - 4px);max-width:104px;min-width:76px}
 .sp .naam b{font-size:10.5px}}
 @media(max-width:430px){.sp{width:calc(50% - 4px);max-width:none}}
-@media(min-width:900px){.tabs button{padding:var(--s3) 13px}}
-@media(min-width:1180px){.tabs button{padding:var(--s3) 10px}}
-@media(min-width:1500px){.tabs button{padding:var(--s3) var(--s4)}}
+@media(min-width:900px){.tabs button{padding:var(--s3) 13px}
+.tabs .tl{font-size:13px}}
+@media(min-width:1180px){.tabs button{padding:var(--s3) 10px}
+.tabs .tl{font-size:13px;letter-spacing:-.018em}}
+@media(min-width:1500px){.tabs button{padding:var(--s3) var(--s4)}
+.tabs .tl{font-size:var(--t-md)}}
 .pftab{width:100%;border-collapse:collapse;font-size:.88em;margin-top:6px}
 .pftab th{text-align:left;color:var(--fg-3);font-weight:600;
 border-bottom:1px solid var(--line);padding:5px 6px;white-space:nowrap}
@@ -1687,6 +1692,8 @@ transition:background-color var(--vlot) var(--uit), color var(--vlot) var(--uit)
 .tabs button:hover:not([aria-selected="true"]){background:color-mix(in srgb,var(--fg) 4%,transparent);}
 .tabs button[aria-selected="true"]{background:linear-gradient(180deg,transparent,
 color-mix(in srgb,var(--sectie,var(--accent)) 9%,transparent));}
+.tabs button .tl{font-weight:600;}
+.tabs button[aria-selected="true"] .tl{color:var(--sectie,var(--accent));}
 .tag{border-radius:99px; font-weight:650; letter-spacing:.01em;
 padding-inline:.55em; line-height:1.7;}
 .empty{color:var(--fg-3); text-align:center; padding:var(--s5) var(--s4);
@@ -1770,6 +1777,7 @@ background:color-mix(in srgb,var(--tk) 13%,transparent);
 box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tk) 22%,transparent);
 transition:background-color var(--vlot) var(--uit), color var(--vlot) var(--uit),
 box-shadow var(--vlot) var(--uit), transform var(--vlot) var(--veer);}
+.tabs button .tl{font-size:var(--t-md); font-weight:650; letter-spacing:-.012em; color:var(--fg); line-height:1.15;}
 .tabs button:hover:not([aria-selected="true"]){background:color-mix(in srgb,var(--fg) 4%,transparent); border-color:transparent;}
 .tabs button:hover:not([aria-selected="true"]) .tik{transform:translateY(-1px);}
 .tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--tk) 10%,transparent);
@@ -1777,9 +1785,11 @@ border-color:color-mix(in srgb,var(--tk) 32%,transparent);
 box-shadow:0 1px 0 color-mix(in srgb,var(--tk) 12%,transparent), var(--e1);}
 .tabs button[aria-selected="true"] .tik{background:var(--tk); color:var(--ink);
 box-shadow:0 4px 12px -4px color-mix(in srgb,var(--tk) 75%,transparent);}
+.tabs button[aria-selected="true"] .tl{color:var(--tk);}
 @media(max-width:1400px){.tabs button{padding:6px 10px 6px 6px; gap:8px; min-height:44px;}
 .tabs button .tik{width:30px; height:30px; border-radius:9px;}}
-@media(max-width:560px){.tabs button{padding:4px 8px 4px 4px; gap:6px; min-height:40px;}}
+@media(max-width:560px){.tabs button .tl{font-size:var(--t-sm);}
+.tabs button{padding:4px 8px 4px 4px; gap:6px; min-height:40px;}}
 .pt{border-radius:var(--r3); border:1px solid var(--line); box-shadow:var(--e1);}
 :root{--gras:color-mix(in srgb,var(--f1) 62%,#eef5f0);}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gras:color-mix(in srgb,var(--f1) 34%,var(--ink-2));}}
@@ -2049,7 +2059,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
 <link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=d1950b3526">
+<link rel="stylesheet" href="scripts/next.css?v=2aaa8ea95c">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2092,7 +2102,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=85542ac093"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=5ee0242c3a")]).then(([a,r,t,g,i,s])=>{ window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=b2b15a5006"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=1b7cb4064e"),import("./scripts/next_tijdlijn.mjs?v=a4ba0dccfb")]).then(([a,r,t,g,i,s,l])=>{ window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2447,7 +2457,7 @@ let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
 const stemRonde=g=>STEMAPI?.stemRonde(g);
 const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
-const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=bea8b44d58");
+const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=6a3ceae921");
 let STEMBELOFTE=null;
 function naOpkomst(doe){
 const l=$("#mdhero")?.getAnimations?.({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)&&a.playState==="running")||[];
@@ -2482,7 +2492,7 @@ function awWrapped(){ history.replaceState(null,"","#awblad=week"); awApp().wrap
 const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,offline:()=>!!window.AWOFFLINE,AWMAN,esc,regels:window.AWREGELS,awVs,shirtKleur,vsAftel,vsOpSlot,stemRonde,stemEigen,stemKeuzes,
 gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
 posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
-inlog:window.AWINLOGGEN, teams:window.AWTEAMS, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
+inlog:window.AWINLOGGEN, teams:window.AWTEAMS, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
 stemWacht:g=>!!STEMAPI?.wacht(g), stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
 stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
 stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
