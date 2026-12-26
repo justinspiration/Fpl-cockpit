@@ -38,7 +38,7 @@ def _spelers(x, uit):
 
 
 class AwardsData(unittest.TestCase):
-    SLEUTELS = {"gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
+    SLEUTELS = {"verwacht", "gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
                 "league", "awards", "archief", "arena", "clubkleur", "db"}
 
     def test_awards_data(self):
@@ -52,6 +52,17 @@ class AwardsData(unittest.TestCase):
         self.assertTrue(all(set(p) <= {"id", "n", "t", "code"} for p in a["db"]))
         groot = len(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
         self.assertLess(len(json.dumps(a, ensure_ascii=False, separators=(",", ":"))) * 5, groot)
+
+    def test_verwacht_blijft_na_de_deadline_bewaard(self):
+        d = {"gw": 17, "db": [{"id": 1, "gw": {"17": 4.2, "18": 3}}, {"id": 2, "gw": {}}],
+             "ticker": [{"team": "ARS", "cellen": {"17": [{"opp": "CHE", "h": True, "kick": "k"}]}}]}
+        eerst = dashboard.verwacht_bij(d, {"13": {}, "16": {"xp": {}}})
+        self.assertEqual(eerst["17"], {"xp": {"1": 4.2}, "prog": {"ARS": [["CHE", 1, "k"]]}})
+        self.assertEqual(set(eerst), {"16", "17"})
+        straks = dashboard.verwacht_bij({**d, "gw": 18, "db": [{"id": 1, "gw": {"18": 3}}]}, eerst)
+        self.assertEqual(straks["17"], eerst["17"])
+        self.assertEqual(straks["18"]["xp"], {"1": 3})
+        self.assertEqual(dashboard.verwacht_bij({}, eerst), eerst)
 
     def test_awards_data_zonder_arena(self):
         d = _data(); d.pop("arena", None); d.pop("archief", None)

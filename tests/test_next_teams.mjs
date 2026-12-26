@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {uitArchief,meegenomen,reken,formatie,gelijk,profiel,laatsteWeken,telNaam,opVolgorde,haal} from '../scripts/next_teams.mjs';
+
+const P=['GKP','DEF','DEF','DEF','MID','MID','MID','MID','FWD','FWD','FWD','GKP','DEF','DEF','FWD'];
+const man=(entry,o={})=>({entry,chip:null,straf:0,vice:5,picks:P.map((p,i)=>({id:i+1,n:'S'+(i+1),t:i%2?'ARS':'CHE',p,basis:i<11,cap:i===8,pt:i,min:90})),...o});
+const som=t=>t.p.reduce((n,p)=>n+p[1],0);
+
+test('archief: aanvoerder, Triple Captain en Bench Boost krijgen de juiste factor',()=>{
+  assert.equal(som(uitArchief(man(1)).ploeg),12); assert.equal(som(uitArchief(man(1,{chip:'3xc'})).ploeg),13); assert.equal(som(uitArchief(man(1,{chip:'bboost'})).ploeg),16);
+  const n=uitArchief(man(1,{chip:'3xc',straf:8}),true); assert.equal(som(n.ploeg),12); assert.equal(n.ploeg.straf,0); assert.equal(n.ploeg.chip,null); assert.equal(n.spelers[15].pt,0);
+});
+test('na een Free Hit neemt iemand het team van de week daarvoor mee',()=>{
+  const G={gameweeks:{14:{managers:[man(1)]},15:{managers:[man(1,{chip:'freehit'})]}}};
+  assert.equal(meegenomen(G,'1',16).gw,14); assert.equal(meegenomen(G,'2',16),null);
+});
+test('stand telt band en strafpunten mee; verwachte eindstand telt alleen de resterende speeltijd',()=>{
+  const {ploeg,spelers}=uitArchief(man(1,{straf:4})), xp=Object.fromEntries(P.map((_,i)=>[i+1,3]));
+  const fx=st=>[{id:1,h:'ARS',a:'CHE',st,min:st===1?45:st===2?90:0}], bron=st=>({spelers,wedstrijden:fx(st)});
+  const k=reken(ploeg,bron(2),xp); assert.equal(k.nu,55+8-4); assert.equal(k.eind,k.nu); assert.equal(k.verwacht,36-4); assert.equal(k.speelt+k.straks,0);
+  const n=reken(ploeg,bron(1),xp); assert.equal(n.speelt,11); assert.equal(n.eind,n.nu+18); assert.equal(formatie(n.xi),'3-4-3');
+  const s=reken(ploeg,bron(0),null); assert.equal(s.straks,11); assert.equal(s.verwacht,null); assert.equal(s.eind,null);
+  assert.equal(reken(ploeg,{spelers,wedstrijden:[]},xp).lijst[0].st,'geen');
+});
+test('voorlopige bonus telt mee in de verwachting, niet in de stand',()=>{
+  const {ploeg,spelers}=uitArchief(man(1)); spelers[1].vb=[[1,3]];
+  const t=reken(ploeg,{spelers,wedstrijden:[{id:1,h:'ARS',a:'CHE',st:2}]},{}); assert.equal(t.eind-t.nu,3);
+});
+test('verschillen: zelfde speler met een andere factor telt wel als verschil',()=>{
+  const bron=x=>({spelers:x.spelers,wedstrijden:[]}), a=uitArchief(man(1)), b=uitArchief(man(2,{picks:man(2).picks.map(p=>({...p,cap:p.id===10}))}));
+  const z=gelijk(reken(a.ploeg,bron(a),null),reken(b.ploeg,bron(b),null)); assert.equal(z.has(1),true); assert.equal(z.has(9),false); assert.equal(z.has(10),false); assert.equal(z.has(12),false);
+});
+test('profiel: aanvoerders, transfers en chips per seizoenshelft',()=>{
+  const G={gameweeks:{1:{managers:[man(1,{chip:'bboost'})]},2:{managers:[man(1)]}}}, ploeg={chip:'3xc',p:uitArchief(man(1)).ploeg.p.map(p=>p[0]===1?[99,1,0,0]:p)};
+  const q=profiel(G,'1',3,ploeg); assert.equal(q.caps[9],2); assert.deepEqual(q.erin,[99]); assert.deepEqual(q.eruit,['S1']); assert.deepEqual(q.over,['freehit','wildcard']);
+  assert.equal(profiel(G,'1',20,null).over.length,4); assert.equal(profiel(G,'1',3,null).erin,null);
+  assert.deepEqual(laatsteWeken(G,3,3),[{g:1,pt:2,min:90},{g:2,pt:2,min:90}]);
+});
+test('opbouw in vaste volgorde, met enkelvoud en meervoud',()=>{
+  assert.equal(telNaam('goals_scored',1),'1 doelpunt'); assert.equal(telNaam('goals_scored',2),'2 doelpunten'); assert.equal(telNaam('clean_sheets',1),'Nul gehouden'); assert.equal(telNaam('iets',1),'Overig');
+  assert.deepEqual(opVolgorde([['bonus',1,1],['iets',1,1],['minutes',90,2]]).map(x=>x[0]),['minutes','bonus','iets']);
+});
+test('een onvolledig antwoord van de server wordt geweigerd',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>Response.json({gw:17,ploegen:[{p:[[1,1,0,0]]}],wedstrijden:[],spelers:{}}));
+  await assert.rejects(haal(0,async()=>({url:'x',sleutel:'y'})),/Onvolledig/);
+});

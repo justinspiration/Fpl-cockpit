@@ -1900,6 +1900,24 @@ def _speler_ids(x, uit):
     return uit
 
 
+def verwacht_bij(d, oud):
+    """Verwachte punten en programma per gameweek, voor de teamsheets in de Arena.
+
+    De cockpit rekent alleen vooruit: na de deadline is de lopende gameweek uit
+    dashboard.json verdwenen. Daarom blijft de laatste stand van voor de deadline
+    hier bewaard, zodat je tijdens het duel nog ziet wat er verwacht werd."""
+    gw = d.get("gw")
+    if not gw:
+        return oud or {}
+    uit = {g: v for g, v in (oud or {}).items() if gw - 3 <= int(g) < gw}
+    xp = {str(p["id"]): p["gw"][str(gw)] for p in d.get("db") or [] if (p.get("gw") or {}).get(str(gw))}
+    prog = {r["team"]: [[c["opp"], 1 if c.get("h") else 0, c.get("kick")] for c in (r.get("cellen") or {}).get(str(gw)) or []]
+            for r in d.get("ticker") or []}
+    if xp:
+        uit[str(gw)] = {"xp": xp, "prog": prog}
+    return uit
+
+
 def awards_data(d):
     """Alleen wat awards.html leest: ~1/10 van dashboard.json.
 
@@ -1916,6 +1934,7 @@ def awards_data(d):
         "entry": {"naam": (d.get("entry") or {}).get("naam")},
         "league": d.get("league"), "awards": d.get("awards"), "archief": d.get("archief"),
         "arena": d.get("arena"), "clubkleur": d.get("clubkleur"), "db": db,
+        "verwacht": d.get("verwacht") or {},
     }
 
 
@@ -2239,7 +2258,7 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "next_teams.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "vorm.py",
@@ -2331,7 +2350,10 @@ if __name__ == "__main__":
         open(os.path.join(a.web, "index.html"), "w", encoding="utf-8").write(web)
         djson = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(a.web, "data", "dashboard.json"), "w", encoding="utf-8").write(djson)
-        schrijf_awards(a.web, data, (_lees("ids.json", {}) or {}).get("github_repo") or "justinspiration/Fpl-cockpit")
+        verwacht = verwacht_bij(data, _lees("verwacht.json", {}))
+        with open(os.path.join(STATE, "verwacht.json"), "w", encoding="utf-8") as f:
+            json.dump(verwacht, f, ensure_ascii=False, separators=(",", ":"))
+        schrijf_awards(a.web, {**data, "verwacht": verwacht}, (_lees("ids.json", {}) or {}).get("github_repo") or "justinspiration/Fpl-cockpit")
         n_s, n_d = sync_scripts(a.web)
         print("Webversie:  %s/index.html (%.0f KB) + data/dashboard.json (%.0f KB)"
               % (a.web, len(web) / 1024.0, len(djson) / 1024.0))

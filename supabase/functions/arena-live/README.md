@@ -20,4 +20,8 @@ delen één cache per warme functie-instantie. Na een koude start of vanuit een 
 regio kan FPL opnieuw worden bevraagd. Voorlopige scores gebruiken uitsluitend
 FPL-multipliers en total_points, min transferstraf. De officiële awards blijven apart.
 
+Met `?gw=16` geeft de functie een eerdere gameweek, voor de teamsheets bij een oud duel.
+Het antwoord bevat naast de stand ook `ploegen` (selecties), `spelers` (punten, opbouw en
+voorlopige bonus) en `wedstrijden`. De voorlopige bonus telt nergens in mee.
+
 Test lokaal met node --test tests/test_arena_live.mjs.

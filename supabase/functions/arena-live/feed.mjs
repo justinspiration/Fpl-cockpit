@@ -1,4 +1,4 @@
-// Alleen openbare FPL-data. De bezoeker kan geen bron of entry-id meegeven.
+// Alleen openbare FPL-data. De bezoeker kiest hooguit een gespeelde gameweek, nooit een bron of entry-id.
 const basis="https://fantasy.premierleague.com/api/";
 async function lees(pad){
   const res=await fetch(basis+pad,{signal:AbortSignal.timeout(9000),redirect:"error"});
@@ -29,6 +29,37 @@ export function stand(teams,spelers,duels){
   }).sort((a,b)=>b.punten-a.punten);
 }
 
+/* Bonus zoals die nu zou vallen: de drie hoogste BPS per wedstrijd, gelijken delen de plek. Zodra FPL de
+   echte bonus heeft toegekend zit die al in de punten, en geeft dit niets meer. */
+export function voorlopigeBonus(f){
+  const van=k=>{ const s=(f.stats||[]).find(x=>x.identifier===k); return s?[...s.h,...s.a]:[]; };
+  if(!f.started||f.finished||van("bonus").length)return {};
+  const bps=van("bps").filter(x=>x.value>0), uit={};
+  for(const x of bps){ const plek=1+bps.filter(y=>y.value>x.value).length; if(plek<=3)uit[x.element]=4-plek; }
+  return uit;
+}
+
+/* Alles voor de teamsheets: selecties, wedstrijden en per speler waar de punten vandaan komen. */
+export function ploegen(teams,live,fx,bs){
+  const club=new Map(bs.teams.map(t=>[t.id,t.short_name])), kaart=new Map(bs.elements.map(p=>[p.id,p]));
+  const stats=new Map(live.map(p=>[p.id,p])), bonus=fx.map(f=>[f.id,voorlopigeBonus(f)]), spelers={};
+  for(const {element:id} of teams.flatMap(t=>t.picks)){
+    if(spelers[id])continue;
+    const k=kaart.get(id), l=stats.get(id);
+    if(!k)throw Error("Onbekende speler");
+    spelers[id]={n:k.web_name,t:club.get(k.team),p:["","GKP","DEF","MID","FWD"][k.element_type],pt:l?.stats.total_points??0,min:l?.stats.minutes??0,
+      op:(l?.explain||[]).map(e=>[e.fixture,e.stats.filter(s=>s.points||s.identifier==="minutes"&&s.value).map(s=>[s.identifier,s.value,s.points])]).filter(e=>e[1].length),
+      vb:bonus.filter(([,b])=>b[id]).map(([f,b])=>[f,b[id]])};
+  }
+  return {
+    ploegen:teams.map(t=>({e:t.entry,chip:t.active_chip||null,straf:t.entry_history.event_transfers_cost,
+      p:[...t.picks].sort((a,b)=>a.position-b.position).map(p=>[p.element,p.multiplier,p.is_captain?1:0,p.is_vice_captain?1:0])})),
+    spelers,
+    wedstrijden:fx.map(f=>({id:f.id,h:club.get(f.team_h),a:club.get(f.team_a),k:f.kickoff_time,sh:f.team_h_score,sa:f.team_a_score,min:f.minutes,
+      st:f.finished||f.finished_provisional?2:f.started?1:0})),
+  };
+}
+
 // Deel ook lopende verzoeken binnen een warme functie-instantie.
 export function maakFeed(get=lees,klok=Date.now){
   const cache=new Map();
@@ -39,8 +70,23 @@ export function maakFeed(get=lees,klok=Date.now){
     cache.set(k,{tot:klok()+ms,data});
     return data;
   }
-  return ()=>haal("stand",55000,async()=>{
-    const bs=await haal("bs",240000,()=>get("bootstrap-static/"));
+  const bsNu=()=>haal("bs",240000,()=>get("bootstrap-static/"));
+  const selecties=(gw,ms)=>haal("teams"+gw,ms,async()=>{
+    const league=await get("leagues-classic/81158/standings/");
+    const ids=league.standings.results.map(r=>r.entry);
+    if(!ids.length||ids.length>30||league.standings.has_next||!ids.every(Number.isInteger))throw Error("League onvolledig");
+    const lijst=[];
+    for(let i=0;i<ids.length;i+=5){
+      lijst.push(...await Promise.all(ids.slice(i,i+5).map(async entry=>{
+        const {picks,entry_history,active_chip}=await get("entry/"+entry+"/event/"+gw+"/picks/");
+        if(entry_history?.event!==gw||picks?.length!==15)throw Error("Selectie nog niet gepubliceerd");
+        return {entry:String(entry),picks,entry_history,active_chip};
+      })));
+    }
+    return lijst;
+  });
+  const nu=()=>haal("stand",55000,async()=>{
+    const bs=await bsNu();
     const event=bs.events.find(e=>e.is_current);
     if(!event)throw Error("Geen gameweek");
     const gw=event.id;
@@ -48,25 +94,26 @@ export function maakFeed(get=lees,klok=Date.now){
     if(!fx.length)throw Error("Geen programma");
     const actief=fx.some(f=>f.started&&!f.finished&&!f.finished_provisional);
     const start=fx.filter(f=>!f.started&&f.kickoff_time).map(f=>f.kickoff_time).sort()[0];
-    const tijd=new Date(klok()).toISOString();
-    if(event.finished||!fx.some(f=>f.started))return {gw,tijd,actief:false,start,rijen:[]};
-    const teams=await haal("teams"+gw,actief?600000:180000,async()=>{
-      const league=await get("leagues-classic/81158/standings/");
-      const ids=league.standings.results.map(r=>r.entry);
-      if(!ids.length||ids.length>30||league.standings.has_next||!ids.every(Number.isInteger))throw Error("League onvolledig");
-      const lijst=[];
-      for(let i=0;i<ids.length;i+=5){
-        lijst.push(...await Promise.all(ids.slice(i,i+5).map(async entry=>{
-          const {picks,entry_history}=await get("entry/"+entry+"/event/"+gw+"/picks/");
-          if(entry_history?.event!==gw||picks?.length!==15)throw Error("Selectie nog niet gepubliceerd");
-          return {entry:String(entry),picks,entry_history};
-        })));
-      }
-      return lijst;
-    });
-    const data=await get("event/"+gw+"/live/");
+    const begonnen=fx.some(f=>f.started);
+    const telt=begonnen&&!event.finished;
+    /* Vlak na de deadline staan de selecties er nog niet: dan alleen het programma. */
+    const teams=await selecties(gw,actief?600000:180000).catch(e=>{if(telt)throw e;return [];});
+    const data=begonnen?await get("event/"+gw+"/live/"):{elements:[]};
     const clubs=new Map(bs.elements.map(p=>[p.id,p.team]));
     const spelers=data.elements.map(p=>({id:p.id,stats:{...p.stats,team:clubs.get(p.id)}}));
-    return {gw,tijd:new Date(klok()).toISOString(),actief,start,rijen:stand(teams,spelers,fx)};
+    return {gw,tijd:new Date(klok()).toISOString(),actief,start,klaar:!!event.finished,
+      rijen:telt?stand(teams,spelers,fx):[],...ploegen(teams,data.elements,fx,bs)};
   });
+  /* Een eerdere gameweek staat vast: een uur bewaren is ruim genoeg. */
+  const terug=gw=>haal("gw"+gw,3600000,async()=>{
+    const bs=await bsNu();
+    const [fx,teams,data]=await Promise.all([get("fixtures/?event="+gw),selecties(gw,3600000),get("event/"+gw+"/live/")]);
+    return {gw,tijd:new Date(klok()).toISOString(),actief:false,klaar:true,rijen:[],...ploegen(teams,data.elements,fx,bs)};
+  });
+  return async gevraagd=>{
+    if(gevraagd==null)return nu();
+    const huidig=(await bsNu()).events.find(e=>e.is_current)?.id;
+    if(!Number.isInteger(gevraagd)||gevraagd<1||!huidig||gevraagd>huidig)throw Object.assign(Error("Onbekende gameweek"),{status:400});
+    return gevraagd===huidig?nu():terug(gevraagd);
+  };
 }

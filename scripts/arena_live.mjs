@@ -49,6 +49,7 @@ export function kaart(x,arena,foto,naam,ik,oud=false,keuze=null){
         <div class="al-namen"><b>${naam(a)}</b><b>${naam(b)}</b></div>
       </div>
       <div class="al-cijfers">${regel("In actie","speelt")}${regel("Nog te spelen","teGaan")}${l.hits||r.hits?regel("Minpunten","hits"):""}${straks?`<small>Volgende aftrap ${straks} NL</small>`:""}</div>
+      <button type="button" class="al-teams" data-nx="duel:${a},${b}">Bekijk de teams</button>
     </div>`;
   };
   return `<section class="al-blok ix" aria-label="Voorlopige weekstand">
