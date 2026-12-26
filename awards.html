@@ -2042,7 +2042,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
 <link rel="stylesheet" href="scripts/arena_live.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=a76e0955b1">
+<link rel="stylesheet" href="scripts/next.css?v=080ed910be">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2088,7 +2088,7 @@ letter-spacing:-.03em;color:var(--fg);text-transform:none}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=9ee592c3bd"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=e26a4a898b")]).then(([a,r,t,g,i,s])=>{ window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=4c3d479323"),import("./scripts/next_regels.mjs?v=fa9e2d877d"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=565ddeff3e")]).then(([a,r,t,g,i,s])=>{ window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
