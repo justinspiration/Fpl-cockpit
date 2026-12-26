@@ -8842,6 +8842,18 @@ function researchHud(){
       <table><thead><tr><th>GW</th>${reeks.map(r=>`<th class="n">${esc(r[1])}</th>`).join("")}</tr></thead><tbody>
       ${gws.map(g=>`<tr><td>${g}</td>${reeks.map(([k])=>`<td class="n">${f2((bs.per_gw[g][k]||{}).mae)}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
   }
+  const groepen=bs.groepen||{};
+  const groepenBronnen=Object.keys(bs.totaal||{});
+  if(Object.keys(groepen).length){
+    const labels=["GKP","DEF","MID","FWD","< £5m","£5–<7m","£7–<9m","≥ £9m"];
+    score+=`<h4>Gemiddelde afwijking in punten</h4>
+      <div class="scroll"><table><thead><tr><th>Groep</th>${groepenBronnen.map(k=>`<th class="n">${esc(reeks.find(r=>r[0]===k)?.[1]||k)}</th>`).join("")}</tr></thead>
+      <tbody>${labels.map((naam,i)=>`<tr><th scope="row" style="text-align:left;${i===4?"border-top:2px solid var(--line)":""}">${esc(naam)}</th>${groepenBronnen.map(k=>{
+        const m=groepen[naam]?.[k];
+        return m?`<td class="n" data-tip="${m.n} voorspellingen · afwijking met teken ${f2(m.bias)} pt">${f2(m.mae)}</td>`:'<td class="n">—</td>';
+      }).join("")}</tr>`).join("")}</tbody></table></div>
+      <small>FPL en bronarchief · prijs bij voorspelling · lager is beter · ${esc(bs.gemaakt?.slice(0,10)||"datum onbekend")}</small>`;
+  }else score+=leeg("Nog geen afgerekende voorspellingen met positie en prijs.");
   const keur=(D.bronkeuring||[]).map(k=>`<span>${esc(k.bron)}</span>
     <span class="${k.ok?"ok":"nee"}">${k.ok?"✓ in gebruik":"✕ geweigerd"}</span>
     <span class="tag2">${k.leeftijd_uur==null?"–":k.leeftijd_uur<48?Math.round(k.leeftijd_uur)+" u oud":Math.round(k.leeftijd_uur/24)+" d oud"}</span>`).join("");

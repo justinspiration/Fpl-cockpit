@@ -61,7 +61,8 @@ def bevries(d):
                 rij[bron] = round(float(w), 2)
         if rij:
             per[str(p["id"])] = rij
-    return g, {"bevroren": d.get("gegenereerd"), "spelers": per}
+    klasse = {str(p["id"]): [p.get("p"), p.get("c")] for p in d.get("db") or []}
+    return g, {"bevroren": d.get("gegenereerd"), "spelers": per, "klasse": klasse}
 
 
 def terugvullen(archief):
@@ -96,11 +97,19 @@ def afrekenen(archief, historie):
                    "uitkomst: FPL API /event/{gw}/live/",
            "per_gw": {}, "totaal": {}}
     tot = {}
+    groepen = {}
+    # Oude voorspellingen hebben geen metadata. Koppel uitsluitend exacte
+    # tijdstippen uit de versiegeschiedenis van data/dashboard.json.
+    oud = lees(os.path.join(os.path.dirname(DASH), "bronklassen.json"), {})
     for sg, snap in sorted(archief.items(), key=lambda kv: int(kv[0])):
         g = int(sg)
         if g in voorlopig or not any(sg in (spelers.get(pid) or {}) for pid in list(spelers)[:50]):
             continue
         per_bron = {}
+        meta = snap.get("klasse", {})
+        if not meta and snap.get("bevroren") == oud.get(sg, {}).get("bevroren"):
+            meta = oud.get(sg, {}).get("klasse", {})
+        groep_week = {}
         for pid, rij in snap["spelers"].items():
             echt = (spelers.get(pid) or {}).get(sg)
             if echt is None:
@@ -112,6 +121,13 @@ def afrekenen(archief, historie):
             for bron, v in rij.items():
                 b = per_bron.setdefault(bron, {"n": 0, "fout": 0.0, "bias": 0.0,
                                                "ns": 0, "fouts": 0.0, "paren": []})
+                positie, prijs = meta.get(pid, (None, None))
+                labels = [positie] if positie in ("GKP", "DEF", "MID", "FWD") else []
+                if isinstance(prijs, (int, float)) and prijs > 0:
+                    labels.append("< £5m" if prijs < 5 else "£5–<7m" if prijs < 7
+                                  else "£7–<9m" if prijs < 9 else "≥ £9m")
+                for label in labels:
+                    groep_week.setdefault((label, bron), []).append(v - pt)
                 b["n"] += 1
                 b["fout"] += abs(v - pt)
                 b["bias"] += v - pt
@@ -133,6 +149,9 @@ def afrekenen(archief, historie):
                  "mae_speelde": round(b["fouts"] / b["ns"], 3) if b["ns"] else None,
                  "top20": len(top_v & top_e)}
             rij_gw[bron] = r
+            for (label, naam), fouten in groep_week.items():
+                if naam == bron:
+                    groepen.setdefault(label, {}).setdefault(naam, []).extend(fouten)
             t = tot.setdefault(bron, {"n": 0, "fout": 0.0, "bias": 0.0, "top20": 0, "gws": 0,
                                        "ns": 0, "fouts": 0.0})
             t["n"] += b["n"]; t["fout"] += b["fout"]; t["bias"] += b["bias"]
@@ -146,6 +165,13 @@ def afrekenen(archief, historie):
                                "bias": round(t["bias"] / t["n"], 3),
                                "mae_speelde": round(t["fouts"] / t["ns"], 3) if t["ns"] else None,
                                "top20_gem": round(t["top20"] / t["gws"], 1)}
+    uit["groepen"] = {
+        label: {naam: {"n": len(fouten),
+                       "mae": round(sum(map(abs, fouten))/len(fouten), 3),
+                       "bias": round(sum(fouten)/len(fouten), 3)}
+                for naam, fouten in bronnen.items()}
+        for label, bronnen in groepen.items()
+    }
     return uit
 
 
