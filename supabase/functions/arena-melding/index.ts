@@ -1,6 +1,6 @@
 import {nieuweSleutel,stuur} from "./push.mjs";
 import {momenten,kies,kort,bezigeRonde,wakker,proef,meet,wil,N} from "./momenten.mjs";
-import {tijdlijn,reacties} from "./tijdlijn.mjs";
+import {tijdlijn,reacties,geruild} from "./tijdlijn.mjs";
 /* Aangeroepen door de klok in de database, met een sein dat alleen die twee kennen. */
 const url=Deno.env.get("SUPABASE_URL"), key=Object.values(JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}"))[0] as string;
 const WEEK="https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/meldingen.json", FPL="https://fantasy.premierleague.com/api/";
@@ -11,12 +11,12 @@ const verkocht=(lijst:any[],gw:number,team:any)=>{ const heeft=new Set(team.p.ma
   for(const x of lijst) if(x.event>gw-3&&x.event<=gw&&!(x.event===gw&&team.chip==="freehit")&&!heeft.has(x.element_out)) uit.set(x.element_out,Math.max(x.event,uit.get(x.element_out)||0)); return [...uit]; };
 /* Vult het geheugen aan met selecties en namen, en haalt de actuele punten op. */
 async function speelronde(gw:number,leden:string[],oud:any){
-  const g=oud?.gw===gw?oud:{gw,picks:{},spelers:{},clubs:{},voor:{},nieuws:oud?.nieuws}, fixtures=await json(FPL+"fixtures/?event="+gw); g.verkocht||={};
+  const g=oud?.gw===gw?oud:{gw,picks:{},spelers:{},clubs:{},voor:{},nieuws:oud?.nieuws}, fixtures=await json(FPL+"fixtures/?event="+gw); g.verkocht||={}; g.ruil||={};
   if(!fixtures.length) throw Error("geen programma");
   await Promise.all(leden.filter(e=>g.picks[e]?.chip===undefined).map(async e=>{ const j=await json(`${FPL}entry/${e}/event/${gw}/picks/`).catch(()=>null); if(j?.entry_history?.event===gw&&j.picks?.length===15) g.picks[e]=kort(j); }));
-  await Promise.all(leden.filter(e=>g.picks[e]&&!g.verkocht[e]).map(async e=>{ const l=await json(`${FPL}entry/${e}/transfers/`).catch(()=>null); if(Array.isArray(l)) g.verkocht[e]=verkocht(l,gw,g.picks[e]); }));
+  await Promise.all(leden.filter(e=>g.picks[e]&&(!g.verkocht[e]||!g.ruil[e])).map(async e=>{ const l=await json(`${FPL}entry/${e}/transfers/`).catch(()=>null); if(Array.isArray(l)){ g.verkocht[e]=verkocht(l,gw,g.picks[e]); g.ruil[e]=geruild(l,gw); } }));
   const makers=fixtures.flatMap((f:any)=>(f.stats||[]).filter((s:any)=>["goals_scored","assists"].includes(s.identifier)).flatMap((s:any)=>[...s.h,...s.a].map((x:any)=>x.element)));
-  const ids=new Set([...Object.values(g.picks).flatMap((t:any)=>t.p.map((p:any)=>p[0])),...Object.values(g.verkocht).flatMap((l:any)=>l.map((v:any)=>v[0])),...makers]);
+  const ids=new Set([...Object.values(g.picks).flatMap((t:any)=>t.p.map((p:any)=>p[0])),...Object.values(g.verkocht).flatMap((l:any)=>l.map((v:any)=>v[0])),...Object.values(g.ruil).flat(2) as number[],...makers]);
   if(!g.kort||[...ids].some((id:any)=>!g.spelers[id]?.p)){ const b=await json(FPL+"bootstrap-static/");
     for(const p of b.elements) if(ids.has(p.id)) g.spelers[p.id]={n:p.web_name,t:p.team,p:["","GKP","DEF","MID","FWD"][p.element_type]}; g.kort={}; for(const t of b.teams){ g.clubs[t.id]=t.name; g.kort[t.id]=t.short_name; } }
   const live=fixtures.some((f:any)=>f.started)?await json(`${FPL}event/${gw}/live/`):{elements:[]};

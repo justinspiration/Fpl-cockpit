@@ -1,11 +1,22 @@
 import {MIN,UUR,deel} from "./spel.mjs";
 /* De live tijdlijn. Puur: stand erin, momenten eruit. index.ts bewaart ze en de app maakt er zinnen van.
    Een moment is {s: vaste sleutel, t: tijd, weg: telt niet meer, d: gegevens}. Alleen wat iemand in de league raakt, komt erop.
-   d.k zegt wat het is: goal, assist, penmis, penred, rood, eigen, cap, top, wis, inhaal, duel of dag.
+   d.k zegt wat het is: goal, assist, penmis, penred, rood, eigen, cap, top, wis, inhaal, duel, dag of ruil.
    d.w = wie het raakt: [manager, "h", factor] heeft hem opgesteld, [manager, "b"] op de bank, [manager, "v", gw] verkocht.
    d.z = 1: we zagen het pas achteraf en weten dus alleen de dag. */
 const LOS=[["penalties_missed","penmis"],["penalties_saved","penred"],["red_cards","rood"],["own_goals","eigen"]];
 const HERSTEL=6*MIN, SAMEN=12*MIN;
+
+/* De wissels van één gameweek uit de transferlijst van FPL: [[eruit, erin]]. Wie iemand haalt en voor de deadline
+   weer verkoopt, deed dat voor niets: alleen het verschil met het oude team telt. */
+export function geruild(lijst,gw){
+  const van=new Map();
+  for(const x of lijst.filter(x=>x.event===gw).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time))){
+    const oud=van.get(x.element_out)??x.element_out; van.delete(x.element_out); if(oud===x.element_in) continue;
+    const terug=[...van].find(([,u])=>u===x.element_in)?.[0]; van.set(terug??x.element_in,oud);
+  }
+  return [...van].map(([erin,uit])=>[uit,erin]);
+}
 
 export function tijdlijn(c,h,oud=[]){
   const {g,nu,ronde:r}=c; if(!h||!c.leden.some(e=>g.picks[e])) return [];
@@ -68,6 +79,10 @@ export function tijdlijn(c,h,oud=[]){
   for(const id of alle) if(!bandVan.has(id)&&(punten(id)>=12||stond.has(`top:${gw}:${id}`))&&gespeeld(S(id).t)) zet(`top:${gw}:${id}`,{k:"top",...speler(id),pt:punten(id),...nb(S(id).t),w:wie(id)},klaarOm(id));
   for(const e of c.leden) for(const [van0,naar] of P[e]?.w||[]) if(minuten(naar)>0) zet(`wis:${gw}:${e}:${van0}:${naar}`,{k:"wis",e,...speler(naar),pt:punten(naar),voor:S(van0).n,...nb(S(naar).t)},tijd(laatst(van(S(naar).t).filter(f=>f.started)),2*UUR));
 
+  /* Na de deadline: wie haalde wie? Die staan bij de deadline zelf, ook als FPL ze later vrijgeeft. */
+  for(const e of c.leden){ const l=g.ruil?.[e], t=g.picks[e]; if(!t||!l?.length||l.flat().some(id=>!S(id)?.n)) continue;
+    zet(`ruil:${gw}:${e}`,{k:"ruil",e,l:l.map(([u,i])=>[u,S(u).n,i,S(i).n]),...(["wildcard","freehit"].includes(t.chip)?{chip:t.chip}:{}),...(t.straf?{straf:t.straf}:{})},{t:Date.parse(r.deadline)||nu}); }
+
   for(const x of c.ingehaald||[]) zet(`inhaal:${gw}:${x.paar}:${x.n}`,{k:"inhaal",e:x.wint,o:x.verliest,st:[x.w.n,x.v.n]},{t:x.t});
   for(const [paar,[a,b]] of Object.entries(r.duels)){
     if(!P[a]||!P[b]) continue; const fs=h.fx.filter(f=>[...P[a].p,...P[b].p].some(q=>[f.team_h,f.team_a].includes(S(q[0]).t))), x=score(a), y=score(b);
@@ -101,6 +116,7 @@ function raakt(d){
     case "rood": return op(d.w,d.n,`de rode kaart van ${d.n}`); case "eigen": return op(d.w,d.n,`het eigen doelpunt van ${d.n}`);
     case "cap": return d.w.map(([e])=>[e,`je aanvoerder ${d.n}`]); case "top": return op(d.w,d.n,`je ${d.pt} punten van ${d.n}`);
     case "wis": return [[d.e,`je automatische wissel ${d.n}`]];
+    case "ruil": return [[d.e,d.chip==="freehit"?"je Free Hit":d.chip?"je Wildcard":d.l.length>1?`je ${d.l.length} wissels`:`je wissel ${d.l[0][3]} voor ${d.l[0][1]}`]];
     case "inhaal": case "duel": return [[d.e,"je duel"],[d.o,"je duel"]];
     case "dag": return [[d.top[0][0],"je eerste plek"]];
   } return [];

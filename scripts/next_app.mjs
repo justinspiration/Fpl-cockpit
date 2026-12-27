@@ -276,7 +276,7 @@ export function maakApp(o){
 
   /* ── Duel ── */
   const T=o.teams.maakTeams({nieuw:()=>{ for(const [id,f] of [["nxraak",raak],["nxarena",arenaLive]]){ const el=document.getElementById(id), h=el&&f(); if(el&&el.innerHTML!==h) el.innerHTML=h; } L.teken(); P.teken(); },D,esc,knop,N,isIk,mini,shirtKleur:o.shirtKleur,kruis:svg(KRUIS),config:()=>o.stemMod().then(m=>m.config()),bij:()=>{ const v=dlgV?.open&&dlgV.querySelector(".spelervel"); if(!v) return; const y=v.querySelector(".knoppen").scrollTop, f=dlgV.contains(document.activeElement); dlgV.innerHTML=T.kaartje(...ST.speler)||dlgV.innerHTML; veegVel(); terugpijl(); dlgV.querySelector(".knoppen").scrollTop=y; if(f) dlgV.querySelector(".x").focus({preventScroll:true}); }});
-  const L=o.tijdlijn.maakTijdlijn({esc,knop,N,isIk,mini,T,ik,ingelogd:()=>inlog.ingelogd(),inlog:()=>inlog.open(),stemMod:o.stemMod,rustig:()=>rustig.matches,
+  const L=o.tijdlijn.maakTijdlijn({esc,knop,N,isIk,mini,T,ik,ingelogd:()=>inlog.ingelogd(),inlog:()=>inlog.open(),stemMod:o.stemMod,rustig:()=>rustig.matches,saldo:(e,gw)=>P.saldo(e,gw),
     tipWeg:()=>bewaar("awTip",{weg:1}),
     tip:()=>{ const m=o.meld(); if(lees("awTip").weg||m?.aan) return null; if(m?.kan) return {kop:"Hoor wie er op jou reageert",tekst:"En wie je inhaalt, en hoe je aanvoerder het doet.",knop:"Zet aan",doe:"seinnu"};
       return !o.toestel.kanMelden()&&o.toestel.kanInstalleren()?{kop:"Hoor wie er op jou reageert",tekst:"Zet de app op je beginscherm, dan kan hij je een seintje geven.",knop:"Hoe dan?",doe:"app"}:null; },
@@ -526,6 +526,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
       if(act==="tlzie"){ ST.live=arg; document.querySelector(".tl-twee").className="nx tl-twee n-"+arg; document.querySelectorAll(".tl-wissel button").forEach(b=>b.setAttribute("aria-pressed",b===el)); } return; }
     if(act.startsWith("pl")){ if(act==="plver"||act==="pltab") tril(); return P.doe(act,arg); }
     if(act==="man") return openMan(arg,el);
+    if(act==="ruil"){ P.tab("wissels"); return openMan(arg,el); }
     if(act==="manduel"){ if(dlgV?.open) sluitVel(true); if(dlgW?.open) sluitWrap(); ST.duel=arg.split(","); ST.wk=null; ST.ronde="volgende"; return o.naar("arena","duel"); }
     if(act==="speler") return openSpeler(arg,el);
     if(act==="tsxp"){ tril(); return T.toon(arg); }

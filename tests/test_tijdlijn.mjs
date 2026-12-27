@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import {spelstand,inhalen} from "../supabase/functions/arena-melding/spel.mjs";
-import {tijdlijn,reacties} from "../supabase/functions/arena-melding/tijdlijn.mjs";
+import {tijdlijn,reacties,geruild} from "../supabase/functions/arena-melding/tijdlijn.mjs";
 import {N} from "../supabase/functions/arena-melding/momenten.mjs";
 const J="258669", R="718133", M="423890", K="2026-12-27T14:00:00Z", K2="2026-12-28T14:00:00Z", T=s=>Date.parse(s);
 const spelers={1:{n:"Haaland",t:10,p:"FWD"},2:{n:"Palmer",t:11,p:"MID"},3:{n:"Saka",t:12,p:"MID"},4:{n:"Doku",t:10,p:"MID"},5:{n:"Foden",t:10,p:"MID"},6:{n:"Vreemd",t:10,p:"MID"}};
@@ -11,7 +11,7 @@ const F=(o={},x={})=>({id:1,team_h:10,team_a:11,kickoff_time:K,started:true,fini
 const later={id:2,team_h:12,team_a:13,kickoff_time:K2,started:false,finished:false,finished_provisional:false,stats:[]};
 /* Bewaart de momenten zoals de database dat doet: een bestaand moment houdt zijn tijd. */
 const film=()=>{ const g=geheugen(), db=new Map(); g.doel={goals:[],as:{},los:[],nu:T(K)};
-  return {g,db,stap(nu,fx,pt={}){ const c={nu:T(nu),leden:[J,R,M],ronde:{gw:17,duels:{a:[J,R,"g"]}},g,live:{fixtures:fx,elementen:new Map([1,2,3,4,5,6].map(id=>[id,{total_points:0,minutes:90,...pt[id]}]))}};
+  return {g,db,stap(nu,fx,pt={}){ const c={nu:T(nu),leden:[J,R,M],ronde:{gw:17,deadline:"2026-12-26T11:00:00Z",duels:{a:[J,R,"g"]}},g,live:{fixtures:fx,elementen:new Map([1,2,3,4,5,6].map(id=>[id,{total_points:0,minutes:90,...pt[id]}]))}};
     const h=spelstand(c); c.ingehaald=inhalen(c,h); const uit=tijdlijn(c,h,JSON.parse(JSON.stringify([...db.values()])));
     for(const m of uit) db.set(m.s,{...m,t:db.get(m.s)?.t||m.t}); return uit; }}; };
 
@@ -75,4 +75,15 @@ test("melding bij reacties: gebundeld, alleen voor wie het raakt, hooguit twee",
   assert.equal(reacties(m,[r(R,"vuur")],nu,N).filter(b=>b.e===R).length,0,"niet over je eigen reactie");
   assert.deepEqual(reacties(m,["1","2","3","4","5"].map(e=>r(e,"clown")),nu,()=>"X").filter(b=>b.e===R).map(b=>b.sleutel.slice(-1)),["2","1"]);
   assert.equal(reacties([{...m[0],weg:true}],[r(M,"lach")],nu,N).length,0);
+});
+test("wissels: alleen het verschil met het oude team, op de tijd van de deadline",()=>{
+  const x=(event,uur,element_out,element_in)=>({event,time:`2026-12-24T${uur}:00:00Z`,element_out,element_in});
+  /* 5 voor 1, 1 weer weg voor 4, 2 voor 3 en teruggedraaid, en eentje van een andere week. */
+  assert.deepEqual(geruild([x(17,"14",3,2),x(17,"13",2,3),x(17,"12",1,4),x(17,"11",5,1),x(16,"10",6,5)],17),[[5,4]]);
+  assert.deepEqual(geruild([x(17,"11",1,2),x(17,"12",3,1)],17),[[3,2]],"wie terugkomt is niet gewisseld"); assert.deepEqual(geruild([],17),[]);
+  const f=film(); f.g.ruil={[J]:[[5,3]],[R]:[],[M]:[[1,4],[2,3]]}; f.g.picks[M].chip="wildcard"; f.g.picks[J].straf=4;
+  const l=f.stap("2026-12-27T13:00:00Z",[{...F(),started:false,stats:[],kickoff_time:"2026-12-27T14:00:00Z"},later]);
+  assert.deepEqual(l.map(m=>[m.s,m.d]),[[`ruil:17:${J}`,{k:"ruil",e:J,l:[[5,"Foden",3,"Saka"]],straf:4}],[`ruil:17:${M}`,{k:"ruil",e:M,l:[[1,"Haaland",4,"Doku"],[2,"Palmer",3,"Saka"]],chip:"wildcard"}]]);
+  assert.equal(l[0].t,"2026-12-26T11:00:00.000Z"); assert.equal(f.stap("2026-12-27T13:05:00Z",[{...F(),started:false,stats:[]},later]).length,0);
+  const [b]=reacties([{...l[0],r:[]}],[{s:l[0].s,e:R,k:"lach",t:"2026-12-27T13:00:00Z"}],T("2026-12-27T13:10:00Z"),N); assert.equal(b.e,J); assert.equal(b.tekst,"Lacht om je wissel Saka voor Foden.");
 });

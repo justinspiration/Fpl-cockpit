@@ -89,12 +89,15 @@ export function maakPloeg(o){
   const plus=v=>v==null?"-":v>0?`+${v}`:getal(v), kleur=v=>v>0?"n-plus":v<0?"n-min":"";
   const uitPt=(g,id)=>{ const w=T.week(g); return w?.opbouw?T.punten(g,id):D.verkocht?.[g]?.[id]??null; };
   const wisselweek=e=>wisselweken(alle(),e,{week:g=>T.week(g),vorig:voorheen,uitPt});
+  /* Wat leverden de wissels van één week op? null zolang er nog iemand moet spelen, of bij een Free Hit. */
+  const saldo=(e,gw)=>{ const x=wisselweken([gw],e,{week:g=>T.week(g),vorig:voorheen,uitPt})[0]; return x?.rijen.length?somVan(x):null; };
+  const somVan=x=>x.rijen.some(r=>r.saldo==null)?null:x.rijen.reduce((n,r)=>n+r.saldo,0);
   function wisselblad(e){
     const l=wisselweek(e), t=wisselTotaal(l), top=(n,r)=>r?`<div><small>${n}, GW${r.g}</small><p><b>${esc(r.erin.n)}</b> voor ${esc(r.uit.n)}</p><strong class="${kleur(r.saldo)}">${plus(r.saldo)}</strong></div>`:"";
     if(!l.length) return `<p class="pl-uit">Nog geen wissels dit seizoen.</p>`;
-    const sp=(p,g)=>knop(`speler:${p.id}|${g}`,`<b>${esc(p.n)}</b><i>${p.pt==null?"-":getal(p.pt)}</i>`,"",`aria-haspopup="dialog"`), som=x=>x.rijen.some(r=>r.saldo==null)?null:x.rijen.reduce((n,r)=>n+r.saldo,0);
+    const sp=(p,g)=>knop(`speler:${p.id}|${g}`,`<b>${esc(p.n)}</b><i>${p.pt==null?"-":getal(p.pt)}</i>`,"",`aria-haspopup="dialog"`);
     return `${t.beste||t.slechtste?`<div class="pl-top">${top("Beste wissel",t.beste)}${top("Slechtste wissel",t.slechtste)}</div>`:""}
-      ${l.map(x=>`<section class="pl-wk"><header><h3>GW${x.g}</h3><span>${[CHIP[x.chip],x.straf&&`${pt(x.straf)} straf`,!x.klaar&&"loopt nog"].filter(Boolean).join(", ")}</span></header>${x.rijen.length?`<div class="pl-wr n-k"><small>Eruit</small><small>Erin</small><small>Saldo</small></div>${x.rijen.map(r=>`<div class="pl-wr">${sp(r.uit,x.g)}${sp(r.erin,x.g)}<strong class="${kleur(r.saldo)}">${plus(r.saldo)}</strong></div>`).join("")}${x.rijen.length>1?`<div class="pl-wr n-som"><small>Samen</small><strong class="${kleur(som(x))}">${plus(som(x))}</strong></div>`:""}`:`<p class="pl-uit">Eén week een ander team. Daarna kwam het oude terug.</p>`}</section>`).join("")}
+      ${l.map(x=>`<section class="pl-wk"><header><h3>GW${x.g}</h3><span>${[CHIP[x.chip],x.straf&&`${pt(x.straf)} straf`,!x.klaar&&"loopt nog"].filter(Boolean).join(", ")}</span></header>${x.rijen.length?`<div class="pl-wr n-k"><small>Eruit</small><small>Erin</small><small>Saldo</small></div>${x.rijen.map(r=>`<div class="pl-wr">${sp(r.uit,x.g)}${sp(r.erin,x.g)}<strong class="${kleur(r.saldo)}">${plus(r.saldo)}</strong></div>`).join("")}${x.rijen.length>1?`<div class="pl-wr n-som"><small>Samen</small><strong class="${kleur(somVan(x))}">${plus(somVan(x))}</strong></div>`:""}`:`<p class="pl-uit">Eén week een ander team. Daarna kwam het oude terug.</p>`}</section>`).join("")}
       <p class="pl-uit">Saldo is de punten van wie erin kwam, min die van wie eruit ging, in diezelfde week. Bij de aanvoerder telt de verdubbeling niet mee.${l.some(x=>x.chip==="wildcard")?" De wildcard telt niet mee in de totalen.":""}</p>`;
   }
   const TABS=[["team","Team"],["wissels","Wissels"],["seizoen","Seizoen"]];
@@ -121,5 +124,5 @@ export function maakPloeg(o){
   }
   /* Is de pagina los in beeld (op de computer naast de tijdlijn), dan wisselt die. Anders komt er een venster. */
   const los=()=>!!document.getElementById("nxploeg")?.offsetParent;
-  return {lijst,pagina,teken,kies,doe,los,vel:()=>`<div class="vel plvel">${pagina(true)}</div>`,bestaat:e=>R.es(R.laatste).includes(String(e)),kan:()=>{ if(ST.e==null) ST.e=ik()||R.es(R.laatste)[0]||null; return ST.e!=null; },tab:t=>{ ST.tab=t; }};
+  return {saldo,lijst,pagina,teken,kies,doe,los,vel:()=>`<div class="vel plvel">${pagina(true)}</div>`,bestaat:e=>R.es(R.laatste).includes(String(e)),kan:()=>{ if(ST.e==null) ST.e=ik()||R.es(R.laatste)[0]||null; return ST.e!=null; },tab:t=>{ ST.tab=t; }};
 }
