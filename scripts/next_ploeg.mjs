@@ -96,5 +96,5 @@ export function maakPloeg(o){
   }
   /* Is de pagina los in beeld (op de computer naast de tijdlijn), dan wisselt die. Anders komt er een venster. */
   const los=()=>!!document.getElementById("nxploeg")?.offsetParent;
-  return {lijst,pagina,teken,kies,doe,los,vel:()=>`<div class="vel plvel">${pagina(true)}</div>`,bestaat:e=>R.es(R.laatste).includes(String(e)),leeg:()=>{ if(ST.e==null) ST.e=ik()||R.es(R.laatste)[0]||null; return ST.e!=null; },tab:t=>{ ST.tab=t; }};
+  return {lijst,pagina,teken,kies,doe,los,vel:()=>`<div class="vel plvel">${pagina(true)}</div>`,bestaat:e=>R.es(R.laatste).includes(String(e)),kan:()=>{ if(ST.e==null) ST.e=ik()||R.es(R.laatste)[0]||null; return ST.e!=null; },tab:t=>{ ST.tab=t; }};
 }
