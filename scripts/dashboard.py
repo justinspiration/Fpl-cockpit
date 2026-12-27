@@ -1920,6 +1920,29 @@ def verwacht_bij(d, oud):
     return uit
 
 
+def verkocht_punten(archief, historie):
+    """{gameweek: {speler: punten}} van wie een manager die week de deur uitdeed.
+
+    De selecties in het archief hebben alleen punten van wie iemand heeft. Voor
+    de vraag "was dit een goede wissel?" zijn ook de punten van de vertrokken
+    speler nodig. Een Free Hit geldt één week: die telt niet als wissel, en de
+    week erna vergelijken we met het team van daarvoor (zoals meegenomen() in
+    next_teams.mjs). Kennen we de speler niet, dan ontbreekt hij."""
+    spelers, uit, vorige = (historie or {}).get("spelers") or {}, {}, {}
+    bekend = {g for s in spelers.values() for g in s}
+    for g, week in sorted(((archief or {}).get("gameweeks") or {}).items(), key=lambda x: int(x[0])):
+        for m in week.get("managers") or []:
+            if m.get("chip") == "freehit":
+                continue
+            nu = {p["id"] for p in m.get("picks") or []}
+            for i in vorige.get(m["entry"], nu) - nu:
+                weken = spelers.get(str(i))
+                if weken is not None and g in bekend:
+                    uit.setdefault(g, {})[i] = (weken.get(g) or {}).get("pt", 0)
+            vorige[m["entry"]] = nu
+    return uit
+
+
 def awards_data(d):
     """Alleen wat awards.html leest: ~1/10 van dashboard.json.
 
@@ -1937,6 +1960,7 @@ def awards_data(d):
         "league": d.get("league"), "awards": d.get("awards"), "archief": d.get("archief"),
         "arena": d.get("arena"), "clubkleur": d.get("clubkleur"), "db": db,
         "verwacht": d.get("verwacht") or {},
+        "verkocht": verkocht_punten(d.get("archief"), d.get("historie")),
         # Wie er in de selecties twijfelachtig is: [status van FPL, kans in procenten].
         "twijfel": {p["id"]: [p["status"], p.get("speelkans")] for p in d.get("db") or []
                     if p.get("id") in ids and p.get("status") in ("d", "i", "s", "u", "n")},

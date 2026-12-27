@@ -38,7 +38,7 @@ def _spelers(x, uit):
 
 
 class AwardsData(unittest.TestCase):
-    SLEUTELS = {"verwacht", "twijfel", "gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
+    SLEUTELS = {"verwacht", "verkocht", "twijfel", "gw", "gw_naam", "deadline_utc", "deadline_nl", "gegenereerd", "picks_gw", "entry",
                 "league", "awards", "archief", "arena", "clubkleur", "db"}
 
     def test_awards_data(self):
@@ -52,6 +52,16 @@ class AwardsData(unittest.TestCase):
         self.assertTrue(all(set(p) <= {"id", "n", "t", "code"} for p in a["db"]))
         groot = len(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
         self.assertLess(len(json.dumps(a, ensure_ascii=False, separators=(",", ":"))) * 5, groot)
+
+    def test_punten_van_verkochte_spelers(self):
+        m = lambda ids, chip=None: {"entry": 1, "chip": chip, "picks": [{"id": i} for i in ids]}
+        weken = {"9": m([1, 2]), "10": m([1, 3]), "11": m([4, 5], "freehit"), "12": m([1, 6])}
+        archief = {"gameweeks": {g: {"managers": [x]} for g, x in weken.items()}}
+        historie = {"spelers": {"2": {"10": {"pt": 7}}, "3": {"10": {"pt": 1}, "12": {"pt": -1}}, "1": {"9": {"pt": 2}}}}
+        self.assertEqual(dashboard.verkocht_punten(archief, historie), {"10": {2: 7}, "12": {3: -1}})
+        del historie["spelers"]["2"]["10"]
+        self.assertEqual(dashboard.verkocht_punten(archief, historie)["10"], {2: 0}, "bekend, maar niet gespeeld")
+        self.assertEqual(dashboard.verkocht_punten(None, None), {})
 
     def test_verwacht_blijft_na_de_deadline_bewaard(self):
         d = {"gw": 17, "db": [{"id": 1, "gw": {"17": 4.2, "18": 3}}, {"id": 2, "gw": {}}],
