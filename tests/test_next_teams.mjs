@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {uitArchief,meegenomen,reken,formatie,gelijk,profiel,laatsteWeken,telNaam,opVolgorde,haal,verschillen,daden} from '../scripts/next_teams.mjs';
+import {uitArchief,meegenomen,reken,formatie,gelijk,profiel,laatsteWeken,telNaam,opVolgorde,haal,verschillen,daden,weekUit} from '../scripts/next_teams.mjs';
 
 const P=['GKP','DEF','DEF','DEF','MID','MID','MID','MID','FWD','FWD','FWD','GKP','DEF','DEF','FWD'];
 const man=(entry,o={})=>({entry,chip:null,straf:0,vice:5,picks:P.map((p,i)=>({id:i+1,n:'S'+(i+1),t:i%2?'ARS':'CHE',p,basis:i<11,cap:i===8,pt:i,min:90})),...o});
@@ -81,4 +81,10 @@ test('de live stand van een duel staat ook buiten de duelpagina, en pas als er g
     return maakTeams({D,esc:String,knop:()=>'',N:String,isIk:()=>false,shirtKleur:()=>({}),kruis:'',config:async()=>({}),bij(){}}); };
   assert.match(maak(1,true).live('1','2',17,true),/>24-18</); assert.match(maak(1,true).live('1','2',17),/24<\/b><i><\/i><b class="ver"/);
   assert.match(maak(0,true).live('1','2',17,true),/>-</); assert.match(maak(1,false).live('1','2',17,true),/>-</); assert.match(maak(1,false).live('1','2',17),/><\/span>/);
+});
+
+test('een week met alle teams: van de server als die er is, anders uit het archief',()=>{
+  const live={klaar:false,tijd:'t',actief:true,pt:{1:3,2:8},los:{2:{n:'Doku'}},spelers:{1:{n:'Saka'}},wedstrijden:[],ploegen:[{e:'1',p:[]}]}, archief={gameweeks:{5:{managers:[{entry:1,straf:0,picks:[{id:1,n:'Saka',t:'ARS',p:'MID',pt:4,min:90,cap:true}]}]}}};
+  const a=weekUit(live,archief,5); assert.deepEqual([a.opbouw,a.klaar,a.pt[2],Object.keys(a.bron.spelers)],[true,false,8,['1','2']]);
+  const b=weekUit(null,archief,5); assert.deepEqual([b.opbouw,b.klaar,b.bron.spelers[1].pt,b.rauw.length],[false,true,4,1]); assert.equal(weekUit(null,archief,6),null);
 });

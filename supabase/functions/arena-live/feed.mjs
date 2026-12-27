@@ -60,15 +60,19 @@ export function voorlopigeBonus(f){
 export function ploegen(teams,live,fx,bs){
   const club=new Map(bs.teams.map(t=>[t.id,t.short_name])), kaart=new Map(bs.elements.map(p=>[p.id,p]));
   const stats=new Map(live.map(p=>[p.id,p])), bonus=fx.map(f=>[f.id,voorlopigeBonus(f)]), spelers={};
-  for(const {element:id} of teams.flatMap(t=>t.picks)){
-    if(spelers[id])continue;
+  const vul=(doel,id)=>{
     const k=kaart.get(id), l=stats.get(id);
     if(!k)throw Error("Onbekende speler");
-    spelers[id]={n:k.web_name,t:club.get(k.team),p:SOORT[k.element_type],pt:l?.stats.total_points??0,min:l?.stats.minutes??0,
+    doel[id]={n:k.web_name,t:club.get(k.team),p:SOORT[k.element_type],pt:l?.stats.total_points??0,min:l?.stats.minutes??0,
       op:(l?.explain||[]).map(e=>[e.fixture,e.stats.filter(s=>s.points||s.identifier==="minutes"&&s.value).map(s=>[s.identifier,s.value,s.points])]).filter(e=>e[1].length),
       vb:bonus.filter(([,b])=>b[id]).map(([f,b])=>[f,b[id]])};
-  }
-  return {
+  };
+  for(const {element:id} of teams.flatMap(t=>t.picks))if(!spelers[id])vul(spelers,id);
+  /* Wie niemand in de league (meer) heeft: de punten van iedereen, en de opbouw van wie iets deed. */
+  const los={}, DAAD=["goals_scored","assists","penalties_saved","penalties_missed","red_cards","own_goals"];
+  for(const p of live)if(!spelers[p.id]&&kaart.has(p.id)&&DAAD.some(k=>p.stats[k]))vul(los,p.id);
+  const pt=Object.fromEntries(live.filter(p=>p.stats.minutes||p.stats.total_points).map(p=>[p.id,p.stats.total_points]));
+  return {pt,los,
     ploegen:teams.map(t=>({e:t.entry,chip:t.active_chip||null,straf:t.entry_history.event_transfers_cost,
       w:(t.automatic_subs||[]).map(s=>[s.element_out,s.element_in]),
       p:[...t.picks].sort((a,b)=>a.position-b.position).map(p=>[p.element,p.multiplier,p.is_captain?1:0,p.is_vice_captain?1:0])})),

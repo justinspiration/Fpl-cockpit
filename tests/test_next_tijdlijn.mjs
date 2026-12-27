@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {verhaal,inDuel,perTeken,tik,heel,rijtje,TEKENS} from '../scripts/next_tijdlijn.mjs';
+import {verhaal,inDuel,perTeken,tik,heel,rijtje,TEKENS,rijen,samen} from '../scripts/next_tijdlijn.mjs';
 import {TEKENS as SERVER} from '../supabase/functions/arena-melding/tijdlijn.mjs';
 const namen={1:'Justin',2:'Roy',3:'Max',4:'Aron'}, o={N:e=>namen[e],is:e=>e==='1',gw:17}, w={thuis:'NEW',uit:'MCI',st:[1,2]};
 test('een goal vertelt wie hem heeft, op de bank had of verkocht, jij vooraan',()=>{
@@ -32,3 +32,17 @@ test('reageren: één per persoon, nog een tik haalt hem weg',()=>{
   assert.deepEqual(TEKENS.map(([k,t])=>[k,t]),Object.entries(SERVER),'app en meldingen kennen dezelfde zes');
 });
 test('onvolledige antwoorden worden geweigerd',()=>{ assert.ok(!heel({})); assert.ok(!heel({momenten:[{s:'a',d:{},t:'x',r:[]}],weken:[]})); assert.ok(heel({momenten:[],weken:[]})); assert.equal(rijtje(['A','B','C']),'A, B en C'); });
+test('één rij per speler per wedstrijd, met alles wat hij deed',()=>{
+  const m=(s,t,d,x={})=>({s,t:`2026-12-26T${t}:00Z`,d:{...w,...d},weg:false,r:[],...x}), W=[['1','h',2]];
+  const l=rijen([
+    m('cap','20:00',{k:'cap',p:9,n:'Haaland',c:'MCI',w:W}), m('g2','19:00',{k:'goal',f:1,p:9,n:'Haaland',c:'MCI',w:W,a:{p:8,n:'Doku'},aw:[['2','v',16]]}),
+    m('g1','18:00',{k:'goal',f:1,p:9,n:'Haaland',c:'MCI',w:W}), m('gx','17:30',{k:'goal',f:1,p:9,n:'Haaland',c:'MCI',w:W},{weg:true}),
+    m('inh','17:00',{k:'inhaal',e:'1',o:'2'}), m('a','16:00',{k:'goal',f:2,p:7,n:'Niemand',c:'HUL',w:[],a:{p:6,n:'Szoboszlai'},aw:[['1','h',1]]}),
+    m('top','15:00',{k:'top',p:5,n:'Saka',c:'ARS',w:W}), m('los','14:00',{k:'top',p:4,n:'Palmer',c:'CHE',w:W})],c=>c==='ARS'&&{f:3,thuis:'ARS',uit:'LEE',st:[2,0]});
+  assert.deepEqual(l.map(x=>x.los?.s||x.spelers.map(r=>r.n)),[['Haaland','Doku'],'inh',['Szoboszlai'],['Saka'],'los']);
+  const [h,d]=l[0].spelers; assert.deepEqual([h.d,h.weg,h.ms.map(x=>x.s)],[{goals_scored:2},false,['gx','g1','g2','cap']]);
+  assert.deepEqual([d.d,d.bij,d.ms.length,d.w],[{assists:1},true,0,[['2','v',16]]],'reageren doe je bij de maker van de goal');
+  assert.equal(l[2].spelers[0].bij,false,'heeft niemand de maker, dan reageer je bij de assist');
+  assert.equal(rijen([m('x','18:00',{k:'goal',f:1,p:9,n:'H',c:'MCI',w:W},{weg:true})])[0].spelers[0].weg,true);
+  assert.deepEqual(samen([{r:[['1','lach'],['2','vuur']]},{r:[['1','klap']]}]),[['1','klap'],['2','vuur']]);
+});

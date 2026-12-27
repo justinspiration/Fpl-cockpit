@@ -41,6 +41,29 @@ export function inDuel(d,a,b){
   const f=e=>[d.w,d.aw].map(w=>{ const x=(w||[]).find(q=>q[0]===e); return x?x[1]+(x[2]||""):""; }).join("|");
   return f(a)!==f(b);
 }
+/* Van losse momenten naar rijen: één rij per speler per wedstrijd, met alles wat hij daar deed. De rest blijft los.
+   Geeft [{f, thuis, uit, st, t, spelers:[rij]} | {los:moment, t}], het nieuwste bovenaan. Een rij is {p, n, c, d:{daad: aantal},
+   w, ms:[momenten, oudste eerst], bij, weg}. bij = de assist bij een goal die zelf ook een rij heeft: reageren doe je daar. */
+const DAAD={goal:"goals_scored",assist:"assists",penmis:"penalties_missed",penred:"penalties_saved",rood:"red_cards",eigen:"own_goals"};
+export function rijen(momenten,fixture=()=>null){
+  const uit=[], per=new Map(), later=[];
+  const wedstrijd=(f,m,kop)=>{ let s=per.get(f); if(!s){ s={f,...kop,t:m.t,spelers:[]}; per.set(f,s); uit.push(s); } return s; };
+  const zet=(s,m,{p,n,c,w,daad,bij=false})=>{ let r=s.spelers.find(x=>x.p===p); if(!r) s.spelers.push(r={p,n,c,d:{},w:null,ms:[],bij:true,weg:true});
+    if(!m.weg){ r.weg=false; if(daad) r.d[daad]=(r.d[daad]||0)+1; } if(!r.w||r.leeg&&!m.weg){ r.w=w||[]; r.leeg=m.weg; } if(!bij){ r.bij=false; r.ms.unshift(m); } };
+  for(const m of momenten){
+    const d=m.d; if(["cap","top"].includes(d.k)&&!d.dnp){ later.push(m); continue; } if(!DAAD[d.k]||d.f==null){ uit.push({los:m,t:m.t}); continue; }
+    const s=wedstrijd(d.f,m,{thuis:d.thuis,uit:d.uit,st:d.st}), eigen=d.w?.length||!d.aw?.length;
+    if(eigen) zet(s,m,{p:d.p,n:d.n,c:d.c,w:d.w,daad:DAAD[d.k]});
+    if(d.a&&d.aw?.length) zet(s,m,{p:d.a.p,n:d.a.n,c:d.c,w:d.aw,daad:"assists",bij:!!eigen});
+  }
+  /* Een speler met veel punten of een aanvoerder die klaar is: dat staat al in zijn rij. Heeft hij er nog geen, dan komt die er. */
+  for(const m of later){ const d=m.d, s=uit.find(x=>x.spelers?.some(r=>r.p===d.p)), r=s?.spelers.find(r=>r.p===d.p);
+    if(r){ if(!r.bij) r.ms.push(m); else { r.bij=false; r.ms=[m]; } continue; } const f=fixture(d.c); if(!f){ uit.push({los:m,t:m.t}); continue; }
+    zet(wedstrijd(f.f,m,f),m,{p:d.p,n:d.n,c:d.c,w:d.w}); }
+  return uit.sort((a,b)=>Date.parse(b.t)-Date.parse(a.t));
+}
+/* Alle reacties op een rij, één per manager: zijn nieuwste telt. */
+export const samen=ms=>{ const m=new Map(); for(const x of ms) for(const [e,k] of x.r) m.set(e,k); return [...m]; };
 /* Reacties per teken, in de vaste volgorde: [[teken, [manager, …]]]. */
 export const perTeken=r=>TEKENS.map(([k])=>[k,r.filter(x=>x[1]===k).map(x=>x[0])]).filter(x=>x[1].length);
 /* Een tik: dezelfde nog een keer haalt hem weg, een andere vervangt hem. */
@@ -48,9 +71,9 @@ export const tik=(r,ik,k)=>{ const was=r.find(x=>x[0]===ik)?.[1]; return {nieuw:
 export const heel=x=>Array.isArray(x?.momenten)&&Array.isArray(x.weken)&&x.momenten.every(m=>typeof m.s==="string"&&m.d&&Array.isArray(m.r)&&Number.isFinite(Date.parse(m.t)));
 
 /* ── Het scherm ── */
-const PAD="/rest/v1/rpc/arena_tijdlijn", STUK=15;
+const PAD="/rest/v1/rpc/arena_tijdlijn", STUK=8;
 export function maakTijdlijn(o){
-  const {esc,knop,N,isIk,mini,T,iconen}=o, DATA=new Map(), ST={gw:null,laatst:null,open:null,meer:STUK,duelopen:false,fout:"",stuk:false,bezig:new Set(),nieuw:new Set()}; let loopt=null, klok=0, op=0;
+  const {esc,knop,N,isIk,mini,T,iconen}=o, DATA=new Map(), ST={gw:null,laatst:null,open:null,meer:STUK,mij:false,duelopen:false,fout:"",stuk:false,bezig:new Set(),nieuw:new Set()}; let loopt=null, klok=0, op=0;
   const z={timeZone:"Europe/Amsterdam"}, uur=t=>new Date(t).toLocaleTimeString("nl-NL",{...z,hour:"2-digit",minute:"2-digit"}), dag=t=>new Date(t).toLocaleDateString("nl-NL",{...z,weekday:"long",day:"numeric",month:"long"});
   /* De laatste stand staat er bij verversen meteen weer. */
   try{ const x=JSON.parse(localStorage.awLijn||"null"); if(heel(x)&&Date.now()-x.op<864e5){ DATA.set(x.gw,x); ST.laatst=x.gw; } }catch{}
@@ -58,28 +81,47 @@ export function maakTijdlijn(o){
   const mij=d=>[d.e,d.o,...(d.w||[]).map(x=>x[0]),...(d.aw||[]).map(x=>x[0])].some(isIk);
   const kop=(e,cap)=>`<span class="tl-k${isIk(e)?" n-ik":""}">${mini(e)}${cap?"<i>C</i>":""}</span>`;
   const beeld=([soort,a,t])=>soort==="hemd"?`<span class="tl-hemd">${T.hemd(a,"")}<i class="${t==="C"?"n-c":""}">${t==="C"?"C":T.teken1(t)}</i></span>`:`<span class="tl-duo n${a.length}">${a.map(e=>mini(e)).join("")}</span>`;
-  const wieRij=([t,l,k],cap)=>`<li class="${k?"n-"+k:""}"><span>${t}</span><span class="tl-wie"><span class="tl-ks">${l.map(e=>kop(e,cap.has(e))).join("")}</span><b>${l.length>3?`${rijtje(l.slice(0,2).map(e=>isIk(e)?"jij":N(e)).concat(`${l.length-2} anderen`))}`:rijtje(l.map(e=>isIk(e)?"jij":N(e)))}</b></span></li>`;
-  const balk=(m,x,eerste)=>{ if(m.weg&&!m.r.length) return ""; const mijn=m.r.find(r=>isIk(r[0]))?.[1], dicht=x.dicht||m.weg, open=!dicht&&(ST.open===m.s||eerste&&!mijn&&ST.open!=="-"+m.s), per=perTeken(m.r);
-    const pil=([k,l])=>{ const t=TEKENS.find(q=>q[0]===k), wie=[...l].sort((a,b)=>isIk(b)-isIk(a)), lees=`${t[2]}: ${rijtje(wie.map(e=>isIk(e)?"jij":N(e)))}`;
-      return dicht?`<span class="tl-pil" role="img" aria-label="${lees}"><u>${t[1]}</u><span class="tl-ks">${wie.map(e=>kop(e)).join("")}</span></span>`
-        :knop(`tlr:${m.s}|${k}`,`<u>${t[1]}</u><span class="tl-ks">${wie.map(e=>kop(e)).join("")}</span>`,"tl-pil",`aria-pressed="${k===mijn}" aria-label="${lees}"`); };
-    return `<div class="tl-r"><div>${per.map(pil).join("")}${dicht?"":knop(`tlopen:${m.s}`,iconen.lach,"tl-plus",`aria-expanded="${open}" aria-label="Reageer"`)}</div>${m.weg?"":knop(`tldeel:${m.s}`,iconen.deel,"tl-deel",'aria-label="Deel dit moment"')}</div>
-      ${open?`<div class="tl-bak" role="group" aria-label="Kies je reactie">${TEKENS.map(([k,t,n])=>knop(`tlr:${m.s}|${k}`,t,"",`aria-label="${n}" aria-pressed="${k===mijn}"`)).join("")}</div>`:""}${ST.fout&&ST.foutBij===m.s?`<p class="tl-fout" role="alert">${esc(ST.fout)}</p>`:""}${ST.tip===m.s?tip():""}`; };
+  /* Reageren gaat per rij. Had je al gereageerd, dan pas je die aan, anders krijgt het nieuwste moment hem. */
+  const doelMoment=ms=>[...ms].reverse().find(m=>m.r.some(r=>isIk(r[0])))||[...ms].reverse().find(m=>!m.weg&&!["cap","top"].includes(m.d.k))||ms.at(-1);
+  const RIJ=new Map(), sleutelVan=ms=>ms[0].s;
+  const pillen=(ms,s,dicht)=>{ const r=samen(ms), mijn=r.find(x=>isIk(x[0]))?.[1]; return perTeken(r).map(([k,l])=>{ const t=TEKENS.find(q=>q[0]===k), wie=[...l].sort((a,b)=>isIk(b)-isIk(a)), lees=`${t[2]}: ${rijtje(wie.map(e=>isIk(e)?"jij":N(e)))}`, h=`<u>${t[1]}</u><span class="tl-ks">${wie.map(e=>kop(e)).join("")}</span>`;
+      return dicht?`<span class="tl-pil" role="img" aria-label="${lees}">${h}</span>`:knop(`tlr:${s}|${k}`,h,"tl-pil",`aria-pressed="${k===mijn}" aria-label="${lees}"`); }).join(""); };
+  /* Onderkant van een rij: [knop, wat eronder komt]. */
+  const voet=(ms,x)=>{ const s=sleutelVan(ms), dicht=x.dicht||ms.every(m=>m.weg), open=ST.open===s, mijn=samen(ms).find(r=>isIk(r[0]))?.[1], p=pillen(ms,s,dicht); RIJ.set(s,ms);
+    return [dicht&&ms.every(m=>m.weg)?"":knop(`tlopen:${s}`,dicht?iconen.deel:iconen.lach,"tl-plus",`aria-expanded="${open}" aria-label="${dicht?"Delen":"Reageer of deel"}"`),
+      `${p?`<div class="tl-r">${p}</div>`:""}${open?`<div class="tl-bak" role="group" aria-label="Kies je reactie">${dicht?"":TEKENS.map(([k,t,n])=>knop(`tlr:${s}|${k}`,t,"",`aria-label="${n}" aria-pressed="${k===mijn}"`)).join("")}${knop(`tldeel:${s}`,dicht?`${iconen.deel}Deel dit moment`:iconen.deel,"tl-deel",'aria-label="Deel dit moment"')}</div>`:""}${ST.fout&&ST.foutBij===s?`<p class="tl-fout" role="alert">${esc(ST.fout)}</p>`:""}${ST.tip===s?tip():""}`]; };
   /* Net gereageerd en nog geen meldingen: dan vertellen we waarom ze leuk zijn. */
   const tip=()=>{ const t=o.tip?.(); return t?`<div class="tl-tip"><p><b>${t.kop}</b>${t.tekst}</p>${knop(t.doe,t.knop,"tl-aan")}${knop("tltipweg",iconen.kruis,"tl-tipx",'aria-label="Niet meer tonen"')}</div>`:""; };
-  const item=(m,x,eerste)=>{ const v=verhaal(m.d,ctx(x)); if(!v) return "";
-    return `<li class="tl-i${m.weg?" n-weg":""}${mij(m.d)?" n-mij":""}${ST.nieuw.has(m.s)?" n-vers":""}" data-tl="${esc(m.s)}">${beeld(v.beeld)}<div class="tl-b"><h4>${v.kop}</h4>${m.d.z?"":`<time datetime="${esc(m.t)}">${uur(m.t)}</time>`}
-      ${v.sub||m.weg?`<p>${m.weg?"<em>Telt niet meer.</em> ":""}${v.sub}</p>`:""}${v.stand?`<ol class="tl-top">${v.stand.map(([e,n],i)=>`<li><i>${1+v.stand.findIndex(q=>q[1]===n)}</i>${mini(e)}<span>${isIk(e)?"Jij":N(e)}</span><b>${n}</b></li>`).join("")}</ol>`:""}
-      ${v.wie.length&&!m.weg?`<ul class="tl-w">${v.wie.map(w=>wieRij(w,v.cap)).join("")}</ul>`:""}</div><div class="tl-voet">${balk(m,x,eerste)}</div></li>`; };
-  const rijen=x=>{ let vorige=""; const eerste=x.momenten.find(m=>!m.weg)?.s;
-    return x.momenten.slice(0,ST.meer).map(m=>{ const d=dag(m.t), k=d===vorige?"":`<li class="tl-dag"><h3>${d}</h3></li>`; vorige=d; return k+item(m,x,m.s===eerste); }).join(""); };
+  /* Wie heeft hem, en wat betekent dat voor jou? De teams van nu gaan voor, want daar zitten wissels al in. */
+  const bezit=(r,x)=>{ const w=T.week(x.gw), h=[], b=[], v=r.w.filter(q=>q[1]==="v").map(q=>q[0]); let n=0;
+    if(w) for(const t of w.teams){ const q=t.lijst.find(p=>p.id===r.p); if(q) (q.x?h:b).push([t.e,q.x]); n++; } else for(const [e,s,k] of r.w) if(s!=="v") (s==="h"?h:b).push([e,k||0]);
+    const eerst=l=>l.sort((p,q)=>isIk(q[0])-isIk(p[0])||q[1]-p[1]); return {h:eerst(h),b:eerst(b),v:v.sort((p,q)=>isIk(q)-isIk(p)).map(e=>[e,0]),n}; };
+  const daden=r=>Object.values(DAAD).filter(k=>r.d[k]).map(k=>[k,r.d[k]]);
+  const spelerRij=(r,x)=>{ const z=bezit(r,x), pt=T.punten(x.gw,r.p), ik=l=>l.find(q=>isIk(q[0])), mh=ik(z.h), alle=z.n>2&&z.h.length===z.n, caps=z.h.filter(q=>q[1]>1).length;
+    const [soort,wat]=mh?[pt==null||pt>0?"n-goed":"",mh[1]>1?`x${mh[1]} voor jou`:"voor jou"]:ik(z.b)?["n-zit","op je bank"]:ik(z.v)?["n-pijn","verkocht"]:["",pt===1?"punt":"punten"];
+    const groep=(t,l)=>l.length?`<span class="tl-gr"><small>${t}</small><span class="tl-ks">${l.map(([e,k])=>kop(e,k>1)).join("")}</span></span>`:"", [doe,onder]=r.bij?["",""]:voet(r.ms,x), s=r.bij?"":sleutelVan(r.ms);
+    const icoon=daden(r).map(([k,n])=>`<i>${T.teken1(k)}${n>1?n:""}</i>`).join(""), lees=[...daden(r).map(([k,n])=>T.telNaam(k,n)),...(pt==null?[]:[`${pt} ${pt===1?"punt":"punten"}, ${wat}`])].join(", ");
+    return `<li class="tl-i${r.weg?" n-weg":""}${r.ms.some(m=>ST.nieuw.has(m.s))?" n-vers":""}"${s?` data-tl="${esc(s)}"`:""}>${knop(`speler:${r.p}|${x.gw}`,`${T.hemd(r.c||"","")}<b class="tl-n"><span>${esc(r.n)}</span>${icoon}</b><span class="tl-pt ${r.weg?"":soort}"><b>${pt??"-"}</b>${wat}</span>`,"tl-kop",`aria-haspopup="dialog" aria-label="${esc(r.n)}: ${r.weg?"telt niet meer":lees}"`)}
+      <div class="tl-wie">${r.weg?"<small>Telt niet meer</small>":alle?`<small>Iedereen heeft hem${caps?`, ${caps} keer aanvoerder`:""}</small>`:groep("Heeft",z.h)+groep("Bank",z.b)+groep("Verkocht",z.v)}${doe}</div>${onder}</li>`; };
+  const losRij=(m,x)=>{ const v=verhaal(m.d,ctx(x)); if(!v) return ""; const [doe,onder]=voet([m],x), extra=v.stand?v.stand.map(([e,n])=>`${isIk(e)?"Jij":N(e)} ${n}`).join(", "):v.wie.map(([t,l])=>`${t} ${rijtje(l.map(e=>isIk(e)?"jou":N(e)))}`).join(". ");
+    return `<li class="tl-i tl-los${m.weg?" n-weg":""}${ST.nieuw.has(m.s)?" n-vers":""}" data-tl="${esc(m.s)}">${beeld(v.beeld)}<div><b class="tl-n">${v.kop}</b><small>${m.weg?"Telt niet meer. ":""}${[v.sub,extra].filter(Boolean).join(". ")}</small></div>${doe}${onder?`<div class="tl-onder">${onder}</div>`:""}</li>`; };
+  const status=(s,x)=>{ const f=T.week(x.gw)?.bron.wedstrijden.find(q=>q.id===s.f), st=f?.sh!=null?[f.sh,f.sa]:s.st; return `<header><b>${esc(s.thuis)}</b><strong>${st[0]}-${st[1]}</strong><b>${esc(s.uit)}</b><small${f?.st===1?' class="n-nu"':""}>${f?.st===1?`${f.min||0}'`:f?.st===2||!f&&x.dicht?"Afgelopen":""}</small></header>`; };
+  function blokken(x){
+    let vorige=""; RIJ.clear(); const fx=c=>{ const f=T.week(x.gw)?.bron.wedstrijden.find(q=>q.h===c||q.a===c); return f&&{f:f.id,thuis:f.h,uit:f.a,st:[f.sh??0,f.sa??0]}; };
+    const raakt=r=>{ const z=bezit(r,x); return [...z.h,...z.b,...z.v].some(q=>isIk(q[0])); };
+    const l=rijen(x.momenten,fx).map(b=>b.los?!ST.mij||mij(b.los.d)?b:null:(k=>k.length?{...b,spelers:k}:null)(b.spelers.filter(r=>(!r.weg||r.ms.some(m=>m.r.length))&&(!ST.mij||raakt(r))))).filter(Boolean);
+    if(!l.length) return `<p class="tl-dicht">${ST.mij?"Nog niets over jouw spelers.":"Nog geen momenten."}</p>`;
+    const h=l.slice(0,ST.meer).map(b=>{ const d=dag(b.t), k=d===vorige?"":`<h3 class="tl-dag">${d}</h3>`; vorige=d;
+      return k+(b.los?`<ul class="tl-wed">${losRij(b.los,x)}</ul>`:`<section class="tl-wed" aria-label="${esc(b.thuis)} tegen ${esc(b.uit)}">${status(b,x)}<ul>${b.spelers.map(r=>spelerRij(r,x)).join("")}</ul></section>`); }).join("");
+    return h+(l.length>ST.meer?knop("tlmeer",`Toon ouder (${l.length-ST.meer})`,"tl-meer"):"");
+  }
   const leeg=()=>`<div class="blk tl-leeg"><h3>${ST.stuk?"De tijdlijn laadt niet":"Hier komt de tijdlijn"}</h3><p>${ST.stuk?"We proberen het vanzelf opnieuw.":"Zodra er gespeeld wordt, zie je hier elke goal, kaart en inhaalactie die iemand in de league raakt. En je kunt erop reageren."}</p></div>`;
-  const laden=()=>`<ol class="tl tl-laad" aria-hidden="true">${'<li class="tl-i"><span class="tl-hemd"></span><div class="tl-b"><i></i><i></i></div></li>'.repeat(4)}</ol>`;
+  const laden=()=>`<div class="tl-laad" aria-hidden="true">${'<div class="tl-wed"><i></i><i></i><i></i></div>'.repeat(3)}</div>`;
   function inhoud(){
     const x=nu(); if(!x) return ST.stuk||op?leeg():laden(); if(!x.momenten.length) return leeg();
     const i=x.weken.indexOf(x.gw), pijl=(d,g,t)=>knop(`tlgw:${g??""}`,d,"",`aria-label="${t}"${g==null?" disabled":""}`);
-    return `${x.weken.length>1?`<div class="wk tl-wk" role="group" aria-label="Gameweek van de tijdlijn">${pijl(iconen.links,x.weken[i+1],"Vorige gameweek")}<span aria-live="polite">GW${x.gw}</span>${pijl(iconen.rechts,x.weken[i-1],"Volgende gameweek")}</div>`:""}
-      <ol class="tl">${rijen(x)}</ol>${x.momenten.length>ST.meer?knop("tlmeer",`Toon ouder (${x.momenten.length-ST.meer})`,"tl-meer"):""}${x.dicht?`<p class="tl-dicht">Reageren op GW${x.gw} kan niet meer. De nieuwe gameweek is begonnen.</p>`:""}`;
+    return `<div class="tl-bar" data-nxgw="${x.gw}">${x.weken.length>1?`<div class="wk" role="group" aria-label="Gameweek van de tijdlijn">${pijl(iconen.links,x.weken[i+1],"Vorige gameweek")}<span aria-live="polite">GW${x.gw}</span>${pijl(iconen.rechts,x.weken[i-1],"Volgende gameweek")}</div>`:`<b>GW${x.gw}</b>`}<div role="group" aria-label="Welke momenten">${[[0,"Alles"],[1,"Over mij"]].map(([k,t])=>knop("tlmij:"+k,t,"",`aria-pressed="${ST.mij===!!k}"`)).join("")}</div></div>
+      ${blokken(x)}${x.dicht?`<p class="tl-dicht">Reageren op GW${x.gw} kan niet meer. De nieuwe gameweek is begonnen.</p>`:""}`;
   }
   /* Het verloop van één duel, compact en zonder reacties. */
   function verloop(a,b,gw){
@@ -109,22 +151,22 @@ export function maakTijdlijn(o){
     clearTimeout(klok); if(!zichtbaar()||document.hidden) return; teken();
     if(Date.now()-op>2e4){ loopt??=haal(ST.gw).finally(()=>{ loopt=null; }); await loopt; teken(); }
     const el=document.getElementById("nxverloop"), g=el&&+el.dataset.gw; if(g&&!DATA.has(g)&&nu()?.weken.includes(g)){ const x=await roep({ronde:g}).catch(()=>null); if(x) DATA.set(g,x); teken(); }
-    clearTimeout(klok); klok=setTimeout(ververs,3e4);
+    T.ververs(); clearTimeout(klok); klok=setTimeout(ververs,3e4);
   }
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ververs(); });
 
   async function reageer(s,k){
-    const x=nu(), m=x?.momenten.find(q=>q.s===s), ik=o.ik(); if(!m||x.dicht||ST.bezig.has(s)) return; if(!ik||!o.ingelogd()) return o.inlog();
-    const was=m.r, t=tik(m.r,ik,k); m.r=t.r; ST.open=t.nieuw?"-"+s:ST.open; ST.fout=""; ST.bezig.add(s); ST.nieuw.clear(); teken();
-    const pil=t.nieuw&&document.querySelector(`[data-tl="${CSS.escape(s)}"] .tl-pil[aria-pressed=true] u`);
+    const x=nu(), rij=s, m=RIJ.has(rij)&&x?.momenten.find(q=>q.s===doelMoment(RIJ.get(rij)).s), ik=o.ik(); if(!m||x.dicht||ST.bezig.has(m.s)) return; if(!ik||!o.ingelogd()) return o.inlog();
+    s=m.s; const was=m.r, t=tik(m.r,ik,k); m.r=t.r; ST.open=t.nieuw?null:ST.open; ST.fout=""; ST.bezig.add(s); ST.nieuw.clear(); teken();
+    const pil=t.nieuw&&document.querySelector(`[data-tl="${CSS.escape(rij)}"] .tl-pil[aria-pressed=true] u`);
     if(!o.rustig()) pil?.animate?.([{transform:"scale(.4)"},{transform:"scale(1.5) rotate(-9deg)",offset:.55},{transform:"none"}],{duration:380,easing:"cubic-bezier(.2,1.2,.4,1)"});
-    try{ const y=await roep({actie:"reageer",moment:s,reactie:t.nieuw}); ST.bezig.delete(s); neem(y); if(t.nieuw) ST.tip=s; }
-    catch(e){ ST.bezig.delete(s); m.r=was; ST.foutBij=s; ST.fout=/inloggen|Log/.test(e.message)?"Log opnieuw in om te reageren.":/afgesloten|bestaat|gekoppelde/.test(e.message)?e.message+".":"Je reactie kwam niet aan. Probeer het nog eens."; }
+    try{ const y=await roep({actie:"reageer",moment:s,reactie:t.nieuw}); ST.bezig.delete(s); neem(y); if(t.nieuw) ST.tip=rij; }
+    catch(e){ ST.bezig.delete(s); m.r=was; ST.foutBij=rij; ST.fout=/inloggen|Log/.test(e.message)?"Log opnieuw in om te reageren.":/afgesloten|bestaat|gekoppelde/.test(e.message)?e.message+".":"Je reactie kwam niet aan. Probeer het nog eens."; }
     ST.nieuw.clear(); teken();
   }
   /* Eén moment als staande afbeelding, voor in de groepsapp. */
   async function deel(s,el){
-    const x=nu(), m=x?.momenten.find(q=>q.s===s), v=m&&verhaal(m.d,{...ctx(x),is:()=>false}); if(!v||ST.deelt) return; ST.deelt=1; el.disabled=true; let kloon;
+    const x=nu(), rij=s, l=RIJ.get(rij)||[], m=[...l].reverse().find(q=>!q.weg&&q.d.k!=="cap"&&q.d.k!=="top")||l.at(-1), v=m&&verhaal(m.d,{...ctx(x),is:()=>false}); if(!v||ST.deelt) return; ST.deelt=1; el.disabled=true; s=m.s; let kloon;
     try{
       ST.bestand=ST.bestand?.s===s&&ST.bestand.r===JSON.stringify(m)?ST.bestand:null;
       if(!ST.bestand){ kloon=document.createElement("div"); kloon.className="nx tl-kloon"; const wie=(l,c)=>l.map(e=>`<span class="tl-k">${mini(e)}${c?.has(e)?"<i>C</i>":""}</span>`).join("");
@@ -133,19 +175,20 @@ export function maakTijdlijn(o){
         const lib=await import("https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm"), blob=await lib.toBlob(kloon.firstElementChild,{pixelRatio:1080/405,width:405,height:506}); if(!blob) throw Error("geen beeld");
         ST.bestand={s,r:JSON.stringify(m),f:new File([blob],"arena-moment.png",{type:"image/png"})}; }
       const f=ST.bestand.f; if(navigator.canShare?.({files:[f]})) await navigator.share({files:[f],title:"De FPL-Arena"}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); }
-    }catch(e){ if(e?.name!=="AbortError"){ ST.foutBij=s; ST.fout=e?.name==="NotAllowedError"&&ST.bestand?"Klaar. Tik nog een keer op delen.":"Delen lukt nu niet. Maak een schermafbeelding."; teken(); } }
+    }catch(e){ if(e?.name!=="AbortError"){ ST.foutBij=rij; ST.fout=e?.name==="NotAllowedError"&&ST.bestand?"Klaar. Tik nog een keer op delen.":"Delen lukt nu niet. Maak een schermafbeelding."; teken(); } }
     finally{ kloon?.remove(); ST.deelt=0; el.disabled=false; }
   }
   /* Geeft true terug als de tik voor de tijdlijn was. */
   function doe(act,arg,el){
     if(act==="tlr"){ const [s,k]=arg.split("|"); reageer(s,k); }
-    else if(act==="tlopen"){ ST.nieuw.clear(); ST.open=el.getAttribute("aria-expanded")==="true"?"-"+arg:arg; teken(); }
-    else if(act==="tlmeer"){ ST.nieuw.clear(); ST.meer+=30; teken(); } else if(act==="tlduel"){ ST.duelopen=!ST.duelopen; teken(); } else if(act==="tldeel") deel(arg,el);
+    else if(act==="tlopen"){ ST.nieuw.clear(); ST.open=el.getAttribute("aria-expanded")==="true"?null:arg; ST.fout=""; teken(); }
+    else if(act==="tlmij"){ ST.nieuw.clear(); ST.mij=arg==="1"; ST.meer=STUK; teken(); }
+    else if(act==="tlmeer"){ ST.nieuw.clear(); ST.meer+=20; teken(); } else if(act==="tlduel"){ ST.duelopen=!ST.duelopen; teken(); } else if(act==="tldeel") deel(arg,el);
     else if(act==="tltipweg"){ ST.tip=null; o.tipWeg(); teken(); }
     else if(act==="tlgw"){ if(arg){ ST.gw=+arg===ST.laatst?null:+arg; ST.meer=STUK; op=0; ververs(); } } else return false;
     return true;
   }
   /* html: meteen gevuld met wat we al weten, zodat er bij het openen niets verspringt. */
   const vak=(id,h,extra="")=>`<div id="${id}"${extra}>${h}</div>`;
-  return {ververs,doe,lijn:()=>vak("nxlijn",inhoud()),laatste:()=>vak("nxlaatst",laatste()),duel:(a,b,gw)=>vak("nxverloop",verloop(a,b,gw),` data-a="${a}" data-b="${b}" data-gw="${gw}"`)};
+  return {ververs,teken,doe,lijn:()=>vak("nxlijn",inhoud()),laatste:()=>vak("nxlaatst",laatste()),duel:(a,b,gw)=>vak("nxverloop",verloop(a,b,gw),` data-a="${a}" data-b="${b}" data-gw="${gw}"`)};
 }
