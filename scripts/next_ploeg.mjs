@@ -9,6 +9,20 @@ export function wissels(was,nu){
   const uit=was.filter(p=>!M.has(p.id)).sort(op), erin=nu.filter(p=>!W.has(p.id)).sort(op);
   return uit.map((p,i)=>[p,erin[i]]).filter(x=>x[1]);
 }
+/* Alle wissels van een manager, nieuwste week eerst. week(g) = {teams, klaar, bron}, vorig(e,g) = zijn team van daarvoor,
+   uitPt(g,id) = punten van wie eruit ging. saldo = null zolang een van de twee nog moet spelen of onbekend is. */
+export function wisselweken(gws,e,{week,vorig,uitPt}){
+  return [...gws].sort((a,b)=>b-a).map(g=>{ const w=week(g), t=w?.teams.find(x=>x.e===e), v=t&&vorig(e,g); if(!t||!v) return null;
+    if(t.chip==="freehit") return {g,chip:t.chip,straf:t.straf,klaar:w.klaar,rijen:[]};
+    const later=c=>!w.klaar&&w.bron.wedstrijden.some(f=>(f.h===c||f.a===c)&&f.st===0);
+    const rijen=wissels(v.lijst,t.lijst).map(([uit,erin])=>{ const x=later(uit.t)?null:uitPt(g,uit.id)??null, y=later(erin.t)?null:erin.pt; return {uit:{...uit,pt:x},erin:{...erin,pt:y},saldo:x==null||y==null?null:y-x}; });
+    return {g,chip:t.chip,straf:t.straf,klaar:w.klaar,rijen}; }).filter(x=>x&&(x.rijen.length||x.chip==="freehit"));
+}
+/* Het totaal, zonder wildcards: daar wisselt iemand zijn hele team, dat zegt niets over losse keuzes. */
+export function wisselTotaal(weken){
+  const l=weken.filter(x=>x.chip!=="wildcard").flatMap(x=>x.rijen.map(r=>({...r,g:x.g}))), af=l.filter(r=>r.saldo!=null&&weken.find(x=>x.g===r.g).klaar), rij=[...af].sort((a,b)=>b.saldo-a.saldo);
+  return {aantal:l.length,saldo:af.reduce((n,r)=>n+r.saldo,0),straf:weken.reduce((n,x)=>n+x.straf,0),beste:rij[0]?.saldo>0?rij[0]:null,slechtste:rij.at(-1)?.saldo<0?rij.at(-1):null};
+}
 /* Op welke plek staat iemand? Gelijke scores delen de plek. */
 export const plekVan=(teams,e)=>{ const n=teams.find(x=>x.e===e)?.nu??0; return 1+teams.filter(t=>t.nu>n).length; };
 /* Wat valt op in dit team: de aanvoerder, de beste, wie bleef zitten en wie niemand anders heeft. */
@@ -72,17 +86,28 @@ export function maakPloeg(o){
       ${m.goed.length||m.slecht.length?`<section class="pl-blok prijs"><h3>Prijzen</h3><div>${tel("Het vaakst",m.goed)}${tel("Liever niet",m.slecht)}</div></section>`:""}
       ${b||rv?`<section class="pl-blok"><h3>Typisch ${naam}</h3><ul class="pl-typ">${rv?`<li><small>Aartsrivaal</small><b>${lijstje(rv.wie.map(x=>isIk(x)?"Jij":N(x)))}</b><span>Had ${rv.v} van de ${rv.van} weken meer punten.</span></li>`:""}${b?`<li><small>Blinde liefde</small><b>${esc(b.n)}</b><span>${b.keer} keer opgesteld, waarvan ${b.laag} keer 2 punten of minder.</span></li>`:""}</ul></section>`:""}`;
   }
-  const TABS=[["team","Team"],["seizoen","Seizoen"]];
+  const plus=v=>v==null?"-":v>0?`+${v}`:getal(v), kleur=v=>v>0?"n-plus":v<0?"n-min":"";
+  const uitPt=(g,id)=>{ const w=T.week(g); return w?.opbouw?T.punten(g,id):D.verkocht?.[g]?.[id]??null; };
+  const wisselweek=e=>wisselweken(alle(),e,{week:g=>T.week(g),vorig:voorheen,uitPt});
+  function wisselblad(e){
+    const l=wisselweek(e), t=wisselTotaal(l), top=(n,r)=>r?`<div><small>${n}, GW${r.g}</small><p><b>${esc(r.erin.n)}</b> voor ${esc(r.uit.n)}</p><strong class="${kleur(r.saldo)}">${plus(r.saldo)}</strong></div>`:"";
+    if(!l.length) return `<p class="pl-uit">Nog geen wissels dit seizoen.</p>`;
+    const sp=(p,g)=>knop(`speler:${p.id}|${g}`,`<b>${esc(p.n)}</b><i>${p.pt==null?"-":getal(p.pt)}</i>`,"",`aria-haspopup="dialog"`), som=x=>x.rijen.some(r=>r.saldo==null)?null:x.rijen.reduce((n,r)=>n+r.saldo,0);
+    return `${t.beste||t.slechtste?`<div class="pl-top">${top("Beste wissel",t.beste)}${top("Slechtste wissel",t.slechtste)}</div>`:""}
+      ${l.map(x=>`<section class="pl-wk"><header><h3>GW${x.g}</h3><span>${[CHIP[x.chip],x.straf&&`${pt(x.straf)} straf`,!x.klaar&&"loopt nog"].filter(Boolean).join(", ")}</span></header>${x.rijen.length?`<div class="pl-wr n-k"><small>Eruit</small><small>Erin</small><small>Saldo</small></div>${x.rijen.map(r=>`<div class="pl-wr">${sp(r.uit,x.g)}${sp(r.erin,x.g)}<strong class="${kleur(r.saldo)}">${plus(r.saldo)}</strong></div>`).join("")}${x.rijen.length>1?`<div class="pl-wr n-som"><small>Samen</small><strong class="${kleur(som(x))}">${plus(som(x))}</strong></div>`:""}`:`<p class="pl-uit">Eén week een ander team. Daarna kwam het oude terug.</p>`}</section>`).join("")}
+      <p class="pl-uit">Saldo is de punten van wie erin kwam, min die van wie eruit ging, in diezelfde week. Bij de aanvoerder telt de verdubbeling niet mee.${l.some(x=>x.chip==="wildcard")?" De wildcard telt niet mee in de totalen.":""}</p>`;
+  }
+  const TABS=[["team","Team"],["wissels","Wissels"],["seizoen","Seizoen"]];
   /* De pagina van één manager. vel = in een venster, anders los op de pagina. */
   function pagina(vel){
     const e=ST.e, gw=weekVan(), w=gw!=null&&T.week(gw), t=w&&w.teams.find(x=>x.e===e), l=alle(), i=l.indexOf(gw), m=ST.tab==="seizoen"&&R.manager(e,ik()), tm=R.van(R.laatste,e)?.team;
     const pijl=(d,g,n)=>knop(`plgw:${g??""}`,d,"",`aria-label="${n}"${g==null?" disabled":""}`), bank=t?t.lijst.filter(p=>!p.x).reduce((n,p)=>n+p.pt,0):0, nog=t?t.speelt+t.straks:0;
-    const cijfers=m?[[m.plek+"e",`van ${m.van}`],[m.tot,`punten na GW${R.laatste}`],[komma(m.gem),"per week"]]:t?[[getal(t.nu),w.klaar?"punten":"punten tot nu"],[plekVan(w.teams,e)+"e","deze week"],w.klaar||!nog?[getal(bank),"op de bank"]:[nog,"nog te spelen"]]:[["-","punten"],["-","deze week"],["-","op de bank"]];
+    const wt=ST.tab==="wissels"&&wisselTotaal(wisselweek(e)), cijfers=wt?[[wt.aantal,wt.aantal===1?"wissel":"wissels"],[plus(wt.saldo),"direct verdiend"],[wt.straf?getal(-wt.straf):0,"strafpunten"]]:m?[[m.plek+"e",`van ${m.van}`],[m.tot,`punten na GW${R.laatste}`],[komma(m.gem),"per week"]]:t?[[getal(t.nu),w.klaar?"punten":"punten tot nu"],[plekVan(w.teams,e)+"e","deze week"],w.klaar||!nog?[getal(bank),"op de bank"]:[nog,"nog te spelen"]]:[["-","punten"],["-","deze week"],["-","op de bank"]];
     const lijf=`<div class="pl-strook" role="group" aria-label="Kies een manager">${[...R.es(R.laatste)].sort((x,y)=>isIk(y)-isIk(x)||N(x).localeCompare(N(y))).map(x=>knop("plwie:"+x,`${mini(x)}${N(x)}`,"",`aria-pressed="${x===e}"`)).join("")}</div>
       <dl class="pl-cijfers">${cijfers.map(([v,n])=>`<div><dd>${v}</dd><dt>${n}</dt></div>`).join("")}</dl>
       <div class="n-sub klein" role="group" aria-label="Wat wil je zien">${TABS.map(([k,n])=>knop("pltab:"+k,n,"",`aria-pressed="${ST.tab===k}"`)).join("")}</div>
-      ${ST.tab==="seizoen"?seizoen(e):`${laat(gw)&&gw===l.at(-1)?laat(gw):""}${t?`${t.straf?`<p class="pl-uit">${pt(t.straf)} straf voor extra wissels is er al af.</p>`:""}${team(w,t)}`:w?`<p class="pl-uit">${N(e)} deed in GW${gw} nog niet mee.</p>`:'<div class="pl-laad n-veld" aria-hidden="true"><i></i></div>'}`}`;
-    return `<header class="pl-held">${foto("staand",e)}<h2>${N(e)}</h2><p>${isIk(e)?"Dit ben jij":esc(tm||"")}</p><div class="wk" role="group" aria-label="Gameweek">${pijl(iconen.links,l[i-1],"Vorige gameweek")}<span aria-live="polite">GW${gw??""}</span>${pijl(iconen.rechts,i<0?null:l[i+1],"Volgende gameweek")}</div>${vel?knop("vel-dicht",iconen.kruis,"x",'aria-label="Sluiten"'):""}</header><div class="pl-lijf" data-nxgw="${gw===l.at(-1)?nieuwste():gw}">${lijf}</div>`;
+      ${ST.tab==="seizoen"?seizoen(e):ST.tab==="wissels"?wisselblad(e):`${laat(gw)&&gw===l.at(-1)?laat(gw):""}${t?`${t.straf?`<p class="pl-uit">${pt(t.straf)} straf voor extra wissels is er al af.</p>`:""}${team(w,t)}`:w?`<p class="pl-uit">${N(e)} deed in GW${gw} nog niet mee.</p>`:'<div class="pl-laad n-veld" aria-hidden="true"><i></i></div>'}`}`;
+    return `<header class="pl-held">${foto("staand",e)}<h2>${N(e)}</h2><p>${isIk(e)?"Dit ben jij":esc(tm||"")}</p><div class="wk" role="group" aria-label="Gameweek">${ST.tab!=="team"?"<span>Dit seizoen</span>":`${pijl(iconen.links,l[i-1],"Vorige gameweek")}<span aria-live="polite">GW${gw??""}</span>${pijl(iconen.rechts,i<0?null:l[i+1],"Volgende gameweek")}`}</div>${vel?knop("vel-dicht",iconen.kruis,"x",'aria-label="Sluiten"'):""}</header><div class="pl-lijf" data-nxgw="${gw===l.at(-1)?nieuwste():gw}">${lijf}</div>`;
   }
   /* Vult een plek op de pagina opnieuw, en houdt scrollstand en focus vast. */
   const vul=(el,h)=>{ if(!el||el._h===h) return; const a=el.contains(document.activeElement)&&document.activeElement.dataset.nx, s=el.querySelector(".pl-strook"), x=s?.scrollLeft, y=el.querySelector(".pl-lijf")?.scrollTop;
