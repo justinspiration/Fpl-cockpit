@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-27T13:00:14+00:00",
- "bron": "data/dashboard.json van 2026-12-27T13:00:02+00:00",
+ "gemaakt": "2026-12-27T14:02:23+00:00",
+ "bron": "data/dashboard.json van 2026-12-27T14:02:07+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -9,9 +9,9 @@
   "max 2 keepers/verdedigers per club"
  ],
  "advies": "Wissel nu: João Pedro eruit, Calvert-Lewin erin (+1.1 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 1.1,
+ "verschil_vs_wachten": 1.13,
  "beste": {
-  "waarde": 292.12,
+  "waarde": 291.38,
   "plan": [
    {
     "gw": 18,
@@ -79,20 +79,20 @@
    {
     "gw": 23,
     "uit": [
-     "Calvert-Lewin"
+     "Walle Egeli"
     ],
     "in": [
-     "Thiago"
+     "Solanke"
     ],
     "aanvoerder": "Palmer",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.6
+    "bank": 0.5
    }
   ]
  },
  "wachten": {
-  "waarde": 291.02,
+  "waarde": 290.25,
   "plan": [
    {
     "gw": 18,
@@ -158,15 +158,15 @@
    {
     "gw": 23,
     "uit": [
-     "Calvert-Lewin"
+     "Walle Egeli"
     ],
     "in": [
-     "Thiago"
+     "Solanke"
     ],
     "aanvoerder": "Palmer",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.6
+    "bank": 0.5
    }
   ]
  }
