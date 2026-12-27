@@ -33,7 +33,9 @@ export function tijdlijn(c,h,oud=[]){
   const bekend=new Set();
   for(const f of h.fx){
     if(!f.started||!f.stats?.length) continue; bekend.add(f.id);
-    const stand=[f.team_h_score??0,f.team_a_score??0], lijst=(k,zij)=>f.stats.find(s=>s.identifier===k)?.[zij]||[];
+    const lijst=(k,zij)=>f.stats.find(s=>s.identifier===k)?.[zij]||[], tel=(k,zij)=>lijst(k,zij).reduce((n,x)=>n+x.value,0);
+    /* De uitslag van FPL loopt soms een minuut achter op de doelpuntenmakers. De hoogste van de twee klopt. */
+    const stand=[Math.max(f.team_h_score??0,tel("goals_scored","h")+tel("own_goals","a")),Math.max(f.team_a_score??0,tel("goals_scored","a")+tel("own_goals","h"))];
     for(const zij of ["h","a"]){
       const goals=lijst("goals_scored",zij), van1=id=>D.goals.filter(x=>x.f===f.id&&x.id===id);
       for(const id of new Set([...goals.map(x=>x.element),...D.goals.filter(x=>x.f===f.id&&x.zij===zij).map(x=>x.id)])){
