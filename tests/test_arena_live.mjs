@@ -98,3 +98,9 @@ test("Een eerdere gameweek mag, een toekomstige niet; zonder selecties blijft he
   const nu=await feed(); assert.deepEqual([nu.gw,nu.ploegen.length,nu.wedstrijden.length,nu.rijen.length],[17,0,1,0]);
   await assert.rejects(feed(18),e=>e.status===400); await assert.rejects(feed(NaN),e=>e.status===400);
 });
+
+test("Ook van spelers die niemand heeft de punten, en de opbouw als ze iets deden",()=>{
+  const bs={teams:[{id:1,short_name:"ARS"}],elements:[7,8,9,10].map(id=>({id,web_name:"S"+id,team:1,element_type:3}))}, s=(id,x)=>({id,stats:{total_points:0,minutes:0,...x},explain:[]});
+  const x=ploegen([{entry:"1",entry_history:{event_transfers_cost:0},picks:[{element:7,position:1,multiplier:1}]}],[s(7,{total_points:2,minutes:90}),s(8,{total_points:6,minutes:70,goals_scored:1}),s(9,{total_points:1,minutes:20}),s(10)],[],bs);
+  assert.deepEqual(x.pt,{7:2,8:6,9:1}); assert.deepEqual([Object.keys(x.spelers),Object.keys(x.los)],[["7"],["8"]]);
+});
