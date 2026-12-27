@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-27T07:10:18+00:00",
- "bron": "data/dashboard.json van 2026-12-27T07:09:58+00:00",
+ "gemaakt": "2026-12-27T13:00:14+00:00",
+ "bron": "data/dashboard.json van 2026-12-27T13:00:02+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,40 +8,36 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Wirtz, João Pedro eruit, Barnes, Calvert-Lewin erin (+3.8 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 3.82,
+ "advies": "Wissel nu: João Pedro eruit, Calvert-Lewin erin (+1.1 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 1.1,
  "beste": {
-  "waarde": 294.77,
+  "waarde": 292.12,
   "plan": [
    {
     "gw": 18,
     "uit": [
-     "Wirtz",
      "João Pedro"
     ],
     "in": [
-     "Barnes",
      "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 3,
-    "bank": 3.1
+    "vrij": 1,
+    "bank": 1.6
    },
    {
     "gw": 19,
     "uit": [
-     "De Cuyper",
-     "Van Hecke"
+     "Egan"
     ],
     "in": [
-     "Gabriel",
      "Murillo"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.1
+    "vrij": 1,
+    "bank": 0
    },
    {
     "gw": 20,
@@ -50,13 +46,13 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 0
    },
    {
     "gw": 21,
     "uit": [
      "Gibbs-White",
-     "Egan"
+     "Murillo"
     ],
     "in": [
      "Silva",
@@ -65,12 +61,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.0
+    "bank": 1.5
    },
    {
     "gw": 22,
     "uit": [
-     "Murillo"
+     "De Cuyper"
     ],
     "in": [
      "Mukiele"
@@ -78,25 +74,25 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 2.0
    },
    {
     "gw": 23,
     "uit": [
-     "Mukiele"
+     "Calvert-Lewin"
     ],
     "in": [
-     "Van Hecke"
+     "Thiago"
     ],
     "aanvoerder": "Palmer",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.4
+    "bank": 0.6
    }
   ]
  },
  "wachten": {
-  "waarde": 290.95,
+  "waarde": 291.02,
   "plan": [
    {
     "gw": 18,
@@ -104,14 +100,14 @@
     "in": [],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 3,
+    "vrij": 1,
     "bank": 0.5
    },
    {
     "gw": 19,
     "uit": [
-     "Van Hecke",
-     "João Pedro"
+     "João Pedro",
+     "Egan"
     ],
     "in": [
      "Murillo",
@@ -119,29 +115,23 @@
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 4,
-    "bank": 1.2
+    "vrij": 2,
+    "bank": 0
    },
    {
     "gw": 20,
-    "uit": [
-     "De Cuyper",
-     "Wirtz"
-    ],
-    "in": [
-     "Gabriel",
-     "Barnes"
-    ],
+    "uit": [],
+    "in": [],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
-    "vrij": 3,
-    "bank": 0.1
+    "vrij": 1,
+    "bank": 0
    },
    {
     "gw": 21,
     "uit": [
      "Gibbs-White",
-     "Egan"
+     "Murillo"
     ],
     "in": [
      "Silva",
@@ -150,12 +140,12 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0
+    "bank": 1.5
    },
    {
     "gw": 22,
     "uit": [
-     "Murillo"
+     "De Cuyper"
     ],
     "in": [
      "Mukiele"
@@ -163,20 +153,20 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 2.0
    },
    {
     "gw": 23,
     "uit": [
-     "Mukiele"
+     "Calvert-Lewin"
     ],
     "in": [
-     "Van Hecke"
+     "Thiago"
     ],
     "aanvoerder": "Palmer",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.4
+    "bank": 0.6
    }
   ]
  }
