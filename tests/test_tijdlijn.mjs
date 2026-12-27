@@ -87,3 +87,6 @@ test("wissels: alleen het verschil met het oude team, op de tijd van de deadline
   assert.equal(l[0].t,"2026-12-26T11:00:00.000Z"); assert.equal(f.stap("2026-12-27T13:05:00Z",[{...F(),started:false,stats:[]},later]).length,0);
   const [b]=reacties([{...l[0],r:[]}],[{s:l[0].s,e:R,k:"lach",t:"2026-12-27T13:00:00Z"}],T("2026-12-27T13:10:00Z"),N); assert.equal(b.e,J); assert.equal(b.tekst,"Lacht om je wissel Saka voor Foden.");
 });
+test("de stand bij een goal klopt ook als de uitslag van FPL nog achterloopt",()=>{
+  const f=film(), [m]=f.stap("2026-12-27T14:10:00Z",[F({goals_scored:{h:{1:2}},own_goals:{h:{4:1}}},{team_h_score:1}),later]).filter(x=>x.d.k==="goal"); assert.deepEqual(m.d.st,[2,1]);
+});
