@@ -46,3 +46,9 @@ test('één rij per speler per wedstrijd, met alles wat hij deed',()=>{
   assert.equal(rijen([m('x','18:00',{k:'goal',f:1,p:9,n:'H',c:'MCI',w:W},{weg:true})])[0].spelers[0].weg,true);
   assert.deepEqual(samen([{r:[['1','lach'],['2','vuur']]},{r:[['1','klap']]}]),[['1','klap'],['2','vuur']]);
 });
+test('wissels: één blok bij de deadline, met naam, wildcard en straf',()=>{
+  const m=(e,x)=>({s:'ruil:18:'+e,t:'2026-12-29T18:00:00Z',weg:false,r:[],d:{k:'ruil',e,...x}}), een=m('2',{l:[[1,'N.Jackson',2,'Calvert-Lewin']]}), twee=m('1',{l:[[1,'A',2,'B'],[3,'C',4,'D']],straf:4}), wc=m('3',{l:[[1,'A',2,'B'],[3,'C',4,'D']],chip:'wildcard'});
+  assert.equal(verhaal(een.d,o).kop,'Roy haalde Calvert-Lewin voor N.Jackson'); const v=verhaal(twee.d,o); assert.deepEqual([v.kop,v.sub],['Jij wisselde 2 keer','B voor A, D voor C, 4 punten straf']);
+  assert.deepEqual([verhaal(wc.d,o).kop,verhaal(wc.d,o).sub],['Max speelt de Wildcard','Nieuw: B en D']);
+  const l=rijen([een,twee,wc]); assert.equal(l.length,1); assert.equal(l[0].ruil.length,3); assert.ok(inDuel(een.d,'1','2'));
+});
