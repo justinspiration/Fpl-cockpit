@@ -30,7 +30,7 @@ const DUELKLEUR={mun:"#e03a4e",liv:"#e8552f",ars:"#f0574b",che:"#5b8cff",tot:"#e
 export function maakApp(o){
   const {D,AWMAN,esc}=o, {paarsleutel,voorspelScore}=o.regels, R=o.regels.maakRegels(D), A=D.arena||{};
   const rustig=matchMedia("(prefers-reduced-motion:reduce)");
-  const ST={duel:null,ronde:"volgende",wk:null,kap:0,live:"lijn",gezien:new Set()};
+  const ST={duel:null,ronde:"volgende",wk:null,kap:0,live:"lijn",naarTeam:null,gezien:new Set()};
   const N=e=>esc(AWMAN[e]?.[0]||A.namen?.[e]||R.van(R.alle.at(-1),e)?.team||"Onbekend");
   const ik=()=>o.ik()||null, isIk=e=>e!=null&&String(e)===ik();
   /* Jij staat vooraan in een rijtje namen. */
@@ -147,18 +147,12 @@ export function maakApp(o){
     return `<div class="vel"><header><h2>${t}</h2>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Ranglijst sluiten"')}<p>${u}${miste>0?` ${miste===1?"Eén manager deed":miste+" managers deden"} niets.`:""}</p><small>${week?`Gameweek ${g}${eindig(g)?"":", voorlopig"}`:`Dit seizoen, tot en met GW${R.laatste}`}</small></header>
       <ol>${r.map((x,i)=>`<li class="${isIk(x.e)?"n-ik":""}"><i>${i&&r[i-1].v===x.v?"":i+1}</i>${mini(x.e)}<div>${man(x.e)}${x.d?`<small>${x.d}</small>`:""}</div><b>${f(x.v)}</b></li>`).join("")||"<li>Hier zijn nog geen cijfers voor.</li>"}</ol></div>`; };
 
-  /* ── Pagina van één manager ── */
-  const manHtml=e=>{ const m=R.manager(e,ik()); if(!m) return ""; const zelf=isIk(e), naam=N(e), team=esc(R.van(R.laatste,e)?.team||""), top=Math.max(1,...m.vorm.map(x=>Math.max(x.v,x.gem))), hoog=Math.max(...m.vorm.map(x=>x.v)), s=m.samen, rv=R.rivaal(e), b=R.blind(e);
-    const h=v=>`${Math.max(0,Math.round(v/top*100))}%`, tel=(t,l)=>l.length?`<div><h4>${t}</h4>${l.map(x=>`<p><b>${x.v}×</b>${x.t}</p>`).join("")}</div>`:"";
-    const rij=(t,w,u)=>`<li><small>${t}</small><b>${w}</b><span>${u}</span></li>`;
-    const wint=s&&(s.ik>s.ander?`Jij was vaker beter dan ${naam}.`:s.ik<s.ander?`${naam} was vaker beter dan jij.`:"Jullie zijn aan elkaar gewaagd.");
-    return `<div class="vel manvel"><header>${foto("staand",e)}<h2>${naam}</h2><p>${zelf?"Dit ben jij":team}<br>Stand na GW${R.laatste}</p>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Sluiten"')}<dl><div><dd>${m.plek}e</dd><dt>van ${m.van}</dt></div><div><dd>${m.tot}</dd><dt>punten</dt></div><div><dd>${komma(m.gem)}</dd><dt>per week</dt></div></dl></header>
-      <div class="lijf"><section><h3>Vorm</h3><div class="staven" role="img" aria-label="${m.vorm.map(x=>`GW${x.g}: ${pt(x.v)}, gemiddeld ${Math.round(x.gem)}`).join(". ")}">${m.vorm.map(x=>`<div class="${x.v===hoog?"top":""}"><b>${x.v}</b><i><u style="height:${h(x.v)}"></u><s style="bottom:${h(x.gem)}"></s></i><small>GW${x.g}</small></div>`).join("")}</div><p class="uit">Het streepje is het gemiddelde van de league.</p></section>
-      ${s?`<section><h3>Jij en ${naam}</h3><div class="samen"><b>${s.ik}</b><i><u style="flex:${s.ik}"></u><s style="flex:${s.gelijk}"></s><em style="flex:${s.ander}"></em></i><b>${s.ander}</b></div><p class="uit">Weken met de meeste punten${s.gelijk?`, ${s.gelijk} keer gelijk`:""}. ${wint}</p></section>`:""}
-      ${m.goed.length||m.slecht.length?`<section class="prijs"><h3>Prijzen</h3><div>${tel("Het vaakst",m.goed)}${tel("Liever niet",m.slecht)}</div></section>`:""}
-      <section><h3>Typisch ${naam}</h3><ul>${m.cap?rij("Vaste aanvoerder",esc(m.cap.n),`${m.cap.keer} van de ${m.weken} weken, gemiddeld ${komma(m.cap.pt/m.cap.keer)} punten zonder dubbel.`):""}${b?rij("Blinde liefde",esc(b.n),`${keer(b.keer)} opgesteld, waarvan ${keer(b.laag)} 2 punten of minder.`):""}${rv?rij("Aartsrivaal",lijstje(rv.wie.map(x=>isIk(x)?"Jij":N(x))),`Had ${rv.v} van de ${rv.van} weken meer punten.`):""}</ul></section>
-      ${ik()&&!zelf?knop(`manduel:${ik()},${e}`,`Vergelijk jullie teams`,"wit"):""}</div></div>`; };
-  const openMan=(e,van)=>{ const h=manHtml(e); if(!h) return; maakDialogen(); const al=dlgV.open; dlgV.setAttribute("aria-label",N(e)); dlgV.innerHTML=h; if(!al) openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
+  /* ── Het team van één manager ── */
+  const toonTeam=()=>{ dlgV.setAttribute("aria-label","Team van een manager"); dlgV.innerHTML=P.vel(); veegVel(); P.teken(); dlgV.querySelector(".x").focus({preventScroll:true}); };
+  const openMan=(e,van)=>{ if(!P.bestaat(e)) return; const gw=van?.closest(".spelervel")&&+ST.speler[1]||null; maakDialogen(); P.kies(e,gw); ST.naarTeam=null;
+    /* Op de computer staat het team al naast de tijdlijn. */
+    if(P.los()&&!dlgW.open){ if(dlgV.open) sluitVel(true); P.teken(); return T.ververs(); }
+    const al=dlgV.open; if(!al) openDialoog(dlgV,van); toonTeam(); T.ververs(); };
 
   /* ── Stemmen en joker ── */
   const V=()=>A.volgende||{}, paren=()=>(V().paren||[]).filter(p=>p.b);
@@ -281,15 +275,18 @@ export function maakApp(o){
   }
 
   /* ── Duel ── */
-  const T=o.teams.maakTeams({nieuw:()=>{ for(const [id,f] of [["nxraak",raak],["nxarena",arenaLive]]){ const el=document.getElementById(id), h=el&&f(); if(el&&el.innerHTML!==h) el.innerHTML=h; } L.teken(); },D,esc,knop,N,isIk,mini,shirtKleur:o.shirtKleur,kruis:svg(KRUIS),config:()=>o.stemMod().then(m=>m.config()),bij:()=>{ const v=dlgV?.open&&dlgV.querySelector(".spelervel"); if(!v) return; const y=v.querySelector(".knoppen").scrollTop, f=dlgV.contains(document.activeElement); dlgV.innerHTML=T.kaartje(...ST.speler)||dlgV.innerHTML; veegVel(); dlgV.querySelector(".knoppen").scrollTop=y; if(f) dlgV.querySelector(".x").focus({preventScroll:true}); }});
+  const T=o.teams.maakTeams({nieuw:()=>{ for(const [id,f] of [["nxraak",raak],["nxarena",arenaLive]]){ const el=document.getElementById(id), h=el&&f(); if(el&&el.innerHTML!==h) el.innerHTML=h; } L.teken(); P.teken(); },D,esc,knop,N,isIk,mini,shirtKleur:o.shirtKleur,kruis:svg(KRUIS),config:()=>o.stemMod().then(m=>m.config()),bij:()=>{ const v=dlgV?.open&&dlgV.querySelector(".spelervel"); if(!v) return; const y=v.querySelector(".knoppen").scrollTop, f=dlgV.contains(document.activeElement); dlgV.innerHTML=T.kaartje(...ST.speler)||dlgV.innerHTML; veegVel(); terugpijl(); dlgV.querySelector(".knoppen").scrollTop=y; if(f) dlgV.querySelector(".x").focus({preventScroll:true}); }});
   const L=o.tijdlijn.maakTijdlijn({esc,knop,N,isIk,mini,T,ik,ingelogd:()=>inlog.ingelogd(),inlog:()=>inlog.open(),stemMod:o.stemMod,rustig:()=>rustig.matches,
     tipWeg:()=>bewaar("awTip",{weg:1}),
     tip:()=>{ const m=o.meld(); if(lees("awTip").weg||m?.aan) return null; if(m?.kan) return {kop:"Hoor wie er op jou reageert",tekst:"En wie je inhaalt, en hoe je aanvoerder het doet.",knop:"Zet aan",doe:"seinnu"};
       return !o.toestel.kanMelden()&&o.toestel.kanInstalleren()?{kop:"Hoor wie er op jou reageert",tekst:"Zet de app op je beginscherm, dan kan hij je een seintje geven.",knop:"Hoe dan?",doe:"app"}:null; },
     iconen:{kruis:svg(KRUIS),links:svg(LINKS),rechts:svg(RECHTS),deel:svg(DEEL),lach:svg("M20.500 11.200A8.700 8.700 0 1 1 12.800 3.500M8.700 14.200c.8 1.200 1.900 1.800 3.300 1.800s2.500-.6 3.300-1.800M9.200 9.600h.01M14.800 9.600h.01M19 2.500v5M16.500 5h5")}});
-  /* Live: op de telefoon de tijdlijn of de stand, op de computer naast elkaar. */
-  const live=()=>`<div class="nx"><div class="n-sub klein tl-wissel" role="group" aria-label="Wat wil je zien">${[["lijn","Tijdlijn"],["stand","Stand"]].map(([k,t])=>knop("tlzie:"+k,t,"",`aria-pressed="${ST.live===k}"`)).join("")}</div></div><div class="tl-twee n-${ST.live}"><div class="nx">${L.lijn()}</div><div id="arena-live">Live stand ophalen…</div></div>`;
-  const openSpeler=(arg,van)=>{ const id=arg.split("|"), h=T.kaartje(...id); if(!h) return; ST.speler=id; maakDialogen(); dlgV.setAttribute("aria-label","Punten van deze speler"); dlgV.innerHTML=h; openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); };
+  const P=o.ploeg.maakPloeg({D,R,T,esc,knop,N,isIk,ik,mini,foto,teams:o.teams,ronde:()=>V().gw??null,iconen:{kruis:svg(KRUIS),links:svg(LINKS),rechts:svg(RECHTS)}});
+  /* Live: de tijdlijn of alle teams, met op de computer het gekozen team ernaast. */
+  const live=()=>`<div class="nx tl-twee n-${ST.live}"><div><div class="n-sub klein tl-wissel" role="group" aria-label="Wat wil je zien">${[["lijn","Tijdlijn"],["teams","Teams"]].map(([k,t])=>knop("tlzie:"+k,t,"",`aria-pressed="${ST.live===k}"`)).join("")}</div><div class="tl-l">${L.lijn()}</div><div id="nxploegen" class="tl-t">${P.lijst()}</div></div>${P.leeg()?`<section id="nxploeg" class="pl-los" aria-label="Team van de manager">${P.pagina(false)}</section>`:""}</div>`;
+  const openSpeler=(arg,van)=>{ const id=arg.split("|"), h=T.kaartje(...id); if(!h) return; ST.speler=id; maakDialogen(); const pl=dlgV.open&&dlgV.querySelector(".plvel"), y=pl?pl.querySelector(".pl-lijf").scrollTop:0; dlgV.setAttribute("aria-label","Punten van deze speler"); dlgV.innerHTML=h; if(dlgV.open&&pl) ST.naarTeam=y; else if(!dlgV.open){ ST.naarTeam=null; openDialoog(dlgV,van); } veegVel(); terugpijl(); dlgV.querySelector(".x").focus({preventScroll:true}); };
+  /* Kwam je van een team, dan brengt sluiten je daar weer terug, op dezelfde plek. */
+  const terugpijl=()=>{ const x=ST.naarTeam!=null&&dlgV.querySelector(".x"); if(x){ x.innerHTML=svg(LINKS); x.setAttribute("aria-label","Terug naar het team"); } };
   const poster=(a,b,gw,d,onder,attr="",deel="")=>{ const id=`${a}-${b}${gw||"x"}${d?"u":""}`, uit=d&&!d.voorlopig&&d.winnaar;
     const kant=(e,r)=>{ const pose=uit?(d.winnaar===e?"juich":"verlies"):null; return `<div class="mp-kant ${r?"r":"l"}${uit&&d.winnaar!==e?" ver":""}${pose?` pose ${pose}`:""}">${pose?`<span class="aw-foto mp-foto">${foto(pose,e)}</span>`:o.awVs(e,r?"l":"r","mp-foto",true)}</div>`; };
     return `<figure class="md-hero mp${o.posterKlasse(id)}" id="mdhero" data-md="${id}" ${attr}><div class="mp-poster"><span class="mp-bg"></span><span class="mp-scherf l"></span><span class="mp-scherf r"></span><span class="mp-licht"></span>
@@ -413,7 +410,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
   const sluitDialoog=(d,el)=>{ if(!d.open||d._dicht) return; d._dicht=1; el.style.transition=`transform ${naarMs(260)}ms cubic-bezier(.3,0,.8,.15)`; el.style.transform="translateY(105%)"; d.classList.add("dicht");
     setTimeout(()=>{ d._dicht=0; d.classList.remove("dicht"); el.style.transition=el.style.transform=el.style.borderRadius=""; d.close(); if(d===dlgW){ WR.klok.forEach(clearTimeout); el.querySelector(".sl").innerHTML=""; o.teken(); }
       const t=d._terug; (t?.isConnected?t:document.querySelector(d._sel||"#x"))?.focus({preventScroll:true}); },naarMs(260)); };
-  const sluitWrap=()=>sluitDialoog(dlgW,dlgW.querySelector(".wr")), sluitVel=()=>sluitDialoog(dlgV,dlgV.querySelector(".vel"));
+  const sluitWrap=()=>sluitDialoog(dlgW,dlgW.querySelector(".wr")), sluitVel=echt=>{ const y=ST.naarTeam; ST.naarTeam=null; if(y==null||echt===true) return sluitDialoog(dlgV,dlgV.querySelector(".vel")); toonTeam(); dlgV.querySelector(".pl-lijf").scrollTop=y; };
   const openDialoog=(d,van)=>{ d._terug=van; d._sel=van?.dataset?.nx?`[data-nx="${CSS.escape(van.dataset.nx)}"]`:null; document.documentElement.classList.add("nx-vast"); if(!d.open) d.showModal(); };
   const openVel=(k,g,van)=>{ maakDialogen(); dlgV.setAttribute("aria-label","Ranglijst"); dlgV.innerHTML=rangHtml(k,g); openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); dlgV.querySelector(".n-ik")?.scrollIntoView({block:"nearest"}); };
   /* Tellende cijfers en de stand die verschuift; met minder beweging staat het eindbeeld er meteen. */
@@ -526,9 +523,10 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="uitlog"){ el.disabled=true; return Promise.resolve(o.meld()?.aan&&o.meldZet(false)).then(()=>inlog.uit()).then(()=>o.uitgelogd()).then(()=>{ sluitVel(); o.teken(); setTimeout(()=>inlog.poort(),naarMs(320)); }); }
     if(act==="duel"){ const p=arg.split(","), {blad,sub}=o.plek(); ST.duel=p; ST.wk=null; if(blad==="arena"&&(sub||"duel")==="duel") return terug(zelf(el)); ST.ronde="volgende"; o.naar("arena","duel"); return terug(null,1); }
     if(act.startsWith("tl")){ if(act==="tlr") tril(); if(L.doe(act,arg,el)) return;
-      if(act==="tlzie"){ ST.live=arg; document.querySelector(".tl-twee").className="tl-twee n-"+arg; document.querySelectorAll(".tl-wissel button").forEach(b=>b.setAttribute("aria-pressed",b===el)); } return; }
+      if(act==="tlzie"){ ST.live=arg; document.querySelector(".tl-twee").className="nx tl-twee n-"+arg; document.querySelectorAll(".tl-wissel button").forEach(b=>b.setAttribute("aria-pressed",b===el)); } return; }
+    if(act.startsWith("pl")){ if(act==="plver"||act==="pltab") tril(); return P.doe(act,arg); }
     if(act==="man") return openMan(arg,el);
-    if(act==="manduel"){ sluitVel(); if(dlgW?.open) sluitWrap(); ST.duel=arg.split(","); ST.wk=null; ST.ronde="volgende"; return o.naar("arena","duel"); }
+    if(act==="manduel"){ if(dlgV?.open) sluitVel(true); if(dlgW?.open) sluitWrap(); ST.duel=arg.split(","); ST.wk=null; ST.ronde="volgende"; return o.naar("arena","duel"); }
     if(act==="speler") return openSpeler(arg,el);
     if(act==="tsxp"){ tril(); return T.toon(arg); }
     if(act==="tsver"){ tril(); return T.verschil(); }
