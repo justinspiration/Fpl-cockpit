@@ -1,6 +1,7 @@
 import {nieuweSleutel,stuur} from "./push.mjs";
 import {momenten,kies,kort,bezigeRonde,wakker,proef,meet,wil,N} from "./momenten.mjs";
 import {tijdlijn,reacties,geruild} from "./tijdlijn.mjs";
+import {gespeeld} from "./spel.mjs";
 /* Aangeroepen door de klok in de database, met een sein dat alleen die twee kennen. */
 const url=Deno.env.get("SUPABASE_URL"), key=Object.values(JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}"))[0] as string;
 const WEEK="https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/meldingen.json", FPL="https://fantasy.premierleague.com/api/";
@@ -11,7 +12,7 @@ const verkocht=(lijst:any[],gw:number,team:any)=>{ const heeft=new Set(team.p.ma
   for(const x of lijst) if(x.event>gw-3&&x.event<=gw&&!(x.event===gw&&team.chip==="freehit")&&!heeft.has(x.element_out)) uit.set(x.element_out,Math.max(x.event,uit.get(x.element_out)||0)); return [...uit]; };
 /* Vult het geheugen aan met selecties en namen, en haalt de actuele punten op. */
 async function speelronde(gw:number,leden:string[],oud:any){
-  const g=oud?.gw===gw?oud:{gw,picks:{},spelers:{},clubs:{},voor:{},nieuws:oud?.nieuws}, fixtures=await json(FPL+"fixtures/?event="+gw); g.verkocht||={}; g.ruil||={};
+  const g=oud?.gw===gw?oud:{gw,picks:{},spelers:{},clubs:{},voor:{},nieuws:oud?.nieuws}, fixtures=(await json(FPL+"fixtures/?event="+gw)).map(gespeeld); g.verkocht||={}; g.ruil||={};
   if(!fixtures.length) throw Error("geen programma");
   await Promise.all(leden.filter(e=>g.picks[e]?.chip===undefined).map(async e=>{ const j=await json(`${FPL}entry/${e}/event/${gw}/picks/`).catch(()=>null); if(j?.entry_history?.event===gw&&j.picks?.length===15) g.picks[e]=kort(j); }));
   await Promise.all(leden.filter(e=>g.picks[e]&&(!g.verkocht[e]||!g.ruil[e])).map(async e=>{ const l=await json(`${FPL}entry/${e}/transfers/`).catch(()=>null); if(Array.isArray(l)){ g.verkocht[e]=verkocht(l,gw,g.picks[e]); g.ruil[e]=geruild(l,gw); } }));
@@ -61,7 +62,7 @@ Deno.serve(async (req:Request)=>{
     }catch(e){ bewaard=false; console.error(String(e)); }
     if(c.live){ const fx=c.live.fixtures;
       /* Alles gespeeld en nagekeken: tot de volgende ronde hoeft de FPL-site niet meer belast te worden. */
-      if(bewaard&&fx.every((f:any)=>f.finished)) c.g.af=true;
+      if(bewaard&&fx.every((f:any)=>f.dicht)) c.g.af=true;
       /* Rond een wedstrijd kijkt de klok elke minuut, tot de bonus vaststaat. */
       c.g.live=!c.g.af&&fx.some((f:any)=>{ const t=nu-Date.parse(f.kickoff_time); return !f.finished&&t>-6*60e3&&t<5*3600e3; }); }
     else if(c.g?.live&&(c.g.gw!==ronde?.gw||c.g.af)) c.g.live=false;
