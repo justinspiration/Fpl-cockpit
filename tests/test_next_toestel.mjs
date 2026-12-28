@@ -24,3 +24,9 @@ test("nieuwe awards: één keer verversen, niet blijven herladen",()=>{
   assert.equal(nieuweWeek(17,16,null),true); assert.equal(nieuweWeek(17,16,"16"),true);
   assert.equal(nieuweWeek(17,16,"17"),false); assert.equal(nieuweWeek(17,17,null),false); assert.equal(nieuweWeek(undefined,16,null),false); assert.equal(nieuweWeek(17,null,null),false);
 });
+
+test("Wrapped: balk, knoppen en titel beginnen onder de klok van de telefoon",()=>{
+  const css=readFileSync(pad("scripts/next.css"),"utf8");
+  assert.match(css,/--boven:calc\(env\(safe-area-inset-top\)/); assert.match(css,/\.nx \.wr\.vast\{--boven:0px\}/);
+  for(const r of [/\.nx \.wr \.str\{position:absolute;top:calc\(var\(--boven\)/,/\.nx \.sl\{position:absolute;inset:var\(--boven\) 0 0/,/\.nx \.wr>\.x\{top:calc\(var\(--boven\)/]) assert.match(css,r);
+});
