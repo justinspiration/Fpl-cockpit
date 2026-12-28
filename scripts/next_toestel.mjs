@@ -29,13 +29,27 @@ export async function abonneer(x,y){
 /* In de app is er geen verversknop en blijft de pagina dagen openstaan. Terug na een kwartier: opnieuw laden,
    behalve als je midden in een venster of een invoerveld zit. */
 export const verouderd=(sinds,nu=Date.now())=>nu-sinds>15*60e3;
-export function start(teken,geluid){
+/* Staan er nieuwe awards online? Dan mag de pagina zichzelf één keer verversen, ook als hij gewoon openstaat. */
+export const nieuweWeek=(gw,laatste,al)=>Number.isInteger(gw)&&Number.isInteger(laatste)&&gw>laatste&&String(gw)!==al;
+const bezigMetIets=()=>!!document.querySelector("dialog[open]")||!!document.activeElement?.matches("input,select,textarea");
+function volgAwards(laatste){
+  let gekeken=Date.now();
+  const kijk=async()=>{
+    if(document.visibilityState!=="visible"||wijzer.onLine===false||Date.now()-gekeken<60e3||bezigMetIets()) return; gekeken=Date.now();
+    try{ const {gw}=await (await fetch("data/meldingen.json",{cache:"no-cache"})).json();
+      if(!nieuweWeek(gw,laatste(),sessionStorage.getItem("awVers"))||bezigMetIets()) return;
+      sessionStorage.setItem("awVers",gw); location.reload(); }catch{}
+  };
+  document.addEventListener("visibilitychange",kijk); setInterval(kijk,5*60e3);
+}
+export function start(teken,geluid,laatste){
+  if(laatste) volgAwards(laatste);
   addEventListener("pointerdown",()=>geluid?.maakKlaar(),{once:true});
   addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); vraag=e; teken(); });
   addEventListener("appinstalled",()=>{ vraag=null; teken(); });
   if(alsApp()){ const geladen=Date.now();
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||!verouderd(geladen)||wijzer.onLine===false) return;
-      if(!document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,select,textarea")) location.reload(); }); }
+      if(!bezigMetIets()) location.reload(); }); }
   /* Op een melding getikt terwijl de app nog openstond: opnieuw laden, want er is iets nieuws te zien. */
   wijzer.serviceWorker?.addEventListener?.("message",e=>{ if(e.data?.sein) return geluid?.speel();
     const naar=e.data?.naar; if(!/^[a-z]+(\/[a-z]+)?$/.test(naar||"")) return;

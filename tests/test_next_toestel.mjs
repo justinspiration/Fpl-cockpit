@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {verouderd,alsApp} from '../scripts/next_toestel.mjs';
+import {verouderd,alsApp,nieuweWeek} from '../scripts/next_toestel.mjs';
 
 const pad=f=>new URL('../'+f,import.meta.url);
 test('pas na een kwartier opnieuw laden',()=>{ assert.equal(verouderd(0,14*60e3),false); assert.equal(verouderd(0,16*60e3),true); assert.equal(alsApp(),false); });
@@ -18,4 +18,9 @@ test("de sleutel voor meldingen wordt een ongecomprimeerd punt van 65 bytes",asy
   const {sleutelBytes}=await import("../scripts/next_toestel.mjs"), x=Buffer.alloc(32,251), y=Buffer.alloc(32,7);
   const b=sleutelBytes(x.toString("base64url"),y.toString("base64url"));
   assert.equal(b.length,65); assert.equal(b[0],4); assert.deepEqual(Buffer.from(b.slice(1)),Buffer.concat([x,y]));
+});
+
+test("nieuwe awards: één keer verversen, niet blijven herladen",()=>{
+  assert.equal(nieuweWeek(17,16,null),true); assert.equal(nieuweWeek(17,16,"16"),true);
+  assert.equal(nieuweWeek(17,16,"17"),false); assert.equal(nieuweWeek(17,17,null),false); assert.equal(nieuweWeek(undefined,16,null),false); assert.equal(nieuweWeek(17,null,null),false);
 });
