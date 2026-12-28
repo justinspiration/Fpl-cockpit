@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-28T12:28:09+00:00",
- "bron": "data/dashboard.json van 2026-12-28T12:27:57+00:00",
+ "gemaakt": "2026-12-28T16:31:12+00:00",
+ "bron": "data/dashboard.json van 2026-12-28T16:31:00+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wisselen levert nu maar 0.8 gewogen punt op tegenover wachten; rollen is net zo goed en houdt opties open.",
- "verschil_vs_wachten": 0.79,
+ "advies": "Wissel nu: João Pedro eruit, Calvert-Lewin erin (+1.2 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 1.22,
  "beste": {
-  "waarde": 290.39,
+  "waarde": 292.6,
   "plan": [
    {
     "gw": 18,
@@ -29,7 +29,7 @@
    {
     "gw": 19,
     "uit": [
-     "Egan"
+     "Van Hecke"
     ],
     "in": [
      "Murillo"
@@ -37,7 +37,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 1.3
    },
    {
     "gw": 20,
@@ -46,7 +46,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 1.3
    },
    {
     "gw": 21,
@@ -61,38 +61,38 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.5
+    "bank": 2.7
    },
    {
     "gw": 22,
     "uit": [
-     "De Cuyper"
+     "Palmer"
     ],
     "in": [
-     "Mukiele"
+     "B.Fernandes"
     ],
-    "aanvoerder": "Haaland",
+    "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 2.0
+    "bank": 0.5
    },
    {
     "gw": 23,
     "uit": [
-     "Walle Egeli"
+     "De Cuyper"
     ],
     "in": [
-     "Solanke"
+     "Van Hecke"
     ],
-    "aanvoerder": "Tavernier",
+    "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.5
+    "bank": 1.2
    }
   ]
  },
  "wachten": {
-  "waarde": 289.6,
+  "waarde": 291.38,
   "plan": [
    {
     "gw": 18,
@@ -106,8 +106,8 @@
    {
     "gw": 19,
     "uit": [
-     "João Pedro",
-     "Egan"
+     "Van Hecke",
+     "João Pedro"
     ],
     "in": [
      "Murillo",
@@ -116,7 +116,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.1
+    "bank": 1.3
    },
    {
     "gw": 20,
@@ -125,7 +125,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 1.3
    },
    {
     "gw": 21,
@@ -140,33 +140,33 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.5
+    "bank": 2.7
    },
    {
     "gw": 22,
     "uit": [
-     "De Cuyper"
+     "Palmer"
     ],
     "in": [
-     "Mukiele"
+     "B.Fernandes"
     ],
-    "aanvoerder": "Haaland",
+    "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 2.0
+    "bank": 0.5
    },
    {
     "gw": 23,
     "uit": [
-     "Walle Egeli"
+     "De Cuyper"
     ],
     "in": [
-     "Solanke"
+     "Van Hecke"
     ],
-    "aanvoerder": "Tavernier",
+    "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.5
+    "bank": 1.2
    }
   ]
  }
