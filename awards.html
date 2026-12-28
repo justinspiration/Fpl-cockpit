@@ -2118,7 +2118,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=1d5c7d0d4f"),import("./scripts/next_regels.mjs?v=3454dd6828"),import("./scripts/next_toestel.mjs?v=0799e241c9"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=0ba127a16b"),import("./scripts/next_tijdlijn.mjs?v=f2f250386d"),import("./scripts/next_ploeg.mjs?v=1e3f8b268a")]).then(([a,r,t,g,i,s,l,p])=>{ window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=1d5c7d0d4f"),import("./scripts/next_regels.mjs?v=3454dd6828"),import("./scripts/next_toestel.mjs?v=ef74dc5ae7"),import("./scripts/next_geluid.mjs?v=bc7bbf48a0"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=0ba127a16b"),import("./scripts/next_tijdlijn.mjs?v=f2f250386d"),import("./scripts/next_ploeg.mjs?v=1e3f8b268a")]).then(([a,r,t,g,i,s,l,p])=>{ window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -3042,7 +3042,7 @@ racebaan();
   }
   document.getElementById("awseizoenbox").removeAttribute("aria-busy");
   document.documentElement.dataset.alleen = "klaar";
-  window.AWTOESTEL.start(() => awardsPaneel(), window.AWGELUID);
+  window.AWTOESTEL.start(() => awardsPaneel(), window.AWGELUID, () => window.AWREGELS.maakRegels(D).laatste);
   if (/awblad=wrapped/.test(location.hash)) awWrapped(); else awPoort();
 })();
 </script>
