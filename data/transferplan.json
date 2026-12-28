@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-27T23:50:58+00:00",
- "bron": "data/dashboard.json van 2026-12-27T23:50:45+00:00",
+ "gemaakt": "2026-12-28T03:21:35+00:00",
+ "bron": "data/dashboard.json van 2026-12-28T03:21:24+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: João Pedro eruit, Calvert-Lewin erin (+1.4 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 1.41,
+ "advies": "Wissel nu: João Pedro eruit, Calvert-Lewin erin (+1.2 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 1.25,
  "beste": {
-  "waarde": 290.3,
+  "waarde": 291.59,
   "plan": [
    {
     "gw": 18,
@@ -24,7 +24,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.6
+    "bank": 1.7
    },
    {
     "gw": 19,
@@ -37,7 +37,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.1
    },
    {
     "gw": 20,
@@ -46,7 +46,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.1
    },
    {
     "gw": 21,
@@ -84,7 +84,7 @@
     "in": [
      "Solanke"
     ],
-    "aanvoerder": "Szoboszlai",
+    "aanvoerder": "Palmer",
     "hits": 0,
     "vrij": 1,
     "bank": 0.5
@@ -92,7 +92,7 @@
   ]
  },
  "wachten": {
-  "waarde": 288.89,
+  "waarde": 290.34,
   "plan": [
    {
     "gw": 18,
@@ -116,7 +116,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0
+    "bank": 0.1
    },
    {
     "gw": 20,
@@ -125,7 +125,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.1
    },
    {
     "gw": 21,
@@ -163,7 +163,7 @@
     "in": [
      "Solanke"
     ],
-    "aanvoerder": "Szoboszlai",
+    "aanvoerder": "Palmer",
     "hits": 0,
     "vrij": 1,
     "bank": 0.5
