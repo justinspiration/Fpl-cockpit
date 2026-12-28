@@ -135,3 +135,11 @@ test("elke schakelaar in de app hoort bij een melding, en andersom",()=>{
   const blok=app.slice(app.indexOf("const MELDINGEN="),app.indexOf("const inlog=")), hier=[...blok.matchAll(/\["([a-z]+)","[A-Z]/g)].map(m=>m[1]).sort(), daar=[...new Set([...srv.matchAll(/soort:"([a-z]+)"/g)].map(m=>APART.includes(m[1])?m[1]+"aan":m[1]))].sort();
   assert.deepEqual(hier,daar); assert.equal(hier.length,17);
 });
+
+test("een wedstrijd is klaar zodra de bonus erin zit, maar pas dicht als FPL hem afsluit",async()=>{
+  const {gespeeld}=await import("../supabase/functions/arena-melding/spel.mjs"), b=l=>[{identifier:"bonus",h:l,a:[]}], uit=f=>(({finished,dicht})=>[finished,dicht])(gespeeld(f));
+  assert.deepEqual(uit({finished:false,finished_provisional:true,stats:b([{element:1,value:3}])}),[true,false]);
+  assert.deepEqual(uit({finished:false,finished_provisional:true,stats:b([])}),[false,false]);
+  assert.deepEqual(uit({finished:false,finished_provisional:false,stats:b([{element:1,value:3}])}),[false,false]);
+  assert.deepEqual(uit({finished:true,finished_provisional:true,stats:[]}),[true,true]);
+});

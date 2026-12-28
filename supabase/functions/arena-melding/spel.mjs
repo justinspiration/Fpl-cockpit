@@ -4,6 +4,9 @@ import {wissel,speelstaat} from "./wissels.mjs";
 export const MIN=60e3, UUR=60*MIN;
 export const deel=(t,o)=>new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hourCycle:"h23",...o}).format(t);
 
+/* FPL sluit een wedstrijd pas de volgende ochtend af. De punten staan al vast zodra de bonus erin zit, ongeveer een uur
+   na het fluitsignaal: vanaf dan is hij voor ons klaar. dicht = ook door FPL afgesloten. */
+export const gespeeld=f=>({...f,dicht:!!f.finished,finished:!!(f.finished||f.finished_provisional&&(f.stats||[]).some(s=>s.identifier==="bonus"&&(s.h?.length||s.a?.length)))});
 export function spelstand({live,g}){
   const fx=live.fixtures, S=id=>g.spelers[id]||{n:"Je speler",t:0}, punten=id=>live.elementen.get(id)?.total_points, minuten=id=>live.elementen.get(id)?.minutes;
   const van=t=>fx.filter(f=>f.team_h===t||f.team_a===t), klaar=t=>van(t).length>0&&van(t).every(f=>f.finished);
