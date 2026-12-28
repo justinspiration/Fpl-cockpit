@@ -40,6 +40,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write                      # om wacht.yml te starten
 
 jobs:
   ververs:
@@ -54,6 +55,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          # De nieuwste stand, niet die van het moment waarop deze ronde in de
+          # wachtrij kwam: anders botst hij bij het wegschrijven.
+          ref: ${{ github.ref_name }}
 
       - name: Controleer FPL-regels
         run: node --test tests/test_regels.mjs tests/test_voorspellen.mjs tests/test_stemmen.mjs
@@ -335,3 +339,18 @@ jobs:
           echo "::error::Wegschrijven lukte na drie pogingen niet. De data is wel opgehaald;"
           echo "::error::draai de workflow opnieuw als je klaar bent met uploaden."
           exit 1
+
+      # Geplande rondes slaat GitHub soms uren over. Op een speeldag wacht
+      # daarom een aparte taak tot de punten vaststaan en start die dan meteen
+      # een ronde, zodat de awards dezelfde avond klaarstaan.
+      - name: Wachten op het einde van de gameweek
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Alleen wat echt is weggeschreven telt als klaar.
+          git checkout -q HEAD -- scripts/state/league_archief.json
+          [ "$(python3 scripts/wacht.py nodig)" = "ja" ] || exit 0
+          bezig=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/wacht.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
+          [ "$bezig" = "0" ] && gh workflow run wacht.yml --ref "$GITHUB_REF_NAME" && echo "wacht gestart"

@@ -1,0 +1,34 @@
+name: Wachten op de laatste wedstrijd
+
+# Gestart door ververs.yml op de laatste speeldag van een gameweek. Kijkt elke
+# paar minuten of de bonuspunten er zijn en start dan een verversing. Een taak
+# mag zes uur duren; duurt het langer, dan start hij zichzelf opnieuw.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: fpl-wacht
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  wacht:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Wachten en verversen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uit=$(python3 scripts/wacht.py wacht)
+          echo "uitkomst: $uit"
+          case "$uit" in
+            klaar) gh workflow run ververs.yml --ref "$GITHUB_REF_NAME" ;;
+            later) gh workflow run wacht.yml --ref "$GITHUB_REF_NAME" ;;
+          esac

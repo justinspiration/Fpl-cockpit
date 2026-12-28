@@ -86,6 +86,54 @@ def beste_xi(spelers, punten):
     return beste
 
 
+def compleet(fx):
+    """Is er deze gameweek niets meer te verdienen?
+
+    FPL zet `finished` pas om 09:00 UK de ochtend erna. De bonuspunten staan er
+    al ongeveer een uur na het laatste fluitsignaal in; vanaf dat moment
+    verandert er alleen nog iets als FPL een fout herstelt.
+    """
+    def bonus(f):
+        return any(s.get("identifier") == "bonus" and (s.get("h") or s.get("a"))
+                   for s in f.get("stats") or [])
+    return bool(fx) and all(f.get("finished") or (f.get("finished_provisional") and bonus(f)) for f in fx)
+
+
+def wissel(picks, van):
+    """Automatische wissels en de band, voordat FPL ze zelf doorvoert.
+
+    Dezelfde regels als supabase/functions/arena-live/wissels.mjs; een test
+    bewaakt dat de twee gelijk blijven. van(id) = (positie, speelde). Alleen
+    voor een complete gameweek: wie niet speelde, speelt ook niet meer. Heeft
+    FPL al gewisseld, dan verandert er niets.
+    """
+    p = [dict(x) for x in sorted(picks, key=lambda x: x["position"])]
+    pos = lambda x: van(x["element"])[0]
+    weg = lambda x: not van(x["element"])[1]
+    c = next((x for x in p if x.get("is_captain")), None)
+    v = next((x for x in p if x.get("is_vice_captain")), None)
+    if c and v and c["multiplier"] > 1 and v["multiplier"] and weg(c) and not weg(v):
+        v["multiplier"], c["multiplier"] = c["multiplier"], 1
+    if not any(x["multiplier"] for x in p[11:]):        # Bench Boost: iedereen telt al
+        def past(i, j):
+            uit, erin = pos(p[i]), pos(p[j])
+            if "GKP" in (uit, erin):
+                return uit == erin
+            return all(sum(pos(q) == k for x, q in enumerate(p[:11]) if x != i) + (erin == k) >= n
+                       for k, n in (("DEF", 3), ("MID", 2), ("FWD", 1)))
+        for j in range(11, 15):
+            if weg(p[j]):
+                continue
+            i = next((x for x in range(11) if weg(p[x]) and past(x, j)), None)
+            if i is None:
+                continue
+            p[i]["multiplier"], p[j]["multiplier"] = 0, 1
+            p[i], p[j] = p[j], p[i]
+    for i, x in enumerate(p):
+        x["position"] = i + 1
+    return p
+
+
 def main():
     ids = {}
     p = os.path.join(STATE, "ids.json")
@@ -104,12 +152,10 @@ def main():
     el = {e["id"]: {"n": e["web_name"], "t": sn[e["team"]],
                     "p": pos[e["element_type"]], "c": e["now_cost"] / 10.0}
           for e in bs["elements"]}
-    # FPL zet `finished` op een gameweek pas na de datacontrole, vaak een of
-    # twee dagen na het laatste duel. De awards waren daardoor te laat. Een
-    # gameweek telt hier al zodra elk duel afgelopen is en de bonus verwerkt
-    # (`finished` per duel in /fixtures/). Zo'n ronde wordt als voorlopig
-    # bewaard en opnieuw opgehaald zodra FPL hem officieel afsluit, zodat
-    # eventuele correcties uit de datacontrole alsnog meekomen.
+    # FPL sluit een gameweek pas de ochtend na het laatste duel af. Hier telt
+    # hij al zodra alles gespeeld is en de bonus erin zit (zie compleet). Zo'n
+    # week draagt `nakijken` en wordt elke ronde opnieuw opgehaald tot FPL hem
+    # afsluit, zodat een late correctie vanzelf meekomt.
     officieel = {e["id"] for e in bs["events"] if e.get("finished")}
     now = datetime.now(timezone.utc)
     klaar = sorted(officieel)
@@ -119,7 +165,7 @@ def main():
         if datetime.fromisoformat(e["deadline_time"].replace("Z", "+00:00")) > now:
             continue
         fx = get("%s/fixtures/?event=%d" % (BASE, e["id"])) or []
-        if fx and all(f.get("finished") for f in fx):
+        if compleet(fx):
             klaar.append(e["id"])
     if not klaar:
         print("Nog geen afgeronde gameweek — het archief blijft leeg tot na GW1.")
@@ -142,7 +188,7 @@ def main():
     for g in klaar:
         sleutel = str(g)
         bewaard = A["gameweeks"].get(sleutel)
-        if bewaard and not (bewaard.get("voorlopig") and g in officieel):
+        if bewaard and not (bewaard.get("nakijken") or bewaard.get("voorlopig")):
             continue                      # al bewaard; niet opnieuw ophalen
         live = get("%s/event/%d/live/" % (BASE, g)) or {}
         if not live.get("elements"):
@@ -151,7 +197,11 @@ def main():
         punten = {e["id"]: e["stats"]["total_points"] for e in live["elements"]}
         minuten = {e["id"]: e["stats"]["minutes"] for e in live.get("elements", [])}
         rij = {"managers": [], "opgehaald": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               "voorlopig": g not in officieel}
+               "voorlopig": False}
+        if g not in officieel:
+            rij["nakijken"] = True
+        speelde = {e["id"] for e in live["elements"]
+                   if any(e["stats"].get(k) for k in ("minutes", "yellow_cards", "red_cards"))}
         for m in managers:
             pk = get("%s/entry/%s/event/%d/picks/" % (BASE, m["entry"], g))
             if not pk:
@@ -161,6 +211,10 @@ def main():
             if (len(picks) != 15 or any(punten.get(x["element"]) is None or minuten.get(x["element"]) is None for x in picks)
                     or any(historie.get(k) is None for k in ("points", "event_transfers_cost", "value", "bank"))):
                 continue
+            behaald = historie["points"]
+            if g not in officieel:
+                picks = wissel(picks, lambda i: (el.get(i, {}).get("p"), i in speelde))
+                behaald = sum(punten[x["element"]] * x["multiplier"] for x in picks)
             cap = next((x["element"] for x in picks if x["multiplier"] >= 2), None)
             vice = next((x["element"] for x in picks if x.get("is_vice_captain")), None)
             # invallers: een bankspeler die punten maakte terwijl een basisspeler 0 minuten had
@@ -171,7 +225,7 @@ def main():
             rij["managers"].append({
                 "entry": m["entry"], "team": m["team"], "manager": m["manager"], "ik": m["ik"],
                 "chip": pk.get("active_chip"),
-                "punten": (pk.get("entry_history") or {}).get("points"),
+                "punten": behaald,
                 "straf": (pk.get("entry_history") or {}).get("event_transfers_cost"),
                 "transfers": (pk.get("entry_history") or {}).get("event_transfers"),
                 "waarde": ((pk.get("entry_history") or {}).get("value") or 0) / 10.0,
