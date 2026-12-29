@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-29T05:01:11+00:00",
- "bron": "data/dashboard.json van 2026-12-29T05:00:53+00:00",
+ "gemaakt": "2026-12-29T08:20:50+00:00",
+ "bron": "data/dashboard.json van 2026-12-29T08:20:31+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,10 +8,10 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wisselen levert nu maar 0.1 gewogen punt op tegenover wachten; rollen is net zo goed en houdt opties open.",
- "verschil_vs_wachten": 0.07,
+ "advies": "Wisselen levert nu maar 0.4 gewogen punt op tegenover wachten; rollen is net zo goed en houdt opties open.",
+ "verschil_vs_wachten": 0.42,
  "beste": {
-  "waarde": 292.49,
+  "waarde": 292.44,
   "plan": [
    {
     "gw": 18,
@@ -92,7 +92,7 @@
   ]
  },
  "wachten": {
-  "waarde": 292.42,
+  "waarde": 292.02,
   "plan": [
    {
     "gw": 18,
@@ -106,15 +106,17 @@
    {
     "gw": 19,
     "uit": [
-     "Van Hecke"
+     "Van Hecke",
+     "Palmer"
     ],
     "in": [
-     "Murillo"
+     "Gabriel",
+     "Tavernier"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.1
+    "bank": 0
    },
    {
     "gw": 20,
@@ -122,51 +124,49 @@
     "in": [],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.1
+    "vrij": 1,
+    "bank": 0
    },
    {
     "gw": 21,
     "uit": [
-     "Gibbs-White",
-     "Murillo"
+     "De Cuyper",
+     "Gibbs-White"
     ],
     "in": [
      "Silva",
-     "Tavernier"
+     "Gakpo"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 3,
-    "bank": 1.5
+    "vrij": 2,
+    "bank": 1.4
    },
    {
     "gw": 22,
     "uit": [
-     "Palmer",
-     "João Pedro"
+     "Egan"
     ],
     "in": [
-     "B.Fernandes",
-     "Calvert-Lewin"
+     "Mukiele"
     ],
-    "aanvoerder": "B.Fernandes",
+    "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.5
+    "vrij": 1,
+    "bank": 0
    },
    {
     "gw": 23,
     "uit": [
-     "De Cuyper"
+     "Mukiele"
     ],
     "in": [
      "Van Hecke"
     ],
-    "aanvoerder": "B.Fernandes",
+    "aanvoerder": "Szoboszlai",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.2
+    "bank": 0.2
    }
   ]
  }
