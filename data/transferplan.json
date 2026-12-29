@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-29T21:36:09+00:00",
- "bron": "data/dashboard.json van 2026-12-29T21:35:49+00:00",
+ "gemaakt": "2026-12-29T22:47:02+00:00",
+ "bron": "data/dashboard.json van 2026-12-29T22:46:39+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,25 +8,25 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: João Pedro, Egan eruit, Murillo, Calvert-Lewin erin (+1.8 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 1.79,
+ "advies": "Wissel nu: Wirtz, Egan eruit, Murillo, Ødegaard erin (+2.5 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.55,
  "beste": {
-  "waarde": 296.38,
+  "waarde": 295.2,
   "plan": [
    {
     "gw": 19,
     "uit": [
-     "João Pedro",
+     "Wirtz",
      "Egan"
     ],
     "in": [
      "Murillo",
-     "Calvert-Lewin"
+     "Ødegaard"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.1
+    "bank": 0.2
    },
    {
     "gw": 20,
@@ -35,7 +35,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 0.2
    },
    {
     "gw": 21,
@@ -48,53 +48,51 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.3
+    "bank": 0.4
    },
    {
     "gw": 22,
     "uit": [
-     "Palmer",
-     "Wirtz"
+     "De Cuyper",
+     "Palmer"
     ],
     "in": [
-     "B.Fernandes",
-     "Belloumi"
+     "O'Shea",
+     "B.Fernandes"
     ],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.2
+    "bank": 0.1
    },
    {
     "gw": 23,
-    "uit": [
-     "Walle Egeli"
-    ],
-    "in": [
-     "Delap"
-    ],
+    "uit": [],
+    "in": [],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 0.1
    },
    {
     "gw": 24,
     "uit": [
+     "Hill",
      "Szoboszlai"
     ],
     "in": [
+     "De Cuyper",
      "Barnes"
     ],
     "aanvoerder": "Groß",
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.4
+    "vrij": 2,
+    "bank": 0.5
    }
   ]
  },
  "wachten": {
-  "waarde": 294.59,
+  "waarde": 292.65,
   "plan": [
    {
     "gw": 19,
@@ -108,17 +106,17 @@
    {
     "gw": 20,
     "uit": [
-     "João Pedro",
+     "Wirtz",
      "Egan"
     ],
     "in": [
      "Murillo",
-     "Calvert-Lewin"
+     "Ødegaard"
     ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 3,
-    "bank": 0.1
+    "bank": 0.2
    },
    {
     "gw": 21,
@@ -131,48 +129,46 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.3
+    "bank": 0.4
    },
    {
     "gw": 22,
     "uit": [
-     "Palmer",
-     "Wirtz"
+     "De Cuyper",
+     "Palmer"
     ],
     "in": [
-     "B.Fernandes",
-     "Belloumi"
+     "O'Shea",
+     "B.Fernandes"
     ],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.2
+    "bank": 0.1
    },
    {
     "gw": 23,
-    "uit": [
-     "Walle Egeli"
-    ],
-    "in": [
-     "Delap"
-    ],
+    "uit": [],
+    "in": [],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 0.1
    },
    {
     "gw": 24,
     "uit": [
+     "Hill",
      "Szoboszlai"
     ],
     "in": [
+     "De Cuyper",
      "Barnes"
     ],
     "aanvoerder": "Groß",
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.4
+    "vrij": 2,
+    "bank": 0.5
    }
   ]
  }
