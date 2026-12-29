@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-28T23:03:48+00:00",
- "bron": "data/dashboard.json van 2026-12-28T23:03:18+00:00",
+ "gemaakt": "2026-12-29T01:08:49+00:00",
+ "bron": "data/dashboard.json van 2026-12-29T01:08:24+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,37 +8,41 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Rol je transfer: nu niets doen is het beste plan.",
- "verschil_vs_wachten": 0.0,
+ "advies": "Wisselen levert nu maar 0.1 gewogen punt op tegenover wachten; rollen is net zo goed en houdt opties open.",
+ "verschil_vs_wachten": 0.1,
  "beste": {
-  "waarde": 292.76,
+  "waarde": 292.65,
   "plan": [
    {
     "gw": 18,
+    "uit": [
+     "Van Hecke"
+    ],
+    "in": [
+     "Muharemović"
+    ],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.1
+   },
+   {
+    "gw": 19,
     "uit": [],
     "in": [],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.5
-   },
-   {
-    "gw": 19,
-    "uit": [
-     "Van Hecke"
-    ],
-    "in": [
-     "Murillo"
-    ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 2,
     "bank": 0.1
    },
    {
     "gw": 20,
-    "uit": [],
-    "in": [],
+    "uit": [
+     "Muharemović"
+    ],
+    "in": [
+     "Murillo"
+    ],
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 2,
@@ -56,41 +60,39 @@
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 3,
+    "vrij": 2,
     "bank": 1.5
    },
    {
     "gw": 22,
     "uit": [
-     "Palmer",
-     "João Pedro"
+     "Egan"
     ],
     "in": [
-     "B.Fernandes",
-     "Calvert-Lewin"
+     "Mukiele"
     ],
-    "aanvoerder": "B.Fernandes",
+    "aanvoerder": "Haaland",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.5
+    "vrij": 1,
+    "bank": 0.1
    },
    {
     "gw": 23,
     "uit": [
-     "De Cuyper"
+     "Mukiele"
     ],
     "in": [
      "Van Hecke"
     ],
-    "aanvoerder": "B.Fernandes",
+    "aanvoerder": "Tavernier",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.2
+    "bank": 0.3
    }
   ]
  },
  "wachten": {
-  "waarde": 292.76,
+  "waarde": 292.55,
   "plan": [
    {
     "gw": 18,
