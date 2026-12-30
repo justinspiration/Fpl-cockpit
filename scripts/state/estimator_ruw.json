@@ -1,6 +1,6 @@
 {
  "_bron": "FPL Estimator — https://www.fplestimator.com/best-picks",
- "_opgehaald": "2026-12-30 02:14:20",
+ "_opgehaald": "2026-12-30 03:30:22",
  "_venster": "19-23",
  "_aantal": 300,
  "rijen": [
@@ -16,28 +16,28 @@
    "pos": "MID",
    "tekst": "B.Fernandes B.Fernandes Man Utd",
    "xpts": 33.8,
-   "prijs": 11.7
+   "prijs": 11.8
   },
   {
    "rang": 3,
    "pos": "MID",
    "tekst": "Ødegaard Ødegaard Arsenal",
    "xpts": 25,
-   "prijs": 6.8
+   "prijs": 6.9
   },
   {
    "rang": 4,
+   "pos": "DEF",
+   "tekst": "De Cuyper De Cuyper Brighton",
+   "xpts": 24.6,
+   "prijs": 5.9
+  },
+  {
+   "rang": 5,
    "pos": "MID",
    "tekst": "Groß Groß Brighton",
    "xpts": 24.5,
    "prijs": 6.4
-  },
-  {
-   "rang": 5,
-   "pos": "DEF",
-   "tekst": "De Cuyper De Cuyper Brighton",
-   "xpts": 24.5,
-   "prijs": 5.8
   },
   {
    "rang": 6,
@@ -51,7 +51,7 @@
    "pos": "MID",
    "tekst": "Wirtz Wirtz Liverpool",
    "xpts": 23.5,
-   "prijs": 8.1
+   "prijs": 8
   },
   {
    "rang": 8,
@@ -65,7 +65,7 @@
    "pos": "FWD",
    "tekst": "Calvert-Lewin Calvert-Lewin Leeds",
    "xpts": 23.3,
-   "prijs": 6.5
+   "prijs": 6.6
   },
   {
    "rang": 10,
@@ -114,7 +114,7 @@
    "pos": "FWD",
    "tekst": "Havertz Havertz Arsenal",
    "xpts": 19.6,
-   "prijs": 7.5
+   "prijs": 7.6
   },
   {
    "rang": 17,
@@ -146,17 +146,17 @@
   },
   {
    "rang": 21,
+   "pos": "FWD",
+   "tekst": "Thiago Thiago Brentford",
+   "xpts": 18.9,
+   "prijs": 8
+  },
+  {
+   "rang": 22,
    "pos": "MID",
    "tekst": "Cunha Cunha 50% Man Utd",
    "xpts": 18.9,
    "prijs": 7.7
-  },
-  {
-   "rang": 22,
-   "pos": "FWD",
-   "tekst": "Thiago Thiago Brentford",
-   "xpts": 18.8,
-   "prijs": 7.9
   },
   {
    "rang": 23,
@@ -167,17 +167,17 @@
   },
   {
    "rang": 24,
+   "pos": "DEF",
+   "tekst": "Vuskovic Vuskovic Brighton",
+   "xpts": 18.8,
+   "prijs": 5.7
+  },
+  {
+   "rang": 25,
    "pos": "GKP",
    "tekst": "Raya Raya Arsenal",
    "xpts": 18.7,
    "prijs": 6.2
-  },
-  {
-   "rang": 25,
-   "pos": "DEF",
-   "tekst": "Vuskovic Vuskovic Brighton",
-   "xpts": 18.7,
-   "prijs": 5.6
   },
   {
    "rang": 26,
@@ -265,45 +265,45 @@
   },
   {
    "rang": 38,
+   "pos": "GKP",
+   "tekst": "Tzolakis Tzolakis Hull City",
+   "xpts": 17,
+   "prijs": 4.8
+  },
+  {
+   "rang": 39,
    "pos": "DEF",
    "tekst": "Jacquet Jacquet Liverpool",
    "xpts": 16.8,
    "prijs": 5.3
   },
   {
-   "rang": 39,
+   "rang": 40,
    "pos": "DEF",
    "tekst": "Bogle Bogle Leeds",
    "xpts": 16.8,
    "prijs": 4.9
   },
   {
-   "rang": 40,
+   "rang": 41,
    "pos": "DEF",
    "tekst": "Araujo Araujo Liverpool",
    "xpts": 16.7,
    "prijs": 5.5
   },
   {
-   "rang": 41,
+   "rang": 42,
    "pos": "DEF",
    "tekst": "Silva Silva Bournemouth",
    "xpts": 16.7,
    "prijs": 5.3
   },
   {
-   "rang": 42,
+   "rang": 43,
    "pos": "MID",
    "tekst": "Tavernier Tavernier Bournemouth",
    "xpts": 16.6,
    "prijs": 6.7
-  },
-  {
-   "rang": 43,
-   "pos": "GKP",
-   "tekst": "Tzolakis Tzolakis Hull City",
-   "xpts": 16.6,
-   "prijs": 4.7
   },
   {
    "rang": 44,
@@ -363,17 +363,17 @@
   },
   {
    "rang": 52,
+   "pos": "DEF",
+   "tekst": "Hall Hall Newcastle",
+   "xpts": 15.2,
+   "prijs": 5.3
+  },
+  {
+   "rang": 53,
    "pos": "MID",
    "tekst": "Kudus Kudus 75% Spurs",
    "xpts": 15.1,
    "prijs": 6.4
-  },
-  {
-   "rang": 53,
-   "pos": "FWD",
-   "tekst": "Barry Barry Everton",
-   "xpts": 15.1,
-   "prijs": 5.7
   },
   {
    "rang": 54,
@@ -384,10 +384,10 @@
   },
   {
    "rang": 55,
-   "pos": "DEF",
-   "tekst": "Hall Hall Newcastle",
+   "pos": "FWD",
+   "tekst": "Barry Barry Everton",
    "xpts": 15,
-   "prijs": 5.2
+   "prijs": 5.6
   },
   {
    "rang": 56,
@@ -594,31 +594,31 @@
   },
   {
    "rang": 85,
-   "pos": "GKP",
-   "tekst": "Pickford Pickford Everton",
-   "xpts": 13.1,
-   "prijs": 5.5
-  },
-  {
-   "rang": 86,
    "pos": "DEF",
    "tekst": "Muñoz Muñoz 75% Nott'm Forest",
    "xpts": 13.1,
    "prijs": 5.2
   },
   {
-   "rang": 87,
+   "rang": 86,
    "pos": "MID",
    "tekst": "O.Dango O.Dango Brentford",
    "xpts": 13,
    "prijs": 6.4
   },
   {
-   "rang": 88,
+   "rang": 87,
    "pos": "MID",
    "tekst": "Kluivert Kluivert Bournemouth",
    "xpts": 13,
    "prijs": 5.9
+  },
+  {
+   "rang": 88,
+   "pos": "GKP",
+   "tekst": "Pickford Pickford Everton",
+   "xpts": 12.9,
+   "prijs": 5.4
   },
   {
    "rang": 89,
@@ -779,7 +779,7 @@
    "pos": "FWD",
    "tekst": "Evanilson Evanilson Bournemouth",
    "xpts": 11.3,
-   "prijs": 6.6
+   "prijs": 6.5
   },
   {
    "rang": 112,
@@ -1015,37 +1015,37 @@
   {
    "rang": 145,
    "pos": "DEF",
-   "tekst": "Affengruber Affengruber Fulham",
-   "xpts": 9.8,
-   "prijs": 4.3
-  },
-  {
-   "rang": 146,
-   "pos": "DEF",
    "tekst": "Richards Richards Crystal Palace",
    "xpts": 9.7,
    "prijs": 4.8
   },
   {
-   "rang": 147,
+   "rang": 146,
    "pos": "DEF",
    "tekst": "Ouattara Ouattara Ipswich Town",
    "xpts": 9.7,
    "prijs": 4
   },
   {
-   "rang": 148,
+   "rang": 147,
    "pos": "DEF",
    "tekst": "O'Shea O'Shea Ipswich Town",
    "xpts": 9.7,
    "prijs": 3.9
   },
   {
-   "rang": 149,
+   "rang": 148,
    "pos": "DEF",
    "tekst": "Virgil Virgil 50% Liverpool",
    "xpts": 9.6,
    "prijs": 6.4
+  },
+  {
+   "rang": 149,
+   "pos": "DEF",
+   "tekst": "Affengruber Affengruber Fulham",
+   "xpts": 9.6,
+   "prijs": 4.2
   },
   {
    "rang": 150,
@@ -1659,58 +1659,58 @@
   {
    "rang": 237,
    "pos": "MID",
-   "tekst": "King King INJURED Fulham",
-   "xpts": 5.5,
-   "prijs": 5.1
-  },
-  {
-   "rang": 238,
-   "pos": "MID",
    "tekst": "Christie Christie Bournemouth",
    "xpts": 5.4,
    "prijs": 5
   },
   {
-   "rang": 239,
+   "rang": 238,
    "pos": "MID",
    "tekst": "James James Leeds",
    "xpts": 5.4,
    "prijs": 4.9
   },
   {
-   "rang": 240,
+   "rang": 239,
    "pos": "DEF",
    "tekst": "Udogie Udogie Spurs",
    "xpts": 5.4,
    "prijs": 4.4
   },
   {
-   "rang": 241,
+   "rang": 240,
    "pos": "GKP",
    "tekst": "Knightbridge Knightbridge Spurs",
    "xpts": 5.4,
    "prijs": 4
   },
   {
-   "rang": 242,
+   "rang": 241,
    "pos": "DEF",
    "tekst": "Amenda Amenda Coventry City",
    "xpts": 5.4,
    "prijs": 3.8
   },
   {
-   "rang": 243,
+   "rang": 242,
    "pos": "MID",
    "tekst": "Schade Schade Brentford",
    "xpts": 5.2,
    "prijs": 5.7
   },
   {
-   "rang": 244,
+   "rang": 243,
    "pos": "MID",
    "tekst": "Maeda Maeda Ipswich Town",
    "xpts": 5.2,
    "prijs": 5.1
+  },
+  {
+   "rang": 244,
+   "pos": "MID",
+   "tekst": "King King INJURED Fulham",
+   "xpts": 5.2,
+   "prijs": 5
   },
   {
    "rang": 245,
@@ -1766,7 +1766,7 @@
    "pos": "FWD",
    "tekst": "Emersonn Emersonn Ipswich Town",
    "xpts": 4.9,
-   "prijs": 5.3
+   "prijs": 5.2
   },
   {
    "rang": 253,
@@ -1847,17 +1847,17 @@
   },
   {
    "rang": 264,
-   "pos": "DEF",
-   "tekst": "Castagne Castagne Fulham",
-   "xpts": 4.4,
-   "prijs": 4.5
-  },
-  {
-   "rang": 265,
    "pos": "MID",
    "tekst": "Joelinton Joelinton Newcastle",
    "xpts": 4.3,
    "prijs": 5.4
+  },
+  {
+   "rang": 265,
+   "pos": "DEF",
+   "tekst": "Castagne Castagne Fulham",
+   "xpts": 4.3,
+   "prijs": 4.4
   },
   {
    "rang": 266,
@@ -1892,7 +1892,7 @@
    "pos": "MID",
    "tekst": "Rashford Rashford Man Utd",
    "xpts": 4.1,
-   "prijs": 6.8
+   "prijs": 6.9
   },
   {
    "rang": 271,
@@ -2046,14 +2046,14 @@
    "pos": "DEF",
    "tekst": "Botman Botman Newcastle",
    "xpts": 3.5,
-   "prijs": 5
+   "prijs": 4.9
   },
   {
    "rang": 293,
    "pos": "MID",
    "tekst": "Timber Timber INJURED Crystal Palace",
    "xpts": 3.5,
-   "prijs": 4.9
+   "prijs": 4.8
   },
   {
    "rang": 294,
