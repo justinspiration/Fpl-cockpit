@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-30T18:04:55+00:00",
- "bron": "data/dashboard.json van 2026-12-30T18:04:31+00:00",
+ "gemaakt": "2026-12-30T19:32:35+00:00",
+ "bron": "data/dashboard.json van 2026-12-30T19:32:10+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,15 +8,15 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Palmer, Egan eruit, Murillo, Ødegaard erin (+2.7 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.74,
+ "advies": "Wissel nu: Wirtz, Egan eruit, Murillo, Ødegaard erin (+2.5 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.54,
  "beste": {
-  "waarde": 297.51,
+  "waarde": 297.6,
   "plan": [
    {
     "gw": 19,
     "uit": [
-     "Palmer",
+     "Wirtz",
      "Egan"
     ],
     "in": [
@@ -26,7 +26,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 1.5
+    "bank": -0.0
    },
    {
     "gw": 20,
@@ -35,64 +35,66 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 1.5
+    "bank": -0.0
    },
    {
     "gw": 21,
     "uit": [
-     "Gibbs-White",
-     "Murillo"
+     "Gibbs-White"
     ],
     "in": [
-     "Silva",
      "Tavernier"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 2.9
+    "bank": 1.2
    },
    {
     "gw": 22,
     "uit": [
-     "Walle Egeli"
+     "Palmer",
+     "João Pedro"
     ],
     "in": [
+     "B.Fernandes",
      "Calvert-Lewin"
     ],
-    "aanvoerder": "Haaland",
+    "aanvoerder": "B.Fernandes",
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.5
+    "vrij": 2,
+    "bank": 0
    },
    {
     "gw": 23,
-    "uit": [],
-    "in": [],
-    "aanvoerder": "Szoboszlai",
+    "uit": [
+     "Murillo"
+    ],
+    "in": [
+     "Silva"
+    ],
+    "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.5
+    "bank": 0.2
    },
    {
     "gw": 24,
     "uit": [
-     "Szoboszlai",
-     "Wirtz"
+     "Szoboszlai"
     ],
     "in": [
-     "Gibbs-White",
      "Barnes"
     ],
     "aanvoerder": "Groß",
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.8
+    "vrij": 1,
+    "bank": 0.4
    }
   ]
  },
  "wachten": {
-  "waarde": 294.77,
+  "waarde": 295.06,
   "plan": [
    {
     "gw": 19,
@@ -116,7 +118,7 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 3,
-    "bank": -0.0
+    "bank": 0
    },
    {
     "gw": 21,
