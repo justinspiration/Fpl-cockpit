@@ -160,3 +160,7 @@ test("elke melding brengt je naar een plek die de app kent",async()=>{
   const fx=[F(1,10,13,"2026-12-26T12:30:00Z"),F(2,11,12,"2026-12-26T15:00:00Z")], l=momenten(ctx("2026-12-26T12:12:00Z",spel(fx,{})));
   for(const b of l) assert.ok(isPlek(b.naar),b.naar); assert.match(soort(l,"duel")[0].naar,/^live\/nu&doel=duel\|\d+,\d+\|17$/); assert.match(soort(l,"kapitein")[0].naar,/^live\/nu&doel=speler\|\d+\|17$/);
 });
+test("na GW19 komt er een melding bij voor de Wrapped van de eerste helft",()=>{
+  const l=gw=>momenten({...ctx("2026-12-29T10:00:00Z"),ronde:null,week:{gw,per:{[J]:{gewonnen:[],pijnlijk:[],records:[]}}},rondes:[{...ronde(),gw}]}).filter(b=>b.naar==="helft");
+  assert.equal(l(17).length,0); assert.deepEqual(l(19).map(b=>[b.soort,b.sleutel]),[["prijzen","helft:"+J]]);
+});

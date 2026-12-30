@@ -1123,6 +1123,10 @@ dialog.nx.nx-duel{background:#1b0620;user-select:none}
 .nx .bl .knoppen{grid-auto-rows:max-content}
 
 /* ── Wrapped van de eerste helft ── */
+.nx .hw-ing{background:linear-gradient(#a06f00,#5a3d00)}
+.nx .ing.hw-ing img{height:178px}
+@media(min-width:980px){.nx .ing.hw-ing img{height:240px}}
+.nx .hw-ing::after{background:linear-gradient(transparent,#2b1d00 62%)}
 .nx .hw-op{position:absolute;inset:74px 0 auto;text-align:center;font-family:var(--kop);font-weight:700;color:#8a2a99;line-height:.82}
 .nx .hw-op i,.nx .hw-op em{display:block;font-style:normal}
 .nx .hw-op i{font-size:16cqw}

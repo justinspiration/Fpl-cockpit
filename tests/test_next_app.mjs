@@ -17,11 +17,13 @@ test('rijtjes, plekken en stenen',()=>{
   for(let n=1;n<6;n++) assert.equal(app.plaatsen(n).length,n);
   assert.equal(app.stenen([{pt:5},{pt:3},{pt:-4}],4).length,4); assert.equal(app.stenen([{pt:2}],-3).length,0);
 });
-const tijdlijn=await import('../scripts/next_tijdlijn.mjs'), teams=await import('../scripts/next_teams.mjs'), ploeg=await import('../scripts/next_ploeg.mjs'), inlog=await import('../scripts/next_inlog.mjs'), toestel=await import('../scripts/next_toestel.mjs'), live=await import('../scripts/next_live.mjs'), duel=await import('../scripts/next_duel.mjs');
+const tijdlijn=await import('../scripts/next_tijdlijn.mjs'), teams=await import('../scripts/next_teams.mjs'), ploeg=await import('../scripts/next_ploeg.mjs'), inlog=await import('../scripts/next_inlog.mjs'), toestel=await import('../scripts/next_toestel.mjs'), live=await import('../scripts/next_live.mjs'), duel=await import('../scripts/next_duel.mjs'), hm=await import('../scripts/next_helft.mjs');
+/* Doe alsof de eerste helft klaar is, zodat ook die kaart wordt nagelopen. */
+const helft={...hm,maakHelft:R=>{ const h=hm.maakHelft(R); return h&&{...h,klaar:true}; }};
 const doorloop=(D,ik,dicht=false)=>{
   let blad='week', sub=null, n=0;
   const a=app.maakApp({D,AWMAN:{},esc:s=>String(s??''),regels,awVs:()=>'',shirtKleur:()=>({hoofd:'#000',acc:'#fff',tekst:'#fff'}),vsAftel:()=>'1d 2u',vsOpSlot:()=>dicht,
-    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemLaadt:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null,inlog,toestel,teams,tijdlijn,ploeg,live,duel,stemMod:async()=>({config:async()=>({})})});
+    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemLaadt:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null,inlog,toestel,teams,tijdlijn,ploeg,live,duel,helft,stemMod:async()=>({config:async()=>({})})});
   const niets=()=>'', delen={live:()=>true,arenaStand:niets,league:niets,stemPaneel:niets,vorm:niets,kast:niets,szStand:niets,szRecords:niets};
   const kijk=(h,w)=>{ n++; const m=h.match(/.{0,40}(undefined|NaN|\bnull\b|Infinity|\[object).{0,30}/); assert.equal(m&&m[0],null,w); };
   for(const g of a.R.alle){ for(blad of ['week','prijzen']) kijk(a.pagina(g,delen),`${blad} GW${g}`);

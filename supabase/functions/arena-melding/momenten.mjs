@@ -157,6 +157,7 @@ function uitslag(c,uit){
     uit.push({e,soort:"prijzen",sleutel:`prijzen:${w.gw}:${e}`,naar:"wrapped",...(rec?{titel:"Je staat op de Recordmuur!",tekst:`${rec}. Bekijk je Wrapped van GW${w.gw}.`}
       :g.length>1?{titel:`${g.length} prijzen voor jou!`,tekst:`${lijstje(g)}. Bekijk je Wrapped.`}:g.length?{titel:`Prijs voor jou: ${g[0]}`,tekst:`Bekijk je Wrapped van GW${w.gw}.`}
       :p.length?{titel:`Pijnlijke prijs: ${p[0]}`,tekst:`Niet om trots op te zijn. Bekijk GW${w.gw} Wrapped.`}:{titel:`GW${w.gw} Wrapped staat klaar`,tekst:"Kijk wie er met de prijzen vandoor ging."})});
+    if(w.gw===19) uit.push({e,soort:"prijzen",sleutel:`helft:${e}`,naar:"helft",titel:"Jouw eerste helft staat klaar",tekst:"Je beste week, je chips en wat voor manager je bent."});
   }
 }
 
