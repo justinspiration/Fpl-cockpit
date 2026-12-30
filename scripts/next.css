@@ -861,10 +861,10 @@ dialog.nx-inlog::backdrop{background:#1b0620}
 
 /* Klaar voor de deadline */
 .nx .kk{margin-bottom:14px;padding-bottom:6px}.nx .kk ul{list-style:none;padding:0;margin:8px 0 0}.nx .kk li+li{border-top:1px solid #ffffff17}
-.nx .kk button{display:grid;grid-template-columns:30px minmax(0,1fr) 34px;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 0;text-align:left}
+.nx .kk button{display:grid;grid-template-columns:30px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 0;text-align:left}
 .nx .kk i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#1d0a22;font:900 italic 20px/1 var(--kop)}.nx .kk .ok i{background:#1d7a4f;color:#fff}
 .nx .kk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nx .kk button>svg{justify-self:center;stroke-width:2.200;color:var(--w2)}
-.nx .kk li:last-child i{background:#ffffff1f}.nx .kk img{width:34px;height:34px;border-radius:50%;background:#5a0a66}
+.nx .kk button img{width:34px;height:34px;margin:0 -2px;border-radius:50%;background:#5a0a66}
 .nx .kk b{display:block;font-weight:700;font-size:16.500px;line-height:1.25}.nx .kk small{display:block;font-size:14px;line-height:1.4;color:var(--w2);margin-top:2px}.nx .kk em{font-style:normal;color:#b79cc2}
 
 /* Een naam in een ranglijst: de hele rij is de knop */
@@ -1236,3 +1236,46 @@ dialog.nx.nx-duel{background:#1b0620;user-select:none}
 .nx .hw-kf b{font-size:44px}
 .nx .hw-kc b{font-size:29px}
 }
+
+/* ── Week past zich aan het moment aan ── */
+.nx .week>div>:is(#nxweek,.wk-dl){margin-bottom:12px}.nx .week #nxweek .lv-held{height:min(392px,96vw)}.nx .week #nxweek .lv-z img{height:86%}.nx .week #nxweek .lv-c strong{font-size:96px}.nx .week #nxweek .lv-c b{font-size:26px}.nx .week #nxweek .lv-vloer{height:190px}
+.nx .week .regel{margin-bottom:12px}.nx .week .n-laad>div{height:84px}.nx #nxweeknet .lv-t{margin-top:8px}.nx .wk-rest{margin-top:14px}.nx .wk-rest:empty{display:none}
+.nx .wk-strook.n-een{grid-template-columns:38px minmax(0,1fr) auto 18px}
+.nx .wk-dl{border-radius:22px;overflow:hidden;background:#2a0932}
+.nx .wk-klok{position:relative;height:min(300px,74vw);padding:18px;overflow:hidden;isolation:isolate;background:linear-gradient(165deg,var(--a),color-mix(in srgb,var(--a) 34%,#12041a) 82%)}
+.nx .wk-klok::after{content:"";position:absolute;inset:auto 0 0;height:56%;z-index:1;background:linear-gradient(#12041a00,#12041ae8 88%)}
+.nx .wk-klok img{position:absolute;right:-3%;bottom:-6%;height:104%;width:auto;max-width:none}
+.nx .wk-klok h3{position:relative;z-index:2;font:900 italic 27px/1 var(--kop)}
+.nx .wk-klok strong{position:absolute;z-index:2;left:16px;bottom:44px;font:900 italic min(92px,22vw)/.84 var(--kop);font-variant-numeric:tabular-nums}
+.nx .wk-klok p{position:absolute;z-index:2;left:18px;bottom:15px;font-weight:600;font-size:16px;line-height:1.3}
+.nx .wk-dl .kk-l{padding:4px 16px 6px;margin:0}
+.nx .wk-dl{padding:0!important}
+@media(min-width:980px){.nx .week #nxweek .lv-held{height:470px}.nx .week #nxweek .lv-c strong{font-size:120px}.nx .wk-klok{height:380px}.nx .wk-klok strong{font-size:124px;bottom:50px}.nx .week #nxweeknet>.lv-t:first-child{margin-top:0}}
+
+/* ── De standen van Seizoen en Arena ── */
+.nx .sd-kop{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}.nx .sd-kop .n-sub{flex:1;max-width:250px;margin:0}.nx .sd-kop small{font-size:14.500px;color:var(--w2)}
+.nx .sd-tijd{display:flex;align-items:center;margin:0 -8px 10px}.nx .sd-tijd b{min-width:84px;text-align:center;font:700 19px/1 var(--kop);font-variant-numeric:tabular-nums}
+.nx .sd-tijd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.nx .sd-tijd .n-pijl{width:44px;height:44px;display:grid;place-items:center}.nx .sd-tijd :disabled{opacity:.35;cursor:default}
+.nx .sd-tijd .n-speel{display:flex;align-items:center;gap:7px;min-height:44px;margin:0 8px 0 auto;padding:0 18px 0 13px;border-radius:22px;background:#33083a;font-weight:700;font-size:15px}.nx .sd-tijd .n-vol{fill:currentColor}
+.nx .sd-pod{display:grid;grid-template-columns:1fr 1.16fr 1fr;align-items:end;margin-bottom:8px;border-radius:22px;overflow:hidden;background:linear-gradient(#6a0c78,#4a0955 45%,#2a0932 78%)}
+.nx .sd-pod button{position:relative;display:block;height:262px;text-align:center;touch-action:manipulation}.nx .sd-pod .n-p1{order:2;height:300px}.nx .sd-pod .n-p2{order:1}.nx .sd-pod .n-p3{order:3}
+.nx .sd-pod img{position:absolute;left:50%;bottom:78px;height:166px;width:auto;max-width:none;translate:-50%;-webkit-mask:linear-gradient(#000 60%,#0000 97%);mask:linear-gradient(#000 60%,#0000 97%)}.nx .sd-pod .n-p1 img{height:206px}
+.nx .sd-pod button>span{position:absolute;inset:auto 0 0;z-index:2;display:block;height:152px;padding:43px 4px 0;text-shadow:0 1px 10px #2a0932}
+.nx .sd-pod .n-p1>span{height:164px;padding-top:46px}
+.nx .sd-pod i{display:none}.nx .sd-pod b{display:block;font:900 italic 21px/1 var(--kop);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nx .sd-pod .n-p1 b{font-size:25px}
+.nx .sd-pod strong{display:block;margin-top:3px;font:900 italic 35px/1 var(--kop);font-variant-numeric:tabular-nums}.nx .sd-pod .n-p1 strong{font-size:47px}
+.nx .sd-pod small{display:block;margin-top:4px;font-size:13.500px;line-height:1.200;color:var(--w2)}.nx .sd-pod .n-ik b{color:var(--band)}
+.nx .sd-lijst.n-kort button{grid-template-columns:24px 40px minmax(0,1fr) auto}
+.nx .sd-lijst span b{display:flex;align-items:center;gap:8px}.nx .sd-lijst u{display:inline-flex;align-items:center;gap:1px;text-decoration:none;font:700 15px/1 var(--kop)}.nx .sd-lijst u svg{width:14px;height:14px;stroke:currentColor;stroke-width:3}.nx .sd-lijst .op{color:#7fe8a8}.nx .sd-lijst .neer{color:#ff9dbb}
+.nx .sd-vorm{display:flex;gap:3px}.nx .sd-vorm s{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;text-decoration:none;font:700 14px/1 var(--kop)}.nx .sd-vorm .n-w{background:#fff;color:#2a0932}.nx .sd-vorm .n-g{background:#ffffff3d;color:#fff}.nx .sd-vorm .n-v{box-shadow:inset 0 0 0 1.500px #ffffff70;color:#fff}
+.nx .sd-lijst .sr,.nx .sd-lijst u .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nx .sd-man>header{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;align-items:center}.nx .sd-man header img{width:48px;height:48px;border-radius:50%;background:#5a0a66}.nx .sd-man h2{font-size:27px;padding:0}.nx .sd-man header .x{position:static}
+.nx .sd-man .knoppen{overflow-y:auto;touch-action:pan-y;padding:2px 16px max(20px,env(safe-area-inset-bottom));scrollbar-width:none}.nx .sd-man h3{margin:20px 2px 8px;font:900 italic 23px/1 var(--kop)}
+.nx .sd-drie{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.nx .sd-drie p{padding:12px 8px 11px 12px;border-radius:14px;background:#3a1244;font-size:13.500px;line-height:1.250;color:var(--w2)}.nx .sd-drie b{display:block;margin-bottom:4px;font:900 italic 28px/1 var(--kop);color:#fff}
+.nx .sd-uit{margin-top:8px;border-radius:14px;background:#3a1244}.nx .sd-uit button{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;align-items:center;width:100%;min-height:60px;padding:8px 12px}.nx .sd-uit button+button{border-top:1px solid #ffffff17}.nx .sd-uit small{display:block;font-size:14px;line-height:1.300;color:var(--w2)}.nx .sd-uit svg{width:18px;height:18px;fill:none;stroke:var(--w2);stroke-width:2.200;stroke-linecap:round}
+.nx .vel .sd-duels{padding:0;overflow:visible}.nx .vel .sd-duels li{display:block;min-height:0;padding:0;border-radius:0}.nx .vel .sd-duels button{display:grid;grid-template-columns:44px 34px minmax(0,1fr) auto 64px;gap:10px;align-items:center;width:100%;min-height:54px}.nx .vel .sd-duels img{width:34px;height:34px}.nx .vel .sd-duels small{font-size:14px}.nx .sd-duels strong{text-align:right;font:900 italic 22px/1 var(--kop);font-variant-numeric:tabular-nums}
+.nx .sd-man .acties{display:grid;gap:8px;margin-top:18px}.nx .sd-man .acties button{min-height:50px;border-radius:14px;background:#3a1244;font-weight:700;font-size:16px;text-align:center}.nx .sd-man .acties .wit{background:#fff;color:var(--pl)}
+@media(max-width:389px){.nx .sd-lijst button{gap:0 9px}.nx .sd-lijst .sd-vorm s{width:18px;height:18px}.nx .sd-lijst .sd-vorm s:nth-last-child(n+4){display:none}}
+@media(min-width:700px){.nx .sd-pod button{height:330px}.nx .sd-pod .n-p1{height:372px}.nx .sd-pod img{height:230px}.nx .sd-pod .n-p1 img{height:274px}}
+@media(hover:hover){.nx .sd-pod button:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.nx :is(.sd-uit,.sd-duels) button:hover{background:#ffffff0d}}
+.nx .week :is(.stem,.blk,.ing,.zetop){margin-block:0 12px}

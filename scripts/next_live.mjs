@@ -22,7 +22,7 @@ export function maakLive(o){
   const naar=(a,b,gw)=>`duel:${a},${b}|${gw}`;
 
   /* Tellen naar de nieuwe stand als er punten bijkomen terwijl je kijkt. */
-  const cijfer=(sl,n)=>{ const was=VOOR.get(sl); if(n!=null) VOOR.set(sl,n); return n==null?"-":`<span${was!=null&&was!==n?` data-van="${was}" data-naar="${n}"`:""}>${min(n)}</span>`; };
+  const cijfer=(sl,n)=>{ const was=VOOR.get(sl); if(n!=null) VOOR.set(sl,n); return n==null?"":`<span${was!=null&&was!==n?` data-van="${was}" data-naar="${n}"`:""}>${min(n)}</span>`; };
   function held(a,b,gw){
     const S=T.lees(a,b,gw), telt=S&&["bezig","klaar"].includes(S.fase), [x,y]=telt?[S.a.nu,S.b.nu]:[null,null], [ca,cb]=kleuren(a,b);
     const wat=T.mislukt(gw)?"Stand niet op te halen":!S?"De stand wordt opgehaald":S.fase==="klaar"?`Eindstand GW${gw}`:S.fase==="aftrap"?`GW${gw}, begint zo`:T.actief(gw)?"Nu live":`Tussenstand GW${gw}`;
@@ -69,5 +69,5 @@ export function maakLive(o){
   function teken(){
     const el=document.getElementById("lvheld"); if(el){ const x=deel(); schuif(el,x.held); zetIn(document.getElementById("lvmid"),x.mid); zetIn(document.getElementById("lvzij"),x.zij); }
   }
-  return {blad,teken,ronde,reeks};
+  return {blad,teken,ronde,reeks,held,schuif};
 }

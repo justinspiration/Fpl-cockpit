@@ -273,3 +273,7 @@ export function maakRegels(D){
 
   return {manager,alle,gws,laatste,van,es,stand,cat,prijzen,kapiteinSeizoen,beslisser,week,weken,duel,records,rivaal,blind,beker};
 }
+
+/* Wat staat er bovenaan op Week? "terug" = een oudere gameweek, "live" = de ronde loopt, "klaar" = de Wrapped die je nog niet zag,
+   "deadline" = de volgende deadline. De laatste 24 uur gaat de deadline altijd voor. */
+export const weekMoment=({nieuwste,loopt,klaar,bekeken,uren})=>!nieuwste?"terug":loopt?"live":uren!=null&&uren>0&&klaar&&(bekeken||uren<=24)?"deadline":"klaar";
