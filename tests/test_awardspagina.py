@@ -148,7 +148,7 @@ class AwardsPagina(unittest.TestCase):
         for pad in letters:
             self.assertTrue(os.path.exists(os.path.join(HIER, "..", pad)), pad)
         # het laadscherm toont hetzelfde menu als de app
-        self.assertEqual(re.findall(r'data-sk="(\w+)"', self.html), ["week", "prijzen", "arena", "seizoen"])
+        self.assertEqual(re.findall(r'data-sk="(\w+)"', self.html), ["week", "prijzen", "live", "analyse", "arena", "seizoen"])
 
     def test_kop_bedekt_scrolldoel_niet(self):
         # de plakkende kop: elk scrollIntoView en elke focus-scroll houdt er ruimte voor
@@ -228,7 +228,7 @@ class AwardsPagina(unittest.TestCase):
 
     def test_app_kent_zijn_klassen(self):
         # klassen die de app van de oude posters leent, komen door het CSS-filter heen
-        for sel in (".mp-poster{", ".md-deel{", ".mp-score{", ":root[data-alleen] .awd-vinh{", ":root[data-alleen] .pw-sk{"):
+        for sel in (".mp-poster{", ".md-deel{", ":root[data-alleen] .awd-vinh{", ":root[data-alleen] .pw-sk{"):
             self.assertIn(sel, self.html)
 
     def test_racebaan_alleen_awards(self):

@@ -133,7 +133,7 @@ test("blessures en prijzen: alleen wat veranderde, en de eerste keer niets",()=>
 test("elke schakelaar in de app hoort bij een melding, en andersom",()=>{
   const app=readFileSync(new URL("../scripts/next_app.mjs",import.meta.url),"utf8"), srv=["momenten","tijdlijn"].map(n=>readFileSync(new URL(`../supabase/functions/arena-melding/${n}.mjs`,import.meta.url),"utf8")).join("\n");
   const blok=app.slice(app.indexOf("const MELDINGEN="),app.indexOf("const inlog=")), hier=[...blok.matchAll(/\["([a-z]+)","[A-Z]/g)].map(m=>m[1]).sort(), daar=[...new Set([...srv.matchAll(/soort:"([a-z]+)"/g)].map(m=>APART.includes(m[1])?m[1]+"aan":m[1]))].sort();
-  assert.deepEqual(hier,daar); assert.equal(hier.length,17);
+  assert.deepEqual(hier,daar); assert.equal(hier.length,18);
 });
 
 test("een wedstrijd is klaar zodra de bonus erin zit, maar pas dicht als FPL hem afsluit",async()=>{
@@ -142,4 +142,12 @@ test("een wedstrijd is klaar zodra de bonus erin zit, maar pas dicht als FPL hem
   assert.deepEqual(uit({finished:false,finished_provisional:true,stats:b([])}),[false,false]);
   assert.deepEqual(uit({finished:false,finished_provisional:false,stats:b([{element:1,value:3}])}),[false,false]);
   assert.deepEqual(uit({finished:true,finished_provisional:true,stats:[]}),[true,true]);
+});
+test("clean sheet: na afloop voor keeper en verdediger in de basis, en meteen als hij alsnog weg is",()=>{
+  const s=spel([F(1,12,13,"2026-12-26T15:00:00Z",{started:true})],{3:[6],4:[6],1:[0,0],2:[0,0]}); s.g.spelers[3].p="DEF"; s.g.spelers[4].p="GKP"; s.g.spelers[1].p="FWD"; s.g.spelers[2].p="MID";
+  const zet=v=>s.live.elementen.forEach((x,id)=>{ x.clean_sheets=v&&id>2?1:0; });
+  zet(1); assert.equal(soort(momenten(ctx("2026-12-26T16:10:00Z",s)),"nul").length,0,"nog bezig");
+  zet(0); const weg=soort(momenten(ctx("2026-12-26T16:20:00Z",s)),"nul"); assert.deepEqual(weg.map(b=>[b.sleutel,b.titel]),[["nulweg:17:12:"+J,"Clean sheet weg voor Saka"]]); assert.match(weg[0].tekst,/^Arsenal kreeg toch een goal tegen/);
+  zet(1); s.g.nulweg={}; s.live.fixtures[0].finished_provisional=true;
+  const l=momenten(ctx("2026-12-26T16:55:00Z",s)); assert.equal(soort(l,"nul")[0].titel,"Clean sheet voor Saka!","Rice zit op de bank"); assert.equal(soort(l,"nul",R)[0].titel,"Clean sheet voor Saka!");
 });
