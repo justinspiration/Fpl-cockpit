@@ -55,7 +55,7 @@ self.addEventListener("push",e=>{
   e.waitUntil((async()=>{
     /* Heb je de app open, dan speelt die zijn eigen geluid en houdt de telefoon zich stil. */
     const open=(await self.clients.matchAll({type:"window",includeUncontrolled:true})).filter(c=>c.visibilityState==="visible"&&new URL(c.url).pathname.endsWith("/awards.html"));
-    open.forEach(c=>c.postMessage({sein:1}));
+    open.forEach(c=>c.postMessage({sein:1,merk:b.merk||""}));
     await self.registration.showNotification(b.titel||"Awards",{silent:open.length>0,body:b.tekst||"Er is iets nieuws te zien.",icon:"./img/app/awards-192.png",tag:b.merk||"awards",lang:"nl",data:{naar:b.naar||"week"}});
   })());
 });

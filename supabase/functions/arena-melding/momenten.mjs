@@ -1,4 +1,4 @@
-import {MIN,UUR,deel,spelstand,inhalen} from "./spel.mjs";
+import {MIN,UUR,deel,spelstand,inhalen,nullen,achterin} from "./spel.mjs";
 /* Welke meldingen horen er nu bij? Puur: gegevens erin, berichten eruit. Verzenden en onthouden doet index.ts.
    Elk bericht: {e, soort, sleutel, titel, tekst, naar}. Een sleutel gaat maar één keer de deur uit. */
 const VANAF=17;
@@ -123,6 +123,12 @@ function wedstrijden(c,h,uit){
       const tekst=((x?x>1?"Je aanvoerder! ":"":"Maar hij zit bij jou op de bank. ")+wie+(tegen?duelstand(e,tegen):"")).trim()||"Bekijk de stand in je duel.";
       for(const [veld,k1,t1,t2] of [["goals_scored","goal",`${S(id).n} scoort!`,n=>`${S(id).n} scoort de ${n}e!`],["assists","assist",`Assist van ${S(id).n}`,n=>`${n}e assist van ${S(id).n}`]])
         for(let n=st[veld]||0;n>0;n--) uit.push({e,soort:"goal",groep:`${k1}:${id}:${e}`,sleutel:`${k1}:${r.gw}:${id}:${n}:${e}`,naar:"arena/duel",titel:n>1?t2(n):t1,tekst}); }
+    /* Clean sheets per club: binnen na het laatste fluitsignaal, of alsnog weg door een tegengoal. */
+    const veld=team.p.filter(q=>q[1]&&achterin(S,q[0])).map(q=>q[0]), clubs=new Set(veld.map(id=>S(id).t));
+    for(const t of clubs){ const van1=l=>veld.filter(id=>S(id).t===t&&l(id)), rond=van(t).filter(f=>f.started&&c.nu-Date.parse(f.kickoff_time)<14*UUR), club=g.clubs[t]||"Je club";
+      const heeft=van1(h.nul), kwijt=van1(id=>g.nulweg?.[id]&&c.nu-g.nulweg[id]<20*MIN), stand=tegen?duelstand(e,tegen):"";
+      if(heeft.length&&rond.length&&rond.every(f=>f.finished||f.finished_provisional)) uit.push({e,soort:"nul",sleutel:`nul:${r.gw}:${t}:${e}`,naar:"arena/duel",titel:`Clean sheet voor ${lijstje(heeft.map(id=>S(id).n))}!`,tekst:`${club} hield de nul. ${stand}`.trim()});
+      if(kwijt.length) uit.push({e,soort:"nul",sleutel:`nulweg:${r.gw}:${t}:${e}`,naar:"arena/duel",titel:`Clean sheet weg voor ${lijstje(kwijt.map(id=>S(id).n))}`,tekst:`${club} kreeg toch een goal tegen. ${stand}`.trim()}); }
     /* Uitschieters van je andere spelers. Zijn het er meer tegelijk, dan kiest kies() de grootste. */
     for(const [id,x] of team.p.filter(q=>!q[2]&&klaar(S(q[0]).t)&&punten(q[0])>=(q[1]?12:9)).sort((a,b)=>punten(b[0])-punten(a[0]))){
       const ook=c.leden.filter(o=>o!==e&&g.picks[o]?.p.some(q=>q[0]===id)).length;
@@ -155,7 +161,7 @@ function uitslag(c,uit){
 export function momenten(c){
   const uit=[]; deadline(c,uit);
   /* De stand houden we ook 's nachts bij, voor de tijdlijn. Alleen de meldingen wachten. */
-  const h=c.h=c.live&&c.g?.picks?spelstand(c):null; c.ingehaald=h?inhalen(c,h):[];
+  const h=c.h=c.live&&c.g?.picks?spelstand(c):null; c.ingehaald=h?inhalen(c,h):[]; if(h) nullen(c,h);
   if(h&&wakker(c.nu)) wedstrijden(c,h,uit); if(wakker(c.nu)) uitslag(c,uit); if(wakker(c.nu)) nieuws(c,uit);
   return uit;
 }

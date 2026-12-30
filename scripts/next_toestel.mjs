@@ -44,14 +44,15 @@ function volgAwards(laatste){
 }
 export function start(teken,geluid,laatste){
   if(laatste) volgAwards(laatste);
-  addEventListener("pointerdown",()=>geluid?.maakKlaar(),{once:true});
+  addEventListener("pointerdown",()=>geluid?.maakKlaar());
   addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); vraag=e; teken(); });
   addEventListener("appinstalled",()=>{ vraag=null; teken(); });
   if(alsApp()){ const geladen=Date.now();
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||!verouderd(geladen)||wijzer.onLine===false) return;
       if(!bezigMetIets()) location.reload(); }); }
   /* Op een melding getikt terwijl de app nog openstond: opnieuw laden, want er is iets nieuws te zien. */
-  wijzer.serviceWorker?.addEventListener?.("message",e=>{ if(e.data?.sein) return geluid?.speel();
+  wijzer.serviceWorker?.addEventListener?.("message",e=>{ /* Goals, assists en clean sheets hoor je al zodra de punten in de app binnenkomen. */
+    if(e.data?.sein) return /^(goal|assist|nul)/.test(e.data.merk||"")?undefined:geluid?.speel();
     const naar=e.data?.naar; if(!/^[a-z]+(\/[a-z]+)?$/.test(naar||"")) return;
     history.replaceState(null,"","#awblad="+naar); location.reload(); });
   /* Alleen de awards: het bereik is deze ene pagina, de cockpit merkt er niets van. */

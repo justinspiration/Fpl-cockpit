@@ -86,8 +86,8 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
     <!--@@NAV@@-->
     <p class="sr" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">De awards worden opgehaald</p>
     <script>
-    (()=>{ const b=(/awblad=([a-z]+)/.exec(location.hash)||[])[1], n=document.querySelector("#awseizoenbox .nx-nav"), k=n.querySelector('[data-sk="'+(b==="live"?"arena":b)+'"]')||n.firstElementChild;
-      k.setAttribute("aria-current","page"); document.getElementById("sktitel").textContent=k.textContent; document.getElementById("skkies").hidden=!["arena","seizoen"].includes(k.dataset.sk); document.documentElement.dataset.sk=""; })();
+    (()=>{ const b=((/awblad=([a-z/]+)/.exec(location.hash)||[])[1]||"").replace(/^arena\/(live|duel)$/,"live").split("/")[0], n=document.querySelector("#awseizoenbox .nx-nav"), k=n.querySelector('[data-sk="'+b+'"]')||n.firstElementChild;
+      k.setAttribute("aria-current","page"); document.getElementById("sktitel").textContent=k.textContent; document.getElementById("skkies").hidden=!["live","analyse","arena","seizoen"].includes(k.dataset.sk); document.documentElement.dataset.sk=""; })();
     </script>
   </div>
   <div class="grid awrace" hidden><section class="card">
@@ -120,7 +120,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0"),import("./scripts/next_regels.mjs?v=0"),import("./scripts/next_toestel.mjs?v=0"),import("./scripts/next_geluid.mjs?v=0"),import("./scripts/next_inlog.mjs?v=0"),import("./scripts/next_teams.mjs?v=0"),import("./scripts/next_tijdlijn.mjs?v=0"),import("./scripts/next_ploeg.mjs?v=0")]).then(([a,r,t,g,i,s,l,p])=>{ window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0"),import("./scripts/next_regels.mjs?v=0"),import("./scripts/next_toestel.mjs?v=0"),import("./scripts/next_geluid.mjs?v=0"),import("./scripts/next_inlog.mjs?v=0"),import("./scripts/next_teams.mjs?v=0"),import("./scripts/next_tijdlijn.mjs?v=0"),import("./scripts/next_ploeg.mjs?v=0"),import("./scripts/next_live.mjs?v=0"),import("./scripts/next_duel.mjs?v=0")]).then(([a,r,t,g,i,s,l,p,v,d])=>{ window.AWLIVE=v; window.AWDUEL=d; window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/__REPO__/main/data/awards.json"];
   let D = null, gebruikt = null;

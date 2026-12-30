@@ -2149,7 +2149,7 @@ def awards_pagina(repo):
     tokens = set(re.findall(r"[A-Za-z_][\w-]*", schil + js + los))
     # Het laadscherm toont hetzelfde menu als de app, met de iconen uit BLADEN in next_app.mjs.
     bladen = re.findall(r'\["(\w+)","(\w+)",\'(<[^\']+)\'\]', los[los.index("const BLADEN="):los.index("]];", los.index("const BLADEN="))+1])
-    if len(bladen) != 4:
+    if len(bladen) != 6:
         raise SystemExit("awards_schil.html: menu voor het laadscherm niet gevonden")
     nav = '<nav class="nx nx-nav sk-nav" aria-hidden="true">%s</nav>' % "".join(
         '<button type="button" tabindex="-1" data-nx="" data-sk="%s"><svg viewBox="0 0 24 24">%s</svg>%s</button>' % (k, d, t) for k, t, d in bladen)
@@ -2293,7 +2293,7 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "next_teams.mjs", "next_tijdlijn.mjs", "next_ploeg.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "next_teams.mjs", "next_tijdlijn.mjs", "next_ploeg.mjs", "next_live.mjs", "next_duel.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "vorm.py",

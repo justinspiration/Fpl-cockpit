@@ -14,7 +14,17 @@ export function spelstand({live,g}){
   /* De teams met automatische wissels en de band erin verwerkt, net als in de app. */
   const P=Object.fromEntries(Object.entries(g.picks).map(([e,t])=>[e,{...t,...wissel(t.p,id=>({p:S(id).p,...speelstaat(live.elementen.get(id),van(S(id).t))}))}]));
   const score=e=>{ if(!P[e]) return null; let n=-P[e].straf, over=0; for(const [id,x] of P[e].p){ const p=punten(id); if(p==null) return null; n+=p*x; if(x&&bezig(S(id).t)) over++; } return {n,over}; };
-  return {fx,S,punten,minuten,van,klaar,cap,bezig,P,score};
+  return {fx,S,punten,minuten,van,klaar,cap,bezig,P,score,nul:id=>(live.elementen.get(id)?.clean_sheets||0)>0};
+}
+
+/* Clean sheets van keepers en verdedigers. FPL geeft hem na 60 minuten en haalt hem weer weg bij een tegengoal.
+   Geeft terug wie hem net kwijt is, per club, en onthoudt in g.nul wie hem nu heeft. */
+export const achterin=(S,id)=>["GKP","DEF"].includes(S(id).p);
+export function nullen(c,h){
+  const {g}=c, ids=[...new Set(Object.values(h.P).flatMap(t=>t.p.map(q=>q[0])))].filter(id=>achterin(h.S,id)), nu=ids.filter(h.nul);
+  for(const id of (g.nul||[]).filter(id=>ids.includes(id)&&!nu.includes(id)&&h.minuten(id)!=null)) (g.nulweg||={})[id]=c.nu;
+  for(const id of nu) if(g.nulweg) delete g.nulweg[id];
+  g.nul=nu;
 }
 
 /* Een nieuwe leider telt pas als die 4 minuten later nog voorstaat, zodat een afgekeurde goal of een bonuspunt

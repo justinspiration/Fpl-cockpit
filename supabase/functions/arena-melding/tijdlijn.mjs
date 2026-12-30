@@ -1,7 +1,7 @@
-import {MIN,UUR,deel} from "./spel.mjs";
+import {MIN,UUR,deel,achterin} from "./spel.mjs";
 /* De live tijdlijn. Puur: stand erin, momenten eruit. index.ts bewaart ze en de app maakt er zinnen van.
    Een moment is {s: vaste sleutel, t: tijd, weg: telt niet meer, d: gegevens}. Alleen wat iemand in de league raakt, komt erop.
-   d.k zegt wat het is: goal, assist, penmis, penred, rood, eigen, cap, top, wis, inhaal, duel, dag of ruil.
+   d.k zegt wat het is: nul (clean sheet), goal, assist, penmis, penred, rood, eigen, cap, top, wis, inhaal, duel, dag of ruil.
    d.w = wie het raakt: [manager, "h", factor] heeft hem opgesteld, [manager, "b"] op de bank, [manager, "v", gw] verkocht.
    d.z = 1: we zagen het pas achteraf en weten dus alleen de dag. */
 const LOS=[["penalties_missed","penmis"],["penalties_saved","penred"],["red_cards","rood"],["own_goals","eigen"]];
@@ -79,6 +79,7 @@ export function tijdlijn(c,h,oud=[]){
     zet(`cap:${gw}:${id}`,{k:"cap",...speler(id),pt:punten(id),...nb(S(id).t),w:es.map(([e,x])=>{ const naar=dnp&&P[e].p.find(q=>q[1]>1&&q[0]!==id); return [e,"h",x,...(naar?[S(naar[0]).n]:[])]; }),...(dnp?{dnp:1}:{})},klaarOm(id)); }
   const alle=new Set(c.leden.flatMap(e=>[...(g.picks[e]?.p||[]).map(q=>q[0]),...(g.verkocht?.[e]||[]).map(v=>v[0])]));
   for(const id of alle) if(!bandVan.has(id)&&(punten(id)>=12||stond.has(`top:${gw}:${id}`))&&gespeeld(S(id).t)) zet(`top:${gw}:${id}`,{k:"top",...speler(id),pt:punten(id),...nb(S(id).t),w:wie(id)},klaarOm(id));
+  for(const id of alle) if(achterin(S,id)&&h.nul(id)&&gespeeld(S(id).t)){ const f=laatst(van(S(id).t)), w=wie(id).filter(x=>x[1]!=="v"); if(w.length) zet(`nul:${gw}:${id}`,{k:"nul",...speler(id),...duel(f),st:[f.team_h_score??0,f.team_a_score??0],w},klaarOm(id)); }
   for(const e of c.leden) for(const [van0,naar] of P[e]?.w||[]) if(minuten(naar)>0) zet(`wis:${gw}:${e}:${van0}:${naar}`,{k:"wis",e,...speler(naar),pt:punten(naar),voor:S(van0).n,...nb(S(naar).t)},tijd(laatst(van(S(naar).t).filter(f=>f.started)),2*UUR));
 
   /* Na de deadline: wie haalde wie? Die staan bij de deadline zelf, ook als FPL ze later vrijgeeft. */
@@ -97,7 +98,7 @@ export function tijdlijn(c,h,oud=[]){
     zet(s,{k:"dag",dag:deel(aftrap(die[0]),{weekday:"long"}),top:st,...(i===dagen.length-1?{einde:1}:{})},tijd(die.at(-1),2*UUR)); });
 
   /* Wat er wel stond en nu niet meer klopt, zoals een kaart die is ingetrokken. */
-  for(const m of oud) if(!gezien.has(m.s)&&!m.weg&&(m.d.k==="wis"||LOS.some(([,k])=>k===m.d.k)&&bekend.has(m.d.f))) uit.push({s:m.s,d:m.d,weg:true});
+  for(const m of oud) if(!gezien.has(m.s)&&!m.weg&&(["wis","nul"].includes(m.d.k)||LOS.some(([,k])=>k===m.d.k)&&bekend.has(m.d.f))) uit.push({s:m.s,d:m.d,weg:true});
   /* Alleen wat nieuw of veranderd is hoeft naar de database. */
   const gelijk=(a,b)=>JSON.stringify(sorteer(a))===JSON.stringify(sorteer(b));
   return uit.filter(m=>{ const o=stond.get(m.s); return !o||o.weg!==m.weg||!gelijk(o.d,m.d); });
@@ -115,7 +116,7 @@ function raakt(d){
     case "goal": return [...op(d.w,d.n,`je goal van ${d.n}`),...op(d.aw||[],d.a?.n,`je assist van ${d.a?.n}`)];
     case "assist": return op(d.w,d.n,`je assist van ${d.n}`);
     case "penmis": return op(d.w,d.n,`de gemiste penalty van ${d.n}`); case "penred": return op(d.w,d.n,`de gestopte penalty van ${d.n}`);
-    case "rood": return op(d.w,d.n,`de rode kaart van ${d.n}`); case "eigen": return op(d.w,d.n,`het eigen doelpunt van ${d.n}`);
+    case "nul": return op(d.w,d.n,`je clean sheet van ${d.n}`); case "rood": return op(d.w,d.n,`de rode kaart van ${d.n}`); case "eigen": return op(d.w,d.n,`het eigen doelpunt van ${d.n}`);
     case "cap": return d.w.map(([e])=>[e,`je aanvoerder ${d.n}`]); case "top": return op(d.w,d.n,`je ${d.pt} punten van ${d.n}`);
     case "wis": return [[d.e,`je automatische wissel ${d.n}`]];
     case "ruil": return [[d.e,d.chip==="freehit"?"je Free Hit":d.chip?"je Wildcard":d.l.length>1?`je ${d.l.length} wissels`:`je wissel ${d.l[0][3]} voor ${d.l[0][1]}`]];
