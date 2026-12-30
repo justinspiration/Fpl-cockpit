@@ -218,6 +218,7 @@ export function maakTeams(o){
     const vooraf=S?.fase==="vooraf", in2=S?[S.a,S.b].map(t=>({t,q:t.lijst.find(x=>x.id===+id)})):[], heel=vooraf||!W?[]:W.teams.map(t=>({t,q:t.lijst.find(x=>x.id===+id)})), raw=bron.spelers[id];
     const p=in2.find(x=>x.q)?.q||heel.find(x=>x.q)?.q||raw&&reken({e:"",straf:0,p:[[+id,1,0,0]]},bron,null).lijst[0]; if(!p) return "";
     const s=vooraf?"":staat(p), begon=!vooraf&&s!=="st"&&p.st!=="geen", nu=p.fx.find(f=>f.st===1), opbouw=S?S.opbouw:W.opbouw, k=shirtKleur(p.t), foto=o.spelerFoto?.(+id);
+    const prijs=D.db?.find(q=>q.id===+id)?.c, kans=o.speelkans?.(+id);
     const status=vooraf?"Nog niet begonnen":s==="nu"?nu?`Speelt nu, ${nu.min||0}e minuut`:"Tussen twee wedstrijden":s==="st"?`Speelt ${dag(p.fx[0]?.k,1)||"later"}`:p.st==="geen"?"Vrij deze week":s?"Speelde niet":"Klaar";
     const rol=q=>!q?"Heeft hem niet":q.erin?"Ingevallen":q.eruit?"Eruit gewisseld":q.bank&&!q.x?"Op de bank":q.band&&!q.cap?"Neemt de band over":q.cap&&!q.band?"Aanvoerder, speelde niet":q.cap?q.x===3?"Triple Captain":"Aanvoerder":"In de basis";
     /* 1. Wat doet hij in dit duel? */
@@ -234,8 +235,8 @@ export function maakTeams(o){
     /* 4. Wie in de league heeft hem? */
     const van=heel.filter(z=>z.q), G=[["Aanvoerder",van.filter(z=>z.q.x>1)],["Basis",van.filter(z=>z.q.x===1)],["Bank",van.filter(z=>!z.q.x)]].filter(g=>g[1].length);
     const bezit=heel.length?`<section class="bl-b"><h3>${!van.length?"Niemand in de league heeft hem":van.length===heel.length?"Iedereen heeft hem":van.length===1?"1 manager heeft hem":`${van.length} van de ${heel.length} hebben hem`}</h3>${G.map(([t,l])=>`<div><small>${t}</small><p>${l.sort((q,r)=>isIk(r.t.e)-isIk(q.t.e)).map(({t:m})=>knop("man:"+m.e,`${mini(m.e)}${N(m.e)}`,isIk(m.e)?"n-ik":"",`aria-haspopup="dialog" aria-label="Bekijk het team van ${N(m.e)}"`)).join("")}</p></div>`).join("")}</section>`:"";
-    return `<div class="vel bl" style="--k:${k.hoofd}"><header><div class="bl-s">${hemd(p.t,"")}${foto?`<img src="${foto}" alt="" draggable="false" onload="this.parentNode.classList.add('n-f')" onerror="this.remove()">`:""}</div><div class="bl-t"><h2>${esc(p.n)}</h2><p>${{GKP:"Keeper",DEF:"Verdediger",MID:"Middenvelder",FWD:"Aanvaller"}[p.p]||""}, ${KLUB[p.t]||p.t}</p></div><div class="bl-p">${begon?`<strong>${min(p.pt)}</strong><small>${Math.abs(p.pt)===1?"punt":"punten"}</small>`:p.xp!=null?`<strong>${komma(p.xp)}</strong><small>verwacht</small>`:""}</div><div class="bl-a"><i class="pv${s?" n-"+s:""}"></i><span>${status}</span>${begon&&p.xp!=null?`<em>${komma(p.xp)} verwacht</em>`:""}</div>${knop("vel-dicht",o.kruis,"x",'aria-label="Sluiten"')}</header>
-      <div class="knoppen">${duel}${wed}${vorm}${bezit}</div></div>`;
+    return `<div class="vel bl" style="--k:${k.hoofd}"><header><div class="bl-s">${hemd(p.t,"")}${foto?`<img src="${foto}" alt="" draggable="false" onload="this.parentNode.classList.add('n-f')" onerror="this.remove()">`:""}</div><div class="bl-t"><h2>${esc(p.n)}</h2><p>${{GKP:"Keeper",DEF:"Verdediger",MID:"Middenvelder",FWD:"Aanvaller"}[p.p]||""}, ${KLUB[p.t]||p.t}${prijs?`, £${komma(prijs)}m`:""}</p></div><div class="bl-p">${begon?`<strong>${min(p.pt)}</strong><small>${Math.abs(p.pt)===1?"punt":"punten"}</small>`:p.xp!=null?`<strong>${komma(p.xp)}</strong><small>verwacht</small>`:""}</div><div class="bl-a"><i class="pv${s?" n-"+s:""}"></i><span>${status}</span>${begon&&p.xp!=null?`<em>${komma(p.xp)} verwacht</em>`:""}</div>${knop("vel-dicht",o.kruis,"x",'aria-label="Sluiten"')}</header>
+      <div class="knoppen">${kans?`<p class="bl-k">${kans}</p>`:""}${duel}${wed}${vorm}${bezit}</div></div>`;
   }
 
   /* De stand van een duel buiten de duelpagina, zoals op Week. kort = alleen "41-38", voor tussen de namen. */

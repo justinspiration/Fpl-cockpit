@@ -130,7 +130,7 @@ export function reacties(momenten,lijst,nu,naam){
     for(const [e,wat] of raakt(m.d)){ if(gehad.has(e)) continue; gehad.add(e);
       const l=alle.filter(x=>x.e!==e), rust=l.length&&nu-Math.max(...l.map(x=>Date.parse(x.t)))>=2*MIN; if(!l.length||nu-Math.min(...l.map(x=>Date.parse(x.t)))>12*UUR) continue;
       const wie=l.length>3?`${naam(l[0].e)}, ${naam(l[1].e)} en ${l.length-2} anderen`:lijstje(l.map(x=>naam(x.e))), lacht=l.every(x=>x.k==="lach"), een=l.length===1;
-      const b={e,soort:"reactie",groep:`reactie:${m.s}:${e}`,naar:"arena/live",titel:`${[...new Set(l.map(x=>TEKENS[x.k]))].join("")} ${wie}`,tekst:lacht?`${een?"Lacht":"Lachen"} om ${wat}.`:`${een?"Reageert":"Reageren"} op ${wat}.`};
+      const b={e,soort:"reactie",groep:`reactie:${m.s}:${e}`,naar:m.d.k==="ruil"?`analyse/transfers&doel=ruil|${m.s.split(":").slice(1).join("|")}`:`live/lijn&doel=moment|${m.s}`,titel:`${[...new Set(l.map(x=>TEKENS[x.k]))].join("")} ${wie}`,tekst:lacht?`${een?"Lacht":"Lachen"} om ${wat}.`:`${een?"Reageert":"Reageren"} op ${wat}.`};
       if(l.length>=5) uit.push({...b,sleutel:`reactie:${m.s}:${e}:2`}); if(rust||l.length>=3) uit.push({...b,sleutel:`reactie:${m.s}:${e}:1`}); }
   }
   return uit;

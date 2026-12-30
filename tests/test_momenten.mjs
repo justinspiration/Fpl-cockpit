@@ -151,3 +151,12 @@ test("clean sheet: na afloop voor keeper en verdediger in de basis, en meteen al
   zet(1); s.g.nulweg={}; s.live.fixtures[0].finished_provisional=true;
   const l=momenten(ctx("2026-12-26T16:55:00Z",s)); assert.equal(soort(l,"nul")[0].titel,"Clean sheet voor Saka!","Rice zit op de bank"); assert.equal(soort(l,"nul",R)[0].titel,"Clean sheet voor Saka!");
 });
+test("elke melding brengt je naar een plek die de app kent",async()=>{
+  const {readFileSync}=await import("node:fs"), {isPlek}=await import("../scripts/next_toestel.mjs"), {leesAdres}=await import("../scripts/next_app.mjs"), bron=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
+  const app=bron("scripts/next_app.mjs"), code=bron("supabase/functions/arena-melding/momenten.mjs")+bron("supabase/functions/arena-melding/tijdlijn.mjs");
+  const doelen=new Set([...code.matchAll(/&doel=([a-z]+)\|/g)].map(m=>m[1])); assert.deepEqual([...doelen].sort(),["duel","man","moment","ruil","speler"]);
+  for(const d of doelen) assert.match(app,new RegExp(`\\n    ${d}:`),d);
+  for(const [,n] of code.matchAll(/["`]((?:week|arena|live|analyse)\/[a-z]+)["`&]/g)){ const {blad,sub}=leesAdres("#awblad="+n); assert.equal(`${blad}/${sub}`,n); }
+  const fx=[F(1,10,13,"2026-12-26T12:30:00Z"),F(2,11,12,"2026-12-26T15:00:00Z")], l=momenten(ctx("2026-12-26T12:12:00Z",spel(fx,{})));
+  for(const b of l) assert.ok(isPlek(b.naar),b.naar); assert.match(soort(l,"duel")[0].naar,/^live\/nu&doel=duel\|\d+,\d+\|17$/); assert.match(soort(l,"kapitein")[0].naar,/^live\/nu&doel=speler\|\d+\|17$/);
+});

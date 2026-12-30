@@ -75,6 +75,9 @@ export const perTeken=r=>TEKENS.map(([k])=>[k,r.filter(x=>x[1]===k).map(x=>x[0])
 export const tik=(r,ik,k)=>{ const was=r.find(x=>x[0]===ik)?.[1]; return {nieuw:was===k?null:k,r:[...r.filter(x=>x[0]!==ik),...(was===k?[]:[[ik,k]])]}; };
 export const heel=x=>Array.isArray(x?.momenten)&&Array.isArray(x.weken)&&x.momenten.every(m=>typeof m.s==="string"&&m.d&&Array.isArray(m.r)&&Number.isFinite(Date.parse(m.t)));
 
+/* Het nieuwste moment van een speler: zijn goal, zijn assist (die kan bij een goal horen) of zijn clean sheet. */
+export const zoekMoment=(l,k,id)=>l.filter(m=>!m.weg&&(m.d.k===k&&m.d.p===id||k==="assist"&&m.d.a?.p===id)).sort((a,b)=>Date.parse(b.t)-Date.parse(a.t))[0]||null;
+
 /* ── Het scherm ── */
 const PAD="/rest/v1/rpc/arena_tijdlijn", STUK=8;
 export function maakTijdlijn(o){
@@ -215,7 +218,14 @@ export function maakTijdlijn(o){
     else if(act==="tlgw"){ if(arg){ ST.gw=+arg===ST.laatst?null:+arg; ST.meer=STUK; op=0; ververs(); } } else return false;
     return true;
   }
+  /* De rij van één moment. Een melding kent alleen de speler ("goal:18:430"): dan telt zijn nieuwste. Null zolang hij er nog niet is. */
+  function vind(s){
+    const [k,g,id]=s.split(":"), x=DATA.get(+g); if(!x){ if(ST.laatst!=null&&+g!==ST.laatst&&ST.gw!==+g){ ST.gw=+g; op=0; ververs(); } return null; }
+    const m=x.momenten.find(q=>q.s===s)||zoekMoment(x.momenten,k,+id); if(!m) return null;
+    const rij=()=>{ const t=[...RIJ].find(([,ms])=>ms.some(q=>q.s===m.s))?.[0]; return t?document.querySelector(`#nxlijn [data-tl="${CSS.escape(t)}"]`):null; };
+    const gw=+g===ST.laatst?null:+g; if(ST.gw!==gw||ST.mij||!rij()){ ST.gw=gw; ST.mij=false; ST.meer=99; teken(); } return rij();
+  }
   /* html: meteen gevuld met wat we al weten, zodat er bij het openen niets verspringt. */
   const vak=(id,h,extra="")=>`<div id="${id}"${extra}>${h}</div>`;
-  return {ververs,teken,doe,lijn:()=>vak("nxlijn",inhoud()),kort,los,duel:(a,b,gw)=>vak("nxverloop",verloop(a,b,gw),` data-a="${a}" data-b="${b}" data-gw="${gw}"`)};
+  return {ververs,teken,doe,vind,lijn:()=>vak("nxlijn",inhoud()),kort,los,duel:(a,b,gw)=>vak("nxverloop",verloop(a,b,gw),` data-a="${a}" data-b="${b}" data-gw="${gw}"`)};
 }

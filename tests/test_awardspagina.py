@@ -49,7 +49,7 @@ class AwardsData(unittest.TestCase):
         nodig = _spelers({k: d.get(k) for k in ("awards", "archief", "arena")}, set())
         self.assertTrue(nodig)
         self.assertEqual({p["id"] for p in a["db"]}, nodig & {p["id"] for p in d["db"]})
-        self.assertTrue(all(set(p) <= {"id", "n", "t", "code"} for p in a["db"]))
+        self.assertTrue(all(set(p) <= {"id", "n", "t", "code", "c"} for p in a["db"]))
         groot = len(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
         self.assertLess(len(json.dumps(a, ensure_ascii=False, separators=(",", ":"))) * 5, groot)
 

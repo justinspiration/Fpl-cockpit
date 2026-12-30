@@ -1948,9 +1948,10 @@ def awards_data(d):
 
     De spelersdatabase gaat mee voor de foto's en shirtkleuren, maar alleen de
     spelers die in de awards, het archief of de Arena voorkomen, en alleen de
-    velden die spelerFoto/fotoAlt/shirtKleur lezen."""
+    velden die spelerFoto/fotoAlt/shirtKleur lezen, plus de prijs (c) voor het
+    blad van een speler."""
     ids = _speler_ids({k: d.get(k) for k in ("awards", "archief", "arena")}, set())
-    db = [{k: p[k] for k in ("id", "n", "t", "code") if k in p}
+    db = [{k: p[k] for k in ("id", "n", "t", "code", "c") if k in p}
           for p in d.get("db") or [] if p.get("id") in ids]
     return {
         "gw": d.get("gw"), "gw_naam": d.get("gw_naam"),

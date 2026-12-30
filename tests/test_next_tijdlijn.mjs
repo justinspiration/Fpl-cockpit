@@ -52,3 +52,7 @@ test('wissels: één blok bij de deadline, met naam, wildcard en straf',()=>{
   assert.deepEqual([verhaal(wc.d,o).kop,verhaal(wc.d,o).sub],['Max speelt de Wildcard','Nieuw: B en D']);
   const l=rijen([een,twee,wc]); assert.equal(l.length,1); assert.equal(l[0].ruil.length,3); assert.ok(inDuel(een.d,'1','2'));
 });
+test('een melding vindt het nieuwste moment van die speler, ook een assist die bij een goal staat',async()=>{
+  const {zoekMoment}=await import('../scripts/next_tijdlijn.mjs'), l=[{s:'a',t:'2026-12-30T20:00:00Z',d:{k:'goal',p:7,a:{p:9}}},{s:'b',t:'2026-12-30T20:30:00Z',d:{k:'goal',p:7}},{s:'c',t:'2026-12-30T20:40:00Z',weg:true,d:{k:'goal',p:7}}];
+  assert.equal(zoekMoment(l,'goal',7).s,'b'); assert.equal(zoekMoment(l,'assist',9).s,'a'); assert.equal(zoekMoment(l,'nul',7),null);
+});
