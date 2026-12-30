@@ -34,6 +34,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import opta as OPTA
 import bronnen as BRONNEN
+import chips as CHIPS
 
 
 def _getal(v, standaard=0.0):
@@ -1962,6 +1963,7 @@ def awards_data(d):
         "arena": d.get("arena"), "clubkleur": d.get("clubkleur"), "db": db,
         "verwacht": d.get("verwacht") or {},
         "verkocht": verkocht_punten(d.get("archief"), d.get("historie")),
+        "helft": CHIPS.helft(d.get("archief"), d.get("historie")),
         # Wie er in de selecties twijfelachtig is: [status van FPL, kans in procenten].
         "twijfel": {p["id"]: [p["status"], p.get("speelkans")] for p in d.get("db") or []
                     if p.get("id") in ids and p.get("status") in ("d", "i", "s", "u", "n")},
@@ -2294,10 +2296,10 @@ def render_web(d):
 # hem importeert — de Action zou dus zijn gestrand op een ImportError. Nu wordt
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
-    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "next_teams.mjs", "next_tijdlijn.mjs", "next_ploeg.mjs", "next_live.mjs", "next_duel.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
+    "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "next_teams.mjs", "next_tijdlijn.mjs", "next_ploeg.mjs", "next_live.mjs", "next_duel.mjs", "next_helft.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
-    "stand.py", "archief.py", "vorm.py",
+    "stand.py", "archief.py", "chips.py", "vorm.py",
 ]
 # Gegevens die de scripts nodig hebben maar niet zelf ophalen: jouw id's, de
 # spelregels, handmatig geverifieerde blessures en rolwijzigingen, en de
