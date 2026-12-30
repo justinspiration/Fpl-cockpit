@@ -2086,7 +2086,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=7f4933a7c5">
+<link rel="stylesheet" href="scripts/next.css?v=77e429e3de">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -2129,7 +2129,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=2452844753"),import("./scripts/next_regels.mjs?v=3454dd6828"),import("./scripts/next_toestel.mjs?v=9d042ed79f"),import("./scripts/next_geluid.mjs?v=63bd9d856d"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=b98b559dd6"),import("./scripts/next_tijdlijn.mjs?v=49eeafa997"),import("./scripts/next_ploeg.mjs?v=83ca149a92"),import("./scripts/next_live.mjs?v=7ac971d5d3"),import("./scripts/next_duel.mjs?v=d6bc771538")]).then(([a,r,t,g,i,s,l,p,v,d])=>{ window.AWLIVE=v; window.AWDUEL=d; window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=cde22e9dd1"),import("./scripts/next_regels.mjs?v=3454dd6828"),import("./scripts/next_toestel.mjs?v=9d042ed79f"),import("./scripts/next_geluid.mjs?v=63bd9d856d"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=b98b559dd6"),import("./scripts/next_tijdlijn.mjs?v=49eeafa997"),import("./scripts/next_ploeg.mjs?v=83ca149a92"),import("./scripts/next_live.mjs?v=7ac971d5d3"),import("./scripts/next_duel.mjs?v=d6bc771538"),import("./scripts/next_helft.mjs?v=cc6dbc8ee2")]).then(([a,r,t,g,i,s,l,p,v,d,h])=>{ window.AWHELFT=h; window.AWLIVE=v; window.AWDUEL=d; window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2505,11 +2505,12 @@ return STEMAPI.opnieuw();
 function awUitgelogd(){ AWWIE=""; try{ localStorage.removeItem("awWie"); }catch(_){} racebaan(); return STEMAPI?.opnieuw(); }
 function awPoort(){ awApp().poort(); }
 function awWrapped(){ history.replaceState(null,"","#awblad=week"); awApp().wrapped(); }
+function awHelft(){ history.replaceState(null,"","#awblad=week"); awApp().helft(); }
 function awSpring(naar){ return awApp().spring(naar); }
 const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,offline:()=>!!window.AWOFFLINE,AWMAN,esc,regels:window.AWREGELS,awVs,shirtKleur,vsAftel,vsOpSlot,stemRonde,stemEigen,stemKeuzes,
 gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
 posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
-inlog:window.AWINLOGGEN, teams:window.AWTEAMS, ploeg:window.AWPLOEG, live:window.AWLIVE, duel:window.AWDUEL, spelerFoto:id=>{ const p=(D.db||[]).find(x=>x.id===id); return p?.code?spelerFoto(p,"110x140"):""; }, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
+inlog:window.AWINLOGGEN, teams:window.AWTEAMS, ploeg:window.AWPLOEG, live:window.AWLIVE, duel:window.AWDUEL, helft:window.AWHELFT, spelerFoto:id=>{ const p=(D.db||[]).find(x=>x.id===id); return p?.code?spelerFoto(p,"110x140"):""; }, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
 stemWacht:g=>!!STEMAPI?.wacht(g), stemLaadt:()=>STEMAPI?STEMAPI.laadt():!STEMMIS, stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
 stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
 stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
@@ -3055,7 +3056,7 @@ racebaan();
   document.getElementById("awseizoenbox").removeAttribute("aria-busy");
   document.documentElement.dataset.alleen = "klaar";
   window.AWTOESTEL.start(() => awardsPaneel(), window.AWGELUID, () => window.AWREGELS.maakRegels(D).laatste, awSpring);
-  if (/awblad=wrapped/.test(location.hash)) awWrapped(); else awPoort();
+  if (/awblad=wrapped/.test(location.hash)) awWrapped(); else if (/awblad=helft/.test(location.hash)) awHelft(); else awPoort();
 })();
 </script>
 </body>
