@@ -291,7 +291,7 @@ export function maakApp(o){
   }
 
   /* ── Duel ── */
-  const T=o.teams.maakTeams({nieuw:()=>{ for(const [id,f] of [["nxraak",raak],["nxarena",arenaLive],["nxstrook",strook],["nxvs",vsBlad]]){ const el=document.getElementById(id), h=el&&f(); if(el&&el.innerHTML!==h) el.innerHTML=h; } L.teken(); P.teken(); X.teken(); H.teken(); stip(); vel(); },spelerFoto:o.spelerFoto,gebeurd,D,esc,knop,N,isIk,mini,shirtKleur:o.shirtKleur,kruis:svg(KRUIS),config:()=>o.stemMod().then(m=>m.config())});
+  const T=o.teams.maakTeams({nieuw:()=>{ for(const [id,f] of [["nxraak",raak],["nxarena",arenaLive],["nxstrook",strook],["nxvs",vsBlad]]){ const el=document.getElementById(id), h=el&&f(); if(el&&el.innerHTML!==h) el.innerHTML=h; } L.teken(); P.teken(); X.teken(); H.teken(); stip(); vel(); },spelerFoto:o.spelerFoto,speelkans:id=>{ const x=o.regels.twijfels([{id}],D.twijfel)[0]; return x&&`Volgende ronde: ${x.t.replace(/kans$/,"kans om te spelen")}.`; },gebeurd,D,esc,knop,N,isIk,mini,shirtKleur:o.shirtKleur,kruis:svg(KRUIS),config:()=>o.stemMod().then(m=>m.config())});
   /* Er gebeurt iets met jouw team: een deuntje en een korte strook bovenin, over alles heen. */
   let strookKlok=0;
   function gebeurd(was,nu){
@@ -333,7 +333,7 @@ export function maakApp(o){
   /* Kwam je van een team, dan brengt sluiten je daar weer terug, op dezelfde plek. */
   const terugpijl=()=>{ const x=ST.naarTeam!=null&&dlgV.querySelector(".x"); if(x){ x.innerHTML=svg(LINKS); x.setAttribute("aria-label","Terug naar het team"); } };
   /* Het duel is een eigen scherm over de app heen. */
-  const openDuel=(a,b,gw,van)=>{ const r=X.ronde(), g=+gw||r?.gw||V().gw||R.laatste, rij=(g===r?.gw?X.reeks(r):g===V().gw?X.reeks({paren:paren().map(p=>[String(p.a),String(p.b)])}):(A.duels?.[g]||[]).filter(d=>d.b).map(d=>[String(d.a),String(d.b)])); let p=rij.find(q=>q.includes(a)&&q.includes(b))||(isIk(b)?[b,a]:[a,b]);
+  const openDuel=(a,b,gw,van)=>{ const r=X.ronde(), g=+gw||r?.gw||V().gw||R.laatste, rij=(g===r?.gw?X.reeks(r):g===V().gw?X.reeks({paren:paren().map(p=>[String(p.a),String(p.b)])}):(A.duels?.[g]||[]).filter(d=>d.b).map(d=>[String(d.a),String(d.b)])).map(q=>isIk(q[1])?[q[1],q[0]]:q); let p=rij.find(q=>q.includes(a)&&q.includes(b))||(isIk(b)?[b,a]:[a,b]);
     maakDialogen(); ST.wk=null; H.zet({a:p[0],b:p[1],gw:g,reeks:rij,ver:false,zicht:"veld"}); if(dlgD.open){ H.teken(); T.ververs(); L.ververs(); return; } dlgD.innerHTML=H.html(); openDialoog(dlgD,van); dlgD.querySelector('[data-nx="du-dicht"]').focus({preventScroll:true}); T.ververs(); };
   const sluitDuel=()=>sluitDialoog(dlgD,dlgD.querySelector(".du"));
   const poster=(a,b,gw,d,onder,attr="",deel="")=>{ const id=`${a}-${b}${gw||"x"}${d?"u":""}`, uit=d&&!d.voorlopig&&d.winnaar;
@@ -451,7 +451,10 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     setTimeout(()=>{ d._dicht=0; d.classList.remove("dicht"); el.style.transition=el.style.transform=el.style.borderRadius=""; d.close(); if(d===dlgW){ WR.klok.forEach(clearTimeout); el.querySelector(".sl").innerHTML=""; o.teken(); }
       const t=d._terug; (t?.isConnected?t:document.querySelector(d._sel||"#x"))?.focus({preventScroll:true}); },naarMs(260)); };
   const sluitWrap=()=>sluitDialoog(dlgW,dlgW.querySelector(".wr")), sluitVel=echt=>{ const y=ST.naarTeam; ST.naarTeam=null; if(y==null||echt===true) return sluitDialoog(dlgV,dlgV.querySelector(".vel")); toonTeam(); dlgV.querySelector(".pl-lijf").scrollTop=y; };
-  const openDialoog=(d,van)=>{ d._terug=van; d._sel=van?.dataset?.nx?`[data-nx="${CSS.escape(van.dataset.nx)}"]`:null; document.documentElement.classList.add("nx-vast"); if(!d.open) d.showModal(); };
+  const openDialoog=(d,van)=>{ d._terug=van; d._sel=van?.dataset?.nx?`[data-nx="${CSS.escape(van.dataset.nx)}"]`:null; document.documentElement.classList.add("nx-vast"); 
+    /* De browser zet de focus op de eerste knop en schuift die in beeld, terwijl het venster nog onderweg is. Dan staat alles
+       even scheef. Zolang de inhoud niet meedoet krijgt het venster zelf de focus, en blijft alles op zijn plek. */
+    if(d.open) return; const k=d.firstElementChild; if(k) k.inert=true; d.showModal(); if(k) k.inert=false; };
   const openVel=(k,g,van)=>{ maakDialogen(); dlgV.setAttribute("aria-label","Ranglijst"); dlgV.innerHTML=rangHtml(k,g); openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); dlgV.querySelector(".n-ik")?.scrollIntoView({block:"nearest"}); };
   /* Tellende cijfers en de stand die verschuift; met minder beweging staat het eindbeeld er meteen. */
   const leef=(sl,vast)=>{ const later=(f,ms)=>WR.klok.push(setTimeout(f,ms));
@@ -579,6 +582,30 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
   document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[data-nx][role="button"]')){ e.preventDefault(); doe(e.target,e); } });
   document.addEventListener("change",e=>{ const k=e.target.dataset?.nxkies; if(k===undefined) return; if(!dlgD?.open){ const d=vsPaar(); d[k]=e.target.value; ST.vs=d; ST.wk=null; return terug(`#nxvs [data-nxkies="${k}"]`); } const {a,b,gw}=H.nu(), d=[a,b]; d[k]=e.target.value; openDuel(d[0],d[1],gw,null); H.zet({zicht:"analyse"}); H.teken(); });
   document.addEventListener("error",e=>{ if(e.target.tagName==="IMG"&&e.target.closest(".nx")) e.target.style.visibility="hidden"; },true);
+  document.addEventListener("pointerdown",()=>document.documentElement.classList.remove("nx-toets"),true);
+  document.addEventListener("keydown",e=>{ if(["Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)&&!e.target.matches?.("input,textarea")) document.documentElement.classList.add("nx-toets"); },true);
+
+  /* ── Vanaf een melding naar precies dat ene moment, die speler of dat duel ── */
+  let zoek=0, beurt=0;
+  const licht=el=>{ el.scrollIntoView({block:"center",behavior:"instant"}); if(!rustig.matches) el.animate?.([{boxShadow:"inset 0 0 0 100vmax #ffffff2e"},{boxShadow:"inset 0 0 0 100vmax #ffffff2e",offset:.4},{boxShadow:"inset 0 0 0 100vmax #fff0"}],{duration:1900,easing:"ease-out"}); };
+  /* Geeft true zodra het gelukt is. De cijfers zijn er soms pas na een tel. */
+  const DOEL={
+    duel:(p,g)=>{ const [a,b]=p.split(","); if(P.bestaat(a)&&P.bestaat(b)) openDuel(a,b,g,null); return true; },
+    speler:(id,g)=>{ openSpeler(`${id}|${g}`,null); return !!dlgV?.open; },
+    man:e=>{ openMan(e,null); return true; },
+    ruil:(g,e)=>{ if(+g!==P.transferGw()){ P.doe("pltr",g); T.ververs(); } 
+      /* De reacties komen soms net na de transfers. Daar even op wachten, anders schuift de kaart weg na het scrollen. */
+      const el=document.querySelector(`#nxruil [data-ruil="${CSS.escape(`${g}:${e}`)}"]`), ja=el&&(el.querySelector("[data-tl]")||beurt>15); if(ja) licht(el); return !!ja; },
+    moment:s=>{ const el=L.vind(s); if(el) licht(el); return !!el; }};
+  function naarDoel(hash){
+    const m=/&doel=([^&]+)/.exec(hash); clearInterval(zoek); if(!m) return; const {blad,sub}=o.plek(), [soort,...wat]=decodeURIComponent(m[1]).split("|"), f=Object.hasOwn(DOEL,soort)&&DOEL[soort];
+    try{ history.replaceState(null,"","#awblad="+blad+(sub?"/"+sub:"")); }catch{} if(!f) return;
+    /* Ga je zelf ergens anders heen, dan houdt het zoeken op. */
+    beurt=0; const stop=()=>{ clearInterval(zoek); removeEventListener("pointerdown",stop,true); }, probeer=()=>{ if(document.querySelector("dialog.nx-inlog[open]")) return; if(++beurt>100||o.plek().blad!==blad||f(...wat)) stop(); };
+    addEventListener("pointerdown",stop,true); zoek=setInterval(probeer,200); probeer();
+  }
+  /* De app stond al open. Alleen wat zichzelf bijwerkt kan zonder opnieuw te laden. */
+  const spring=naar=>{ const {blad,sub}=leesAdres("#awblad="+naar); if(!["live","analyse"].includes(blad)) return false; o.naar(blad,sub); naarDoel("#awblad="+naar); return true; };
   let oog=null, klaar=false;
   function bind(){ meldBij(); stip(); T.ververs(); L.ververs(); if(klaar) inlog.poort();
     oog?.disconnect(); const l=document.querySelectorAll("#awdeel [data-zien]:not(.zien)"); if(!l.length) return;
@@ -586,5 +613,5 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(rustig.matches||!("IntersectionObserver" in window)) return l.forEach(zie);
     oog=new IntersectionObserver(r=>r.forEach(x=>{ if(x.isIntersecting){ zie(x.target); oog.unobserve(x.target); } }),{threshold:.35}); l.forEach(x=>oog.observe(x));
   }
-  return {pagina,nav,bind,poort:()=>{ klaar=true; inlog.poort(); },wrapped:()=>{ if(R.laatste==null) return; o.zetGw(R.laatste); o.teken(); openWrap(R.laatste,null); },toonDuel:(a,b)=>openDuel(String(a),String(b),null,null),openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
+  return {pagina,nav,bind,poort:()=>{ klaar=true; inlog.poort(); naarDoel(location.hash); },spring,wrapped:()=>{ if(R.laatste==null) return; o.zetGw(R.laatste); o.teken(); openWrap(R.laatste,null); },toonDuel:(a,b)=>openDuel(String(a),String(b),null,null),openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
 }

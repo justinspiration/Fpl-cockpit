@@ -165,7 +165,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   }
   document.getElementById("awseizoenbox").removeAttribute("aria-busy");
   document.documentElement.dataset.alleen = "klaar";
-  window.AWTOESTEL.start(() => awardsPaneel(), window.AWGELUID, () => window.AWREGELS.maakRegels(D).laatste);
+  window.AWTOESTEL.start(() => awardsPaneel(), window.AWGELUID, () => window.AWREGELS.maakRegels(D).laatste, awSpring);
   if (/awblad=wrapped/.test(location.hash)) awWrapped(); else awPoort();
 })();
 </script>

@@ -30,3 +30,16 @@ test("Wrapped: balk, knoppen en titel beginnen onder de klok van de telefoon",()
   assert.match(css,/--boven:calc\(env\(safe-area-inset-top\)/); assert.match(css,/\.nx \.wr\.vast\{--boven:0px\}/);
   for(const r of [/\.nx \.wr \.str\{position:absolute;top:calc\(var\(--boven\)/,/\.nx \.sl\{position:absolute;inset:var\(--boven\) 0 0/,/\.nx \.wr>\.x\{top:calc\(var\(--boven\)/]) assert.match(css,r);
 });
+
+test("een venster kan bij het openen niet wegschuiven, en de kop blijft onder de klok",()=>{
+  const css=readFileSync(pad("scripts/next.css"),"utf8"), app=readFileSync(pad("scripts/next_app.mjs"),"utf8");
+  assert.match(css,/dialog\.nx\{[^}]*overflow:clip/); assert.match(app,/k\.inert=true; d\.showModal\(\); if\(k\) k\.inert=false/);
+  assert.match(css,/\.nx \.du\{--boven:max\(10px,calc\(env\(safe-area-inset-top\)\*1\.36\)\)/);
+  const namen=[...css.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)], per=new Map();
+  for(const [,n,h] of namen){ assert.ok(!per.has(n)||per.get(n)===h,`twee verschillende animaties heten ${n}`); per.set(n,h); }
+});
+test("adressen van meldingen: alleen bekende vormen komen erdoor",async()=>{
+  const {isPlek}=await import("../scripts/next_toestel.mjs");
+  for(const n of ["week","arena/beker","live/lijn&doel=moment|goal:18:430","live/nu&doel=duel|258669,42910|18","analyse/transfers&doel=ruil|18|258669","analyse/teams&doel=man|258669"]) assert.ok(isPlek(n),n);
+  for(const n of ["","https://x.nl","week&doel=<b>|1","week&x=1",null]) assert.ok(!isPlek(n),String(n));
+});

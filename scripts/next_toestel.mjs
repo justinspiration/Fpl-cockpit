@@ -42,7 +42,9 @@ function volgAwards(laatste){
   };
   document.addEventListener("visibilitychange",kijk); setInterval(kijk,5*60e3);
 }
-export function start(teken,geluid,laatste){
+/* Een plek in de app: onderdeel, en eventueel wat daar open of in beeld hoort te staan. */
+export const isPlek=naar=>/^[a-z]+(\/[a-z]+)?(&doel=[a-z]+(\|[\w:,-]+)+)?$/.test(naar||"");
+export function start(teken,geluid,laatste,spring){
   if(laatste) volgAwards(laatste);
   addEventListener("pointerdown",()=>geluid?.maakKlaar());
   addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); vraag=e; teken(); });
@@ -50,10 +52,10 @@ export function start(teken,geluid,laatste){
   if(alsApp()){ const geladen=Date.now();
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||!verouderd(geladen)||wijzer.onLine===false) return;
       if(!bezigMetIets()) location.reload(); }); }
-  /* Op een melding getikt terwijl de app nog openstond: opnieuw laden, want er is iets nieuws te zien. */
+  /* Op een melding getikt terwijl de app nog openstond. Live onderdelen halen zichzelf bij, de rest laadt opnieuw. */
   wijzer.serviceWorker?.addEventListener?.("message",e=>{ /* Goals, assists en clean sheets hoor je al zodra de punten in de app binnenkomen. */
     if(e.data?.sein) return /^(goal|assist|nul)/.test(e.data.merk||"")?undefined:geluid?.speel();
-    const naar=e.data?.naar; if(!/^[a-z]+(\/[a-z]+)?$/.test(naar||"")) return;
+    const naar=e.data?.naar; if(!isPlek(naar)||!bezigMetIets()&&spring?.(naar)) return;
     history.replaceState(null,"","#awblad="+naar); location.reload(); });
   /* Alleen de awards: het bereik is deze ene pagina, de cockpit merkt er niets van. */
   wijzer.serviceWorker?.register("./sw.js",{scope:"./awards.html"}).catch(()=>{});
