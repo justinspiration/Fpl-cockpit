@@ -58,7 +58,7 @@ export function maakApp(o){
   /* ── Beeldmerken ── */
   let teller=0;
   const shirt=(naam,groot,club)=>{ const {hoofd,acc,tekst}=o.shirtKleur(club), streep=club==="NEW", t=streep?"#fff":tekst, id="nxs"+(++teller), n=esc(naam).toUpperCase();
-    return `<svg class="shirt" viewBox="0 0 200 190" aria-hidden="true"><defs><clipPath id="${id}"><path d="M62 8Q100 30 138 8L176 24 198 78 164 94 158 80V186H42V80L36 94 2 78 24 24Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="200" height="190" fill="${streep?"#241f20":hoofd}"/>${streep?'<path d="M20 0h18v190H20zM58 0h18v190H58zM124 0h18v190h-18zM162 0h18v190h-18z" fill="#f4f1ee"/><rect x="50" y="36" width="100" height="112" fill="#241f20"/>':""}<path d="M62 8Q100 30 138 8" fill="none" stroke="${streep?"#fff":acc}" stroke-width="7"/></g><text x="100" y="60" text-anchor="middle" fill="${t}" font-family="Barlow Condensed" font-weight="700" font-size="${naam.length>12?15:naam.length>7?20:25}">${n}</text><text x="100" y="138" text-anchor="middle" fill="${t}" font-family="Barlow Condensed" font-weight="700" font-size="86">${groot}</text></svg>`; };
+    return `<svg class="shirt" viewBox="0 0 200 190" aria-hidden="true"><defs><clipPath id="${id}"><path d="M62 8Q100 30 138 8L176 24 198 78 164 94 158 80V186H42V80L36 94 2 78 24 24Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="200" height="190" fill="${streep?"#241f20":hoofd}"/>${streep?'<path d="M20 0h18v190H20zM58 0h18v190H58zM124 0h18v190h-18zM162 0h18v190h-18z" fill="#f4f1ee"/><rect x="50" y="36" width="100" height="112" fill="#241f20"/>':""}<path d="M62 8Q100 30 138 8" fill="none" stroke="${streep?"#fff":acc}" stroke-width="7"/></g><text x="100" y="60" text-anchor="middle" fill="${t}" font-family="Barlow Condensed" font-weight="700" font-size="${naam.length>12?15:naam.length>7?20:25}">${n}</text><text x="100" y="138" text-anchor="middle" fill="${t}" font-family="Barlow Condensed" font-weight="700" font-size="${String(groot).length>2?74:86}">${groot}</text></svg>`; };
   const muur=(lijst,rijen,anim)=>{ let h="",i=0; for(let r=0;r<rijen;r++){ h+="<div>"; for(let s=0;s<(r%2?5:4);s++){ const a=lijst[i]; h+=`<u class="${a?"n-"+a:""}${a&&anim?" valt":""}"${a&&anim?` style="--d:${(.15+i*.045).toFixed(2)}s"`:""}></u>`; i++; } h+="</div>"; } return h; };
   const hemden=n=>Array.from({length:15},(_,i)=>`<svg viewBox="0 0 20 19" class="${i<n?"n-v":""}" style="--i:${i}" aria-hidden="true"><path d="M6 1q4 2.4 8 0l4 1.6 2 5.4-3.4 1.6L16 8v10.500H4V8l-.6 1.600L0 8l2-5.400Z"/></svg>`).join("");
   const veld=(xi,{ys,naam,anim})=>{ const per=k=>xi.filter(p=>p.p===k), max=Math.max(...xi.map(p=>p.pt)); let i=0;
@@ -280,13 +280,17 @@ export function maakApp(o){
     const r=X.ronde(); if(!r?.loopt) return ""; const [a,b]=X.reeks(r)[0], S=T.lees(a,b,r.gw), aan=T.actief(r.gw), telt=S&&["bezig","klaar"].includes(S.fase);
     return knop("blad:live/nu",`${mini(a)}${mini(b)}<span><b>${isIk(a)?"Jij":N(a)} tegen ${N(b)}</b><small>${aan?"<u></u>Nu live":S?.fase==="klaar"?"Eindstand":telt?"Tussenstand":"Begint zo"}, GW${r.gw}</small></span><strong>${telt?`${S.a.nu}-${S.b.nu}`.replace(/(^|-)-/g,"$1−"):""}</strong>${svg(RECHTS)}`,"wk-strook",`data-nxgw="${r.gw}"`);
   }
+  /* De Wrapped van de eerste helft staat drie weken groot op Week, daarna alleen nog bij Records. */
+  const helftKaart=(k="")=>{ const h=helft(); if(!h?.klaar) return ""; const top=h.stand.slice(0,3).map(r=>r.e);
+    return knop("helft",`<b>De eerste helft<br>Wrapped</b><span>GW1 tot en met GW${h.L} <em>${lees("awWrapped").helft?"Nog een keer":"Bekijk"}</em></span>${[[top[1],53,.84],[top[2],89,.88],[top[0],70,1]].filter(([e])=>e).map(([e,x,s])=>foto("juich",e,"",`left:${x}%;scale:${s};transform-origin:bottom`)).join("")}`,`ing hw-ing ${k}`); };
   function week(g){
     const s=R.prijzen(g).score.rij, r=s.find(x=>isIk(x.e)), plek=r&&1+s.filter(x=>x.v>r.v).length, klaar=eindig(g), t=rest();
     const n=klaar?schermen(g).length:0, bekeken=lees("awWrapped")[g];
     const kop=[...orden(s.map(x=>x.e))].slice(0,5);
     const tegel=klaar?knop("wrapped",`<b>Gameweek ${g}<br>Wrapped</b><span>${n} schermen <em>${bekeken?"Nog een keer":"Bekijk"}</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing")
       :knop("blad:live/nu",`<b>Gameweek ${g}<br>is bezig</b><span>De Wrapped komt als alles vaststaat <em>Volg live</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing");
-    return `<div class="week"><div>${tegel}
+    const hk=helft()?.klaar&&g>=helft().L&&R.laatste<=helft().L+2?helftKaart():"";
+    return `<div class="week"><div>${hk}${hk&&klaar?knop("wrapped",`${kop.slice(0,2).map(mini).join("")}<span><b>Gameweek ${g} Wrapped</b><small>${n} schermen</small></span><strong></strong>${svg(RECHTS)}`,"wk-strook"):tegel}
       <div class="regel">${r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${namen(s.filter(x=>x.v===s[0]?.v).map(x=>x.e))} bovenaan`)}<div>${t?`<b data-vsaftel>${t}</b>tot GW${D.gw} sluit`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div></div></div><div>${strook()?`<div id="nxstrook">${strook()}</div>`:""}${ik()?klaarKaart()||stemkaart():wieKaart("Dan zie je de week vanuit jouw kant.")}${appKaart()||seinKaart()}</div></div>`;
   }
 
@@ -436,6 +440,9 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(vp) zet("#0c0710",()=>{ const ov=over(), l=teKiezen().length, op=slot(); return `<h2>Volgende ronde</h2><div class="half vl" style="left:0;width:50%;background:linear-gradient(#0b5c3c,#06281c)">${foto("vs",vp.a,"-r","height:min(50cqh,78cqw);bottom:clamp(120px,19cqh,170px);right:4px",N(vp.a))}</div><div class="half vr" style="right:0;width:50%;background:linear-gradient(#7a1246,#2e0a1e)">${foto("vs",vp.b,"-l","height:min(50cqh,78cqw);bottom:clamp(120px,19cqh,170px);left:4px",N(vp.b))}</div><span class="nr17">${V().gw}</span>${vv("#0c0710")}<div class="n-on"><b class="n-ins" ${D1(.4)}>${isIk(vp.a)?`Jij tegen ${N(vp.b)}`:`${N(vp.a)} tegen jou`}</b><p class="n-ins" ${D1(.5)}>${op?"De deadline is geweest.":ov?(ov===l?`Je hebt nog niet gestemd op de andere ${l} duels.`:`Je moet nog op ${ov} van de ${l} duels stemmen.`)+` De deadline is ${tijd()}.`:`Je voorspellingen staan klaar. De deadline is ${tijd()}.`}</p>${ov&&!op?`<button type="button" class="dt n-ins" ${D1(.6)} data-nx="wr-stem">Voorspel GW${V().gw}</button>`:""}</div>`; });
     return S;
   }
+  /* ── Wrapped van de eerste helft ── Pas te zien als GW19 vaststaat. */
+  let _helft; const helft=()=>_helft===undefined?(_helft=o.helft?.maakHelft(R)||null):_helft;
+  const helftSchermen=()=>o.helft.helftSchermen(helft(),ik(),D,{N,foto,mini,shirt,esc,lijstje,orden});
   const WR={n:0,g:null,S:[],gok:null,klok:[],bestand:null};
   let dlgW=null, dlgV=null, dlgD=null;
   const maakDialogen=()=>{ if(dlgW) return;
@@ -467,7 +474,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     /* De foto's van het volgende scherm alvast ophalen. */
     if(WR.S[WR.n+1]) (inhoud(WR.n+1).match(/img\/[\w/.-]+\.webp/g)||[]).forEach(u=>{ new Image().src=u; });
     if(WR.n===WR.S.length-1){ const b=lees("awWrapped"); b[WR.g]=1; bewaar("awWrapped",b); } };
-  const openWrap=(g,van)=>{ maakDialogen(); Object.assign(WR,{g,gok:null,S:schermen(g)}); dlgW.querySelector(".str").innerHTML=WR.S.map(()=>"<i></i>").join(""); openDialoog(dlgW,van); toon(0); dlgW.querySelector('[data-nx="wr-dicht"]').focus({preventScroll:true}); };
+  const openWrap=(g,van)=>{ maakDialogen(); const h=g==="helft"; dlgW.setAttribute("aria-label",h?"Wrapped van de eerste helft":"Gameweek Wrapped"); Object.assign(WR,{g,gok:null,S:h?helftSchermen():schermen(g)}); dlgW.querySelector(".str").innerHTML=WR.S.map(()=>"<i></i>").join(""); openDialoog(dlgW,van); toon(0); dlgW.querySelector('[data-nx="wr-dicht"]').focus({preventScroll:true}); };
   /* Tik links of rechts, veeg opzij, veeg omlaag om te sluiten. */
   function gebaren(){
     const W=dlgW.querySelector(".wr"); let g=null;
@@ -508,8 +515,8 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
         const lib=await import("https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm");
         const blob=await lib.toBlob(kloon.firstElementChild,{pixelRatio:1080/405,width:405,height:720,filter:x=>x.tagName!=="BUTTON"||!!x.closest(".shirts")});
         if(!blob) throw Error("geen beeld"); if(nr!==WR.n) return;
-        WR.bestand=new File([blob],`wrapped-gw${WR.g}-${nr+1}.png`,{type:"image/png"}); }
-      if(navigator.canShare?.({files:[WR.bestand]})){ await navigator.share({files:[WR.bestand],title:`Gameweek ${WR.g} Wrapped`}); m.textContent=""; }
+        WR.bestand=new File([blob],`wrapped-${WR.g==="helft"?"eerste-helft":"gw"+WR.g}-${nr+1}.png`,{type:"image/png"}); }
+      if(navigator.canShare?.({files:[WR.bestand]})){ await navigator.share({files:[WR.bestand],title:WR.g==="helft"?"Wrapped van de eerste helft":`Gameweek ${WR.g} Wrapped`}); m.textContent=""; }
       else { const a=document.createElement("a"); a.href=URL.createObjectURL(WR.bestand); a.download=WR.bestand.name; a.click(); m.textContent="Opgeslagen als afbeelding"; }
     }catch(e){ m.textContent=e?.name==="AbortError"?"":e?.name==="NotAllowedError"&&WR.bestand?"Klaar. Tik nog een keer op delen.":"Delen lukt nu niet. Maak een schermafbeelding."; }
     finally{ kloon?.remove(); WR.bezig=0; }
@@ -524,7 +531,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     const NX=h=>`<div class="nx">${h}</div>`, extra=(t,h)=>h?`<details class="nx-extra"><summary>${t}${svg(OMLAAG)}</summary><div>${h}</div></details>`:"";
     const inh=blad==="week"?NX(week(g)):blad==="prijzen"?NX(prijzen(g)):blad==="live"?live(sub):blad==="analyse"?analyseBlad(sub):blad==="arena"?(sub==="ronde"?NX(rondeBlad(delen)):sub==="beker"?NX(beker()):
         `<div class="aw-ar smal">${delen.arenaStand()}${NX(hoe("Hoe werkt de Arena?","Elke week speel je tegen één ander. Haalt je team meer punten, dan win je 3 Arena-punten. Gelijk is 1 punt.","Na 9 weken heb je iedereen één keer gehad en begint er een nieuwe ronde.","Sta je gelijk in punten? Dan telt eerst het verschil tussen je punten voor en tegen, daarna je punten voor en dan jullie onderlinge duels."))}</div>`)
-      :sub==="stand"?`<div class="smal">${delen.league()}${extra("Wie wint de prijzen?",delen.szStand())}</div>`:sub==="race"?"":sub==="vorm"?`<div class="aw-ar smal">${delen.vorm()}</div>`:sub==="records"?`<div class="smal">${NX(records())}${extra("Records per prijs",delen.szRecords())}</div>`:`<div class="aw-ar">${delen.kast()}</div>${NX(hoe("Hoe win je een trofee?","Wie een weekprijs het vaakst wint, heeft de trofee in bezit. Win je een prijs samen met iemand, dan krijg je ieder een deel. Daarom zie je soms halve getallen."))}`;
+      :sub==="stand"?`<div class="smal">${delen.league()}${extra("Wie wint de prijzen?",delen.szStand())}</div>`:sub==="race"?"":sub==="vorm"?`<div class="aw-ar smal">${delen.vorm()}</div>`:sub==="records"?`<div class="smal">${helft()?.klaar?NX(helftKaart()):""}${NX(records())}${extra("Records per prijs",delen.szRecords())}</div>`:`<div class="aw-ar">${delen.kast()}</div>${NX(hoe("Hoe win je een trofee?","Wie een weekprijs het vaakst wint, heeft de trofee in bezit. Win je een prijs samen met iemand, dan krijg je ieder een deel. Daarom zie je soms halve getallen."))}`;
     return `<div class="nx nx-kop">${kop}</div>${inh}`;
   }
   const nav=()=>{ const {blad}=o.plek(), n=over(); return `<nav class="nx nx-nav" aria-label="Onderdelen"${X.ronde()?.loopt?` data-nxgw="${X.ronde().gw}"`:""}>${BLADEN.map(([k,t,d])=>knop("blad:"+k,`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}${k==="arena"&&n?`<u aria-label="${n} duels niet voorspeld">${n}</u>`:""}`,k==="live"?`nv-live${T.actief(X.ronde()?.gw)?" n-aan":""}`:"",k===blad?'aria-current="page"':"")).join("")}</nav>`; };
@@ -551,6 +558,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="geluid-proef") return arg?o.geluid.speelPunten(arg==="op"):o.geluid.speel(true);
     if(act==="sein-weg"){ bewaar("awSein",{weg:1}); return o.teken(); }
     if(act==="wrapped"){ o.geluid.speel(); return openWrap(o.gw(),el); }
+    if(act==="helft"){ o.geluid.speel(); return openWrap("helft",el); }
     if(act==="wr-dicht") return sluitWrap();
     if(act==="wr-deel") return deelScherm();
     if(act==="wr-stem"){ sluitWrap(); return o.naar("arena","ronde"); }
@@ -613,5 +621,5 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(rustig.matches||!("IntersectionObserver" in window)) return l.forEach(zie);
     oog=new IntersectionObserver(r=>r.forEach(x=>{ if(x.isIntersecting){ zie(x.target); oog.unobserve(x.target); } }),{threshold:.35}); l.forEach(x=>oog.observe(x));
   }
-  return {pagina,nav,bind,poort:()=>{ klaar=true; inlog.poort(); naarDoel(location.hash); },spring,wrapped:()=>{ if(R.laatste==null) return; o.zetGw(R.laatste); o.teken(); openWrap(R.laatste,null); },toonDuel:(a,b)=>openDuel(String(a),String(b),null,null),openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
+  return {pagina,nav,bind,poort:()=>{ klaar=true; inlog.poort(); naarDoel(location.hash); },spring,wrapped:()=>{ if(R.laatste==null) return; o.zetGw(R.laatste); o.teken(); openWrap(R.laatste,null); },helft:()=>{ if(helft()?.klaar) openWrap("helft",null); },toonDuel:(a,b)=>openDuel(String(a),String(b),null,null),openRang:(k,g)=>UITLEG[k]&&openVel(k,g,null),R,schermen};
 }
