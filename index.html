@@ -11682,7 +11682,7 @@ const stemLaad=()=>STEMBELOFTE||=stemMod().then(m=>{
 function stemBind(k){
   if(STEMAPI) return STEMAPI.stemBind(k);
   if(STEMLADEN)return;
-  if(AWBLAD!=="arena")try{if(!localStorage.getItem("fplcockpit_sessie_v1"))return;}catch{return;}
+  if(AWBLAD!=="arena"&&AWBLAD!=="live")try{if(!localStorage.getItem("fplcockpit_sessie_v1"))return;}catch{return;}
   if(STEMMIS){
     k.querySelector("[data-stemretry]")?.addEventListener("click",()=>{STEMMIS=false;stemBind(k);});
     return;
@@ -11690,7 +11690,7 @@ function stemBind(k){
   STEMLADEN=true;
   stemLaad().finally(()=>{
     STEMLADEN=false;
-    if(AWBLAD==="arena") naOpkomst(()=>AWBLAD==="arena"?awardsPaneel():0); else STEMAPI?.stemBind(k);
+    if(AWBLAD==="arena"||AWBLAD==="live") naOpkomst(()=>AWBLAD==="arena"||AWBLAD==="live"?awardsPaneel():0); else STEMAPI?.stemBind(k);
     /* Net terug uit de mail: meteen bij de Leaguepoll uitkomen. */
     if(window.AWINLOG){ window.AWINLOG=false; $("#stemvak")?.scrollIntoView({block:"center"}); }
   });
@@ -11709,7 +11709,7 @@ function awWrapped(){ history.replaceState(null,"","#awblad=week"); awApp().wrap
 const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,offline:()=>!!window.AWOFFLINE,AWMAN,esc,regels:window.AWREGELS,awVs,shirtKleur,vsAftel,vsOpSlot,stemRonde,stemEigen,stemKeuzes,
   gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; },
   posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
-  inlog:window.AWINLOGGEN, teams:window.AWTEAMS, ploeg:window.AWPLOEG, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
+  inlog:window.AWINLOGGEN, teams:window.AWTEAMS, ploeg:window.AWPLOEG, live:window.AWLIVE, duel:window.AWDUEL, spelerFoto:id=>{ const p=(D.db||[]).find(x=>x.id===id); return p?.code?spelerFoto(p,"110x140"):""; }, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
   stemWacht:g=>!!STEMAPI?.wacht(g), stemLaadt:()=>STEMAPI?STEMAPI.laadt():!STEMMIS, stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
   stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
   stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));

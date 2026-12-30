@@ -1,7 +1,7 @@
 {
  "_bron": "FPL Copilot — https://fplcopilot.com/expected-points",
- "_opgehaald": "2026-12-30 09:52:16",
- "_copilot_bijgewerkt": "Updated an hour ago",
+ "_opgehaald": "2026-12-30 11:04:42",
+ "_copilot_bijgewerkt": "Updated just now",
  "_copilot_moment": null,
  "_start_gw": 19,
  "_horizon": 8,
@@ -431,11 +431,11 @@
    "pos": "MID"
   },
   {
-   "n": "Petrović",
+   "n": "Struijk",
    "pos": "MID"
   },
   {
-   "n": "Struijk",
+   "n": "Petrović",
    "pos": "MID"
   },
   {
@@ -651,10 +651,6 @@
    "pos": "MID"
   },
   {
-   "n": "Boscagli",
-   "pos": "MID"
-  },
-  {
    "n": "Smith",
    "pos": "MID"
   },
@@ -692,6 +688,10 @@
   },
   {
    "n": "Milenković",
+   "pos": "MID"
+  },
+  {
+   "n": "Boscagli",
    "pos": "MID"
   },
   {
@@ -1763,11 +1763,11 @@
    "pos": "FWD"
   },
   {
-   "n": "Petrović",
+   "n": "Struijk",
    "pos": "FWD"
   },
   {
-   "n": "Struijk",
+   "n": "Petrović",
    "pos": "FWD"
   },
   {
@@ -2179,10 +2179,6 @@
    "pos": "FWD"
   },
   {
-   "n": "Boscagli",
-   "pos": "FWD"
-  },
-  {
    "n": "George",
    "pos": "FWD"
   },
@@ -2252,6 +2248,10 @@
   },
   {
    "n": "E.Le Fée",
+   "pos": "FWD"
+  },
+  {
+   "n": "Boscagli",
    "pos": "FWD"
   },
   {
@@ -2563,11 +2563,11 @@
    "pos": "FWD"
   },
   {
-   "n": "Dowman",
+   "n": "Wieffer",
    "pos": "FWD"
   },
   {
-   "n": "Wieffer",
+   "n": "Dowman",
    "pos": "FWD"
   },
   {
@@ -3071,6 +3071,10 @@
    "pos": "FWD"
   },
   {
+   "n": "Coppola",
+   "pos": "FWD"
+  },
+  {
    "n": "Allan",
    "pos": "FWD"
   },
@@ -3080,10 +3084,6 @@
   },
   {
    "n": "Mudryk",
-   "pos": "FWD"
-  },
-  {
-   "n": "Coppola",
    "pos": "FWD"
   },
   {
@@ -6600,7 +6600,7 @@
    "t": "BHA",
    "p": "DEF",
    "gw": [
-    3.6,
+    3.7,
     3.6,
     3.2,
     2.9,
@@ -6610,7 +6610,7 @@
     3.4
    ],
    "mn": [
-    80,
+    83,
     79,
     77,
     75,
@@ -7645,31 +7645,6 @@
     71
    ]
   },
-  "114": {
-   "n": "Boscagli",
-   "t": "BHA",
-   "p": "DEF",
-   "gw": [
-    2.2,
-    2.1,
-    2.5,
-    2.4,
-    2.6,
-    3.6,
-    1.9,
-    2.8
-   ],
-   "mn": [
-    51,
-    48,
-    66,
-    65,
-    65,
-    64,
-    53,
-    64
-   ]
-  },
   "64": {
    "n": "Smith",
    "t": "BOU",
@@ -7893,6 +7868,31 @@
     60,
     60,
     60
+   ]
+  },
+  "114": {
+   "n": "Boscagli",
+   "t": "BHA",
+   "p": "DEF",
+   "gw": [
+    0.7,
+    2.1,
+    2.5,
+    2.4,
+    2.6,
+    3.6,
+    1.9,
+    2.8
+   ],
+   "mn": [
+    15,
+    48,
+    66,
+    65,
+    65,
+    64,
+    53,
+    64
    ]
   },
   "630": {
@@ -8560,7 +8560,7 @@
     1.7
    ],
    "mn": [
-    32,
+    33,
     39,
     33,
     33,
@@ -9750,7 +9750,7 @@
    "t": "BHA",
    "p": "DEF",
    "gw": [
-    0.2,
+    0.4,
     0.9,
     0.3,
     0.3,
@@ -9760,7 +9760,7 @@
     0.4
    ],
    "mn": [
-    3,
+    6,
     21,
     4,
     5,
