@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-30T11:08:30+00:00",
- "bron": "data/dashboard.json van 2026-12-30T11:08:15+00:00",
+ "gemaakt": "2026-12-30T11:30:00+00:00",
+ "bron": "data/dashboard.json van 2026-12-30T11:29:40+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,15 +8,15 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Wirtz, Egan eruit, Murillo, Ødegaard erin (+2.6 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.62,
+ "advies": "Wissel nu: Palmer, Egan eruit, Murillo, Ødegaard erin (+2.5 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.53,
  "beste": {
-  "waarde": 297.55,
+  "waarde": 298.47,
   "plan": [
    {
     "gw": 19,
     "uit": [
-     "Wirtz",
+     "Palmer",
      "Egan"
     ],
     "in": [
@@ -26,7 +26,7 @@
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0
+    "bank": 1.5
    },
    {
     "gw": 20,
@@ -35,30 +35,30 @@
     "aanvoerder": "Gibbs-White",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 1.5
    },
    {
     "gw": 21,
     "uit": [
-     "Murillo"
+     "Gibbs-White"
     ],
     "in": [
-     "Silva"
+     "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.2
+    "bank": 2.7
    },
    {
     "gw": 22,
     "uit": [
-     "Hill",
-     "Palmer"
+     "Wirtz",
+     "João Pedro"
     ],
     "in": [
-     "O'Shea",
-     "B.Fernandes"
+     "B.Fernandes",
+     "Calvert-Lewin"
     ],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
@@ -68,15 +68,15 @@
    {
     "gw": 23,
     "uit": [
-     "Ødegaard"
+     "Murillo"
     ],
     "in": [
-     "Barnes"
+     "Disasi"
     ],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 1.1
    },
    {
     "gw": 24,
@@ -84,17 +84,17 @@
      "Szoboszlai"
     ],
     "in": [
-     "Ødegaard"
+     "Gibbs-White"
     ],
     "aanvoerder": "De Cuyper",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 0.1
    }
   ]
  },
  "wachten": {
-  "waarde": 294.93,
+  "waarde": 295.94,
   "plan": [
    {
     "gw": 19,
@@ -123,25 +123,25 @@
    {
     "gw": 21,
     "uit": [
-     "Murillo"
+     "Gibbs-White"
     ],
     "in": [
-     "Silva"
+     "Barnes"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 0.2
+    "bank": 1.2
    },
    {
     "gw": 22,
     "uit": [
-     "Hill",
-     "Palmer"
+     "Palmer",
+     "João Pedro"
     ],
     "in": [
-     "O'Shea",
-     "B.Fernandes"
+     "B.Fernandes",
+     "Calvert-Lewin"
     ],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
@@ -151,15 +151,15 @@
    {
     "gw": 23,
     "uit": [
-     "Ødegaard"
+     "Murillo"
     ],
     "in": [
-     "Barnes"
+     "Disasi"
     ],
     "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 1.1
    },
    {
     "gw": 24,
@@ -167,12 +167,12 @@
      "Szoboszlai"
     ],
     "in": [
-     "Ødegaard"
+     "Gibbs-White"
     ],
     "aanvoerder": "De Cuyper",
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 0.1
    }
   ]
  }
