@@ -1,7 +1,7 @@
 {
- "gemaakt": "2026-12-31T11:11:04+00:00",
+ "gemaakt": "2026-12-31T15:48:04+00:00",
  "gw": 19,
- "bron": "data/dashboard.json van 2026-12-31T11:10:01+00:00",
+ "bron": "data/dashboard.json van 2026-12-31T15:46:55+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -18,7 +18,7 @@
     "n": "Hill",
     "t": "BOU",
     "p": "DEF",
-    "xp": 14.7,
+    "xp": 18.4,
     "prijs": 5.8
    },
    "in": {
@@ -26,7 +26,7 @@
     "n": "Gabriel",
     "t": "ARS",
     "p": "DEF",
-    "xp": 30.5,
+    "xp": 30.4,
     "prijs": 8.4
    }
   },
@@ -36,7 +36,7 @@
     "n": "Palmer",
     "t": "CHE",
     "p": "MID",
-    "xp": 30.2,
+    "xp": 30.0,
     "prijs": 9.5
    },
    "in": {
@@ -44,15 +44,15 @@
     "n": "Ødegaard",
     "t": "ARS",
     "p": "MID",
-    "xp": 29.5,
+    "xp": 31.1,
     "prijs": 6.9
    }
   }
  ],
- "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+2.6 punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.65,
+ "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+3.2 punten t.o.v. wachten).",
+ "verschil_vs_wachten": 3.22,
  "beste": {
-  "waarde": 296.98,
+  "waarde": 298.13,
   "plan": [
    {
     "gw": 19,
@@ -177,7 +177,7 @@
   ]
  },
  "wachten": {
-  "waarde": 294.33,
+  "waarde": 294.91,
   "plan": [
    {
     "gw": 19,
