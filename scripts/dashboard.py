@@ -28,7 +28,7 @@ Gebruik:
 import hashlib, json
 import re
 import unicodedata, os, argparse, urllib.request, sys
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +43,35 @@ def _getal(v, standaard=0.0):
         return round(float(v), 2)
     except (TypeError, ValueError):
         return standaard
+
+def speelkans_van(status, kans):
+    """FPL laat de kans leeg bij wie gewoon fit is. Leeg betekent dus 100, en geen 0."""
+    if kans is not None:
+        return _getal(kans)
+    return {"a": 100.0, "d": 50.0}.get(status, 0.0)
+
+
+def _oud(datum, vandaag, dagen):
+    """Is een met de hand ingevoerde datum (JJJJ-MM-DD) ouder dan zoveel dagen? Geen datum telt als oud."""
+    try:
+        return (vandaag - date.fromisoformat(str(datum)[:10])).days > dagen
+    except ValueError:
+        return True
+
+
+def verse_blessures(b, vandaag):
+    """De handmatige blessurelijst telt twee weken. Daarna weet FPL het beter, en een oude lijst
+    zet fitte spelers op de blessurelijst. Met een einddatum telt een regel tot die dag."""
+    lijst = next((x.get("opgehaald") for x in b.get("_bronnen", []) if x.get("aantal", 0) > 1), None)
+    return {**b, "officieel_pl": [] if _oud(lijst, vandaag, 14) else b.get("officieel_pl", []),
+            "los_geverifieerd": [x for x in b.get("los_geverifieerd", []) if not _oud(x.get("uit_tot"), vandaag, 0)],
+            "schorsingen": [x for x in b.get("schorsingen", []) if not _oud(x.get("tot"), vandaag, 0)]}
+
+
+def verse_starters(s, vandaag):
+    """Een handmatige rol telt vier weken. Daarna zeggen de gespeelde minuten meer."""
+    return {**s, "spelers": {k: v for k, v in (s.get("spelers") or {}).items() if not _oud(v.get("datum"), vandaag, 28)}}
+
 
 BASE = "https://fantasy.premierleague.com/api"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
@@ -218,7 +247,8 @@ def build():
     archief = _lees("league_archief.json", {}) or {}
 
     blp = os.path.join(STATE, "blessures.json")
-    blessures = _lees("blessures.json", {}) or {}
+    vandaag = datetime.now(timezone.utc).date()
+    blessures = verse_blessures(_lees("blessures.json", {}) or {}, vandaag)
 
     def _nrm(x):
         x = unicodedata.normalize("NFKD", x or "").encode("ascii", "ignore").decode().lower()
@@ -236,6 +266,7 @@ def build():
     sp = os.path.join(STATE, "starters.json")
     starters = _lees("starters.json", {"spelers": {}, "clubs": {}, "blessures": {}}) \
                or {"spelers": {}, "clubs": {}, "blessures": {}}
+    starters = verse_starters(starters, vandaag)
 
     # Spelers zonder Premier League-minuten (promovendi, verse buitenlandse aankopen)
     # zouden anders projectie 0 krijgen en nooit in een advies opduiken. Dat was precies
@@ -707,7 +738,7 @@ def build():
             "status": st, "news": (e.get("news") or "")[:110],
             # FPL's eigen speelkans, nodig om een twijfelgeval bij het
             # opstellen naar beneden te wegen in plaats van vol mee te tellen
-            "speelkans": _getal(e.get("chance_of_playing_next_round")),
+            "speelkans": speelkans_van(st, e.get("chance_of_playing_next_round")),
             "tin": e.get("transfers_in_event", 0), "tout": e.get("transfers_out_event", 0),
             # Prijsverandering. FPL publiceert sinds dit seizoen zelf een
             # voortgangsmeter (price_change_percent): hoe ver een speler is
