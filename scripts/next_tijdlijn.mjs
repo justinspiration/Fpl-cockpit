@@ -168,7 +168,7 @@ export function maakTijdlijn(o){
   const roep=async data=>{ const m=await o.stemMod(); let x; if(m.sessie()?.access_token) try{ x=await m.alsIk(PAD,data); }catch(e){ if(data.actie==="reageer") throw e; }
     x??=await m.vraag(PAD,data); if(!heel(x)) throw Error("Onvolledige tijdlijn"); return x; };
   async function haal(gw=null){ try{ const x=await roep(gw?{ronde:gw}:{}); ST.stuk=false; if(x.gw==null){ op=Date.now(); return; } neem(x); }catch{ ST.stuk=true; } op=Date.now(); }
-  const zichtbaar=()=>["nxlijn","nxverloop","lvzij","nxruil"].some(id=>document.getElementById(id));
+  const zichtbaar=()=>["nxlijn","nxverloop","lvzij","nxruil","nxweeknet"].some(id=>document.getElementById(id));
   async function ververs(){
     clearTimeout(klok); if(!zichtbaar()||document.hidden) return; teken();
     if(Date.now()-op>2e4){ loopt??=haal(ST.gw).finally(()=>{ loopt=null; }); await loopt; teken(); }

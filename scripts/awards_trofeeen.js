@@ -2,7 +2,8 @@ window.awVitrine=function({D,T,AWICOON,AWTROFEE,AWEENH,TKWEER,ARKAST,ikE,awTrofe
   const TKVORM={score:"beker",transfer:"beker",aanvoerder:"band",bandfout:"band",gok:"bal",waarde:"bal",bank:"bal",bonus:"kroon",muur:"schild",nullen:"schild",club:"schild",meeloper:"ster"};
   const TKGRAV={beker:[24,14,12],band:[24,11,10],bal:[24,15,12],kroon:[24,23,9],schild:[24,18,14],ster:[24,17,8]};
   const tkBeeld=sl=>{ const f=TKVORM[sl], [x,y,m]=TKGRAV[f]; return `<svg class="tk-tr" viewBox="0 0 48 56" aria-hidden="true"><use href="#tk-${f}"/><svg x="${x-m/2}" y="${y-m/2}" width="${m}" height="${m}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${AWICOON[sl]}</svg></svg>`; };
-  const tkDefs=`<svg class="tk-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="tkz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfbff"/><stop offset=".42" stop-color="#bdbccd"/><stop offset=".55" stop-color="#e4e3ef"/><stop offset="1" stop-color="#7f7b97"/></linearGradient>
+  const tkDefs=`<svg class="tk-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="tkz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#e9ae2c"/><stop offset=".58" stop-color="#ffdd77"/><stop offset="1" stop-color="#a86a08"/></linearGradient>
+    <linearGradient id="tkr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a08a"/><stop offset=".5" stop-color="#9a5a4a"/><stop offset="1" stop-color="#5d3029"/></linearGradient>
     <symbol id="tk-voet" viewBox="0 0 48 56"><path d="M20 35h8v6h-8zM13 41h22v5H13zM9 47h30v7H9z"/></symbol>
     <symbol id="tk-beker" viewBox="0 0 48 56"><use href="#tk-voet"/><path d="M12 3h24v10c0 9-5 15-12 15S12 22 12 13zM12 6H6v4c0 6 4 9 8 9v-3c-3 0-5-2-5-6V9h3zM36 6h6v4c0 6-4 9-8 9v-3c3 0 5-2 5-6V9h-3zM21 28h6v7h-6z"/></symbol>
     <symbol id="tk-band" viewBox="0 0 48 56"><use href="#tk-voet"/><path d="M8 2h32v18H29v15H19V20H8z"/></symbol>
@@ -20,8 +21,10 @@ window.awVitrine=function({D,T,AWICOON,AWTROFEE,AWEENH,TKWEER,ARKAST,ikE,awTrofe
     const vak=(sl,z)=>{ const r=st[sl][z][0], t=tn(sl,z);
       const ids=houders(sl,z), wie=ids.length>1?ids.length+" houders":r?pwNaam(r.e):"Nog niet uitgereikt";
       return `<button class="tk-vak${ids.includes(ikE)?" ik":""}" data-pwnaar="tk-${z}-${sl}" aria-label="${esc(t)}, ${esc(wie)}">${tkBeeld(sl)}<b class="tk-n">${esc(t)}</b>
-        <span class="tk-pl">${ids.length===1?awAvatar(r.e,"",true):""}<span><b>${esc(wie)}</b>${r?`<em>${awHalf(r.n)}×</em>`:""}</span></span></button>`; };
+        <span class="tk-pl">${ids.length===1?awAvatar(r.e,"",true):""}<span><b>${esc(ids.includes(ikE)&&ids.length===1?"Jij":wie)}</b>${r?`, ${awHalf(r.n)} keer`:""}</span></span></button>`; };
     const mini=(sl,z)=>`<button class="tk-mini" data-pwnaar="tk-${z}-${sl}" aria-label="${esc(tn(sl,z))}">${tkBeeld(sl)}</button>`;
+    /* Die van jou staan vooraan. */
+    const eerst=z=>[...sls].sort((a,b)=>houders(b,z).includes(ikE)-houders(a,z).includes(ikE));
     let inh;
     if(TKWEER==="galerij"){
       const es=[...new Set(Object.keys(T).concat(...sls.flatMap(sl=>[...houders(sl,"w"),...houders(sl,"v")]).filter(Boolean)))];
@@ -29,10 +32,10 @@ window.awVitrine=function({D,T,AWICOON,AWTROFEE,AWEENH,TKWEER,ARKAST,ikE,awTrofe
       const rij=es.filter(e=>e===ARKAST||van(e,"w").length||van(e,"v").length).sort((a,b)=>van(b,"w").length-van(a,"w").length||van(a,"v").length-van(b,"v").length||pwNaam(a).localeCompare(pwNaam(b)));
       const geen=es.filter(e=>!rij.includes(e)).map(pwNaam).sort((a,b)=>a.localeCompare(b));
       inh=`<ol class="tk-gal">${rij.map(e=>{ const w=van(e,"w"), v=van(e,"v");
-        return `<li class="tk-plank${e===ikE?" ik":""}"${e===ARKAST?' aria-current="true"':""}>${awAvatar(e,"",true)}<span class="tk-pn"><b>${esc(pwNaam(e))}</b><small>${w.length} ${w.length===1?"trofee":"trofeeën"}${v.length?` · ${v.length} pech`:""}</small></span>
+        return `<li class="tk-plank${e===ikE?" ik":""}"${e===ARKAST?' aria-current="true"':""}>${awAvatar(e,"",true)}<span class="tk-pn"><b>${esc(pwNaam(e))}</b><small>${w.length} ${w.length===1?"trofee":"trofeeën"}${v.length?`, ${v.length} uit de schandkast`:""}</small></span>
           ${w.length?`<span class="tk-rij">${w.map(sl=>mini(sl,"w")).join("")}</span>`:""}${v.length?`<span class="tk-rij pech">${v.map(sl=>mini(sl,"v")).join("")}</span>`:""}</li>`; }).join("")}</ol>
         ${geen.length?`<p class="tk-geen">Nog geen trofee: ${esc(ns(geen))}</p>`:""}`;
-    } else inh=`<div class="tk-vit">${sls.map(sl=>vak(sl,"w")).join("")}</div><h4 class="tk-sk">Schandkast</h4><div class="tk-vit tk-schand">${sls.map(sl=>vak(sl,"v")).join("")}</div>`;
+    } else { const z=TKWEER==="schand"?"v":"w"; inh=`<div class="tk-vit${z==="v"?" tk-schand":""}">${eerst(z).map(sl=>vak(sl,z)).join("")}</div>`; }
     const uitleg={
       score:["De hoogste weekscore na aftrek van transferhits.","De laagste weekscore na aftrek van transferhits."],
       aanvoerder:["Je aanvoerder leverde de meeste punten op.","Je aanvoerder leverde de minste punten op."],
@@ -77,27 +80,25 @@ window.awVitrine=function({D,T,AWICOON,AWTROFEE,AWEENH,TKWEER,ARKAST,ikE,awTrofe
           }
           if(sl==="nullen"&&a?.speler?.length)detail=a.speler.map(p=>p.n+" ("+p.pt+")").join(", ");
           const onbekend=Object.keys(c.onbekend||{}).length;
-          const tijd=G[g].opgehaald;
           return `<li><div><b>GW${g}</b><strong>${esc(val)}</strong></div>
             <p>${esc(detail)}</p>
-            <small>${n>1?"Gedeeld · 1/"+n+" aandeel":"Volle prijs"}${onbekend?" · "+onbekend+" onvolledige saldi buiten de stand":""}</small>
-            <small>FPL · ${tijd?esc(tijd.replace("T"," ").replace("+00:00"," UTC")):"ophaaltijd onbekend"}</small></li>`;
+            <small>${n>1?"Gedeeld met "+(n-1)+(n>2?" anderen":" ander"):"Volle prijs"}${onbekend?", "+onbekend+" onvolledige saldi buiten de stand":""}</small></li>`;
         }).join("");
         return `<details class="tk-manager${ikE===r.e?" eigen":""}">
-          <summary><span>${rang}</span>${awAvatar(r.e,"",true)}<span><b>${esc(pwNaam(r.e))}</b><small>GW ${r.gws.join(", ")}</small></span><strong>${awHalf(r.n)}×</strong></summary>
+          <summary><span>${rang}</span>${awAvatar(r.e,"",true)}<span><b>${esc(pwNaam(r.e))}</b><small>GW${r.gws.join(", ")}</small></span><strong>${awHalf(r.n)}</strong></summary>
           <ul>${weken}</ul></details>`;
       }).join("");
       return `<p class="tk-uitleg">${uitleg[sl][z==="w"?0:1]}</p>
-        <details class="tk-regels"><summary>Hoe wordt dit berekend?</summary><p>${regel[sl]}</p>
+        <details class="tk-regels awd-heel"><summary>Hoe wordt dit berekend?</summary><p>${regel[sl]}</p>
         Alleen afgesloten weken tellen. Bij een gedeelde prijs krijgt ieder een gelijk deel. Als iedereen gelijk staat, krijgt niemand de prijs.
         De hoogste som wint. Bij gelijke som telt de recentste prijs. Is die ook gelijk, dan deel je de trofee. De stand toont maximaal twee decimalen.</details>
-        <h4 class="pw-sk">Klassement</h4>${rijen||"Nog niet uitgereikt."}`;
+        <h4 class="pw-sk">Hoe vaak gewonnen</h4>${rijen||"Nog niet uitgereikt."}`;
     }
     const sjabloon=(sl,z)=>{ const l=st[sl][z];
       return `<template data-awdet="tk-${z}-${sl}"><div class="tk-v${z==="v"?" pech":""}"><div class="tk-groot">${tkBeeld(sl)}<b>${esc(tn(sl,z))}</b></div>
         ${bewijs(sl,z,l)}</div></template>`; };
-    return `<section class="ar-kaart ar-kast tk" id="arkast" aria-labelledby="ar-h-kast">${tkDefs}${awKaartkop("Trofeeënkast","Dit seizoen · na GW"+gws[gws.length-1],false,"ar-h-kast")}
-      ${zin?`<p class="tk-zin">${esc(zin)}</p>`:""}${awSchakelaar("Weergave",[["vitrine","Vitrine"],["galerij","Eregalerij"]],TKWEER,"tkweer")}${inh}
-      <p class="tk-voet">${awTik()} een trofee: wie hem houdt, wie er vlak achter zit en in welke gameweeks</p>
+    return `<section class="tk" id="arkast" aria-label="Trofeeën, na GW${gws[gws.length-1]}">${tkDefs}${awSchakelaar("Weergave",[["vitrine","Prijzenkast"],["schand","Schandkast"],["galerij","Per manager"]],TKWEER,"tkweer")}
+      ${TKWEER==="vitrine"&&zin?`<p class="tk-zin">${esc(zin)}</p>`:""}${inh}
+      <p class="tk-voet">${awTik()} een trofee voor de hele stand en de weken waarin hij gewonnen werd. Win je een prijs samen, dan telt hij voor een deel.</p>
       ${sls.map(sl=>sjabloon(sl,"w")+sjabloon(sl,"v")).join("")}<dialog class="awd-venster" aria-label="Trofee in detail"><button class="awd-sluit" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="awd-vinh"></div></dialog></section>`;
   };

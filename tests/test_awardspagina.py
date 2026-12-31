@@ -174,28 +174,26 @@ class AwardsPagina(unittest.TestCase):
 
     def test_bouwstenen_alleen_awards(self):
         # de oude omhulsels krijgen de taal van het huisstijlblad, maar alleen op de awardspagina
-        for sel in (':root[data-alleen] .ar-seg button[aria-pressed="true"]', ':root[data-alleen] #ixtip',
-                    ':root[data-alleen] .aw-ar .ar-kaart', ':root[data-alleen] .ar-kop h4'):
-            self.assertIn(sel, self.html)
+        self.assertIn(":root[data-alleen] #ixtip", self.html)
+        # de oude Arena-bladen bestaan daar niet meer: hun stijl gaat ook niet mee
+        self.assertNotIn(".aw-ar .ar-kaart", self.html)
         cockpit = dashboard.render_web(_data())
         self.assertNotIn("\n.aw-sch", cockpit)
         self.assertNotIn("\n.ar-seg button[aria-pressed=\"true\"]{background:#fff", cockpit)
 
     def test_kaarten_houden_eigen_kleuren(self):
         # in lichte modus blijven de wereldkaarten donker: hun tekstkleuren worden lokaal wit gezet
-        self.assertRegex(self.html, r":root\[data-alleen\] \.aw-ar \.ar-kaart[^{]*\{[^}]*--fg:#fff")
+        self.assertRegex(self.html, r":root\[data-alleen\] \.tk[,{][^{}]*\{?[^}]*--fg:#fff")
 
     def test_bouwstenen_review(self):
         # reviewbevindingen PR 9: koppen lopen niet weg, Verberg mij blijft weg, vinkjes en statuskleuren leesbaar
         h = self.html
-        self.assertRegex(h, r":root\[data-alleen\] \.ar-kop\{[^}]*flex-wrap:wrap")
         self.assertNotIn(".ar-tag{white-space:nowrap}", h)
         self.assertIn(":root[data-alleen] #awdeel>.ix-acties #awikknop{display:none}", h)
-        blok = re.search(r":root\[data-alleen\] \.aw-ar \.ar-kaart,[^{]*\{([^}]*)\}", h).group(1)
+        blok = re.search(r":root\[data-alleen\] \.tk[,{]([^}]*--good:[^}]*)\}", h).group(1)
         self.assertNotRegex(blok, r"--ink-2:rgba")
         for v in ("--good:", "--bad:", "--warn:", "--accent-dim:"):
             self.assertIn(v, blok)
-        self.assertRegex(h, r":root\[data-alleen\] \.tv-stand \.ar-profi[,{]")
 
     def test_awards_zonder_inspringing(self):
         # inspringing in CSS en JS zegt de browser niets; weg ermee scheelt bytes op de telefoon
@@ -205,7 +203,7 @@ class AwardsPagina(unittest.TestCase):
 
     def test_trofeeenkast_alleen_awards(self):
         # Vitrine/Schandkast/Eregalerij op awards.html; de cockpit houdt de oude kast (JS en CSS)
-        for sel in (":root[data-alleen] .tk-vak{", ":root[data-alleen] .tk-schand .tk-tr{", ":root[data-alleen] .tk-plank{"):
+        for sel in (":root[data-alleen] .tk-vak{", ":root[data-alleen] .tk-schand .tk-tr", ":root[data-alleen] .tk-plank{"):
             self.assertIn(sel, self.html)
         self.assertIn("const tkKast=", self.js)
         self.assertNotIn("const kastKaart=", self.js)
@@ -255,10 +253,10 @@ class AwardsPagina(unittest.TestCase):
                 self.assertRegex(voor[-100:], r'\bAWALLEEN\s*\?\s*(?:\w+\s*\(\s*\)|"")\s*:$')
 
     def test_kast_indeling(self):
-        self.assertIn("data-tkprofiel", self.js)
         self.assertRegex(self.html, r"#arkast\s*\{scroll-margin-top:")
-        for breedte, aantal in ((430, 4), (760, 8)):
-            self.assertRegex(self.html, rf"@media\s*\(min-width:{breedte}px\)\s*\{{\s*:root\[data-alleen\] \.tk-schand\{{grid-template-columns:repeat\({aantal},")
+        # twee grote trofeeën naast elkaar op de telefoon, vier op een breed scherm
+        self.assertIn(":root[data-alleen] .tk-vit{display:grid;grid-template-columns:repeat(2,", self.html)
+        self.assertRegex(self.html, r"@media\s*\(min-width:760px\)\s*\{\s*:root\[data-alleen\] \.tk-vit\{grid-template-columns:repeat\(4,")
 
     def test_cockpitdelen_niet_op_awards(self):
         # de oude prijstegels tekent alleen de cockpit; awards.html laat die code weg
