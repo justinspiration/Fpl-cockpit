@@ -131,9 +131,9 @@ test("blessures en prijzen: alleen wat veranderde, en de eerste keer niets",()=>
   assert.equal(uitleg({status:"s",news:"Suspended until 30 Dec"}),"Geschorst tot 30 december."); assert.equal(uitleg({status:"i",news:"Achilles injury - Expected back 10 Jan"}),"Blessure: achillespees. Terug verwacht op 10 januari."); assert.equal(uitleg({status:"i",news:"Unspecified injury - Unknown return date"}),"");
 });
 test("elke schakelaar in de app hoort bij een melding, en andersom",()=>{
-  const app=readFileSync(new URL("../scripts/next_app.mjs",import.meta.url),"utf8"), srv=["momenten","tijdlijn","gok"].map(n=>readFileSync(new URL(`../supabase/functions/arena-melding/${n}.mjs`,import.meta.url),"utf8")).join("\n");
+  const app=readFileSync(new URL("../scripts/next_app.mjs",import.meta.url),"utf8"), srv=["momenten","tijdlijn"].map(n=>readFileSync(new URL(`../supabase/functions/arena-melding/${n}.mjs`,import.meta.url),"utf8")).join("\n");
   const blok=app.slice(app.indexOf("const MELDINGEN="),app.indexOf("const inlog=")), hier=[...blok.matchAll(/\["([a-z]+)","[A-Z]/g)].map(m=>m[1]).sort(), daar=[...new Set([...srv.matchAll(/soort:"([a-z]+)"/g)].map(m=>APART.includes(m[1])?m[1]+"aan":m[1]))].sort();
-  assert.deepEqual(hier,daar); assert.equal(hier.length,19);
+  assert.deepEqual(hier,daar); assert.equal(hier.length,18);
 });
 
 test("een wedstrijd is klaar zodra de bonus erin zit, maar pas dicht als FPL hem afsluit",async()=>{

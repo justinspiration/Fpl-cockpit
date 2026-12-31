@@ -2,7 +2,6 @@ import {nieuweSleutel,stuur} from "./push.mjs";
 import {momenten,kies,kort,bezigeRonde,wakker,proef,meet,wil,N} from "./momenten.mjs";
 import {tijdlijn,reacties,geruild} from "./tijdlijn.mjs";
 import {gespeeld} from "./spel.mjs";
-import {vragen,gokMeldingen} from "./gok.mjs";
 /* Aangeroepen door de klok in de database, met een sein dat alleen die twee kennen. */
 const url=Deno.env.get("SUPABASE_URL"), key=Object.values(JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}"))[0] as string;
 const WEEK="https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/meldingen.json", FPL="https://fantasy.premierleague.com/api/";
@@ -22,7 +21,7 @@ async function speelronde(gw:number,leden:string[],oud:any){
   if(!g.kort||[...ids].some((id:any)=>!g.spelers[id]?.p)){ const b=await json(FPL+"bootstrap-static/");
     for(const p of b.elements) if(ids.has(p.id)) g.spelers[p.id]={n:p.web_name,t:p.team,p:["","GKP","DEF","MID","FWD"][p.element_type]}; g.kort={}; for(const t of b.teams){ g.clubs[t.id]=t.name; g.kort[t.id]=t.short_name; } }
   const live=fixtures.some((f:any)=>f.started)?await json(`${FPL}event/${gw}/live/`):{elements:[]};
-  return {g,live:{fixtures,elementen:new Map(live.elements.map((p:any)=>[p.id,p.stats])),uitleg:new Map(live.elements.map((p:any)=>[p.id,p.explain||[]]))}};
+  return {g,live:{fixtures,elementen:new Map(live.elements.map((p:any)=>[p.id,p.stats]))}};
 }
 
 Deno.serve(async (req:Request)=>{
@@ -33,9 +32,6 @@ Deno.serve(async (req:Request)=>{
   const lijn=async(ronde:number,momenten:unknown[]=[])=>{
     const r=await fetch(url+"/rest/v1/rpc/arena_tijdlijn_dienst",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({sein,ronde,momenten}),signal:AbortSignal.timeout(15000)});
     if(!r.ok) throw Error("tijdlijn "+r.status); return r.json(); };
-  const gok=async(vragen:unknown[]=[])=>{
-    const r=await fetch(url+"/rest/v1/rpc/arena_gok_dienst",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({sein,vragen}),signal:AbortSignal.timeout(15000)});
-    if(!r.ok) throw Error("gok "+r.status); return r.json(); };
   try{
     const {test}=await req.json().catch(()=>({}));
     const d=await dienst("lees"); if(!d.vapid) d.vapid=(await dienst("sleutel",await nieuweSleutel())).vapid;
@@ -63,11 +59,6 @@ Deno.serve(async (req:Request)=>{
     if(ronde) try{
       let t=await lijn(ronde.gw); const nieuwe=c.live?tijdlijn(c,c.h,t.momenten):[]; if(nieuwe.length) t=await lijn(ronde.gw,nieuwe);
       if(overdag) alle.push(...reacties(t.momenten,t.reacties,nu,N));
-    }catch(e){ bewaard=false; console.error(String(e)); }
-    /* Ook de snelle gok staat op zichzelf. */
-    if(ronde) try{
-      let q=await gok(); const anders=vragen(c,c.h,q); if(anders.length) q=await gok(anders);
-      if(overdag) alle.push(...gokMeldingen(c,q));
     }catch(e){ bewaard=false; console.error(String(e)); }
     if(c.live){ const fx=c.live.fixtures;
       /* Alles gespeeld en nagekeken: tot de volgende ronde hoeft de FPL-site niet meer belast te worden. */
