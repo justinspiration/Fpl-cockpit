@@ -1809,7 +1809,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=1c0d074372">
+<link rel="stylesheet" href="scripts/next.css?v=7a8abfa4b7">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -1852,7 +1852,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=f1cda09ef6"),import("./scripts/next_regels.mjs?v=94b1d433f1"),import("./scripts/next_toestel.mjs?v=9d042ed79f"),import("./scripts/next_geluid.mjs?v=63bd9d856d"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=b98b559dd6"),import("./scripts/next_tijdlijn.mjs?v=f6d2d7d383"),import("./scripts/next_ploeg.mjs?v=83ca149a92"),import("./scripts/next_live.mjs?v=b6655a4f57"),import("./scripts/next_duel.mjs?v=d6bc771538"),import("./scripts/next_helft.mjs?v=cc6dbc8ee2"),import("./scripts/next_stand.mjs?v=9f343c9aa2")]).then(([a,r,t,g,i,s,l,p,v,d,h,st])=>{ window.AWSTAND=st; window.AWHELFT=h; window.AWLIVE=v; window.AWDUEL=d; window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=ec6e7220ed"),import("./scripts/next_regels.mjs?v=94b1d433f1"),import("./scripts/next_toestel.mjs?v=9d042ed79f"),import("./scripts/next_geluid.mjs?v=63bd9d856d"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=b98b559dd6"),import("./scripts/next_tijdlijn.mjs?v=7855417966"),import("./scripts/next_ploeg.mjs?v=83ca149a92"),import("./scripts/next_live.mjs?v=b6655a4f57"),import("./scripts/next_duel.mjs?v=d6bc771538"),import("./scripts/next_helft.mjs?v=cc6dbc8ee2"),import("./scripts/next_stand.mjs?v=9f343c9aa2")]).then(([a,r,t,g,i,s,l,p,v,d,h,st])=>{ window.AWSTAND=st; window.AWHELFT=h; window.AWLIVE=v; window.AWDUEL=d; window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
