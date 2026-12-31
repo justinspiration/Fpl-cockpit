@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-31T00:04:53+00:00",
- "bron": "data/dashboard.json van 2026-12-31T00:04:29+00:00",
+ "gemaakt": "2026-12-31T01:05:14+00:00",
+ "bron": "data/dashboard.json van 2026-12-31T01:04:51+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -8,30 +8,30 @@
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Hill, Palmer eruit, Jacquet, Ødegaard erin (+2.4 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.39,
+ "advies": "Wissel nu: Hill, João Pedro eruit, Silva, Calvert-Lewin erin (+1.9 gewogen punten t.o.v. wachten).",
+ "verschil_vs_wachten": 1.86,
  "beste": {
-  "waarde": 294.97,
+  "waarde": 295.76,
   "plan": [
    {
     "gw": 19,
     "uit": [
      "Hill",
-     "Palmer"
+     "João Pedro"
     ],
     "in": [
-     "Jacquet",
-     "Ødegaard"
+     "Silva",
+     "Calvert-Lewin"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 2,
-    "bank": 3.8
+    "bank": 2.4
    },
    {
     "gw": 20,
     "uit": [
-     "Wirtz"
+     "Palmer"
     ],
     "in": [
      "B.Fernandes"
@@ -39,19 +39,102 @@
     "aanvoerder": "B.Fernandes",
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.1
    },
    {
     "gw": 21,
     "uit": [
-     "Jacquet"
+     "Gibbs-White"
     ],
     "in": [
-     "Silva"
+     "Ødegaard"
     ],
     "aanvoerder": "Haaland",
     "hits": 0,
     "vrij": 1,
+    "bank": 1.1
+   },
+   {
+    "gw": 22,
+    "uit": [
+     "Egan"
+    ],
+    "in": [
+     "Disasi"
+    ],
+    "aanvoerder": "B.Fernandes",
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.6
+   },
+   {
+    "gw": 23,
+    "uit": [
+     "Ødegaard"
+    ],
+    "in": [
+     "Barnes"
+    ],
+    "aanvoerder": "B.Fernandes",
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.7
+   },
+   {
+    "gw": 24,
+    "uit": [
+     "Wirtz"
+    ],
+    "in": [
+     "Gibbs-White"
+    ],
+    "aanvoerder": "De Cuyper",
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.8
+   }
+  ]
+ },
+ "wachten": {
+  "waarde": 293.9,
+  "plan": [
+   {
+    "gw": 19,
+    "uit": [],
+    "in": [],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.5
+   },
+   {
+    "gw": 20,
+    "uit": [
+     "Hill",
+     "Palmer"
+    ],
+    "in": [
+     "Thomas",
+     "B.Fernandes"
+    ],
+    "aanvoerder": "B.Fernandes",
+    "hits": 0,
+    "vrij": 3,
+    "bank": 0.3
+   },
+   {
+    "gw": 21,
+    "uit": [
+     "Gibbs-White",
+     "Egan"
+    ],
+    "in": [
+     "Silva",
+     "Barnes"
+    ],
+    "aanvoerder": "Haaland",
+    "hits": 0,
+    "vrij": 2,
     "bank": 0
    },
    {
@@ -70,7 +153,7 @@
    {
     "gw": 23,
     "uit": [
-     "Egan"
+     "Thomas"
     ],
     "in": [
      "Disasi"
@@ -83,98 +166,15 @@
    {
     "gw": 24,
     "uit": [
-     "Szoboszlai"
+     "Wirtz"
     ],
     "in": [
-     "Barnes"
+     "Gibbs-White"
     ],
     "aanvoerder": "De Cuyper",
     "hits": 0,
     "vrij": 1,
     "bank": 0.8
-   }
-  ]
- },
- "wachten": {
-  "waarde": 292.58,
-  "plan": [
-   {
-    "gw": 19,
-    "uit": [],
-    "in": [],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.5
-   },
-   {
-    "gw": 20,
-    "uit": [
-     "Wirtz",
-     "Egan"
-    ],
-    "in": [
-     "Murillo",
-     "Ødegaard"
-    ],
-    "aanvoerder": "Gibbs-White",
-    "hits": 0,
-    "vrij": 3,
-    "bank": 0
-   },
-   {
-    "gw": 21,
-    "uit": [
-     "Gibbs-White"
-    ],
-    "in": [
-     "Barnes"
-    ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 1.1
-   },
-   {
-    "gw": 22,
-    "uit": [
-     "Palmer",
-     "João Pedro"
-    ],
-    "in": [
-     "B.Fernandes",
-     "Calvert-Lewin"
-    ],
-    "aanvoerder": "B.Fernandes",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0
-   },
-   {
-    "gw": 23,
-    "uit": [
-     "Murillo"
-    ],
-    "in": [
-     "Disasi"
-    ],
-    "aanvoerder": "B.Fernandes",
-    "hits": 0,
-    "vrij": 1,
-    "bank": 1.1
-   },
-   {
-    "gw": 24,
-    "uit": [
-     "Szoboszlai"
-    ],
-    "in": [
-     "Gibbs-White"
-    ],
-    "aanvoerder": "De Cuyper",
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.1
    }
   ]
  }
