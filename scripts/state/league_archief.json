@@ -28680,7 +28680,7 @@
      "manager": "Roy Van Den Akker",
      "ik": false,
      "chip": null,
-     "punten": 57,
+     "punten": 56,
      "straf": 0,
      "transfers": 2,
      "waarde": 105.2,
@@ -28767,7 +28767,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 17,
+       "pt": 16,
        "min": 90
       },
       {
@@ -28848,7 +28848,7 @@
      "manager": "Youp Van Gelder",
      "ik": false,
      "chip": null,
-     "punten": 83,
+     "punten": 82,
      "straf": 0,
      "transfers": 0,
      "waarde": 104.9,
@@ -28925,7 +28925,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 17,
+       "pt": 16,
        "min": 90
       },
       {
@@ -29016,7 +29016,7 @@
      "manager": "Aron Knibbe",
      "ik": false,
      "chip": null,
-     "punten": 79,
+     "punten": 78,
      "straf": 0,
      "transfers": 0,
      "waarde": 105.8,
@@ -29073,7 +29073,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 17,
+       "pt": 16,
        "min": 90
       },
       {
@@ -29161,6 +29161,174 @@
        "n": "Vuskovic",
        "t": "BHA",
        "p": "DEF",
+       "basis": false,
+       "cap": false,
+       "pt": 4,
+       "min": 90
+      },
+      {
+       "id": 362,
+       "n": "Jacquet",
+       "t": "LIV",
+       "p": "DEF",
+       "basis": false,
+       "cap": false,
+       "pt": 1,
+       "min": 90
+      }
+     ]
+    },
+    {
+     "entry": 217359,
+     "team": "Frimpingpong",
+     "manager": "Jarno Walberg",
+     "ik": false,
+     "chip": null,
+     "punten": 63,
+     "straf": 0,
+     "transfers": 0,
+     "waarde": 103.2,
+     "bank": 0.4,
+     "cap": 411,
+     "vice": 106,
+     "autosub_uit": [],
+     "autosub_in": [],
+     "picks": [
+      {
+       "id": 1,
+       "n": "Raya",
+       "t": "ARS",
+       "p": "GKP",
+       "basis": true,
+       "cap": false,
+       "pt": 2,
+       "min": 90
+      },
+      {
+       "id": 4,
+       "n": "Gabriel",
+       "t": "ARS",
+       "p": "DEF",
+       "basis": true,
+       "cap": false,
+       "pt": 2,
+       "min": 90
+      },
+      {
+       "id": 566,
+       "n": "Silva",
+       "t": "BOU",
+       "p": "DEF",
+       "basis": true,
+       "cap": false,
+       "pt": 9,
+       "min": 90
+      },
+      {
+       "id": 504,
+       "n": "Vuskovic",
+       "t": "BHA",
+       "p": "DEF",
+       "basis": true,
+       "cap": false,
+       "pt": 4,
+       "min": 90
+      },
+      {
+       "id": 368,
+       "n": "Szoboszlai",
+       "t": "LIV",
+       "p": "MID",
+       "basis": true,
+       "cap": false,
+       "pt": 11,
+       "min": 90
+      },
+      {
+       "id": 480,
+       "n": "Gibbs-White",
+       "t": "NFO",
+       "p": "MID",
+       "basis": true,
+       "cap": false,
+       "pt": 9,
+       "min": 90
+      },
+      {
+       "id": 68,
+       "n": "Tavernier",
+       "t": "BOU",
+       "p": "MID",
+       "basis": true,
+       "cap": false,
+       "pt": 1,
+       "min": 27
+      },
+      {
+       "id": 124,
+       "n": "Groß",
+       "t": "BHA",
+       "p": "MID",
+       "basis": true,
+       "cap": false,
+       "pt": 5,
+       "min": 90
+      },
+      {
+       "id": 411,
+       "n": "Haaland",
+       "t": "MCI",
+       "p": "FWD",
+       "basis": true,
+       "cap": true,
+       "pt": 2,
+       "min": 90
+      },
+      {
+       "id": 106,
+       "n": "Thiago",
+       "t": "BRE",
+       "p": "FWD",
+       "basis": true,
+       "cap": false,
+       "pt": 15,
+       "min": 90
+      },
+      {
+       "id": 249,
+       "n": "Barry",
+       "t": "EVE",
+       "p": "FWD",
+       "basis": true,
+       "cap": false,
+       "pt": 1,
+       "min": 11
+      },
+      {
+       "id": 496,
+       "n": "Kinsky",
+       "t": "TOT",
+       "p": "GKP",
+       "basis": false,
+       "cap": false,
+       "pt": 3,
+       "min": 90
+      },
+      {
+       "id": 112,
+       "n": "Van Hecke",
+       "t": "TOT",
+       "p": "DEF",
+       "basis": false,
+       "cap": false,
+       "pt": 2,
+       "min": 90
+      },
+      {
+       "id": 98,
+       "n": "Janelt",
+       "t": "BRE",
+       "p": "MID",
        "basis": false,
        "cap": false,
        "pt": 4,
@@ -29347,180 +29515,12 @@
      ]
     },
     {
-     "entry": 217359,
-     "team": "Frimpingpong",
-     "manager": "Jarno Walberg",
-     "ik": false,
-     "chip": null,
-     "punten": 62,
-     "straf": 0,
-     "transfers": 0,
-     "waarde": 103.2,
-     "bank": 0.4,
-     "cap": 411,
-     "vice": 106,
-     "autosub_uit": [],
-     "autosub_in": [],
-     "picks": [
-      {
-       "id": 1,
-       "n": "Raya",
-       "t": "ARS",
-       "p": "GKP",
-       "basis": true,
-       "cap": false,
-       "pt": 2,
-       "min": 90
-      },
-      {
-       "id": 4,
-       "n": "Gabriel",
-       "t": "ARS",
-       "p": "DEF",
-       "basis": true,
-       "cap": false,
-       "pt": 2,
-       "min": 90
-      },
-      {
-       "id": 566,
-       "n": "Silva",
-       "t": "BOU",
-       "p": "DEF",
-       "basis": true,
-       "cap": false,
-       "pt": 9,
-       "min": 90
-      },
-      {
-       "id": 504,
-       "n": "Vuskovic",
-       "t": "BHA",
-       "p": "DEF",
-       "basis": true,
-       "cap": false,
-       "pt": 4,
-       "min": 90
-      },
-      {
-       "id": 368,
-       "n": "Szoboszlai",
-       "t": "LIV",
-       "p": "MID",
-       "basis": true,
-       "cap": false,
-       "pt": 11,
-       "min": 90
-      },
-      {
-       "id": 480,
-       "n": "Gibbs-White",
-       "t": "NFO",
-       "p": "MID",
-       "basis": true,
-       "cap": false,
-       "pt": 8,
-       "min": 90
-      },
-      {
-       "id": 68,
-       "n": "Tavernier",
-       "t": "BOU",
-       "p": "MID",
-       "basis": true,
-       "cap": false,
-       "pt": 1,
-       "min": 27
-      },
-      {
-       "id": 124,
-       "n": "Groß",
-       "t": "BHA",
-       "p": "MID",
-       "basis": true,
-       "cap": false,
-       "pt": 5,
-       "min": 90
-      },
-      {
-       "id": 411,
-       "n": "Haaland",
-       "t": "MCI",
-       "p": "FWD",
-       "basis": true,
-       "cap": true,
-       "pt": 2,
-       "min": 90
-      },
-      {
-       "id": 106,
-       "n": "Thiago",
-       "t": "BRE",
-       "p": "FWD",
-       "basis": true,
-       "cap": false,
-       "pt": 15,
-       "min": 90
-      },
-      {
-       "id": 249,
-       "n": "Barry",
-       "t": "EVE",
-       "p": "FWD",
-       "basis": true,
-       "cap": false,
-       "pt": 1,
-       "min": 11
-      },
-      {
-       "id": 496,
-       "n": "Kinsky",
-       "t": "TOT",
-       "p": "GKP",
-       "basis": false,
-       "cap": false,
-       "pt": 3,
-       "min": 90
-      },
-      {
-       "id": 112,
-       "n": "Van Hecke",
-       "t": "TOT",
-       "p": "DEF",
-       "basis": false,
-       "cap": false,
-       "pt": 2,
-       "min": 90
-      },
-      {
-       "id": 98,
-       "n": "Janelt",
-       "t": "BRE",
-       "p": "MID",
-       "basis": false,
-       "cap": false,
-       "pt": 4,
-       "min": 90
-      },
-      {
-       "id": 362,
-       "n": "Jacquet",
-       "t": "LIV",
-       "p": "DEF",
-       "basis": false,
-       "cap": false,
-       "pt": 1,
-       "min": 90
-      }
-     ]
-    },
-    {
      "entry": 1725885,
      "team": "FC Karel",
      "manager": "Sem Smit",
      "ik": false,
      "chip": null,
-     "punten": 50,
+     "punten": 49,
      "straf": 0,
      "transfers": 1,
      "waarde": 103.0,
@@ -29607,7 +29607,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 17,
+       "pt": 16,
        "min": 90
       },
       {
@@ -29688,7 +29688,7 @@
      "manager": "Mark Flekken met de F",
      "ik": true,
      "chip": null,
-     "punten": 58,
+     "punten": 59,
      "straf": 0,
      "transfers": 0,
      "waarde": 103.0,
@@ -29785,7 +29785,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 8,
+       "pt": 9,
        "min": 90
       },
       {
@@ -29856,7 +29856,7 @@
      "manager": "Wessel Jonker",
      "ik": false,
      "chip": null,
-     "punten": 77,
+     "punten": 76,
      "straf": 0,
      "transfers": 1,
      "waarde": 103.1,
@@ -29933,7 +29933,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 17,
+       "pt": 16,
        "min": 90
       },
       {
@@ -30024,7 +30024,7 @@
      "manager": "Demio Walberg",
      "ik": false,
      "chip": null,
-     "punten": 44,
+     "punten": 45,
      "straf": 0,
      "transfers": 0,
      "waarde": 102.4,
@@ -30091,7 +30091,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 8,
+       "pt": 9,
        "min": 90
       },
       {
@@ -30269,7 +30269,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 8,
+       "pt": 9,
        "min": 90
       },
       {
@@ -30279,7 +30279,7 @@
        "p": "MID",
        "basis": true,
        "cap": false,
-       "pt": 17,
+       "pt": 16,
        "min": 90
       },
       {
@@ -30355,7 +30355,7 @@
      ]
     }
    ],
-   "opgehaald": "2026-12-31T01:03:16+00:00",
+   "opgehaald": "2026-12-31T07:21:14+00:00",
    "voorlopig": false,
    "nakijken": true
   }
@@ -30532,9 +30532,9 @@
    "beste_cap": 17
   },
   "18": {
-   "werkelijk": 58,
+   "werkelijk": 59,
    "straf": 0,
-   "beste_uit_eigen_15": 74,
+   "beste_uit_eigen_15": 75,
    "gemist_door_opstelling": 16,
    "chip": null,
    "cap": 411,
@@ -30542,7 +30542,7 @@
    "beste_cap": 16
   }
  },
- "_bijgewerkt": "2026-12-31T01:03:18+00:00",
+ "_bijgewerkt": "2026-12-31T07:21:16+00:00",
  "_afgerond": 18,
  "_managers": 10
 }
