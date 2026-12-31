@@ -313,13 +313,13 @@ export function maakApp(o){
       :knop("blad:live/nu",`<b>Gameweek ${g}<br>is bezig</b><span>De Wrapped komt als alles vaststaat <em>Volg live</em></span>${kop.map((e,i)=>foto("juich",e,"",`left:${12+i*19}%`)).join("")}`,"ing");
     const wStrook=klaar?strookje("wrapped:"+g,kop.slice(0,2).map(mini).join(""),`Gameweek ${g} Wrapped`,zelf):"", hStrook=helftNu(g)?strookje("helft",H.stand.slice(0,2).map(x=>mini(x.e)).join(""),"De eerste helft Wrapped",`GW1 tot en met GW${H.L}`):"";
     const d=ik()&&(A.duels?.[g]||[]).find(q=>q.b&&q.gespeeld&&!q.voorlopig&&(isIk(q.a)||isIk(q.b))), tg=d&&String(isIk(d.a)?d.b:d.a), [x,y]=d?isIk(d.a)?[d.sa,d.sb]:[d.sb,d.sa]:[], uit=d&&(x>y?"Gewonnen van":x<y?"Verloren van":"Gelijk tegen");
-    const duel=d?strookje(`duel:${ik()},${tg}|${g}`,mini(ik())+mini(tg),`${uit} ${N(tg)}`,`Je Arena-duel van GW${g}`,`${x}-${y}`):"";
+    const duel=d?strookje(`duel:${ik()},${tg}|${g}`,mini(ik())+mini(tg),`${uit} ${N(tg)}`,`Je duel van GW${g}`,`${x}-${y}`):"";
     const plekTegel=r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${wie} bovenaan`);
     const klok=`<div>${t?`<b data-vsaftel>${t}</b>tot GW${D.gw} sluit`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div>`, blok=ik()?"":wieKaart("Dan zie je de week vanuit jouw kant."), onder=appKaart()||seinKaart();
-    const [links,rechts]=moment==="live"?[`<div id="nxweek">${weekHeld()}</div><div id="nxweeknu">${weekNu()}</div>`,`<div id="nxweeknet">${weekNet()}</div><div class="wk-rest">${blok}${hStrook}${wStrook}${stemkaart()}</div>`]
+    const [links,rechts]=moment==="live"?[`<div id="nxweek">${weekHeld()}</div><div id="nxweeknu">${weekNu()}</div>`,`${L.wat(nuPaar().r.gw,true)}<div id="nxweeknet">${weekNet()}</div><div class="wk-rest">${blok}${hStrook}${wStrook}${stemkaart()}</div>`]
       :moment==="deadline"?[deadlineKaart(),`${blok}${klaarRijen()?"":stemkaart()}${hStrook}${wStrook}${duel}`]
-      :moment==="terug"?[wrapped,`<div class="regel">${plekTegel}${knop("rang:score",`<b>${s[0]?.v??"-"}</b>was de hoogste score, van ${wie}`)}</div>${duel}${blok}`]
-      :[`${helftNieuw?helftKaart()+(wStrook||wrapped):wrapped+hStrook}<div class="regel">${plekTegel}${klok}</div>`,`${duel}${blok||klaarKaart()||stemkaart()}`];
+      :moment==="terug"?[wrapped,`<div class="regel">${plekTegel}${knop("rang:score",`<b>${s[0]?.v??"-"}</b>was de hoogste score, van ${wie}`)}</div>${duel}${L.wat(g,false)}${blok}`]
+      :[`${helftNieuw?helftKaart()+(wStrook||wrapped):wrapped+hStrook}<div class="regel">${plekTegel}${klok}</div>`,`${duel}${klaar?L.wat(g,false):""}${blok||klaarKaart()||stemkaart()}`];
     return `<div class="week" data-moment="${moment}"${moment==="live"?` data-nxgw="${nuPaar().r.gw}" id="nxweekvak"`:""}><div>${links}</div><div>${rechts}${onder}</div></div>`;
   }
 
@@ -604,7 +604,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="du-zicht"){ tril(); H.zet({zicht:arg}); H.teken(); return L.ververs(); }
     if(act==="du-ver"){ tril(); H.zet({ver:!H.nu().ver}); return H.teken(); }
     if(act==="lvstand"){ ST.stand=arg; return terug(zelf(el)); }
-    if(act.startsWith("tl")){ if(act==="tlr") tril(); L.doe(act,arg,el); return; }
+    if(act.startsWith("tl")){ if(act==="tlr"||act==="tlw") tril(); L.doe(act,arg,el); return; }
     if(act.startsWith("pl")){ if(act==="plver"||act==="pltab") tril(); return P.doe(act,arg); }
     if(act==="man") return openMan(arg,el);
     if(act==="sdkast"){ sluitVel(); return o.kast(arg); }

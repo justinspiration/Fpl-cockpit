@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {verhaal,inDuel,perTeken,tik,heel,rijtje,TEKENS,rijen,samen} from '../scripts/next_tijdlijn.mjs';
+import {verhaal,inDuel,perTeken,tik,heel,rijtje,TEKENS,rijen,samen,stapel} from '../scripts/next_tijdlijn.mjs';
 import {TEKENS as SERVER} from '../supabase/functions/arena-melding/tijdlijn.mjs';
 const namen={1:'Justin',2:'Roy',3:'Max',4:'Aron'}, o={N:e=>namen[e],is:e=>e==='1',gw:17}, w={thuis:'NEW',uit:'MCI',st:[1,2]};
 test('een goal vertelt wie hem heeft, op de bank had of verkocht, jij vooraan',()=>{
@@ -55,4 +55,11 @@ test('wissels: één blok bij de deadline, met naam, wildcard en straf',()=>{
 test('een melding vindt het nieuwste moment van die speler, ook een assist die bij een goal staat',async()=>{
   const {zoekMoment}=await import('../scripts/next_tijdlijn.mjs'), l=[{s:'a',t:'2026-12-30T20:00:00Z',d:{k:'goal',p:7,a:{p:9}}},{s:'b',t:'2026-12-30T20:30:00Z',d:{k:'goal',p:7}},{s:'c',t:'2026-12-30T20:40:00Z',weg:true,d:{k:'goal',p:7}}];
   assert.equal(zoekMoment(l,'goal',7).s,'b'); assert.equal(zoekMoment(l,'assist',9).s,'a'); assert.equal(zoekMoment(l,'nul',7),null);
+});
+test('Week vraagt je mening: jouw duel eerst, één keer per speler, en niet opnieuw na een reactie',()=>{
+  const m=(s,t,d,r=[],x={})=>({s,t:`2026-12-30T${t}:00Z`,d,r,weg:false,...x}), l=[
+    m('dag1','17:00',{k:'dag',top:[['1',9]]}), m('dag2','22:00',{k:'dag',einde:1,top:[['1',9]]}), m('d1','22:01',{k:'duel',e:'2',o:'1',st:[1,0]}), m('d2','22:01',{k:'duel',e:'3',o:'4',st:[1,0]}),
+    m('g1','18:00',{k:'goal',p:7,w:[['1','h',1]]}), m('g2','19:00',{k:'goal',p:7,w:[['1','h',1],['2','h',1]]}), m('g3','20:00',{k:'goal',p:8,w:[]},[['2','klap']]), m('weg','21:00',{k:'goal',p:9,w:[]},[],{weg:true}), m('wis','21:00',{k:'wis',e:'1'}), m('cap','21:30',{k:'cap',p:5,w:[['1','h',2]]})];
+  const s=(k,w)=>stapel(l,k,w).map(x=>x.s); assert.deepEqual(s('1',false),['d1','dag2','cap','g3','g2']); assert.deepEqual(s('1',true),['d1','d2','dag2','cap','g3'],'tijdens de ronde het nieuwste eerst');
+  l[4].r=[['1','lach']]; assert.ok(!s('1',false).includes('g2'),'op zijn andere goal reageerde je al'); assert.deepEqual(stapel(l.slice(4,6),'1',true).map(x=>x.s),['g2'],'live is een tweede goal nieuw'); assert.ok(!s('2',false).includes('g3')); assert.deepEqual(stapel([],'1',true),[]);
 });
