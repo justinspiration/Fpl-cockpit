@@ -2,35 +2,25 @@
  "_bron": "FPL API /fixtures/ — de eindstanden van de afgeronde wedstrijden",
  "_methode": "De stand is opgeteld uit de eindstanden in /fixtures/: 3 punten voor winst, 1 voor gelijk. Gelijk in punten wordt gescheiden op doelsaldo, dan op doelpunten voor, precies zoals de Premier League het doet. Vorm is de laatste vijf competitieduels.",
  "_oefen": "Niet opgenomen. De FPL-API kent alleen competitieduels, en de gratis bronnen voor oefenwedstrijden bleken onbetrouwbaar: een wedstrijd per club, een verouderde clublijst, 12 van de 20 clubs koppelbaar en een uitslag die niet klopte. Zie de toelichting boven in stand.py.",
- "_opgehaald": "2026-12-31T07:58:12+00:00",
- "_gespeeld": 170,
+ "_opgehaald": "2026-12-31T10:45:42+00:00",
+ "_gespeeld": 180,
  "tabel": [
   {
-   "gespeeld": 17,
-   "winst": 11,
+   "gespeeld": 18,
+   "winst": 12,
    "gelijk": 5,
    "verlies": 1,
-   "voor": 29,
-   "tegen": 15,
-   "punten": 38,
+   "voor": 31,
+   "tegen": 16,
+   "punten": 41,
    "vorm": [
     "G",
+    "W",
+    "W",
     "G",
-    "W",
-    "W",
-    "G"
+    "W"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "HUL",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-07",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "NEW",
@@ -100,41 +90,41 @@
      "uit": "G",
      "datum": "2026-12-27",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "FUL",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Arsenal",
    "kort": "ARS",
-   "saldo": 14,
-   "vormpunten": 9,
+   "saldo": 15,
+   "vormpunten": 11,
    "vormmax": 15,
    "positie": 1
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 10,
-   "gelijk": 4,
+   "gelijk": 5,
    "verlies": 3,
    "voor": 34,
    "tegen": 22,
-   "punten": 34,
+   "punten": 35,
    "vorm": [
-    "W",
     "G",
     "G",
     "W",
-    "W"
+    "W",
+    "G"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "NFO",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 3,
-     "uit": "V",
-     "datum": "2026-11-07",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "FUL",
@@ -204,41 +194,41 @@
      "uit": "W",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "EVE",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 0,
+     "uit": "G",
+     "datum": "2026-12-29",
+     "soort": "competitie"
     }
    ],
    "naam": "Man City",
    "kort": "MCI",
    "saldo": 12,
-   "vormpunten": 11,
+   "vormpunten": 9,
    "vormmax": 15,
    "positie": 2
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 10,
-   "gelijk": 3,
+   "gelijk": 4,
    "verlies": 4,
-   "voor": 36,
-   "tegen": 11,
-   "punten": 33,
+   "voor": 37,
+   "tegen": 12,
+   "punten": 34,
    "vorm": [
     "G",
-    "G",
     "W",
     "W",
-    "W"
+    "W",
+    "G"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "BRE",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "HUL",
@@ -308,6 +298,16 @@
      "uit": "W",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "TOT",
+     "thuis": false,
+     "voor": 1,
+     "tegen": 1,
+     "uit": "G",
+     "datum": "2026-12-29",
+     "soort": "competitie"
     }
    ],
    "naam": "Brighton",
@@ -318,31 +318,21 @@
    "positie": 3
   },
   {
-   "gespeeld": 17,
-   "winst": 8,
+   "gespeeld": 18,
+   "winst": 9,
    "gelijk": 6,
    "verlies": 3,
-   "voor": 24,
-   "tegen": 17,
-   "punten": 30,
+   "voor": 29,
+   "tegen": 19,
+   "punten": 33,
    "vorm": [
-    "W",
     "V",
     "G",
     "W",
-    "G"
+    "G",
+    "W"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "CRY",
-     "thuis": false,
-     "voor": 3,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "MUN",
@@ -412,41 +402,353 @@
      "uit": "G",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "AVL",
+     "thuis": false,
+     "voor": 5,
+     "tegen": 2,
+     "uit": "W",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Liverpool",
    "kort": "LIV",
-   "saldo": 7,
+   "saldo": 10,
    "vormpunten": 8,
    "vormmax": 15,
    "positie": 4
   },
   {
-   "gespeeld": 17,
-   "winst": 7,
-   "gelijk": 7,
-   "verlies": 3,
-   "voor": 31,
-   "tegen": 23,
-   "punten": 28,
+   "gespeeld": 18,
+   "winst": 8,
+   "gelijk": 6,
+   "verlies": 4,
+   "voor": 27,
+   "tegen": 14,
+   "punten": 30,
    "vorm": [
     "W",
     "G",
     "W",
+    "V",
+    "W"
+   ],
+   "duels": [
+    {
+     "gw": 11,
+     "opp": "CHE",
+     "thuis": false,
+     "voor": 4,
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-11-21",
+     "soort": "competitie"
+    },
+    {
+     "gw": 12,
+     "opp": "COV",
+     "thuis": true,
+     "voor": 3,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-11-28",
+     "soort": "competitie"
+    },
+    {
+     "gw": 13,
+     "opp": "MCI",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-02",
+     "soort": "competitie"
+    },
+    {
+     "gw": 14,
+     "opp": "IPS",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-12-05",
+     "soort": "competitie"
+    },
+    {
+     "gw": 15,
+     "opp": "LIV",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 0,
+     "uit": "G",
+     "datum": "2026-12-12",
+     "soort": "competitie"
+    },
+    {
+     "gw": 16,
+     "opp": "FUL",
+     "thuis": true,
+     "voor": 3,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-19",
+     "soort": "competitie"
+    },
+    {
+     "gw": 17,
+     "opp": "AVL",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-26",
+     "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "HUL",
+     "thuis": false,
+     "voor": 5,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-29",
+     "soort": "competitie"
+    }
+   ],
+   "naam": "Leeds",
+   "kort": "LEE",
+   "saldo": 13,
+   "vormpunten": 10,
+   "vormmax": 15,
+   "positie": 5
+  },
+  {
+   "gespeeld": 18,
+   "winst": 7,
+   "gelijk": 8,
+   "verlies": 3,
+   "voor": 32,
+   "tegen": 18,
+   "punten": 29,
+   "vorm": [
+    "G",
+    "W",
+    "V",
+    "G",
+    "W"
+   ],
+   "duels": [
+    {
+     "gw": 11,
+     "opp": "EVE",
+     "thuis": true,
+     "voor": 4,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-11-23",
+     "soort": "competitie"
+    },
+    {
+     "gw": 12,
+     "opp": "MUN",
+     "thuis": false,
+     "voor": 4,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-11-28",
+     "soort": "competitie"
+    },
+    {
+     "gw": 13,
+     "opp": "ARS",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 1,
+     "uit": "G",
+     "datum": "2026-12-02",
+     "soort": "competitie"
+    },
+    {
+     "gw": 14,
+     "opp": "MCI",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 1,
+     "uit": "G",
+     "datum": "2026-12-05",
+     "soort": "competitie"
+    },
+    {
+     "gw": 15,
+     "opp": "FUL",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-12",
+     "soort": "competitie"
+    },
+    {
+     "gw": 16,
+     "opp": "NEW",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 4,
+     "uit": "V",
+     "datum": "2026-12-19",
+     "soort": "competitie"
+    },
+    {
+     "gw": 17,
+     "opp": "IPS",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 0,
+     "uit": "G",
+     "datum": "2026-12-26",
+     "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "COV",
+     "thuis": false,
+     "voor": 3,
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-12-30",
+     "soort": "competitie"
+    }
+   ],
+   "naam": "Brentford",
+   "kort": "BRE",
+   "saldo": 14,
+   "vormpunten": 8,
+   "vormmax": 15,
+   "positie": 6
+  },
+  {
+   "gespeeld": 18,
+   "winst": 9,
+   "gelijk": 2,
+   "verlies": 7,
+   "voor": 37,
+   "tegen": 30,
+   "punten": 29,
+   "vorm": [
+    "W",
+    "G",
+    "V",
     "W",
     "W"
    ],
    "duels": [
     {
-     "gw": 10,
-     "opp": "MUN",
-     "thuis": false,
-     "voor": 4,
+     "gw": 11,
+     "opp": "LEE",
+     "thuis": true,
+     "voor": 1,
      "tegen": 4,
-     "uit": "G",
-     "datum": "2026-11-08",
+     "uit": "V",
+     "datum": "2026-11-21",
      "soort": "competitie"
     },
+    {
+     "gw": 12,
+     "opp": "NFO",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 3,
+     "uit": "V",
+     "datum": "2026-11-27",
+     "soort": "competitie"
+    },
+    {
+     "gw": 13,
+     "opp": "CRY",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-12-02",
+     "soort": "competitie"
+    },
+    {
+     "gw": 14,
+     "opp": "LIV",
+     "thuis": true,
+     "voor": 3,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-05",
+     "soort": "competitie"
+    },
+    {
+     "gw": 15,
+     "opp": "MCI",
+     "thuis": false,
+     "voor": 3,
+     "tegen": 3,
+     "uit": "G",
+     "datum": "2026-12-12",
+     "soort": "competitie"
+    },
+    {
+     "gw": 16,
+     "opp": "AVL",
+     "thuis": true,
+     "voor": 0,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-21",
+     "soort": "competitie"
+    },
+    {
+     "gw": 17,
+     "opp": "COV",
+     "thuis": false,
+     "voor": 3,
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-12-27",
+     "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "IPS",
+     "thuis": false,
+     "voor": 4,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-30",
+     "soort": "competitie"
+    }
+   ],
+   "naam": "Chelsea",
+   "kort": "CHE",
+   "saldo": 7,
+   "vormpunten": 10,
+   "vormmax": 15,
+   "positie": 7
+  },
+  {
+   "gespeeld": 18,
+   "winst": 7,
+   "gelijk": 7,
+   "verlies": 4,
+   "voor": 33,
+   "tegen": 28,
+   "punten": 28,
+   "vorm": [
+    "G",
+    "W",
+    "W",
+    "W",
+    "V"
+   ],
+   "duels": [
     {
      "gw": 11,
      "opp": "SUN",
@@ -516,190 +818,86 @@
      "uit": "W",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "LIV",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 5,
+     "uit": "V",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Aston Villa",
    "kort": "AVL",
-   "saldo": 8,
-   "vormpunten": 13,
+   "saldo": 5,
+   "vormpunten": 10,
    "vormmax": 15,
-   "positie": 5
+   "positie": 8
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 7,
-   "gelijk": 6,
-   "verlies": 4,
-   "voor": 22,
-   "tegen": 14,
-   "punten": 27,
+   "gelijk": 5,
+   "verlies": 6,
+   "voor": 28,
+   "tegen": 25,
+   "punten": 26,
    "vorm": [
     "V",
     "W",
-    "G",
-    "W",
-    "V"
-   ],
-   "duels": [
-    {
-     "gw": 10,
-     "opp": "TOT",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-07",
-     "soort": "competitie"
-    },
-    {
-     "gw": 11,
-     "opp": "CHE",
-     "thuis": false,
-     "voor": 4,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-11-21",
-     "soort": "competitie"
-    },
-    {
-     "gw": 12,
-     "opp": "COV",
-     "thuis": true,
-     "voor": 3,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-28",
-     "soort": "competitie"
-    },
-    {
-     "gw": 13,
-     "opp": "MCI",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-12-02",
-     "soort": "competitie"
-    },
-    {
-     "gw": 14,
-     "opp": "IPS",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-12-05",
-     "soort": "competitie"
-    },
-    {
-     "gw": 15,
-     "opp": "LIV",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 0,
-     "uit": "G",
-     "datum": "2026-12-12",
-     "soort": "competitie"
-    },
-    {
-     "gw": 16,
-     "opp": "FUL",
-     "thuis": true,
-     "voor": 3,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-12-19",
-     "soort": "competitie"
-    },
-    {
-     "gw": 17,
-     "opp": "AVL",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-12-26",
-     "soort": "competitie"
-    }
-   ],
-   "naam": "Leeds",
-   "kort": "LEE",
-   "saldo": 8,
-   "vormpunten": 7,
-   "vormmax": 15,
-   "positie": 6
-  },
-  {
-   "gespeeld": 17,
-   "winst": 6,
-   "gelijk": 8,
-   "verlies": 3,
-   "voor": 29,
-   "tegen": 17,
-   "punten": 26,
-   "vorm": [
-    "G",
-    "G",
     "W",
     "V",
     "G"
    ],
    "duels": [
     {
-     "gw": 10,
-     "opp": "BHA",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
-    {
      "gw": 11,
-     "opp": "EVE",
+     "opp": "ARS",
      "thuis": true,
-     "voor": 4,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-23",
+     "voor": 2,
+     "tegen": 2,
+     "uit": "G",
+     "datum": "2026-11-21",
      "soort": "competitie"
     },
     {
      "gw": 12,
-     "opp": "MUN",
+     "opp": "BHA",
      "thuis": false,
-     "voor": 4,
+     "voor": 1,
      "tegen": 0,
      "uit": "W",
-     "datum": "2026-11-28",
+     "datum": "2026-11-29",
      "soort": "competitie"
     },
     {
      "gw": 13,
-     "opp": "ARS",
+     "opp": "MUN",
      "thuis": true,
-     "voor": 1,
+     "voor": 2,
      "tegen": 1,
-     "uit": "G",
+     "uit": "W",
      "datum": "2026-12-02",
      "soort": "competitie"
     },
     {
      "gw": 14,
-     "opp": "MCI",
+     "opp": "SUN",
      "thuis": true,
-     "voor": 1,
+     "voor": 0,
      "tegen": 1,
-     "uit": "G",
-     "datum": "2026-12-05",
+     "uit": "V",
+     "datum": "2026-12-06",
      "soort": "competitie"
     },
     {
      "gw": 15,
-     "opp": "FUL",
+     "opp": "IPS",
      "thuis": false,
-     "voor": 2,
+     "voor": 3,
      "tegen": 0,
      "uit": "W",
      "datum": "2026-12-12",
@@ -707,162 +905,162 @@
     },
     {
      "gw": 16,
-     "opp": "NEW",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 4,
-     "uit": "V",
+     "opp": "BRE",
+     "thuis": false,
+     "voor": 4,
+     "tegen": 1,
+     "uit": "W",
      "datum": "2026-12-19",
      "soort": "competitie"
     },
     {
      "gw": 17,
-     "opp": "IPS",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 0,
-     "uit": "G",
+     "opp": "MCI",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 2,
+     "uit": "V",
      "datum": "2026-12-26",
+     "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "NFO",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 2,
+     "uit": "G",
+     "datum": "2026-12-30",
      "soort": "competitie"
     }
    ],
-   "naam": "Brentford",
-   "kort": "BRE",
-   "saldo": 12,
-   "vormpunten": 6,
+   "naam": "Newcastle",
+   "kort": "NEW",
+   "saldo": 3,
+   "vormpunten": 7,
    "vormmax": 15,
-   "positie": 7
+   "positie": 9
   },
   {
-   "gespeeld": 17,
-   "winst": 8,
-   "gelijk": 2,
-   "verlies": 7,
-   "voor": 33,
-   "tegen": 30,
+   "gespeeld": 18,
+   "winst": 7,
+   "gelijk": 5,
+   "verlies": 6,
+   "voor": 24,
+   "tegen": 23,
    "punten": 26,
    "vorm": [
-    "W",
-    "W",
+    "V",
+    "V",
     "G",
     "V",
     "W"
    ],
    "duels": [
     {
-     "gw": 10,
-     "opp": "SUN",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 1,
-     "uit": "V",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
-    {
      "gw": 11,
-     "opp": "LEE",
+     "opp": "NFO",
      "thuis": true,
-     "voor": 1,
-     "tegen": 4,
-     "uit": "V",
+     "voor": 2,
+     "tegen": 0,
+     "uit": "W",
      "datum": "2026-11-21",
      "soort": "competitie"
     },
     {
      "gw": 12,
-     "opp": "NFO",
+     "opp": "FUL",
      "thuis": false,
      "voor": 2,
-     "tegen": 3,
-     "uit": "V",
-     "datum": "2026-11-27",
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-11-29",
      "soort": "competitie"
     },
     {
      "gw": 13,
-     "opp": "CRY",
+     "opp": "BHA",
      "thuis": true,
-     "voor": 2,
-     "tegen": 1,
-     "uit": "W",
+     "voor": 0,
+     "tegen": 0,
+     "uit": "G",
      "datum": "2026-12-02",
      "soort": "competitie"
     },
     {
      "gw": 14,
-     "opp": "LIV",
+     "opp": "HUL",
      "thuis": true,
-     "voor": 3,
-     "tegen": 0,
-     "uit": "W",
+     "voor": 0,
+     "tegen": 2,
+     "uit": "V",
      "datum": "2026-12-05",
      "soort": "competitie"
     },
     {
      "gw": 15,
-     "opp": "MCI",
+     "opp": "ARS",
      "thuis": false,
-     "voor": 3,
-     "tegen": 3,
-     "uit": "G",
-     "datum": "2026-12-12",
+     "voor": 1,
+     "tegen": 4,
+     "uit": "V",
+     "datum": "2026-12-13",
      "soort": "competitie"
     },
     {
      "gw": 16,
-     "opp": "AVL",
+     "opp": "COV",
      "thuis": true,
-     "voor": 0,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-12-21",
+     "voor": 1,
+     "tegen": 1,
+     "uit": "G",
+     "datum": "2026-12-19",
      "soort": "competitie"
     },
     {
      "gw": 17,
-     "opp": "COV",
-     "thuis": false,
-     "voor": 3,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-12-27",
-     "soort": "competitie"
-    }
-   ],
-   "naam": "Chelsea",
-   "kort": "CHE",
-   "saldo": 3,
-   "vormpunten": 10,
-   "vormmax": 15,
-   "positie": 8
-  },
-  {
-   "gespeeld": 17,
-   "winst": 6,
-   "gelijk": 7,
-   "verlies": 4,
-   "voor": 23,
-   "tegen": 17,
-   "punten": 25,
-   "vorm": [
-    "G",
-    "W",
-    "W",
-    "V",
-    "G"
-   ],
-   "duels": [
-    {
-     "gw": 10,
-     "opp": "ARS",
+     "opp": "TOT",
      "thuis": false,
      "voor": 0,
      "tegen": 1,
      "uit": "V",
-     "datum": "2026-11-07",
+     "datum": "2026-12-26",
      "soort": "competitie"
     },
+    {
+     "gw": 18,
+     "opp": "CRY",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-30",
+     "soort": "competitie"
+    }
+   ],
+   "naam": "Bournemouth",
+   "kort": "BOU",
+   "saldo": 1,
+   "vormpunten": 4,
+   "vormmax": 15,
+   "positie": 10
+  },
+  {
+   "gespeeld": 18,
+   "winst": 6,
+   "gelijk": 7,
+   "verlies": 5,
+   "voor": 23,
+   "tegen": 22,
+   "punten": 25,
+   "vorm": [
+    "W",
+    "W",
+    "V",
+    "G",
+    "V"
+   ],
+   "duels": [
     {
      "gw": 11,
      "opp": "BHA",
@@ -932,145 +1130,41 @@
      "uit": "G",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "LEE",
+     "thuis": true,
+     "voor": 0,
+     "tegen": 5,
+     "uit": "V",
+     "datum": "2026-12-29",
+     "soort": "competitie"
     }
    ],
    "naam": "Hull City",
    "kort": "HUL",
-   "saldo": 6,
-   "vormpunten": 8,
+   "saldo": 1,
+   "vormpunten": 7,
    "vormmax": 15,
-   "positie": 9
+   "positie": 11
   },
   {
-   "gespeeld": 17,
-   "winst": 7,
-   "gelijk": 4,
-   "verlies": 6,
-   "voor": 26,
-   "tegen": 23,
-   "punten": 25,
-   "vorm": [
-    "W",
-    "V",
-    "W",
-    "W",
-    "V"
-   ],
-   "duels": [
-    {
-     "gw": 10,
-     "opp": "FUL",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 1,
-     "uit": "G",
-     "datum": "2026-11-07",
-     "soort": "competitie"
-    },
-    {
-     "gw": 11,
-     "opp": "ARS",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 2,
-     "uit": "G",
-     "datum": "2026-11-21",
-     "soort": "competitie"
-    },
-    {
-     "gw": 12,
-     "opp": "BHA",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-29",
-     "soort": "competitie"
-    },
-    {
-     "gw": 13,
-     "opp": "MUN",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-12-02",
-     "soort": "competitie"
-    },
-    {
-     "gw": 14,
-     "opp": "SUN",
-     "thuis": true,
-     "voor": 0,
-     "tegen": 1,
-     "uit": "V",
-     "datum": "2026-12-06",
-     "soort": "competitie"
-    },
-    {
-     "gw": 15,
-     "opp": "IPS",
-     "thuis": false,
-     "voor": 3,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-12-12",
-     "soort": "competitie"
-    },
-    {
-     "gw": 16,
-     "opp": "BRE",
-     "thuis": false,
-     "voor": 4,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-12-19",
-     "soort": "competitie"
-    },
-    {
-     "gw": 17,
-     "opp": "MCI",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-12-26",
-     "soort": "competitie"
-    }
-   ],
-   "naam": "Newcastle",
-   "kort": "NEW",
-   "saldo": 3,
-   "vormpunten": 9,
-   "vormmax": 15,
-   "positie": 10
-  },
-  {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 6,
-   "gelijk": 5,
+   "gelijk": 6,
    "verlies": 6,
-   "voor": 18,
-   "tegen": 17,
-   "punten": 23,
+   "voor": 19,
+   "tegen": 18,
+   "punten": 24,
    "vorm": [
     "G",
-    "G",
     "V",
     "V",
-    "W"
+    "W",
+    "G"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "LEE",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 1,
-     "uit": "V",
-     "datum": "2026-11-07",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "IPS",
@@ -1140,6 +1234,16 @@
      "uit": "W",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "BHA",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 1,
+     "uit": "G",
+     "datum": "2026-12-29",
+     "soort": "competitie"
     }
    ],
    "naam": "Spurs",
@@ -1147,138 +1251,24 @@
    "saldo": 1,
    "vormpunten": 5,
    "vormmax": 15,
-   "positie": 11
-  },
-  {
-   "gespeeld": 17,
-   "winst": 6,
-   "gelijk": 5,
-   "verlies": 6,
-   "voor": 22,
-   "tegen": 23,
-   "punten": 23,
-   "vorm": [
-    "G",
-    "V",
-    "V",
-    "G",
-    "V"
-   ],
-   "duels": [
-    {
-     "gw": 10,
-     "opp": "IPS",
-     "thuis": false,
-     "voor": 2,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
-    {
-     "gw": 11,
-     "opp": "NFO",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-21",
-     "soort": "competitie"
-    },
-    {
-     "gw": 12,
-     "opp": "FUL",
-     "thuis": false,
-     "voor": 2,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-11-29",
-     "soort": "competitie"
-    },
-    {
-     "gw": 13,
-     "opp": "BHA",
-     "thuis": true,
-     "voor": 0,
-     "tegen": 0,
-     "uit": "G",
-     "datum": "2026-12-02",
-     "soort": "competitie"
-    },
-    {
-     "gw": 14,
-     "opp": "HUL",
-     "thuis": true,
-     "voor": 0,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-12-05",
-     "soort": "competitie"
-    },
-    {
-     "gw": 15,
-     "opp": "ARS",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 4,
-     "uit": "V",
-     "datum": "2026-12-13",
-     "soort": "competitie"
-    },
-    {
-     "gw": 16,
-     "opp": "COV",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 1,
-     "uit": "G",
-     "datum": "2026-12-19",
-     "soort": "competitie"
-    },
-    {
-     "gw": 17,
-     "opp": "TOT",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 1,
-     "uit": "V",
-     "datum": "2026-12-26",
-     "soort": "competitie"
-    }
-   ],
-   "naam": "Bournemouth",
-   "kort": "BOU",
-   "saldo": -1,
-   "vormpunten": 2,
-   "vormmax": 15,
    "positie": 12
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 4,
-   "gelijk": 6,
+   "gelijk": 7,
    "verlies": 7,
-   "voor": 17,
-   "tegen": 23,
-   "punten": 18,
+   "voor": 19,
+   "tegen": 25,
+   "punten": 19,
    "vorm": [
     "G",
     "G",
-    "G",
     "W",
-    "V"
+    "V",
+    "G"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "MCI",
-     "thuis": true,
-     "voor": 3,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-11-07",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "BOU",
@@ -1348,6 +1338,16 @@
      "uit": "V",
      "datum": "2026-12-27",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "NEW",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 2,
+     "uit": "G",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Nott'm Forest",
@@ -1358,31 +1358,21 @@
    "positie": 13
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 4,
-   "gelijk": 6,
+   "gelijk": 7,
    "verlies": 7,
    "voor": 18,
    "tegen": 25,
-   "punten": 18,
+   "punten": 19,
    "vorm": [
-    "V",
     "G",
     "V",
     "V",
-    "V"
+    "V",
+    "G"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "COV",
-     "thuis": true,
-     "voor": 3,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-11-06",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "BRE",
@@ -1452,41 +1442,145 @@
      "uit": "V",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "MCI",
+     "thuis": true,
+     "voor": 0,
+     "tegen": 0,
+     "uit": "G",
+     "datum": "2026-12-29",
+     "soort": "competitie"
     }
    ],
    "naam": "Everton",
    "kort": "EVE",
    "saldo": -7,
-   "vormpunten": 1,
+   "vormpunten": 2,
    "vormmax": 15,
    "positie": 14
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 4,
    "gelijk": 5,
-   "verlies": 8,
-   "voor": 16,
-   "tegen": 25,
+   "verlies": 9,
+   "voor": 25,
+   "tegen": 35,
    "punten": 17,
    "vorm": [
+    "W",
+    "V",
     "V",
     "W",
-    "G",
-    "G",
     "W"
    ],
    "duels": [
     {
-     "gw": 10,
-     "opp": "CHE",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-11-08",
+     "gw": 11,
+     "opp": "LIV",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 4,
+     "uit": "V",
+     "datum": "2026-11-22",
      "soort": "competitie"
     },
+    {
+     "gw": 12,
+     "opp": "BRE",
+     "thuis": true,
+     "voor": 0,
+     "tegen": 4,
+     "uit": "V",
+     "datum": "2026-11-28",
+     "soort": "competitie"
+    },
+    {
+     "gw": 13,
+     "opp": "NEW",
+     "thuis": false,
+     "voor": 1,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-02",
+     "soort": "competitie"
+    },
+    {
+     "gw": 14,
+     "opp": "COV",
+     "thuis": true,
+     "voor": 3,
+     "tegen": 1,
+     "uit": "W",
+     "datum": "2026-12-05",
+     "soort": "competitie"
+    },
+    {
+     "gw": 15,
+     "opp": "CRY",
+     "thuis": false,
+     "voor": 1,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-13",
+     "soort": "competitie"
+    },
+    {
+     "gw": 16,
+     "opp": "ARS",
+     "thuis": false,
+     "voor": 2,
+     "tegen": 3,
+     "uit": "V",
+     "datum": "2026-12-20",
+     "soort": "competitie"
+    },
+    {
+     "gw": 17,
+     "opp": "NFO",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-27",
+     "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "SUN",
+     "thuis": true,
+     "voor": 2,
+     "tegen": 0,
+     "uit": "W",
+     "datum": "2026-12-30",
+     "soort": "competitie"
+    }
+   ],
+   "naam": "Man Utd",
+   "kort": "MUN",
+   "saldo": -10,
+   "vormpunten": 9,
+   "vormmax": 15,
+   "positie": 15
+  },
+  {
+   "gespeeld": 18,
+   "winst": 4,
+   "gelijk": 5,
+   "verlies": 9,
+   "voor": 16,
+   "tegen": 27,
+   "punten": 17,
+   "vorm": [
+    "W",
+    "G",
+    "G",
+    "W",
+    "V"
+   ],
+   "duels": [
     {
      "gw": 11,
      "opp": "AVL",
@@ -1556,41 +1650,41 @@
      "uit": "W",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "MUN",
+     "thuis": false,
+     "voor": 0,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Sunderland",
    "kort": "SUN",
-   "saldo": -9,
+   "saldo": -11,
    "vormpunten": 8,
    "vormmax": 15,
-   "positie": 15
+   "positie": 16
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 5,
    "gelijk": 1,
-   "verlies": 11,
-   "voor": 18,
-   "tegen": 37,
+   "verlies": 12,
+   "voor": 19,
+   "tegen": 40,
    "punten": 16,
    "vorm": [
-    "W",
     "V",
     "V",
     "G",
+    "V",
     "V"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "EVE",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 3,
-     "uit": "V",
-     "datum": "2026-11-06",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "CRY",
@@ -1660,145 +1754,41 @@
      "uit": "V",
      "datum": "2026-12-27",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "BRE",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 3,
+     "uit": "V",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Coventry City",
    "kort": "COV",
-   "saldo": -19,
-   "vormpunten": 4,
-   "vormmax": 15,
-   "positie": 16
-  },
-  {
-   "gespeeld": 17,
-   "winst": 3,
-   "gelijk": 5,
-   "verlies": 9,
-   "voor": 23,
-   "tegen": 35,
-   "punten": 14,
-   "vorm": [
-    "V",
-    "W",
-    "V",
-    "V",
-    "W"
-   ],
-   "duels": [
-    {
-     "gw": 10,
-     "opp": "AVL",
-     "thuis": true,
-     "voor": 4,
-     "tegen": 4,
-     "uit": "G",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
-    {
-     "gw": 11,
-     "opp": "LIV",
-     "thuis": false,
-     "voor": 0,
-     "tegen": 4,
-     "uit": "V",
-     "datum": "2026-11-22",
-     "soort": "competitie"
-    },
-    {
-     "gw": 12,
-     "opp": "BRE",
-     "thuis": true,
-     "voor": 0,
-     "tegen": 4,
-     "uit": "V",
-     "datum": "2026-11-28",
-     "soort": "competitie"
-    },
-    {
-     "gw": 13,
-     "opp": "NEW",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-12-02",
-     "soort": "competitie"
-    },
-    {
-     "gw": 14,
-     "opp": "COV",
-     "thuis": true,
-     "voor": 3,
-     "tegen": 1,
-     "uit": "W",
-     "datum": "2026-12-05",
-     "soort": "competitie"
-    },
-    {
-     "gw": 15,
-     "opp": "CRY",
-     "thuis": false,
-     "voor": 1,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-12-13",
-     "soort": "competitie"
-    },
-    {
-     "gw": 16,
-     "opp": "ARS",
-     "thuis": false,
-     "voor": 2,
-     "tegen": 3,
-     "uit": "V",
-     "datum": "2026-12-20",
-     "soort": "competitie"
-    },
-    {
-     "gw": 17,
-     "opp": "NFO",
-     "thuis": true,
-     "voor": 2,
-     "tegen": 0,
-     "uit": "W",
-     "datum": "2026-12-27",
-     "soort": "competitie"
-    }
-   ],
-   "naam": "Man Utd",
-   "kort": "MUN",
-   "saldo": -12,
-   "vormpunten": 6,
+   "saldo": -21,
+   "vormpunten": 1,
    "vormmax": 15,
    "positie": 17
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 2,
    "gelijk": 7,
-   "verlies": 8,
-   "voor": 15,
-   "tegen": 27,
+   "verlies": 9,
+   "voor": 16,
+   "tegen": 29,
    "punten": 13,
    "vorm": [
     "G",
-    "G",
+    "V",
     "V",
     "V",
     "V"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "NEW",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 1,
-     "uit": "G",
-     "datum": "2026-11-07",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "MCI",
@@ -1868,41 +1858,41 @@
      "uit": "V",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "ARS",
+     "thuis": true,
+     "voor": 1,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Fulham",
    "kort": "FUL",
-   "saldo": -12,
-   "vormpunten": 2,
+   "saldo": -13,
+   "vormpunten": 1,
    "vormmax": 15,
    "positie": 18
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 3,
    "gelijk": 4,
-   "verlies": 10,
+   "verlies": 11,
    "voor": 23,
-   "tegen": 39,
+   "tegen": 41,
    "punten": 13,
    "vorm": [
-    "V",
     "G",
     "W",
     "G",
-    "G"
+    "G",
+    "V"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "LIV",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 3,
-     "uit": "V",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "COV",
@@ -1972,41 +1962,41 @@
      "uit": "G",
      "datum": "2026-12-27",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "BOU",
+     "thuis": true,
+     "voor": 0,
+     "tegen": 2,
+     "uit": "V",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Crystal Palace",
    "kort": "CRY",
-   "saldo": -16,
+   "saldo": -18,
    "vormpunten": 6,
    "vormmax": 15,
    "positie": 19
   },
   {
-   "gespeeld": 17,
+   "gespeeld": 18,
    "winst": 3,
    "gelijk": 4,
-   "verlies": 10,
+   "verlies": 11,
    "voor": 18,
-   "tegen": 35,
+   "tegen": 39,
    "punten": 13,
    "vorm": [
     "V",
     "V",
     "V",
-    "V",
-    "G"
+    "G",
+    "V"
    ],
    "duels": [
-    {
-     "gw": 10,
-     "opp": "BOU",
-     "thuis": true,
-     "voor": 1,
-     "tegen": 2,
-     "uit": "V",
-     "datum": "2026-11-08",
-     "soort": "competitie"
-    },
     {
      "gw": 11,
      "opp": "TOT",
@@ -2076,11 +2066,21 @@
      "uit": "G",
      "datum": "2026-12-26",
      "soort": "competitie"
+    },
+    {
+     "gw": 18,
+     "opp": "CHE",
+     "thuis": true,
+     "voor": 0,
+     "tegen": 4,
+     "uit": "V",
+     "datum": "2026-12-30",
+     "soort": "competitie"
     }
    ],
    "naam": "Ipswich Town",
    "kort": "IPS",
-   "saldo": -17,
+   "saldo": -21,
    "vormpunten": 1,
    "vormmax": 15,
    "positie": 20

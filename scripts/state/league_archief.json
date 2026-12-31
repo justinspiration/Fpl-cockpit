@@ -28701,16 +28701,6 @@
        "min": 90
       },
       {
-       "id": 115,
-       "n": "De Cuyper",
-       "t": "BHA",
-       "p": "DEF",
-       "basis": true,
-       "cap": false,
-       "pt": 2,
-       "min": 67
-      },
-      {
        "id": 112,
        "n": "Van Hecke",
        "t": "TOT",
@@ -28721,6 +28711,16 @@
        "min": 90
       },
       {
+       "id": 115,
+       "n": "De Cuyper",
+       "t": "BHA",
+       "p": "DEF",
+       "basis": true,
+       "cap": false,
+       "pt": 2,
+       "min": 67
+      },
+      {
        "id": 330,
        "n": "Bogle",
        "t": "LEE",
@@ -28729,6 +28729,16 @@
        "cap": false,
        "pt": 6,
        "min": 90
+      },
+      {
+       "id": 154,
+       "n": "Palmer",
+       "t": "CHE",
+       "p": "MID",
+       "basis": true,
+       "cap": false,
+       "pt": 3,
+       "min": 79
       },
       {
        "id": 124,
@@ -28751,16 +28761,6 @@
        "min": 65
       },
       {
-       "id": 154,
-       "n": "Palmer",
-       "t": "CHE",
-       "p": "MID",
-       "basis": true,
-       "cap": false,
-       "pt": 3,
-       "min": 79
-      },
-      {
        "id": 40,
        "n": "Rogers",
        "t": "CHE",
@@ -28768,6 +28768,16 @@
        "basis": true,
        "cap": false,
        "pt": 16,
+       "min": 90
+      },
+      {
+       "id": 411,
+       "n": "Haaland",
+       "t": "MCI",
+       "p": "FWD",
+       "basis": true,
+       "cap": true,
+       "pt": 2,
        "min": 90
       },
       {
@@ -28779,16 +28789,6 @@
        "cap": false,
        "pt": 6,
        "min": 66
-      },
-      {
-       "id": 411,
-       "n": "Haaland",
-       "t": "MCI",
-       "p": "FWD",
-       "basis": true,
-       "cap": true,
-       "pt": 2,
-       "min": 90
       },
       {
        "id": 165,
@@ -30355,7 +30355,7 @@
      ]
     }
    ],
-   "opgehaald": "2026-12-31T07:58:15+00:00",
+   "opgehaald": "2026-12-31T10:45:44+00:00",
    "voorlopig": false,
    "nakijken": true
   }
@@ -30542,7 +30542,7 @@
    "beste_cap": 16
   }
  },
- "_bijgewerkt": "2026-12-31T07:58:15+00:00",
+ "_bijgewerkt": "2026-12-31T10:45:45+00:00",
  "_afgerond": 18,
  "_managers": 10
 }
