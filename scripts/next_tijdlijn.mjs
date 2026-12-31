@@ -78,10 +78,22 @@ export const heel=x=>Array.isArray(x?.momenten)&&Array.isArray(x.weken)&&x.momen
 /* Het nieuwste moment van een speler: zijn goal, zijn assist (die kan bij een goal horen) of zijn clean sheet. */
 export const zoekMoment=(l,k,id)=>l.filter(m=>!m.weg&&(m.d.k===k&&m.d.p===id||k==="assist"&&m.d.a?.p===id)).sort((a,b)=>Date.parse(b.t)-Date.parse(a.t))[0]||null;
 
+/* Waar vragen we op Week je mening over? Loopt de ronde, dan het nieuwste. Daarna eerst jouw duel, de weekwinnaar en de aanvoerder
+   die de meesten hadden, dan waar anderen al op reageerden. Hooguit vijf, en van elke speler één. */
+export function stapel(l,ik,loopt){
+  const uit=[], op=new Set(), zwaar=d=>[...(d.w||[]),...(d.aw||[])].filter(q=>q[1]!=="b").length, van=d=>d.k==="duel"||d.k==="inhaal"?d.k+[d.e,d.o].sort().join("-"):d.p?"p"+d.p:null;
+  const rang=m=>{ const d=m.d; return d.k==="duel"&&[d.e,d.o].includes(ik)?0:d.k==="dag"?1:d.k==="cap"?2:3; };
+  const kan=l.filter(m=>!m.weg&&!["wis","assist","ruil"].includes(m.d.k)&&(m.d.k!=="dag"||loopt||m.d.einde));
+  kan.sort((a,b)=>loopt?Date.parse(b.t)-Date.parse(a.t):rang(a)-rang(b)||b.r.length-a.r.length||zwaar(b.d)-zwaar(a.d));
+  for(const m of kan){ const k=van(m.d); if(k&&op.has(k)) continue; if(k) op.add(k); uit.push(m); if(uit.length===5) break; }
+  /* Reageerde je al op een ander moment van dezelfde speler, dan vragen we het niet nog eens. Behalve live: een tweede goal is nieuw. */
+  return uit.filter(m=>!l.some(q=>(q.s===m.s||!loopt&&van(m.d)&&van(q.d)===van(m.d))&&q.r.some(x=>x[0]===ik)));
+}
+
 /* ── Het scherm ── */
 const PAD="/rest/v1/rpc/arena_tijdlijn", STUK=8;
 export function maakTijdlijn(o){
-  const {esc,knop,N,isIk,mini,T,iconen}=o, DATA=new Map(), ST={gw:null,laatst:null,open:null,meer:STUK,mij:false,duelopen:false,fout:"",stuk:false,bezig:new Set(),nieuw:new Set()}; let loopt=null, klok=0, op=0;
+  const {esc,knop,N,isIk,mini,T,iconen}=o, DATA=new Map(), ST={gw:null,laatst:null,open:null,meer:STUK,mij:false,duelopen:false,fout:"",stuk:false,bezig:new Set(),nieuw:new Set(),wat:null,over:new Set()}; let loopt=null, klok=0, op=0;
   const z={timeZone:"Europe/Amsterdam"}, uur=t=>new Date(t).toLocaleTimeString("nl-NL",{...z,hour:"2-digit",minute:"2-digit"}), dag=t=>new Date(t).toLocaleDateString("nl-NL",{...z,weekday:"long",day:"numeric",month:"long"});
   /* De laatste stand staat er bij verversen meteen weer. */
   try{ const x=JSON.parse(localStorage.awLijn||"null"); if(heel(x)&&Date.now()-x.op<864e5){ DATA.set(x.gw,x); ST.laatst=x.gw; } }catch{}
@@ -145,6 +157,21 @@ export function maakTijdlijn(o){
     return `<div class="tl-bar" data-nxgw="${x.gw}">${x.weken.length>1?`<div class="wk" role="group" aria-label="Gameweek van de tijdlijn">${pijl(iconen.links,x.weken[i+1],"Vorige gameweek")}<span aria-live="polite">GW${x.gw}</span>${pijl(iconen.rechts,x.weken[i-1],"Volgende gameweek")}</div>`:`<b>GW${x.gw}</b>`}<div role="group" aria-label="Welke momenten">${[[0,"Alles"],[1,"Over mij"]].map(([k,t])=>knop("tlmij:"+k,t,"",`aria-pressed="${ST.mij===!!k}"`)).join("")}</div></div>
       ${ST.mij?"":druk(x)}${blokken(x)}${x.dicht?`<p class="tl-dicht">Reageren op GW${x.gw} kan niet meer. De nieuwe gameweek is begonnen.</p>`:""}`;
   }
+  /* Op Week: één moment tegelijk, één tik en je krijgt het volgende. Pas na je eigen keuze zie je die van de anderen. */
+  function wat(el){
+    const g=+el.dataset.gw, x=DATA.get(g), ik=o.ik(); if(!x||x.dicht||!ik) return ""; const net=ST.wat&&x.momenten.find(m=>m.s===ST.wat), l=stapel(x.momenten,ik,el.dataset.loopt==="1").filter(m=>!ST.over.has(m.s)&&m!==net), m=net||l[0]; ST.vraag=m?.s;
+    if(!m) return druk(x); const v=verhaal(m.d,ctx(x)); if(!v) return "";
+    const r=m.r.filter(q=>!isIk(q[0])).map(q=>q[0]), mijn=m.r.find(q=>isIk(q[0]))?.[1], n=l.length+(net?1:0);
+    const extra=v.stand?v.stand.map(([e,p])=>`${isIk(e)?"Jij":N(e)} ${p}`).join(", "):v.wie.slice(0,1).map(([t,w])=>`${t} ${rijtje(w.map(e=>isIk(e)?"jou":N(e)))}`).join("");
+    return `<section class="blk wt" aria-label="Reageer op de week"><header><h3>Wat vind jij?</h3>${net?"":knop(`tlwv:${m.s}`,n>1?`Volgende${iconen.rechts}`:"Overslaan","wt-v",`aria-label="${n>1?"Volgend moment":"Overslaan"}"`)}</header>
+      <div class="wt-m" data-wt="${esc(m.s)}">${beeld(v.beeld)}<div><b>${v.kop}</b><small>${[v.sub,extra].filter(Boolean).join(". ")}</small></div></div>
+      ${mijn&&net?`<div class="wt-r" role="status">${perTeken(m.r).map(([k,w])=>`<span class="tl-pil${k===mijn?" n-ik":""}"><u>${EMOJI[k]}</u><span class="tl-ks">${w.slice(0,w.length>3?2:3).map(e=>kop(e)).join("")}</span>${w.length>3?`<b>+${w.length-2}</b>`:""}</span>`).join("")}</div>`
+        :`<div class="wt-k" role="group" aria-label="Kies je reactie">${TEKENS.map(([k,t,n])=>knop(`tlw:${m.s}|${k}`,t,"",`aria-label="${n}"`)).join("")}</div>`}
+      <p class="wt-o">${ST.fout&&ST.foutBij===m.s?`<span class="tl-fout" role="alert">${esc(ST.fout)}</span>`:mijn&&net?r.length?"Zo reageerden jullie":"Jij bent de eerste":r.length?`<span class="tl-ks">${r.slice(0,4).map(e=>kop(e)).join("")}</span>${rijtje(r.length>2?[N(r[0]),`${r.length-1} anderen`]:r.map(N))} ${r.length>1?"gingen":"ging"} je voor`:"Nog niemand reageerde"}</p></section>`;
+  }
+  /* Het volgende moment schuift erin, van rechts. */
+  const watVerder=()=>{ ST.wat=null; ST.fout=""; const was=document.querySelector("#nxwat .wt-m"), ga=()=>{ teken(); const el=document.querySelector("#nxwat .wt-m"); if(el&&!o.rustig()) el.animate?.([{transform:"translateX(36px)",opacity:0},{transform:"none",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"}); };
+    if(!was?.animate||o.rustig()) return ga(); was.animate([{transform:"none",opacity:1},{transform:"translateX(-36px)",opacity:0}],{duration:130,easing:"ease-in",fill:"forwards"}).finished.then(ga,ga); };
   /* Het verloop van één duel, compact en zonder reacties. */
   function verloop(a,b,gw){
     const x=DATA.get(gw); if(!x) return ""; const l=x.momenten.filter(m=>!m.weg&&inDuel(m.d,a,b)); if(!l.length) return "";
@@ -155,12 +182,12 @@ export function maakTijdlijn(o){
   }
   /* De laatste momenten in het kort, voor op Live. */
   function kort(gw,n){
-    const x=DATA.get(gw); if(!x) return ""; const l=x.momenten.filter(m=>!m.weg).slice(0,n); if(!l.length) return "";
+    const x=DATA.get(gw); if(!x) return ""; const l=x.momenten.filter(m=>!m.weg&&!(m.s===ST.vraag&&document.querySelector("#nxwat .wt"))).slice(0,n); if(!l.length) return "";
     return `<ol class="lv-m">${l.map(m=>{ const v=verhaal(m.d,ctx(x)); if(!v) return ""; const r=perTeken(m.r), wie=v.wie.map(([t,q])=>`${t} ${rijtje(q.map(e=>isIk(e)?"jou":N(e)))}`).slice(0,1)[0]||v.sub; return `<li>${knop("tlnaar:"+m.s,`${beeld(v.beeld)}<p><b>${v.kop}</b><small>${wie}</small></p>${r.length?`<span class="lv-mr">${r.slice(0,3).map(([k])=>EMOJI[k]).join("")}</span>`:m.d.z?"":`<time datetime="${esc(m.t)}">${uur(m.t)}</time>`}`)}</li>`; }).join("")}</ol>`;
   }
   const vul=(id,f)=>{ const el=document.getElementById(id); if(!el) return; const h=f(el); if(el._h===h) return; const a=el.contains(document.activeElement)&&document.activeElement.dataset.nx; el.innerHTML=el._h=h;
     if(a) (el.querySelector(`[data-nx="${CSS.escape(a)}"]`)||el.querySelector(`[data-tl="${CSS.escape((a.split(/:(.*)/s)[1]||"").split("|")[0])}"] .tl-plus`))?.focus({preventScroll:true}); };
-  const teken=()=>{ vul("nxlijn",inhoud); vul("nxverloop",el=>verloop(el.dataset.a,el.dataset.b,+el.dataset.gw)); o.nieuw?.(); };
+  const teken=()=>{ vul("nxlijn",inhoud); vul("nxwat",wat); vul("nxverloop",el=>verloop(el.dataset.a,el.dataset.b,+el.dataset.gw)); o.nieuw?.(); };
   const neem=x=>{ const was=DATA.get(x.gw); ST.nieuw=new Set(was?x.momenten.filter(m=>!was.momenten.some(q=>q.s===m.s)).map(m=>m.s):[]);
     /* Loopt er nog een eigen tik, dan blijft die staan tot de server hem kent. */
     if(was) for(const m of x.momenten) if(ST.bezig.has(m.s)) m.r=was.momenten.find(q=>q.s===m.s)?.r||m.r;
@@ -168,7 +195,7 @@ export function maakTijdlijn(o){
   const roep=async data=>{ const m=await o.stemMod(); let x; if(m.sessie()?.access_token) try{ x=await m.alsIk(PAD,data); }catch(e){ if(data.actie==="reageer") throw e; }
     x??=await m.vraag(PAD,data); if(!heel(x)) throw Error("Onvolledige tijdlijn"); return x; };
   async function haal(gw=null){ try{ const x=await roep(gw?{ronde:gw}:{}); ST.stuk=false; if(x.gw==null){ op=Date.now(); return; } neem(x); }catch{ ST.stuk=true; } op=Date.now(); }
-  const zichtbaar=()=>["nxlijn","nxverloop","lvzij","nxruil","nxweeknet"].some(id=>document.getElementById(id));
+  const zichtbaar=()=>["nxlijn","nxverloop","lvzij","nxruil","nxweeknet","nxwat"].some(id=>document.getElementById(id));
   async function ververs(){
     clearTimeout(klok); if(!zichtbaar()||document.hidden) return; teken();
     if(Date.now()-op>2e4){ loopt??=haal(ST.gw).finally(()=>{ loopt=null; }); await loopt; teken(); }
@@ -177,14 +204,15 @@ export function maakTijdlijn(o){
   }
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ververs(); });
 
-  async function reageer(s,k){
-    const x=DATA.get(+s.split(":")[1]), rij=s, m=RIJ.has(rij)&&x?.momenten.find(q=>q.s===doelMoment(RIJ.get(rij)).s), ik=o.ik(); if(!m||x.dicht||ST.bezig.has(m.s)) return; if(!ik||!o.ingelogd()) return o.inlog();
-    s=m.s; const was=m.r, t=tik(m.r,ik,k); m.r=t.r; ST.open=t.nieuw?null:ST.open; ST.fout=""; ST.bezig.add(s); ST.nieuw.clear(); teken();
-    const pil=t.nieuw&&document.querySelector(`[data-tl="${CSS.escape(rij)}"] .tl-pil[aria-pressed=true] u`);
+  async function reageer(s,k,los=false){
+    const x=DATA.get(+s.split(":")[1]), rij=s, m=(los||RIJ.has(rij))&&x?.momenten.find(q=>q.s===(los?s:doelMoment(RIJ.get(rij)).s)), ik=o.ik(); if(!m||x.dicht||ST.bezig.has(m.s)) return; if(!ik||!o.ingelogd()) return o.inlog();
+    s=m.s; const was=m.r, t=tik(m.r,ik,k); m.r=t.r; ST.open=t.nieuw?null:ST.open; ST.fout=""; ST.bezig.add(s); ST.nieuw.clear(); if(los) ST.wat=s; teken();
+    const pil=t.nieuw&&document.querySelector(los?"#nxwat .tl-pil.n-ik u":`[data-tl="${CSS.escape(rij)}"] .tl-pil[aria-pressed=true] u`);
+    if(los) setTimeout(()=>{ if(ST.wat===s) watVerder(); },1500);
     if(!o.rustig()) pil?.animate?.([{transform:"scale(.4)"},{transform:"scale(1.5) rotate(-9deg)",offset:.55},{transform:"none"}],{duration:380,easing:"cubic-bezier(.2,1.2,.4,1)"});
     if(t.nieuw&&!o.rustig()) plof(pil,EMOJI[t.nieuw]);
-    try{ const y=await roep({actie:"reageer",moment:s,reactie:t.nieuw}); ST.bezig.delete(s); neem(y); if(t.nieuw) ST.tip=rij; }
-    catch(e){ ST.bezig.delete(s); m.r=was; ST.foutBij=rij; ST.fout=/inloggen|Log/.test(e.message)?"Log opnieuw in om te reageren.":/afgesloten|bestaat|gekoppelde/.test(e.message)?e.message+".":"Je reactie kwam niet aan. Probeer het nog eens."; }
+    try{ const y=await roep({actie:"reageer",moment:s,reactie:t.nieuw}); ST.bezig.delete(s); neem(y); if(t.nieuw&&!los) ST.tip=rij; }
+    catch(e){ ST.bezig.delete(s); m.r=was; if(ST.wat===s) ST.wat=null; ST.foutBij=rij; ST.fout=/inloggen|Log/.test(e.message)?"Log opnieuw in om te reageren.":/afgesloten|bestaat|gekoppelde/.test(e.message)?e.message+".":"Je reactie kwam niet aan. Probeer het nog eens."; }
     ST.nieuw.clear(); teken();
   }
   /* Je teken spat er een keer uit. Alleen voor het oog, dus onzichtbaar voor een schermlezer. */
@@ -209,6 +237,8 @@ export function maakTijdlijn(o){
   /* Geeft true terug als de tik voor de tijdlijn was. */
   function doe(act,arg,el){
     if(act==="tlr"){ const [s,k]=arg.split("|"); reageer(s,k); }
+    else if(act==="tlw"){ const [s,k]=arg.split("|"); reageer(s,k,true); }
+    else if(act==="tlwv"){ ST.over.add(arg); watVerder(); }
     else if(act==="tlopen"){ ST.nieuw.clear(); ST.open=el.getAttribute("aria-expanded")==="true"?null:arg; ST.fout=""; teken(); }
     else if(act==="tlnaar"){ const x=DATA.get(+arg.split(":")[1]); if(!x) return true; ST.gw=x.gw===ST.laatst?null:x.gw; ST.mij=false; ST.meer=99; const el2=()=>{ const s=[...RIJ].find(([,ms])=>ms.some(m=>m.s===arg))?.[0]; return s&&document.querySelector(`#nxlijn [data-tl="${CSS.escape(s)}"]`); };
       if(!document.getElementById("nxlijn")) o.naarLijn(); teken(); const li=el2(); li?.scrollIntoView({block:"center",behavior:o.rustig()?"auto":"smooth"}); if(li&&!o.rustig()) li.animate?.([{background:"#7a2a8c"},{background:"#7a2a8c00"}],{duration:1500,easing:"ease-out"}); }
@@ -227,5 +257,5 @@ export function maakTijdlijn(o){
   }
   /* html: meteen gevuld met wat we al weten, zodat er bij het openen niets verspringt. */
   const vak=(id,h,extra="")=>`<div id="${id}"${extra}>${h}</div>`;
-  return {ververs,teken,doe,vind,lijn:()=>vak("nxlijn",inhoud()),kort,los,duel:(a,b,gw)=>vak("nxverloop",verloop(a,b,gw),` data-a="${a}" data-b="${b}" data-gw="${gw}"`)};
+  return {ververs,teken,doe,vind,lijn:()=>vak("nxlijn",inhoud()),kort,los,wat:(gw,loopt)=>vak("nxwat","",` data-gw="${gw}" data-loopt="${loopt?1:0}"`),duel:(a,b,gw)=>vak("nxverloop",verloop(a,b,gw),` data-a="${a}" data-b="${b}" data-gw="${gw}"`)};
 }
