@@ -1,17 +1,58 @@
 {
- "gemaakt": "2026-12-31T10:54:01+00:00",
- "bron": "data/dashboard.json van 2026-12-31T10:53:32+00:00",
+ "gemaakt": "2026-12-31T11:11:04+00:00",
+ "gw": 19,
+ "bron": "data/dashboard.json van 2026-12-31T11:10:01+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
-  "verkoopprijs = huidige prijs (aankoopprijs niet bekend)",
+  "je echte verkoopprijzen",
   "geen keeperstransfers; Calafiori blijft",
   "max 2 keepers/verdedigers per club"
  ],
- "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+2.1 gewogen punten t.o.v. wachten).",
- "verschil_vs_wachten": 2.1,
+ "besluit": "wissel",
+ "gekozen": "beste",
+ "zetten": [
+  {
+   "uit": {
+    "id": 60,
+    "n": "Hill",
+    "t": "BOU",
+    "p": "DEF",
+    "xp": 14.7,
+    "prijs": 5.8
+   },
+   "in": {
+    "id": 4,
+    "n": "Gabriel",
+    "t": "ARS",
+    "p": "DEF",
+    "xp": 30.5,
+    "prijs": 8.4
+   }
+  },
+  {
+   "uit": {
+    "id": 154,
+    "n": "Palmer",
+    "t": "CHE",
+    "p": "MID",
+    "xp": 30.2,
+    "prijs": 9.5
+   },
+   "in": {
+    "id": 15,
+    "n": "Ødegaard",
+    "t": "ARS",
+    "p": "MID",
+    "xp": 29.5,
+    "prijs": 6.9
+   }
+  }
+ ],
+ "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+2.6 punten t.o.v. wachten).",
+ "verschil_vs_wachten": 2.65,
  "beste": {
-  "waarde": 296.33,
+  "waarde": 296.98,
   "plan": [
    {
     "gw": 19,
@@ -23,115 +64,55 @@
      "Gabriel",
      "Ødegaard"
     ],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.7
-   },
-   {
-    "gw": 20,
-    "uit": [],
-    "in": [],
-    "aanvoerder": "Gibbs-White",
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.7
-   },
-   {
-    "gw": 21,
-    "uit": [
-     "Gibbs-White",
-     "Egan"
+    "uit_id": [
+     60,
+     154
     ],
-    "in": [
-     "Silva",
-     "Barnes"
+    "in_id": [
+     4,
+     15
     ],
     "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.4
-   },
-   {
-    "gw": 22,
-    "uit": [],
-    "in": [],
-    "aanvoerder": "Haaland",
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.4
-   },
-   {
-    "gw": 23,
-    "uit": [
-     "Wirtz",
-     "Gabriel"
-    ],
-    "in": [
-     "Disasi",
-     "B.Fernandes"
-    ],
-    "aanvoerder": "B.Fernandes",
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.6
-   },
-   {
-    "gw": 24,
-    "uit": [
-     "João Pedro"
-    ],
-    "in": [
-     "Calvert-Lewin"
-    ],
-    "aanvoerder": "De Cuyper",
-    "hits": 0,
-    "vrij": 1,
-    "bank": 1.8
-   }
-  ]
- },
- "wachten": {
-  "waarde": 294.23,
-  "plan": [
-   {
-    "gw": 19,
-    "uit": [],
-    "in": [],
-    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
     "hits": 0,
     "vrij": 2,
     "bank": 0.5
    },
    {
     "gw": 20,
-    "uit": [
-     "Hill",
-     "Palmer"
-    ],
-    "in": [
-     "Thomas",
-     "B.Fernandes"
-    ],
-    "aanvoerder": "B.Fernandes",
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Gibbs-White",
+    "aanvoerder_id": 480,
     "hits": 0,
-    "vrij": 3,
-    "bank": 0.3
+    "vrij": 1,
+    "bank": 0.5
    },
    {
     "gw": 21,
     "uit": [
-     "Gibbs-White",
-     "Egan"
+     "Egan",
+     "Gibbs-White"
     ],
     "in": [
      "Silva",
      "Barnes"
     ],
+    "uit_id": [
+     277,
+     480
+    ],
+    "in_id": [
+     566,
+     453
+    ],
     "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
     "hits": 0,
     "vrij": 2,
-    "bank": 0.0
+    "bank": 0.2
    },
    {
     "gw": 22,
@@ -141,7 +122,14 @@
     "in": [
      "Calvert-Lewin"
     ],
-    "aanvoerder": "B.Fernandes",
+    "uit_id": [
+     165
+    ],
+    "in_id": [
+     346
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
     "hits": 0,
     "vrij": 1,
     "bank": 1.2
@@ -149,15 +137,147 @@
    {
     "gw": 23,
     "uit": [
-     "Thomas"
+     "Gabriel"
     ],
     "in": [
      "Disasi"
     ],
-    "aanvoerder": "B.Fernandes",
+    "uit_id": [
+     4
+    ],
+    "in_id": [
+     153
+    ],
+    "aanvoerder": "Szoboszlai",
+    "aanvoerder_id": 368,
     "hits": 0,
     "vrij": 1,
+    "bank": 5.2
+   },
+   {
+    "gw": 24,
+    "uit": [
+     "Wirtz"
+    ],
+    "in": [
+     "B.Fernandes"
+    ],
+    "uit_id": [
+     366
+    ],
+    "in_id": [
+     426
+    ],
+    "aanvoerder": "De Cuyper",
+    "aanvoerder_id": 115,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 1.1
+   }
+  ]
+ },
+ "wachten": {
+  "waarde": 294.33,
+  "plan": [
+   {
+    "gw": 19,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.5
+   },
+   {
+    "gw": 20,
+    "uit": [
+     "Hill"
+    ],
+    "in": [
+     "Murillo"
+    ],
+    "uit_id": [
+     60
+    ],
+    "in_id": [
+     472
+    ],
+    "aanvoerder": "Gibbs-White",
+    "aanvoerder_id": 480,
+    "hits": 0,
+    "vrij": 3,
+    "bank": 0.8
+   },
+   {
+    "gw": 21,
+    "uit": [
+     "Murillo",
+     "Gibbs-White"
+    ],
+    "in": [
+     "Silva",
+     "Ødegaard"
+    ],
+    "uit_id": [
+     472,
+     480
+    ],
+    "in_id": [
+     566,
+     15
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "hits": 0,
+    "vrij": 3,
+    "bank": 2.0
+   },
+   {
+    "gw": 22,
+    "uit": [
+     "Palmer",
+     "João Pedro"
+    ],
+    "in": [
+     "B.Fernandes",
+     "Calvert-Lewin"
+    ],
+    "uit_id": [
+     154,
+     165
+    ],
+    "in_id": [
+     426,
+     346
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 2,
     "bank": 0.7
+   },
+   {
+    "gw": 23,
+    "uit": [
+     "Egan"
+    ],
+    "in": [
+     "Disasi"
+    ],
+    "uit_id": [
+     277
+    ],
+    "in_id": [
+     153
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.2
    },
    {
     "gw": 24,
@@ -167,11 +287,19 @@
     "in": [
      "Gibbs-White"
     ],
+    "uit_id": [
+     366
+    ],
+    "in_id": [
+     480
+    ],
     "aanvoerder": "De Cuyper",
+    "aanvoerder_id": 115,
     "hits": 0,
     "vrij": 1,
-    "bank": 0.8
+    "bank": 0
    }
   ]
- }
+ },
+ "achteraf": []
 }

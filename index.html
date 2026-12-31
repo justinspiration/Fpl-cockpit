@@ -7234,7 +7234,8 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
   <div class="tabpaneel" data-paneel="transfers">
     <div class="subkeus" id="trkeus" role="tablist"></div>
     <div class="subvak" data-sub="advies" hidden>
-  <div class="grid"><section class="card">
+  <div class="grid"><div id="vastadvies" style="grid-column:1/-1"></div>
+  <section class="card">
     <h2><span class="dot"></span>Beste vervanger per linie<span class="tag">zwakste van de linie tegen de drie beste die passen</span></h2>
     <div class="body" id="liniebox"></div></section></div>
   <div class="grid">
@@ -8579,7 +8580,7 @@ function solveJS(startSquad,startBudget,gws,startVrij,opt){
   let sq=startSquad.map(p=>({...p})), budget=startBudget, vrij=startVrij;
   const pad=[]; let totaal=0, hits=0, zetten=0, geldig=true;
   const lookahead=4;
-  const verkoop=p=>p.gekocht!=null?p.gekocht:p.c;
+  const verkoop=verkoopPrijsVan;
 
   /* Twee dingen die per venster maar één keer hoeven: de somprojectie, en
      wie er per positie überhaupt in aanmerking komt.
@@ -10373,7 +10374,7 @@ function researchHud(){
   let plan;
   if(!tp.beste){ plan=leeg("Nog geen transferplan: scripts/transferplan.py heeft niet gedraaid."); }
   else{
-    const wk=tp.beste.plan.map((r,i)=>`<div class="w${i===0?" nu":""}"><b>GW${r.gw}</b>${
+    const wk=(tp[tp.gekozen]||tp.beste).plan.map((r,i)=>`<div class="w${i===0?" nu":""}"><b>GW${r.gw}</b>${
       r.in.length?r.uit.map((u,j)=>`<span class="uit">${esc(u)}</span> → <span class="in">${esc(r.in[j]||"")}</span>`).join("<br>")
                  :`<span class="rust">rollen</span>`}
       <div style="color:var(--fg-3);margin-top:3px">C ${esc(r.aanvoerder)}${r.hits?` · −${r.hits*4}`:""} · £${f1(r.bank)}m</div></div>`).join("");
@@ -14360,6 +14361,16 @@ function analyseer(){
    van de routine (aanvoerder, transfer, opstelling, chip). Elk besluit staat
    op cijfers die elders op de pagina te controleren zijn; waar iets niet te
    berekenen is staat dat er, in plaats van een gok. */
+/* Het ene transferadvies (scripts/transferplan.py), overal hetzelfde. Geldt
+   alleen voor de eerstvolgende gameweek en zolang je zelf nog niets plant. */
+function vastAdvies(G){
+  const tp=D.transferplan;
+  return tp&&tp.besluit&&tp.gw===G&&G===D.gw&&!geplandeTransfers(G).length&&!PLAN.chips[G]?tp:null;
+}
+function adviesRegel(G){
+  const a=vastAdvies(G);
+  return a?`<div class="briefing"><b>Advies voor gameweek ${G}</b><div class="anregel">${ik("wissel",17)}<span>${esc(a.advies)}</span></div></div>`:"";
+}
 function beslissingen(G){
   const lijst=squadInGW(G), xi=lijst.filter(p=>p.slot<=11), bank=lijst.filter(p=>p.slot>11);
   const band=bandVan(G,lijst);
@@ -14375,10 +14386,13 @@ function beslissingen(G){
   }
 
   // 2. transfer
-  const N=hzVan("transfers"); const R=transferRoutes(G,N);
-  const r0=R.routes[0];
+  const vast=vastAdvies(G);
+  const N=hzVan("transfers"), R=vast?null:transferRoutes(G,N);
+  const r0=vast?null:R.routes[0];
   const doen=r0&&r0.netto>=4;
-  regel("wissel",doen?r0.moves.map(m=>spnm(m.uit)+" → "+spnm(m.in)).join(", "):"Bewaar je transfer",
+  if(vast) regel("wissel",vast.besluit==="wissel"?vast.zetten.map(m=>esc(m.uit.n)+" → "+esc(m.in.n)).join(", "):"Bewaar je transfer",
+    vast.besluit==="wissel"?"+"+vast.verschil_vs_wachten.toFixed(1)+" xP":"£"+budgetIn(G).toFixed(1)+"m",`Transferplan · tegenover wachten, over ${vast.horizon} GW`);
+  else   regel("wissel",doen?r0.moves.map(m=>spnm(m.uit)+" → "+spnm(m.in)).join(", "):"Bewaar je transfer",
     doen?"+"+r0.netto.toFixed(1)+" xP":"£"+R.bank.toFixed(1)+"m",
     doen?`Dashboard · netto over ${N} GW`:"FPL · beschikbaar budget");
 
@@ -14929,7 +14943,7 @@ function laadPlan(){
     for(const g of Object.keys(PLAN.transfers)){
       (PLAN.transfers[g]||[]).forEach(t=>{
         if(t.c_in==null){ const x=D.db.find(q=>q.id===t["in"]); if(x){ t.c_in=x.c; aangevuld=true; } }
-        if(t.c_uit==null){ const x=D.db.find(q=>q.id===t.uit); if(x){ t.c_uit=x.c; aangevuld=true; } }
+        if(t.c_uit==null){ const x=D.db.find(q=>q.id===t.uit); if(x){ t.c_uit=verkoopPrijsVan(x); aangevuld=true; } }
         if(!t.op){ t.op=new Date().toISOString().slice(0,10); aangevuld=true; }
       });
     }
@@ -15112,7 +15126,7 @@ function geplandeTransfers(g){return PLAN.transfers[g]||[];}
    hebt verandert niet meer; alleen wat je nog moet kopen beweegt mee. */
 function transferRecord(uitId,inId){
   const uit=D.db.find(x=>x.id===uitId), inn=D.db.find(x=>x.id===inId);
-  return {uit:uitId,"in":inId, c_uit:uit?uit.c:null, c_in:inn?inn.c:null,
+  return {uit:uitId,"in":inId, c_uit:uit?verkoopPrijsVan(uit):null, c_in:inn?inn.c:null,
           op:new Date().toISOString().slice(0,10)};
 }
 function planTransfer(g,uitId,inId,forceer){
@@ -15445,7 +15459,7 @@ function transferSaldo(g){
       const nieuw=D.db.find(x=>x.id===t["in"]);
       if(!ids.has(t.uit)||!nieuw) return;
       const oud=D.db.find(x=>x.id===t.uit);
-      const verkoop=t.c_uit!=null?t.c_uit:(oud?oud.c:0);
+      const verkoop=t.c_uit!=null?t.c_uit:(oud?verkoopPrijsVan(oud):0);
       const koop=t.c_in!=null?t.c_in:nieuw.c;
       saldo+=verkoop-koop;
       ids.delete(t.uit); ids.add(t["in"]);
@@ -15466,7 +15480,7 @@ function budgetIn(g){
   // spelers die je in deze sessie hebt weggehaald tellen niet meer mee in de kosten,
   // dus hun waarde komt meteen vrij in de bank — tegen wat je ervoor betaalde
   const uit=new Set(LEEG.map(x=>x.id));
-  const vrij=lijst.filter(p=>uit.has(p.id)).reduce((a,p)=>a+(p.gekocht!=null?p.gekocht:p.c),0);
+  const vrij=lijst.filter(p=>uit.has(p.id)).reduce((a,p)=>a+verkoopPrijsVan(p),0);
   return bank+transferSaldo(g)+vrij;
 }
 
@@ -17205,7 +17219,7 @@ function transferRoutes(g,N){
   const heb=new Set(lijst.map(p=>p.id));
   const clubs={}; lijst.forEach(p=>clubs[p.t]=(clubs[p.t]||0)+1);
   const waarde=p=>somGW(p,g,N);
-  const verkoop=p=>p.gekocht!=null?p.gekocht:p.c;
+  const verkoop=verkoopPrijsVan;
   /* De winst van een wissel is niet "nieuwe speler min oude speler", maar
      wat je BESTE ELF erdoor wint. Een bankvuller vervangen door een goede
      spits telt alleen voor zover die spits ook in je elf komt; een sterke
@@ -17385,7 +17399,12 @@ function tekenRoutes(g,N){
     ${uitgesloten.length?`<div class="rtuitgesloten"><span>Uitgesloten:</span>${uitgesloten.map(p=>`<button data-terug="${p.id}">${esc(p.n)} ${ik("sluit",10)}</button>`).join("")}</div>`:""}
   </section>`;
 }
-function verkoopPrijsVan(p){ return p.gekocht!=null?p.gekocht:p.c; }
+/* Wat FPL je teruggeeft: je echte verkoopprijs voor wie je nu hebt, anders
+   wat hij in dit plan kostte. */
+function verkoopPrijsVan(p){
+  const mijn=p.verkoop!=null?p:(D.squad||[]).find(x=>x.id===p.id);
+  return p.gekocht!=null&&p.verkoop==null?p.gekocht:mijn&&mijn.verkoop!=null?mijn.verkoop:p.c;
+}
 function koppelRoutes(box,g,N){
   box.querySelectorAll("[data-dwsp]").forEach(b=>b.onclick=e=>{ if(e.target.closest("[data-sluit],[data-plan]")) return; openProfiel(+b.dataset.dwsp); });
   box.querySelectorAll("[data-sluit]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); sluitUit(+b.dataset.sluit,true); });
@@ -17415,12 +17434,13 @@ function vulTrgw(){
    Klik een andere speler uit je linie om juist hém te vervangen. */
 let LINIEN=5; const LINIEUIT={};
 function liniePaneel(){
+  const va=$("#vastadvies"); if(va) va.innerHTML=adviesRegel(PLANGW);
   const box=$("#liniebox"); if(!box) return;
   const g=PLANGW, N=LINIEN;
   const lijst=squadInGW(g); if(!lijst.length){ box.innerHTML=""; return; }
   const heb=new Set(lijst.map(p=>p.id));
   const bank=budgetIn(g);
-  const verkoop=p=>p.gekocht!=null?p.gekocht:p.c;
+  const verkoop=verkoopPrijsVan;
   const xp=p=>somGW(p,g,N);
   const clubs={}, achter={};
   lijst.forEach(p=>{ clubs[p.t]=(clubs[p.t]||0)+1; if(p.p==="GKP"||p.p==="DEF") achter[p.t]=(achter[p.t]||0)+1; });
@@ -19723,7 +19743,8 @@ function keurSquad(g){
        voor; dat is het enige actuele, harde getal dat we hebben. */
     const bi=D.budget_info||{};
     const echt=bi.totaal!=null?bi.totaal:((D.entry.waarde||0)+(D.entry.bank||0));
-    const kost=l.reduce((a,p)=>a+p.c,0);
+    const mijne=new Set((D.squad||[]).map(p=>p.id));
+    const kost=l.reduce((a,p)=>a+(mijne.has(p.id)?verkoopPrijsVan(p):p.c),0);
     if(kost>echt+0.051) fouten.push({kort:`£${(kost-echt).toFixed(1)}m te duur`,
       tekst:`Dit concept kost £${kost.toFixed(1)}m terwijl je £${echt.toFixed(1)}m te besteden hebt`
         +(bi.gezien_op?` (afgelezen bij FPL op ${esc(bi.gezien_op)})`:"")
