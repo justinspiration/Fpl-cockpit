@@ -1545,8 +1545,34 @@ def build():
             })
         else:
             budget_info["totaal"] = round(_waarde + _bank, 1)
+        # Je echte verkoopprijzen, uit je eigen transfers bij FPL. Zonder die
+        # lijst blijft `verkoop` leeg en rekent de rest met de huidige prijs.
+        _tr = try_get("%s/entry/%s/transfers/" % (BASE, entry_id)) if entry_id and squad else None
+        _pw = (_lees("eigen_picks.json", {}) or {}).get("gws") or {}
+        if isinstance(_tr, list) and (_pw.get("1") or {}).get("picks"):
+            import prijzen as PRIJZEN
+            _start = {e["id"]: e["now_cost"] - (e.get("cost_change_start") or 0) for e in bs["elements"]}
+            _koop, _b = PRIJZEN.aankoop_uit_transfers(
+                [x["element"] for x in _pw["1"]["picks"]], _start, _tr,
+                {int(g) for g, v in _pw.items() if v.get("active_chip") == "freehit"})
+            _verwacht = entry_meta.get("last_deadline_bank")
+            _som = 0
+            for p in squad:
+                nu, kp = round(p["c"] * 10), _koop.get(p["id"])
+                vk = PRIJZEN.verkoopprijs(kp, nu)
+                _som += vk
+                if kp is not None:
+                    p["aankoop"], p["verkoop"] = kp / 10.0, vk / 10.0
+            budget_info["verkoopwaarde"] = round(_som / 10.0, 1)
+            budget_info["bank_som"] = round(_b / 10.0, 1)
+            budget_info["prijzen_kloppen"] = (_verwacht is not None and _b == _verwacht
+                                              and all(p["id"] in _koop for p in squad))
+            budget_info["totaal"] = round(_som / 10.0 + budget_info.get("bank_nu", _bank), 1)
+            print("  Verkoopprijzen: selectie levert £%.1fm op; bank uit transfers £%.1fm, FPL £%.1fm%s"
+                  % (_som / 10.0, _b / 10.0, (_verwacht or 0) / 10.0,
+                     "" if budget_info["prijzen_kloppen"] else "  <-- WIJKT AF"))
         if _huidig is not None:
-            budget_info["overwaarde"] = round(_huidig - budget_info["totaal"], 1)
+            budget_info["overwaarde"] = round(_huidig - budget_info.get("verkoopwaarde", _huidig), 1)
         print("  Budget: £%.1fm te besteden, selectie kost £%.1fm (%s)"
               % (budget_info["totaal"], _huidig or 0, budget_info["bron"]))
 
@@ -1720,41 +1746,13 @@ def build():
     _klok("ideaal" + (" (uit cache)" if _hergebruik and _cache.get("ideaal") else ""))
 
 
-    # ---- multi-gameweek solver ----
-    solverplan = None
-    try:
-        if _hergebruik and _cache.get("solverplan"):
-            solverplan = _cache["solverplan"]
-            raise StopIteration
-        import solver as SOLVER
-        sq = [next(x for x in db if x["id"] == p_["id"]) for p_ in squad] if squad else []
-        if len(sq) == 15:
-            gws_s = alle_gws[:6]
-            bank = ((entry_meta or {}).get("last_deadline_bank") or 0) / 10.0
-            paden = SOLVER.solve(db, sq, bank, gws_s, beam=35, max_hits=1)
-            basis = sum(SOLVER.beste_xi(sq, g)[0] for g in gws_s)
-            b = paden[0]
-            solverplan = {"gws": gws_s, "basis": round(basis, 1),
-                          "beste": round(b["punten"], 1),
-                          "winst": round(b["punten"] - basis, 1),
-                          "hits": b["kosten"],
-                          "pad": [{"gw": st["gw"], "acties": st["acties"], "hit": st["hit"]}
-                                  for st in b["pad"]],
-                          "alt": [{"punten": round(p2["punten"], 1),
-                                   "pad": [{"gw": st["gw"], "acties": st["acties"]} for st in p2["pad"]]}
-                                  for p2 in paden[1:4]]}
-    except StopIteration:
-        pass
-    except Exception as ex:
-        solverplan = {"fout": str(ex)[:160]}
-    _klok("solver" + (" (uit cache)" if _hergebruik and _cache.get("solverplan") else ""))
-    # de cache pas hier wegschrijven, mét de solver erin
+    # Het transferadvies komt alleen uit transferplan.py; hier stond een tweede
+    # rekenaar die Justins vaste regels niet kende en iets anders adviseerde.
     if not _hergebruik:
         try:
             json.dump({"_vinger": _vinger,
                        "ideaal": None if isinstance(ideaal, dict) and ideaal.get("fout") else ideaal,
-                       "chipteams": None if isinstance(chipteams, dict) and chipteams.get("fout") else chipteams,
-                       "solverplan": None if isinstance(solverplan, dict) and solverplan.get("fout") else solverplan},
+                       "chipteams": None if isinstance(chipteams, dict) and chipteams.get("fout") else chipteams},
                       open(_cachepad, "w", encoding="utf-8"))
         except Exception:
             pass
@@ -1792,7 +1790,6 @@ def build():
         # West Ham en Wolves stonden er nog in terwijl ze dit seizoen niet in de
         # Premier League spelen. Zo blijft de lijst elk seizoen vanzelf kloppen.
         "clubnamen": {t["short_name"]: t["name"] for t in bs["teams"]},
-        "solver": solverplan,
         "regels": _lees("regels.json", {}),
         "template": {
             "_bron": "FPL Focal Template Team, fpl.page",

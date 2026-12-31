@@ -6,7 +6,7 @@ import html from './sjabloon.mjs';
 const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 // Alleen de productie-functies laden, zonder browseropstart en netwerk.
 const namen = ['vrijeTransfers','hitKosten','squadInGW','transferSaldo','herordenBank',
-  'geplandeTransfers','transferRoutes','inzet','somGW'];
+  'geplandeTransfers','transferRoutes','inzet','somGW','verkoopPrijsVan'];
 const code = namen.map(naam=>{
   const start = js.indexOf('function '+naam+'(');
   assert.notEqual(start,-1,naam);
