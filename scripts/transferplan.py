@@ -36,6 +36,21 @@ HIT = 4
 VASTE_SPELERS = {"calafiori"}
 
 
+# Zoveel moet wisselen minstens opleveren tegenover wachten.
+DREMPEL = 1.0
+_STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state")
+ADVIEZEN = os.path.join(_STATE, "adviezen.json")
+HISTORIE = os.path.join(_STATE, "historie.json")
+
+
+def lees(pad, standaard):
+    try:
+        with open(pad, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return standaard
+
+
 def laad():
     with open(DATA, encoding="utf-8") as f:
         return json.load(f)
@@ -67,6 +82,8 @@ def los_op(d, horizon, max_per_week, verplicht_rollen=False):
             kand.setdefault(p["id"], p)
     P = list(kand)
     prijs = {i: kand[i]["c"] for i in P}
+    # verkopen gaat tegen je eigen verkoopprijs: van een stijging houd je de helft
+    verkoop = {i: (squad.get(i) or {}).get("verkoop", prijs[i]) for i in P}
 
     m = pulp.LpProblem("transferplan", pulp.LpMaximize)
     B = pulp.LpVariable.dicts
@@ -112,7 +129,8 @@ def los_op(d, horizon, max_per_week, verplicht_rollen=False):
             m += pulp.lpSum(x[i][g] for i in ids if kand[i]["p"] in ("GKP", "DEF")) <= 2
         # geld: bank vorige week + verkopen - aankopen
         vorige_bank = bank if vorig is None else geld[vorig]
-        m += geld[g] == vorige_bank + pulp.lpSum(prijs[i] * (to[i][g] - ti[i][g]) for i in P)
+        m += geld[g] == vorige_bank + pulp.lpSum(
+            verkoop[i] * to[i][g] - prijs[i] * ti[i][g] for i in P)
         n_tr = pulp.lpSum(ti[i][g] for i in P)
         m += n_tr <= max_per_week
         # vrije transfers: fv[g] = beschikbaar in week g
@@ -139,14 +157,65 @@ def los_op(d, horizon, max_per_week, verplicht_rollen=False):
 
     plan = []
     for g in gws:
-        koop = [kand[i]["n"] for i in P if ti[i][g].value() > 0.5]
-        verkoop = [kand[i]["n"] for i in P if to[i][g].value() > 0.5]
-        cap = next(kand[i]["n"] for i in P if c[i][g].value() > 0.5)
-        plan.append({"gw": g, "uit": verkoop, "in": koop, "aanvoerder": cap,
+        # per positie gekoppeld, zodat uit[k] en in[k] echt bij elkaar horen
+        volg = {pos: k for k, pos in enumerate(VORM)}
+        orde = lambda ids: sorted(ids, key=lambda i: (volg[kand[i]["p"]], -kand[i]["c"]))
+        erin = orde(i for i in P if ti[i][g].value() > 0.5)
+        eruit = orde(i for i in P if to[i][g].value() > 0.5)
+        cap = next(i for i in P if c[i][g].value() > 0.5)
+        plan.append({"gw": g, "uit": [kand[i]["n"] for i in eruit], "in": [kand[i]["n"] for i in erin],
+                     "uit_id": eruit, "in_id": erin,
+                     "aanvoerder": kand[cap]["n"], "aanvoerder_id": cap,
                      "hits": int(round(hit[g].value() or 0)),
                      "vrij": int(round(fv[g].value() or 0)),
                      "bank": round(geld[g].value() or 0, 1)})
     return {"waarde": round(pulp.value(m.objective), 2), "plan": plan}
+
+
+def zet(d, week, horizon):
+    """De transfers van één week, met de cijfers waarop het advies rust."""
+    alle = {p["id"]: p for p in d["db"]}
+    alle.update({p["id"]: p for p in d["squad"]})
+    gws = [g for g in d["alle_gws"] if g >= d["gw"]][:horizon]
+    rij = lambda i: {"id": i, "n": alle[i]["n"], "t": alle[i]["t"], "p": alle[i]["p"],
+                     "xp": round(sum(verwacht(alle[i], g) for g in gws), 1)}
+    return [{"uit": dict(rij(u), prijs=alle[u].get("verkoop", alle[u]["c"])),
+             "in": dict(rij(i), prijs=alle[i]["c"])}
+            for u, i in zip(week["uit_id"], week["in_id"])]
+
+
+def bewaar_advies(state, d, uit, nu):
+    """Bevries per gameweek het laatste advies van vóór de deadline."""
+    dl = d.get("deadline_utc")
+    if dl and nu < dt.datetime.fromisoformat(dl):
+        state[str(d["gw"])] = {
+            "op": uit["gemaakt"], "besluit": uit["besluit"],
+            "uit": [m["uit"]["id"] for m in uit["zetten"]],
+            "in": [m["in"]["id"] for m in uit["zetten"]],
+            "hits": uit[uit["gekozen"]]["plan"][0]["hits"],
+            "aanvoerder": uit[uit["gekozen"]]["plan"][0]["aanvoerder_id"]}
+    return state
+
+
+def achteraf(state, historie, weken=6):
+    """Wat elk advies echt opleverde: punten van wie erin kwam min wie eruit ging.
+
+    Alleen gameweeks die gespeeld en definitief zijn tellen mee.
+    """
+    sp = historie.get("spelers") or {}
+    klaar = set(historie.get("gws") or []) - set(historie.get("voorlopig") or [])
+    pt = lambda i, g: ((sp.get(str(i)) or {}).get(str(g)) or {}).get("pt") or 0
+    rijen = []
+    for g, a in sorted(state.items(), key=lambda kv: int(kv[0])):
+        gws = [k for k in range(int(g), int(g) + weken) if k in klaar]
+        if not gws:
+            continue
+        rijen.append({"gw": int(g), "besluit": a["besluit"], "uit": a["uit"], "in": a["in"],
+                      "weken": len(gws),
+                      "punten": sum(pt(i, k) for i in a["in"] for k in gws)
+                      - sum(pt(i, k) for i in a["uit"] for k in gws) - HIT * a.get("hits", 0),
+                      "aanvoerder": a["aanvoerder"], "aanvoerder_punten": pt(a["aanvoerder"], int(g))})
+    return rijen
 
 
 def main():
@@ -162,26 +231,38 @@ def main():
         sys.exit(1)
     verschil = round(beste["waarde"] - wacht["waarde"], 2)
     eerste = beste["plan"][0]
-    if not eerste["in"]:
-        advies = "Rol je transfer: nu niets doen is het beste plan."
-    elif verschil < 1.0:
-        advies = ("Wisselen levert nu maar %.1f gewogen punt op tegenover wachten; "
-                  "rollen is net zo goed en houdt opties open." % verschil)
-    else:
-        advies = "Wissel nu: %s eruit, %s erin (+%.1f gewogen punten t.o.v. wachten)." % (
+    # Eén besluit. Levert wisselen te weinig op, dan is het plan zonder transfer
+    # deze week ook het plan dat overal getoond wordt.
+    besluit = "wissel" if eerste["in"] and verschil >= DREMPEL else "rol"
+    gekozen = "beste" if besluit == "wissel" or not eerste["in"] else "wachten"
+    if besluit == "wissel":
+        advies = "Wissel nu: %s eruit, %s erin (+%.1f punten t.o.v. wachten)." % (
             ", ".join(eerste["uit"]), ", ".join(eerste["in"]), verschil)
-    uit = {"gemaakt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    elif eerste["in"]:
+        advies = ("Bewaar je transfer: wisselen levert nu maar %.1f punt op tegenover "
+                  "wachten." % verschil)
+    else:
+        advies = "Bewaar je transfer: nu niets doen is het beste plan."
+    echt = bool((d.get("budget_info") or {}).get("prijzen_kloppen"))
+    nu = dt.datetime.now(dt.timezone.utc)
+    uit = {"gemaakt": nu.isoformat(timespec="seconds"), "gw": d["gw"],
            "bron": "data/dashboard.json van %s" % d.get("gegenereerd"),
            "horizon": a.horizon, "verval": VERVAL,
-           "aannames": ["verkoopprijs = huidige prijs (aankoopprijs niet bekend)",
+           "aannames": ["je echte verkoopprijzen" if echt else "verkoopprijzen niet bevestigd door FPL",
                         "geen keeperstransfers; Calafiori blijft",
                         "max 2 keepers/verdedigers per club"],
+           "besluit": besluit, "gekozen": gekozen,
+           "zetten": zet(d, eerste, a.horizon) if besluit == "wissel" else [],
            "advies": advies, "verschil_vs_wachten": verschil,
            "beste": beste, "wachten": wacht}
+    state = bewaar_advies(lees(ADVIEZEN, {}), d, uit, nu)
+    with open(ADVIEZEN, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
+    uit["achteraf"] = achteraf(state, lees(HISTORIE, {}))
     with open(UIT, "w", encoding="utf-8") as f:
         json.dump(uit, f, ensure_ascii=False, indent=1)
     print(advies)
-    for r in beste["plan"]:
+    for r in uit[gekozen]["plan"]:
         print("  GW%d: uit %s | in %s | C %s | hits %d | bank %.1f" % (
             r["gw"], r["uit"] or "-", r["in"] or "-", r["aanvoerder"], r["hits"], r["bank"]))
 

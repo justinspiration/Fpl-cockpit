@@ -82,6 +82,30 @@ def kosten_van_draft(draft, in_bezit):
     return tot
 
 
+def aankoop_uit_transfers(gw1, start, transfers, freehit=()):
+    """Wat je per speler betaald hebt, uit je eigen FPL-transfers.
+
+    `gw1`        ids van je team in gameweek 1
+    `start`      {id: prijs bij de start van het seizoen}, in tienden
+    `transfers`  de rijen van /entry/<id>/transfers/ (volgorde maakt niet uit)
+    `freehit`    gameweeks met een Free Hit: dat team gaat na die week terug,
+                 dus die aankopen tellen niet
+
+    Geeft ({id: aankoopprijs}, bank). De bank komt uit dezelfde optelsom
+    (100,0 min je eerste team, plus verkopen, min aankopen) en is dus een
+    controle: wijkt hij af van wat FPL meldt, dan klopt er een prijs niet.
+    """
+    koop = {i: start.get(i) for i in gw1}
+    bank = 1000 - sum(v or 0 for v in koop.values())
+    for t in sorted(transfers, key=lambda t: t["time"]):
+        if t.get("event") in freehit:
+            continue
+        koop.pop(t["element_out"], None)
+        koop[t["element_in"]] = t["element_in_cost"]
+        bank += t["element_out_cost"] - t["element_in_cost"]
+    return koop, bank
+
+
 def uitleg(gekocht, nu):
     """Eén regel die uitlegt waar de verkoopprijs vandaan komt."""
     if gekocht is None:
