@@ -1,11 +1,11 @@
 {
- "gemaakt": "2027-01-01T19:06:25+00:00",
- "gw": 19,
- "bron": "data/dashboard.json van 2027-01-01T19:04:04+00:00",
+ "gemaakt": "2027-01-01T19:30:07+00:00",
+ "gw": 20,
+ "bron": "data/dashboard.json van 2027-01-01T19:29:07+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
-  "verkoopprijzen niet bevestigd door FPL",
+  "je echte verkoopprijzen",
   "geen keeperstransfers",
   "max 2 keepers/verdedigers per club"
  ],
@@ -14,281 +14,263 @@
  "zetten": [
   {
    "uit": {
-    "id": 60,
-    "n": "Hill",
-    "t": "BOU",
+    "id": 330,
+    "n": "Bogle",
+    "t": "LEE",
     "p": "DEF",
-    "xp": 23.4,
-    "prijs": 6.0
+    "xp": 23.6,
+    "prijs": 4.9
    },
    "in": {
-    "id": 9,
-    "n": "Hincapie",
+    "id": 4,
+    "n": "Gabriel",
     "t": "ARS",
     "p": "DEF",
-    "xp": 24.1,
-    "prijs": 5.2
-   }
-  },
-  {
-   "uit": {
-    "id": 8,
-    "n": "Calafiori",
-    "t": "ARS",
-    "p": "DEF",
-    "xp": 9.2,
-    "prijs": 5.4
-   },
-   "in": {
-    "id": 539,
-    "n": "O'Nien",
-    "t": "SUN",
-    "p": "DEF",
-    "xp": 20.5,
-    "prijs": 3.9
+    "xp": 29.0,
+    "prijs": 8.4
    }
   }
  ],
- "advies": "Wissel nu: Hill, Calafiori eruit, Hincapie, O'Nien erin (+1.7 punten t.o.v. wachten).",
- "verschil_vs_wachten": 1.7,
+ "advies": "Wissel nu: Bogle eruit, Gabriel erin (+1.2 punten t.o.v. wachten).",
+ "verschil_vs_wachten": 1.21,
  "beste": {
-  "waarde": 282.63,
+  "waarde": 280.65,
   "plan": [
-   {
-    "gw": 19,
-    "uit": [
-     "Hill",
-     "Calafiori"
-    ],
-    "in": [
-     "Hincapie",
-     "O'Nien"
-    ],
-    "uit_id": [
-     60,
-     8
-    ],
-    "in_id": [
-     9,
-     539
-    ],
-    "aanvoerder": "Haaland",
-    "aanvoerder_id": 411,
-    "hits": 1,
-    "vrij": 1,
-    "bank": 2.3
-   },
    {
     "gw": 20,
     "uit": [
-     "Palmer"
+     "Bogle"
     ],
     "in": [
-     "B.Fernandes"
+     "Gabriel"
     ],
     "uit_id": [
-     154
+     330
     ],
     "in_id": [
-     426
+     4
     ],
-    "aanvoerder": "B.Fernandes",
-    "aanvoerder_id": 426,
+    "aanvoerder": "Gibbs-White",
+    "aanvoerder_id": 480,
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 0.1
    },
    {
     "gw": 21,
-    "uit": [
-     "De Cuyper"
-    ],
-    "in": [
-     "Silva"
-    ],
-    "uit_id": [
-     115
-    ],
-    "in_id": [
-     566
-    ],
-    "aanvoerder": "Haaland",
-    "aanvoerder_id": 411,
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.6
-   },
-   {
-    "gw": 22,
-    "uit": [
-     "Hincapie"
-    ],
-    "in": [
-     "Bogle"
-    ],
-    "uit_id": [
-     9
-    ],
-    "in_id": [
-     330
-    ],
-    "aanvoerder": "B.Fernandes",
-    "aanvoerder_id": 426,
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.8
-   },
-   {
-    "gw": 23,
     "uit": [],
     "in": [],
     "uit_id": [],
     "in_id": [],
-    "aanvoerder": "B.Fernandes",
-    "aanvoerder_id": 426,
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
     "hits": 0,
     "vrij": 1,
-    "bank": 0.8
+    "bank": 0.1
    },
    {
-    "gw": 24,
+    "gw": 22,
     "uit": [
-     "Egan",
-     "Wirtz"
+     "Ødegaard",
+     "Haaland"
     ],
     "in": [
-     "De Cuyper",
-     "Barnes"
+     "B.Fernandes",
+     "Calvert-Lewin"
     ],
     "uit_id": [
-     277,
-     366
+     15,
+     411
     ],
     "in_id": [
-     115,
-     453
+     426,
+     346
     ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 2,
-    "bank": 0.1
+    "bank": 4.3
+   },
+   {
+    "gw": 23,
+    "uit": [
+     "Walle Egeli"
+    ],
+    "in": [
+     "Thiago"
+    ],
+    "uit_id": [
+     321
+    ],
+    "in_id": [
+     106
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.5
+   },
+   {
+    "gw": 24,
+    "uit": [
+     "Szoboszlai"
+    ],
+    "in": [
+     "Barnes"
+    ],
+    "uit_id": [
+     368
+    ],
+    "in_id": [
+     453
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.5
+   },
+   {
+    "gw": 25,
+    "uit": [
+     "Van Hecke"
+    ],
+    "in": [
+     "Hincapie"
+    ],
+    "uit_id": [
+     112
+    ],
+    "in_id": [
+     9
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.4
    }
   ]
  },
  "wachten": {
-  "waarde": 280.93,
+  "waarde": 279.44,
   "plan": [
    {
-    "gw": 19,
+    "gw": 20,
     "uit": [],
     "in": [],
     "uit_id": [],
     "in_id": [],
+    "aanvoerder": "Gibbs-White",
+    "aanvoerder_id": 480,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 3.6
+   },
+   {
+    "gw": 21,
+    "uit": [
+     "Bogle"
+    ],
+    "in": [
+     "Gabriel"
+    ],
+    "uit_id": [
+     330
+    ],
+    "in_id": [
+     4
+    ],
     "aanvoerder": "Haaland",
     "aanvoerder_id": 411,
     "hits": 0,
-    "vrij": 1,
-    "bank": 0
+    "vrij": 2,
+    "bank": 0.1
    },
    {
-    "gw": 20,
+    "gw": 22,
     "uit": [
-     "Palmer",
-     "Gibbs-White"
+     "Ødegaard",
+     "Haaland"
     ],
     "in": [
      "B.Fernandes",
-     "McGinn"
+     "Calvert-Lewin"
     ],
     "uit_id": [
-     154,
-     480
+     15,
+     411
     ],
     "in_id": [
      426,
-     45
+     346
     ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 2,
-    "bank": 0.3
-   },
-   {
-    "gw": 21,
-    "uit": [
-     "Calafiori"
-    ],
-    "in": [
-     "Silva"
-    ],
-    "uit_id": [
-     8
-    ],
-    "in_id": [
-     566
-    ],
-    "aanvoerder": "Haaland",
-    "aanvoerder_id": 411,
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.4
-   },
-   {
-    "gw": 22,
-    "uit": [
-     "Egan"
-    ],
-    "in": [
-     "Hume"
-    ],
-    "uit_id": [
-     277
-    ],
-    "in_id": [
-     534
-    ],
-    "aanvoerder": "B.Fernandes",
-    "aanvoerder_id": 426,
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.1
+    "bank": 4.3
    },
    {
     "gw": 23,
-    "uit": [],
-    "in": [],
-    "uit_id": [],
-    "in_id": [],
+    "uit": [
+     "Walle Egeli"
+    ],
+    "in": [
+     "Thiago"
+    ],
+    "uit_id": [
+     321
+    ],
+    "in_id": [
+     106
+    ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 0.5
    },
    {
     "gw": 24,
     "uit": [
-     "Wirtz",
      "Szoboszlai"
     ],
     "in": [
-     "Gibbs-White",
      "Barnes"
     ],
     "uit_id": [
-     366,
      368
     ],
     "in_id": [
-     480,
      453
     ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
     "hits": 0,
-    "vrij": 2,
+    "vrij": 1,
+    "bank": 0.5
+   },
+   {
+    "gw": 25,
+    "uit": [
+     "Van Hecke"
+    ],
+    "in": [
+     "Hincapie"
+    ],
+    "uit_id": [
+     112
+    ],
+    "in_id": [
+     9
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 1,
     "bank": 0.4
    }
   ]
