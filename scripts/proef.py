@@ -1,7 +1,7 @@
 """Tijdelijk: toetst drie openbare bronnen op gespeelde gameweeks. Schrijft niets weg, gebruikt geen sleutels."""
 import urllib.request,concurrent.futures as cf,json,csv,io,math,random
 import opta, odds_verwerk as O
-def g(u): return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"fpl-dashboard"}),timeout=40).read()
+def g(u): return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0 (compatible; fpl-dashboard)","Accept":"*/*"}),timeout=40).read()
 U={"on":"https://onsidearena.com/data/graded-predictions.csv","fix":"https://www.football-data.co.uk/fixtures.csv","e0":"https://www.football-data.co.uk/mmz4281/2627/E0.csv",
 "poly":"https://gamma-api.polymarket.com/events?tag_slug=epl&closed=false&limit=100&order=startDate&ascending=false"}
 R=dict(zip(U,cf.ThreadPoolExecutor(4).map(g,U.values())))
