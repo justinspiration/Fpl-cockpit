@@ -54,3 +54,22 @@ naast de uitslag. Iedereen telt mee, ook wie niet speelde. De stand staat op de 
 Blijft het model over GW20 tot en met GW23 achter bij Onside of FPL zelf, dan moet het beter.
 
 `deadline.py` zorgt dat er 3 uur, 1 uur en 20 minuten voor elke deadline een verversing start.
+
+## Kansen voor de aanvoerder
+
+Dezelfde verdeling die het bereik geeft, levert ook de kans op een goal, op een goal of assist en op
+tien punten of meer (`kansen()` in `scripts/model.py`). Nagerekend op GW7 tot en met GW18, 649 keuzes
+die als aanvoerder in aanmerking kwamen, voor de beste vijfde groep:
+
+| | voorspeld | werkelijk |
+|---|---|---|
+| goal | 31,0% | 32,5% |
+| goal of assist | 39,4% | 48,5% |
+| tien punten of meer | 13,0% | 18,3% |
+
+De kans op een goal klopt dus goed. De andere twee zijn aan de voorzichtige kant; gebruik ze om
+spelers te vergelijken, niet als exacte kans.
+
+Wie een rivaal de band geeft, weten we pas na de deadline. De cockpit neemt de speler met de meeste
+verwachte punten in zijn team. Dat klopte in 72% van 126 keuzes (GW5 tot en met GW18); de aanvoerder
+van de vorige week herhalen klopte in 44%.

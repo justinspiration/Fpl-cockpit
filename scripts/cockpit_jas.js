@@ -24,7 +24,7 @@ document.querySelector(".hdr").insertAdjacentHTML("afterbegin",`<h1 class="apkop
 
 /* Nederlandse datum en een aftelling zonder verspringende seconden. */
 const dlKort=()=>{ const t=new Date(D.deadline_utc), ms=t-Date.now();
-  if(ms<=0) return `<b>Gameweek ${D.gw}</b><span>deadline voorbij</span>`;
+  if(ms<=0) return `<b>Gameweek ${D.gw}</b><span>is begonnen</span>`;
   const u=Math.floor(ms/36e5), m=Math.floor(ms/6e4)%60;
   const wan=t.toLocaleString("nl-NL",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"});
   return `<b>${u>=48?`nog ${Math.floor(u/24)} dagen`:u?`nog ${u}u ${m}m`:`nog ${m} min`}</b><span>GW${D.gw} sluit ${wan}</span>`; };
@@ -43,7 +43,7 @@ setInterval(()=>{ if(!document.hidden) document.querySelector(".apdl").innerHTML
 const _tekenSub=tekenSub;
 tekenSub=function(paneel){
   _tekenSub(paneel);
-  const h=document.getElementById(({assistent:"as",research:"re",leagues:"lg",transfers:"tr"})[paneel]+"keus"); if(!h) return;
+  const h=document.getElementById(({assistent:"as",research:"re",leagues:"lg",transfers:"tr",team:"team"})[paneel]+"keus"); if(!h) return;
   if(paneel==="research"){ const g=resGroep(); h.querySelectorAll("[data-sk]").forEach(b=>{ b.hidden=(RESGROEP[b.dataset.sk]||"data")!==g; }); }
   const aan=h.querySelector('[aria-pressed="true"]');
   if(aan) h.scrollTo({left:aan.offsetLeft-(h.clientWidth-aan.offsetWidth)/2,behavior:"instant"});
@@ -79,7 +79,6 @@ function apMeer(){
   const modus=huidigeModus()==="light"?"light":"dark";
   meerDlg.innerHTML=`<div class="apgreep"></div><h2>Meer</h2><div class="aplijst">
     ${rij("assistent/nu","vonk","Assistent","wat de cijfers deze week zeggen")}
-    ${rij("assistent/cap","ster","Aanvoerder","je kandidaten naast elkaar")}
     ${rij("assistent/chips","beker","Chips","wanneer je ze het best inzet")}
     ${rij("overzicht","krant","Nieuws","blessures en opstellingen")}
     ${rij("leagues","beker","Leagues","je league en je rivalen")}
@@ -121,6 +120,7 @@ document.getElementById("apstel").onclick=()=>document.getElementById("stuurknop
 
 /* Transfers: het advies als blikvanger. Heb je het overgenomen, dan staat hier wat er klaarstaat. */
 adviesRegel=function(G){
+  if(G===D.gw&&Date.now()>=new Date(D.deadline_utc)) return `<section class="aheld"><h2>Gameweek ${G} is begonnen</h2><p class="ah-rust">Wisselen voor deze week kan niet meer. Zodra FPL de teams vrijgeeft, staat hier je advies voor GW${G+1}. Meestal duurt dat ongeveer een uur.</p></section>`;
   const a=vastAdvies(G), gepland=geplandeTransfers(G), van=id=>D.db.find(p=>p.id===id);
   const zetten=a?(a.besluit==="wissel"?a.zetten.map(z=>[z.uit.id,z.in.id,z.uit.xp,z.in.xp]):[]):gepland.map(t=>[t.uit,t.in]);
   if(!a&&!zetten.length) return "";

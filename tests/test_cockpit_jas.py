@@ -25,6 +25,11 @@ class Jas(unittest.TestCase):
         ids = lambda h: set(re.findall(r'<section[^>]*\bid="([^"$]+)"', h))
         self.assertEqual(ids(self.bron) - ids(self.html), set())
 
+    def test_live_en_aanvoerder_bij_mijn_team(self):
+        for deel in ("teamkeus", "const CR=", ".lvveld", "bandkeuze"):
+            self.assertTrue(deel in self.html, deel)
+        self.assertIsNone(re.search(r"(?m)^(import|export) ", self.html))
+
     def test_geen_blauw_meer(self):
         """De jas is paars; het oude nachtblauw en lichtblauw horen er niet meer in."""
         for kleur in ("#071c3a", "#0e2b53", "#123461", "#8ed4ff"):

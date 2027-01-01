@@ -9,6 +9,8 @@ verandert het hier mee. Dit bestand legt er alleen een jas overheen:
   cockpit_paginas.css  maten per pagina op een telefoon
   cockpit_stijl.css    bouwstenen en blikvangers uit de awards-app
   cockpit_jas.js    de vijf knoppen onderin, zoeken, 'Meer' en zelf verversen
+  cockpit_team.js   Live en Aanvoerder bij Mijn team (cockpit_team.css); het
+                    rekenwerk staat in cockpit_reken.mjs
 
 Gebruik:  jas(render_web(data)) geeft de complete pagina terug.
 """
@@ -76,6 +78,15 @@ def _stuk(tekst, begin, eind, nieuw):
     return tekst[:i] + nieuw + tekst[j:]
 
 
+def rekenwerk(lees):
+    """cockpit_reken.mjs als gewoon script, met reken() uit de awards-app erbij."""
+    teams = lees("next_teams.mjs")
+    i = teams.index("export function reken(")
+    bron = teams[i:teams.index("export const formatie", i)] + re.sub(r"(?m)^import .*\n", "", lees("cockpit_reken.mjs"))
+    return ("const CR=(()=>{\n" + re.sub(r"(?m)^export ", "", bron)
+            + "\nreturn {leagueNu,invloed,fase,kandidaten,bandkeuze};\n})();\n")
+
+
 def jas(html):
     lees = lambda n: open(os.path.join(HIER, n), encoding="utf-8").read()
     html = html.replace("<title>Reijning Champion — FPL Cockpit</title>", "<title>Cockpit</title>", 1)
@@ -90,11 +101,11 @@ def jas(html):
                  lees("cockpit_laden.js"))
     i = html.index("<style>\n:root{")
     j = html.index("</style>", i)
-    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + lees("cockpit_paginas.css") + lees("cockpit_stijl.css") + html[j:]
+    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + lees("cockpit_paginas.css") + lees("cockpit_stijl.css") + lees("cockpit_team.css") + html[j:]
     # Op een telefoon tik je; op een computer klopt dat woord ook.
     html = re.sub(r"\b([Kk])lik een\b", lambda m: ("Tik" if m.group(1) == "K" else "tik") + " op een", html)
     html = html.replace("klik hem aan", "tik hem aan").replace("Hover over een", "Tik op een").replace("Zweef erover om", "Tik erop om")
     html = html.replace('>Gameweek ${g}${extra?", "+extra:""}', ">GW${g}").replace("⇆</button>", '${ik("wissel",19)}</button>')
     k = html.rindex("\n})();\n</script>")
-    html = html[:k] + "\n" + lees("cockpit_jas.js") + html[k:]
+    html = html[:k] + "\n" + lees("cockpit_jas.js") + rekenwerk(lees) + lees("cockpit_team.js") + html[k:]
     return "<!doctype html>\n" + KOP + html

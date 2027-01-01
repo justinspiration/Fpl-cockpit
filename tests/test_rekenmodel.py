@@ -80,6 +80,30 @@ class Punten(unittest.TestCase):
         self.assertLess(reken(duels=[{"min": 0, "st": 0}] * 18, eigendom=.1, prijs=4.5)["gw"][19], 1)
 
 
+class Kansen(unittest.TestCase):
+    def test_kansen_passen_bij_elkaar(self):
+        k = reken()["kansen"][19]
+        self.assertTrue(0 < k["goal"] <= k["ga"] < 100, k)
+        self.assertTrue(0 < k["tien"] < k["ga"], k)
+
+    def test_twee_duels_geven_meer_kans(self):
+        k = reken()["kansen"][19]
+        self.assertEqual(M.samen(None, k), k)
+        s = M.samen(k, k)
+        self.assertTrue(k["goal"] < s["goal"] < 2 * k["goal"])
+        self.assertAlmostEqual(s["xg"], 2 * k["xg"], 2)
+
+    def test_afwezige_speler_krijgt_geen_kansen(self):
+        self.assertNotIn(19, reken(status="i", kans=0).get("kansen") or {})
+
+    def test_lopende_week(self):
+        import dashboard
+        v = {"19": {"xp": {"7": 5.1}, "prog": {"MCI": [["TOT", 1, "2027-01-03T16:30:00Z"]],
+                                                  "LEE": [["EVE", 0, "2027-01-01T20:00:00Z"]]}}}
+        self.assertEqual(dashboard.lopende_week(v, 20), {"gw": 19, "laatste": "2027-01-03T16:30:00Z", "xp": {"7": 5.1}})
+        self.assertIsNone(dashboard.lopende_week(v, 19))
+
+
 class Leren(unittest.TestCase):
     def test_kenmerken_passen_bij_het_model(self):
         self.assertEqual(len(M.kenmerken(VOL, "DEF", 5, 1, "a", None)), len(M.KENMERKEN))
