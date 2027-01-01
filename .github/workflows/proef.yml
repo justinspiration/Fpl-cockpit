@@ -1,0 +1,13 @@
+name: Bronnen proeven
+on:
+  push:
+    branches: [claude/project-thread-8gfgmz]
+    paths: [".github/workflows/proef.yml", "scripts/proef.py"]
+permissions: {contents: read}
+jobs:
+  proef:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I scripts/proef.py
