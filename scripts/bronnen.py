@@ -35,7 +35,7 @@ MAX_LEEFTIJD_UUR = 36.0
 HARDE_LEEFTIJD_UUR = 72.0
 
 # Elke bron schrijft zijn stempel onder een andere naam. Dit ging een keer mis:
-# xp_copilot.json gebruikt `_opgehaald` met een underscore, de keuring zocht naar
+# een bestand gebruikte `_opgehaald` met een underscore, de keuring zocht naar
 # `opgehaald`, en dus werd de leeftijd van onze BELANGRIJKSTE bron nooit getoetst.
 # Hij stond 63 uur stil terwijl de keuring "toegelaten" meldde zonder leeftijd.
 STEMPELS = ("opgehaald", "_opgehaald", "generated_at", "gegenereerd",
@@ -76,7 +76,7 @@ def _leeftijd_uur(stempel):
         return None
     # Elke bron schrijft zijn tijd nét anders. Dit ging al een keer mis: de
     # parser kende "%Y-%m-%d %H:%M" maar niet dezelfde vorm mét seconden, en dus
-    # las hij een verse Copilot-stempel als onleesbaar — waarna de keuring
+    # las hij een verse stempel als onleesbaar — waarna de keuring
     # "leeftijd onbekend" meldde over een bestand van vijf minuten oud.
     # Daarom: van precies naar grof proberen, en de tekst per vorm afkappen op
     # de lengte die bij die vorm hoort in plaats van altijd op 19 tekens.
@@ -111,18 +111,18 @@ def keur_spelerbron(naam, data, bootstrap, id_veld="spelers", prijs_van=None,
 
     rijen = data[id_veld]
     leeftijd = _leeftijd_uur(_stempel(data))
+    let_op = ""
     if leeftijd is None:
         # Geen stempel betekent niet "vers"; het betekent dat we het niet weten.
         # Dat hoort zichtbaar te zijn, anders glipt een bevroren bron er dwars
-        # doorheen — precies wat er met Copilot gebeurde.
-        return Keuring(naam, True, "geen ophaaldatum in het bestand — leeftijd onbekend",
-                       None, len(rijen))
-    if leeftijd > HARDE_LEEFTIJD_UUR:
+        # doorheen.
+        let_op = "geen ophaaldatum in het bestand — leeftijd onbekend"
+    elif leeftijd > HARDE_LEEFTIJD_UUR:
         return Keuring(naam, False, "%.0f uur oud (harde grens %.0f)"
                        % (leeftijd, HARDE_LEEFTIJD_UUR), leeftijd, len(rijen))
-    if leeftijd > max_leeftijd:
-        return Keuring(naam, True, "%.0f uur oud (grens %.0f) — telt mee, maar is niet vers"
-                       % (leeftijd, max_leeftijd), leeftijd, len(rijen))
+    elif leeftijd > max_leeftijd:
+        let_op = "%.0f uur oud (grens %.0f), niet vers" % (leeftijd, max_leeftijd)
+    # Ook een oude bron moet over dezelfde spelers gaan als de FPL-data.
 
     fpl = {e["id"]: e for e in bootstrap["elements"]}
     treffers = naam_ok = prijs_ok = prijs_getest = 0
@@ -160,7 +160,7 @@ def keur_spelerbron(naam, data, bootstrap, id_veld="spelers", prijs_van=None,
         return Keuring(naam, False,
                        "prijzen wijken af bij %d%% van de spelers — verouderde momentopname"
                        % round(100 * (1 - prijs_ok / prijs_getest)), leeftijd, treffers)
-    return Keuring(naam, True, "", leeftijd, treffers)
+    return Keuring(naam, True, let_op, leeftijd, treffers)
 
 
 def _lijkt(a, b):

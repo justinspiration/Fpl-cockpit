@@ -133,26 +133,11 @@ betaalde pagina's lezen via de `mcp__claude-in-chrome__*` tools — die gebruike
 echte browsersessie, zonder dat ik ooit inloggegevens zie. Alternatief: hij plakt de
 data of stuurt een screenshot; screenshots lees ik gewoon.
 
-### Tier 1b — FPL Copilot (fplcopilot.com) — ECHTE expected points, GRATIS
-Gevonden 13-08-2026 na een gerichte zoektocht. **Dit is onze primaire xP-bron.**
-`https://fplcopilot.com/expected-points` — geen paywall, geen login, geen registratie.
-
-Levert per speler: **expected points per gameweek (8 vooruit) plus verwachte
-speelminuten**. Hun model corrigeert wél voor rolwijzigingen — precies waar ons eigen
-model op faalde (Mosquera kreeg 4,5 xP voor GW1 bij 75 minuten, terwijl ons model hem
-op basis van 9 starts vorig seizoen wegzette).
-
-Ophalen via de browser-pane: er is een zoekbalk. Typ per speler de naam, wacht ~750 ms,
-lees de eerste tabelrij. Positiefilters (GK/DEF/MID/FWD) tonen 64+ spelers per positie.
-Opslaan in `state/xp_copilot.json` met sleutel `web_name|CLUB`.
-
-**Kalibratie:** ons eigen model lag 12-14% hoger dan Copilot. `dashboard.py` berekent
-per positie de verhouding over de spelers die beide hebben, en schaalt alle overige
-spelers daarmee. Zonder die stap zijn Copilot-spelers en modelspelers niet
-vergelijkbaar en krijg je onzinnige transferadviezen.
-
-Andere gratis xP-bronnen om te proberen als Copilot uitvalt: dominatefpl.com,
-fplprophet.com, goaliq.app, fantasyfootballpundit.com (die laatste liep 13-08 nog achter).
+### Tier 1b — Ons eigen rekenmodel
+Sinds 1 januari 2027 rekent de cockpit zelf (`model.py`, uitleg en toets in
+`docs/REKENMODEL.md`). FPL Copilot is eruit: de voorwaarden van die site verbieden
+automatisch ophalen en doorgeven. Haal dus geen cijfers op bij sites die dat niet
+toestaan. Onside (CC BY 4.0) en FPL's eigen `ep_next` zijn alleen maatstaf.
 
 ### Tier 4 — Aanvullend
 Fantasy Football Scout (fantasyfootballscout.co.uk), premierleague.com/news,
@@ -381,14 +366,14 @@ Bronbestand: `state/dashboard.html`, sjabloon: `dashboard_template.html`.
 ~/.claude/skills/fpl-cockpit/ververs.sh
 ```
 
-Dat draait vijf stappen:
+Dat draait onder meer:
 
 | # | Script | Doet |
 |---|---|---|
-| 1 | `copilot_ophalen.js` | expected points bij FPL Copilot, via Chrome DevTools Protocol |
-| 2 | `copilot_verwerk.py` | koppelt ze aan FPL-id's, breekt af bij twijfel |
-| 3 | `odds_ophalen.js` | 1X2-odds van de komende duels bij OddsPortal |
-| 4 | `odds_verwerk.py` | leidt daaruit verwachte goals en clean sheet-kansen af |
+| 1 | `historie_ophalen.py` | punten en minuten per gameweek uit de FPL-data |
+| 2 | `minuten_leren.py` | leert daaruit wie er speelt en hoe lang |
+| 3 | `voetbaldata_ophalen.py` | bookmakers en xG per duel |
+| 4 | `onside_ophalen.py` | controlecijfers, tellen niet mee |
 | 5 | `dashboard.py` | bouwt de pagina |
 
 Geen npm-pakketten nodig: Node 24 heeft WebSocket ingebouwd en Chrome staat er al.

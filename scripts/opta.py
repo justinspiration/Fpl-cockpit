@@ -188,23 +188,6 @@ def koppel(bs, spelers_opta):
     return uit, gemist
 
 
-def _laad_goaliq():
-    """Derde bron voor verwachte goals en clean sheets: Dixon-Coles op Understat.
-
-    Vult het gat tussen de andere twee. Ons eigen model kent alleen vorig
-    seizoen; de bookmakersodds bestaan alleen voor duels die al geprijsd zijn,
-    in de praktijk de eerstvolgende speelronde. GoalIQ kijkt meerdere weken
-    vooruit met actuele clubsterktes.
-    """
-    pad = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state", "goaliq.json")
-    if not os.path.exists(pad):
-        return {}
-    try:
-        return json.load(open(pad, encoding="utf-8")).get("per_club", {})
-    except Exception:
-        return {}
-
-
 def _laad_odds():
     """Marktafgeleide doelpuntverwachtingen, als odds_verwerk.py gedraaid heeft."""
     pad = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state", "odds.json")
@@ -233,10 +216,9 @@ def fixture_projecties(bs, fixtures, teamdata, gws):
     # het dashboard vermeldt dat bij de bronvermelding van de ticker.
     THUIS, UIT = 1.10, 0.90
 
-    GEWICHT_FX = {"bookmakers": 1.0, "GoalIQ": 1.0, "eigen model": 0.25}
+    GEWICHT_FX = {"bookmakers": 1.0, "eigen model": 0.25}
     uit = {sn[t["id"]]: {} for t in bs["teams"]}
     odds = _laad_odds()
-    goaliq = _laad_goaliq()
 
     for m in fixtures:
         g = m.get("event")
@@ -253,7 +235,7 @@ def fixture_projecties(bs, fixtures, teamdata, gws):
             cs = math.exp(-lam_tegen) * 100.0
             eigen_xg, eigen_cs = round(lam_voor, 2), round(cs)
 
-            # DRIE BRONNEN, GEMIDDELD MET HERKOMST.
+            # TWEE BRONNEN, GEMIDDELD MET HERKOMST.
             # Vroeger overschreven de bookmakers dit duel volledig. Dat gooide
             # informatie weg: waar twee onafhankelijke modellen hetzelfde zeggen
             # is het cijfer steviger dan waar ze uiteenlopen, en dat verschil zag
@@ -261,7 +243,6 @@ def fixture_projecties(bs, fixtures, teamdata, gws):
             #
             # Gewichten. Bookmakers krijgen vol gewicht: daar zit echt geld
             # achter en zij verwerken blessures en opstellingsnieuws van vandaag.
-            # GoalIQ ook vol: actuele clubsterktes, meerdere weken vooruit.
             # Ons eigen model een kwart: naast de bookmakers voegt het in de toets
             # niets meetbaars toe, maar zonder bookmakers draagt het de latere weken.
             bxg = {"eigen model": round(lam_voor, 3)}
@@ -275,11 +256,6 @@ def fixture_projecties(bs, fixtures, teamdata, gws):
                     bxg["bookmakers"] = round(r["xg"][kant], 3)
                     bxga["bookmakers"] = round(r["xg"][ander], 3)
                     bcs["bookmakers"] = round(r["cs"][kant], 1)
-                    break
-            for r in goaliq.get(sn[tid], {}).get(str(g), []):
-                if r.get("opp") == sn[opp_id] and bool(r.get("thuis")) == thuis:
-                    bxg["GoalIQ"] = round(float(r["xg"]), 3)
-                    bcs["GoalIQ"] = round(float(r["cs"]), 1)
                     break
 
             def _gem(d):

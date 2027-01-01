@@ -39,7 +39,7 @@ kunnen kosten.
 ```
 GitHub Action (elk uur)
    |
-   +-- haalt op: Copilot, Pundit, Estimator, GoalIQ, odds, wedstrijdhistorie
+   +-- haalt op: FPL-data, wedstrijdhistorie, bookmakers, xG, Onside (controle)
    +-- bouwt:    data/dashboard.json  +  index.html
    +-- commit naar de repository
                  |
@@ -56,10 +56,9 @@ datawijziging. Dat scheelde ruim vierduizend Netlify-credits per maand.
 | Bron | Wat | Eigenaardigheid |
 |---|---|---|
 | FPL API | prijzen, punten, minuten, xG dit seizoen | leidend, altijd waar |
-| FPL Copilot | verwachte punten per gameweek | ververst niet dagelijks; tussen gameweeks staat hij stil |
-| Fantasy Football Pundit | punten per gameweek + startkans apart | JSON zit in de HTML, geen browser nodig |
-| FPL Estimator | totaal over 5 gameweeks | via Chrome, 20 spelers per klik |
-| GoalIQ | xG en clean sheet per duel | Dixon-Coles op Understat |
+| Eigen rekenmodel | verwachte punten en minuten per gameweek | `scripts/model.py`, uitleg in `docs/REKENMODEL.md` |
+| football-data.co.uk | bookmakersodds en xG per duel | `scripts/voetbaldata_ophalen.py`, geen sleutel nodig |
+| Onside | verwachte punten, CC BY 4.0 | alleen controle en maatstaf, telt nooit mee |
 | the-odds-api.com | bookmakersodds | API, 500 gratis credits/maand, 2x per dag ophalen |
 
 **Scrapen van odds werkt niet meer.** Oddschecker geeft 403 met bot-controle,
@@ -116,7 +115,7 @@ Lukt dat niet, zet dan `CHROME_PAD` naar het pad van je browser.
   rondes massaal overgeslagen. Eerste bouw duurt ~7 minuten (chipteams),
   de tweede hergebruikt `state/zwaar_cache.json`. Een mislukte uitkomst
   wordt niet gecachet.
-- Odds wachten op `ODDS_API_KEY`; zonder sleutel rekent GoalIQ + eigen model.
+- Odds wachten op `ODDS_API_KEY`; zonder sleutel rekenen we met football-data en ons eigen model.
 
 ## Wat nog open staat
 
@@ -192,10 +191,7 @@ Hoe het sjabloon in elkaar zit sinds september 2026:
   (`.doelwit.caphero`) boven de lijst.
 - Kwaliteitsvloer: `voldoetVloer(c,g,N)` is de enige definitie van "mag
   hij voorgesteld worden" (transfers, seizoensplan, voorstellen, kansen).
-- Pundit: `predicted_points` is het cijfer ALS HIJ START; dashboard.py
-  vermenigvuldigt met `start_pct` per gameweek (`_pundit_verwacht`).
-  Zonder die stap stond Ait-Nouri (0% start) met 25 punten over 5 GW boven
-  Saka. De cache-vingerafdruk heeft een `versie`-veld; hoog dat op als de
+- De cache-vingerafdruk heeft een `versie`-veld; hoog dat op als de
   projecties anders berekend worden.
 - Minutendrempels in de inzichten schalen met het seizoen (`MINLAT`),
   net als de over/onderprestatie; 1200 vaste minuten laat alles leeg.

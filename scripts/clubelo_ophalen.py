@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Haalt de Elo-rating van de twintig Premier League-clubs op bij ClubElo.
 
-Waarom: GoalIQ (de derde bron voor teamsterkte) is sinds september dood; het
-domein bestaat niet meer. ClubElo is gratis, bestaat sinds 2010 en publiceert
+Waarom: een tweede blik op teamsterkte. ClubElo is gratis, bestaat sinds 2010 en publiceert
 elke dag een rating per club, berekend uit alle uitslagen (ook Europees). Een
 verschil van 100 Elo-punten is ongeveer 64% winstkans voor de sterkste ploeg.
 Daarmee rekenen we de moeilijkheid van een wedstrijd onafhankelijk van FPL's

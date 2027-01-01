@@ -135,7 +135,7 @@ def main():
     if not sleutel:
         print("[odds-api] Geen ODDS_API_KEY ingesteld — overgeslagen.")
         print("[odds-api] Maak een gratis sleutel op https://the-odds-api.com en zet hem als")
-        print("[odds-api] omgevingsvariabele. Zonder odds valt het dashboard terug op GoalIQ")
+        print("[odds-api] omgevingsvariabele. Zonder odds rekent het dashboard met football-data")
         print("[odds-api] en het eigen model; dat werkt, maar mist de marktkennis.")
         return 0
 

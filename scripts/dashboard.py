@@ -18,9 +18,8 @@ BRONNEN PER VELD (Justins eis: nul verzonnen data)
       -> Championship 25/26 eindstand, omgerekend (zie opta.py)
   verwachte goals + clean sheet% per fixture
       -> BEREKEND uit bovenstaande Opta-cijfers, formule in opta.py
-  puntenprojectie per speler per gameweek
-      -> BEREKEND: punten per 90 (FPL) x minutenverwachting x fixture-aanpassing
-         Dit is de enige laag die van ons is; het dashboard labelt hem als berekening.
+  verwachte punten per speler per gameweek
+      -> ons eigen rekenmodel (model.py), uitgelegd en getoetst in docs/REKENMODEL.md
 
 Gebruik:
   python3 dashboard.py [--out pad.html]
@@ -35,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import opta as OPTA
 import bronnen as BRONNEN
 import chips as CHIPS
+import model as MODEL
 
 
 def _getal(v, standaard=0.0):
@@ -111,21 +111,8 @@ def _lees(naam, standaard=None):
         return standaard
 
 
-# Hoeveel van een spelerspositie hangt aan aanvallende vs verdedigende fixture-kwaliteit.
-# Gebaseerd op hoe FPL punten toekent: spitsen scoren vrijwel alleen aanvallend,
-# keepers vrijwel alleen via clean sheets en saves.
-POS_WEGING = {"FWD": (1.00, 0.00), "MID": (0.75, 0.25),
-              "DEF": (0.35, 0.65), "GKP": (0.05, 0.95)}
-
-# Hoeveel gameweeks vooruit we zoeken naar het beste moment voor een chip.
-# Twaalf is een afweging: verder kijken kan technisch wel — ons eigen model
-# vult alle 38 weken — maar FPL Copilot levert er acht, en daarna vallen de
-# spelers zonder Premier League-historie (promovendi, verse aankopen, langdurig
-# geblesseerden) terug op nul omdat er geen punten-per-90 is om op te bouwen.
-# Het dashboard labelt daarom elke gameweek voorbij Copilots bereik apart.
-# Acht gameweeks vooruit: precies zo ver als FPL Copilot reikt. Verder kijken
-# betekende rekenen op cijfers uit het eigen model, en kostte twee derde van
-# de bouwtijd van de chipteams.
+# Hoeveel gameweeks vooruit we zoeken naar het beste moment voor een chip. Verder
+# vooruit zegt een voorspelling weinig, en elke week extra kost bouwtijd.
 CHIPVENSTER = 8
 
 # Clubkleuren voor de shirts op het veld: [hoofdkleur, accent].
@@ -195,51 +182,6 @@ def build():
     O = OPTA.bouw(alle_gws)
     teamdata, spelers_opta, fx_proj = O["teams"], O["spelers"], O["fixture_proj"]
 
-    # gemiddelde xG en CS per club over de horizon, als ijkpunt voor fixture-aanpassing
-    club_gem = {}
-    for club, per_gw in fx_proj.items():
-        xs = [c["xg"] for cs in per_gw.values() for c in cs]
-        cz = [c["cs"] for cs in per_gw.values() for c in cs]
-        club_gem[club] = (sum(xs) / len(xs) if xs else 1.0,
-                          sum(cz) / len(cz) if cz else 25.0)
-
-    # ---- FPL Copilot: ECHTE expected points van een FPL-site (primaire bron) ----
-    # Justin wil xP van FPL-sites, niet van ons eigen model. Waar Copilot een speler
-    # heeft, gebruiken we hun cijfer; ons model is alleen terugval voor de rest.
-    xpp = os.path.join(STATE, "xp_copilot.json")
-    copilot = _lees("xp_copilot.json", {"spelers": {}}) or {"spelers": {}}
-    # Tweede, onafhankelijke puntenbron. Copilot vermenigvuldigt speelkans en
-    # punten tot één getal; FPL Form houdt ze apart. Waar ze uiteenlopen zit
-    # bijna altijd een meningsverschil over MINUTEN, niet over kwaliteit — en
-    # dat is precies wat we willen zien in plaats van wegmiddelen.
-    fplform = _lees("xp_fplform.json", {"spelers": {}}) or {"spelers": {}}
-    # Fantasy Football Pundit: tweede bron met een cijfer PER gameweek, plus een
-    # aparte startkans. Justin gaf aan FPL Form geen bruikbare maatstaf te vinden;
-    # Pundit vervangt die rol. Waar FPL Form speelkans en punten tot één getal
-    # vermenigvuldigde, houdt Pundit ze uit elkaar — en juist over minuten gaan
-    # de meeste meningsverschillen tussen modellen.
-    pundit = _lees("xp_pundit.json", {"spelers": {}}) or {"spelers": {}}
-    # FPL Estimator: derde mening, maar als TOTAAL over een venster van vijf
-    # gameweeks in plaats van per week. Die gebruiken we niet in het gemiddelde
-    # per gameweek — dat zou een weekcijfer met een vijfweekscijfer optellen —
-    # maar als onafhankelijke controle op de som over datzelfde venster.
-    estimator = _lees("xp_estimator.json", {"spelers": {}}) or {"spelers": {}}
-    cp_start = copilot.get("_start_gw", 1)
-    # Klopt die startweek met waar we nu staan? Zo niet, dan staat elke
-    # projectie verschoven en is elk advies fout. Dat mag nooit stil gebeuren.
-    _volgende_gw = next((e["id"] for e in bs["events"]
-                         if not e.get("finished") and not e.get("is_previous")), gw)
-    cp_scheef = (cp_start != gw)
-    if cp_scheef:
-        print("  LET OP: Copilot begint bij GW%s terwijl de eerstvolgende gameweek GW%s is."
-              % (cp_start, gw))
-        print("          Draai copilot_ophalen.js opnieuw; anders staan alle projecties scheef.")
-    # Tot hoe ver Copilot komt. Daarna is de projectie van ons eigen model,
-    # en dat moet zichtbaar zijn in plaats van stilletjes doorlopen.
-    cp_laatste = max((cp_start + len(v.get("gw") or []) - 1
-                      for v in (copilot.get("spelers") or {}).values()),
-                     default=cp_start - 1)
-
     # ---- Blessurelaag ----------------------------------------------------
     # FPL's eigen statusveld miste op 14-08-2026 zeventien van de tweeenveertig
     # spelers op de officiele Premier League-blessurepagina. Deze laag corrigeert dat.
@@ -274,61 +216,8 @@ def build():
                or {"spelers": {}, "clubs": {}, "blessures": {}}
     starters = verse_starters(starters, vandaag)
 
-    # Spelers zonder Premier League-minuten (promovendi, verse buitenlandse aankopen)
-    # zouden anders projectie 0 krijgen en nooit in een advies opduiken. Dat was precies
-    # de Thomas-fout. Schat hun punten per 90 uit de mediaan van spelers met dezelfde
-    # positie in dezelfde prijsklasse die WEL PL-data hebben. FPL's prijs is zelf een
-    # marktinschatting van verwachte opbrengst, dus dat is een verdedigbare proxy.
-    # Referentie voor spelers zonder eigen historie: de mediaan p90 van
-    # positiegenoten in dezelfde prijsklasse. Die tabel werd gevuld uit spelers
-    # met 900+ minuten DIT seizoen — en dat zijn er in gameweek 2 nul, dus viel
-    # alles terug op een vaste positiewaarde. Nu wordt hij zo nodig uit de
-    # momentopname van vorig seizoen gevuld.
-    ref = defaultdict(list)
-    for e in bs["elements"]:
-        if e["minutes"] >= 900:
-            ref[(pos[e["element_type"]], round(e["now_cost"] / 5) * 5)].append(
-                e["total_points"] / e["minutes"] * 90.0)
-    if sum(len(v) for v in ref.values()) < 40:
-        _snappad0 = os.path.join(STATE, "seizoen_2025_26.json")
-        if os.path.exists(_snappad0):
-            try:
-                for pid, v in (json.load(open(_snappad0, encoding="utf-8")).get("spelers") or {}).items():
-                    m = v.get("minutes") or 0
-                    if m < 900:
-                        continue
-                    e0 = next((x for x in bs["elements"] if x["id"] == int(pid)), None)
-                    if not e0:
-                        continue
-                    ref[(pos[e0["element_type"]], round(e0["now_cost"] / 5) * 5)].append(
-                        (v.get("total_points") or 0) / m * 90.0)
-                print("  Referentie-p90 uit 2025/26 (dit seizoen nog te weinig minuten): "
-                      "%d waarden" % sum(len(v) for v in ref.values()))
-            except Exception:
-                pass
-
-    def geschat_p90(P, kosten):
-        bucket = round(kosten / 5) * 5
-        for delta in (0, 5, -5, 10, -10, 15, -15):
-            v = ref.get((P, bucket + delta))
-            if v and len(v) >= 3:
-                v = sorted(v)
-                return v[len(v) // 2]
-        return {"GKP": 3.0, "DEF": 3.0, "MID": 3.2, "FWD": 3.4}[P]
-
-    # ── Vorig seizoen erbij halen ────────────────────────────────────────
-    # FPL's API draagt maar één seizoen tegelijk. Zodra gameweek 1 is
-    # afgerond, overschrijft FPL de historische velden met de cijfers van dít
-    # seizoen. Na één speelronde staat dan bij iedereen "1 start, 90 minuten".
-    #
-    # Dat sloopte de projectie volledig: min_factor werd 1/30 = 0,03 en p90
-    # viel terug op een positiegemiddelde, waardoor elke gameweek voorbij
-    # Copilots horizon dertig keer te laag uitkwam. Haaland stond op 0,3 punten
-    # voor GW10 tot en met GW38 — en het chipadvies wees precies daarheen.
-    #
-    # De momentopname van 14-08-2026 heeft die cijfers wél. Die wordt hier
-    # gemengd met dit seizoen: in het begin telt vorig seizoen bijna volledig,
-    # naarmate er minuten bijkomen schuift het gewicht op.
+    # De eindstand van vorig seizoen (momentopname van 14-08-2026). Telt in het model licht
+    # mee, en de Opta-cijfers hieronder gaan over die minuten.
     _snap_vorig = {}
     _snappad = os.path.join(STATE, "seizoen_2025_26.json")
     if os.path.exists(_snappad):
@@ -338,95 +227,15 @@ def build():
         except Exception as ex:
             print("  LET OP: momentopname vorig seizoen onleesbaar (%s)" % str(ex)[:60])
 
-    def _historie(e):
-        """Minuten, starts en punten om een p90 op te baseren.
-
-        Geeft (minuten, starts, punten, bron) terug. Zolang dit seizoen te
-        weinig minuten heeft, weegt vorig seizoen mee — evenredig aan hoeveel
-        er dit seizoen al gespeeld is.
-        """
-        nu_min = e.get("minutes") or 0
-        nu_st = e.get("starts") or 0
-        nu_pt = e.get("total_points") or 0
-        v = _snap_vorig.get(e["id"])
-        if not v:
-            return nu_min, nu_st, nu_pt, "dit seizoen"
-        vo_min = v.get("minutes") or 0
-        vo_st = v.get("starts") or 0
-        vo_pt = v.get("total_points") or 0
-        if vo_min < 90:
-            return nu_min, nu_st, nu_pt, "dit seizoen"
-        # weeg dit seizoen zwaarder naarmate er meer van gespeeld is; bij
-        # 900 minuten (tien duels) telt alleen dit seizoen nog
-        w = min(1.0, nu_min / 900.0)
-        if w <= 0.01:
-            return vo_min, vo_st, vo_pt, "2025/26"
-        # samenvoegen op tarief, niet op totaal: anders telt een half seizoen
-        # als een heel seizoen
-        p90_nu = (nu_pt / nu_min * 90.0) if nu_min else 0.0
-        p90_vo = (vo_pt / vo_min * 90.0) if vo_min else 0.0
-        p90 = w * p90_nu + (1 - w) * p90_vo
-        st_ratio = w * (nu_st / max(1, nu_min / 90.0)) + (1 - w) * (vo_st / max(1, vo_min / 90.0))
-        gedacht_min = max(nu_min, 900)
-        return (gedacht_min, round(st_ratio * gedacht_min / 90.0),
-                round(p90 * gedacht_min / 90.0), "gemengd %d%% dit seizoen" % round(w * 100))
-
-    # Schaalverhouding tussen de twee bronnen, per positie. Zonder dit middel je
-    # appels met peren: FPL Form ligt structureel iets lager dan Copilot en dan
-    # zouden spelers die maar bij één bron voorkomen kunstmatig beter of slechter
-    # lijken. Gemeten op de spelers die BEIDE bronnen kennen, binnen Copilots horizon.
     # ---- BRONNENKEURING ----
-    # Geen bron doet mee zonder controle tegen de LEVENDE FPL API. Dit is geen
-    # theorie: FPL Prophet bleek op 31-08-2026 een compleet seizoen achter te
-    # lopen (hun gameweek stond op 38, Haaland kostte er £14,7m en hun speler-id's
-    # waren die van 25/26). Zonder keuring was dat gewoon meegemiddeld.
+    # Geen bron doet mee zonder controle tegen de levende FPL API.
     keuringen = []
-    _kf = BRONNEN.keur_spelerbron("FPL Copilot", copilot, bs)
-    _kfd = _kf.dict()
-    # Opgehaald is iets anders dan gewijzigd. Copilot ververst zijn projecties
-    # niet elke ronde -- tussen twee gameweeks, en zeker in een interlandperiode,
-    # staan ze dagenlang stil. Zonder dit onderscheid lijkt een bevroren bron
-    # vers, of een werkende bron kapot. Beide zijn misleidend.
-    _iw = copilot.get("_inhoud_gewijzigd")
-    if _iw:
-        _u = BRONNEN._leeftijd_uur(_iw)
-        _kfd["inhoud_gewijzigd"] = _iw
-        _kfd["inhoud_leeftijd_uur"] = round(_u, 1) if _u is not None else None
-        if _u is not None and _u > 24:
-            _kfd["opmerking"] = ("opgehaald en bereikbaar, maar de cijfers zijn "
-                                 "%.0f uur ongewijzigd — dat is Copilot zelf, niet ons" % _u)
-    keuringen.append(_kfd)
-    if not _kf.ok:
-        print("  BRON GEWEIGERD - FPL Copilot: %s" % _kf.reden)
-        copilot = {"spelers": {}}
-    _kp = BRONNEN.keur_spelerbron("Pundit", pundit, bs)
-    keuringen.append(_kp.dict())
-    if not _kp.ok:
-        print("  BRON GEWEIGERD - Pundit: %s" % _kp.reden)
-        pundit = {"spelers": {}}
-    if estimator.get("spelers"):
-        _ke = BRONNEN.keur_spelerbron("FPL Estimator", estimator, bs, min_dekking=150)
-        keuringen.append(_ke.dict())
-        if not _ke.ok:
-            print("  BRON GEWEIGERD - FPL Estimator: %s" % _ke.reden)
-            estimator = {"spelers": {}}
-    _gq = _lees("goaliq.json", {}) or {}
-    _gq_uur = None
-    if _gq.get("per_club"):
-        _gq_uur = BRONNEN._leeftijd_uur(_gq.get("opgehaald"))
-        keuringen.append({"bron": "GoalIQ", "ok": _gq_uur is None or _gq_uur <= 36,
-                          "reden": "" if (_gq_uur is None or _gq_uur <= 36)
-                                   else "%.0f uur oud" % _gq_uur,
-                          "leeftijd_uur": round(_gq_uur, 1) if _gq_uur is not None else None,
-                          "dekking": len(_gq["per_club"])})
-    _ce = _lees("clubelo.json", {}) or {}
-    if _ce.get("per_club"):
-        _ce_uur = BRONNEN._leeftijd_uur(_ce.get("opgehaald"))
-        keuringen.append({"bron": "ClubElo", "ok": _ce_uur is None or _ce_uur <= 48,
-                          "reden": "" if (_ce_uur is None or _ce_uur <= 48)
-                                   else "%.0f uur oud" % _ce_uur,
-                          "leeftijd_uur": round(_ce_uur, 1) if _ce_uur is not None else None,
-                          "dekking": len(_ce["per_club"])})
+    historie = _lees("historie.json", {}) or {}
+    _hi_uur = BRONNEN._leeftijd_uur(historie.get("opgehaald"))
+    keuringen.append({"bron": "FPL-data per gameweek", "ok": bool(historie.get("spelers")),
+                      "reden": "" if _hi_uur is None or _hi_uur <= 48 else "%.0f uur oud" % _hi_uur,
+                      "leeftijd_uur": round(_hi_uur, 1) if _hi_uur is not None else None,
+                      "dekking": len(historie.get("spelers") or {})})
     _od = _lees("odds.json", {}) or {}
     if _od.get("per_club"):
         _od_uur = BRONNEN._leeftijd_uur(_od.get("_opgehaald"))
@@ -444,7 +253,7 @@ def build():
                           "reden": "" if (_tx_uur is None or _tx_uur <= 240) else "%.0f uur oud" % _tx_uur,
                           "leeftijd_uur": round(_tx_uur, 1) if _tx_uur is not None else None,
                           "dekking": len(_tx["per_club"])})
-    # Onside telt alleen mee als FPL Copilot uitvalt; anders is hij controle (onside_ophalen.py).
+    # Onside telt niet mee: het is de onafhankelijke controle op ons eigen model.
     onside = _lees("xp_onside.json", {}) or {}
     if onside.get("spelers"):
         _ko = BRONNEN.keur_spelerbron("Onside", onside, bs, min_dekking=200)
@@ -456,289 +265,23 @@ def build():
         print("  Bron %-24s %s%s" % (k["bron"], "toegelaten" if k["ok"] else "GEWEIGERD",
                                      (" - " + k["reden"]) if k["reden"] else ""))
 
-    # ---- schaalcorrectie: Pundit op het niveau van Copilot ----
-    # Twee modellen die hetzelfde meten liggen zelden op dezelfde schaal. Zonder
-    # correctie middel je appels met peren en schuift elk advies naar de bron die
-    # toevallig hoger uitkomt.
-    #
-    # Twee vallen zitten hierin, en ik ben in allebei gelopen.
-    #
-    # De eerste: middelen over ALLE gedeelde spelers. Dan absorbeer je
-    # meningsverschillen over SPEELTIJD in wat een schaalfactor heet. Copilot gaf
-    # Mosquera 8,4 punten over zes weken, Pundit 26,8 — dat is geen schaal, dat is
-    # onenigheid over of hij speelt. Zulke spelers trokken de factor voor
-    # middenvelders naar 0,55, waarna Pundit voor IEDEREEN met 45% werd gekort.
-    #
-    # De tweede: het gemiddelde nemen. Eén uitschieter verpest die. Daarom de
-    # mediaan, en alleen over spelers waarvan BEIDE bronnen zeggen dat hij vast
-    # speelt. Dan meet je zuiver de schaal. Zo gemeten liggen de bronnen 0,86 tot
-    # 0,92 uit elkaar over alle posities — bescheiden en consistent, precies wat
-    # een schaalverschil hoort te zijn.
-    # Pundits `predicted_points` is het cijfer ALS HIJ START; de startkans
-    # staat er los naast (`start_pct`). Gemeten over 349 spelers die Copilot
-    # ook kent (GW5): voor spelers met een startkans onder 15% lag Pundit
-    # ruw 7,96 keer zo hoog als Copilot, vermenigvuldigd met de startkans
-    # 1,16 keer -- en voor vaste starters 1,08 tegen 1,07. Het ruwe cijfer
-    # gaf Ait-Nouri (startkans 0%, Copilot 0,2) 5,97 punten en zette hem
-    # boven Saka in de database. Verwachte punten = punten-als-hij-start
-    # maal startkans, per gameweek.
-    # Een gameweek waarin Pundit voor (vrijwel) iedereen startkans 0 meldt is
-    # geen informatie maar een lege pagina aan hun kant: op 16-09-2026 stond
-    # GW5 voor alle 374 spelers op 0,0 en kwam daardoor elke speler op 0 xP.
-    # Zo'n gameweek telt niet mee -- de andere bronnen dragen dan alleen.
-    _pundit_kapot = set()
-    for _g in range(int(pundit.get("vanaf_gw") or 0), int(pundit.get("tot_gw") or -1) + 1):
-        _st = [(v.get("start") or {}).get(str(_g)) for v in pundit.get("spelers", {}).values()]
-        _st = [float(x) for x in _st if x is not None]
-        if _st and sum(1 for x in _st if x > 0) < 0.15 * len(_st):
-            _pundit_kapot.add(_g)
-    if _pundit_kapot:
-        print("  Pundit: startkansen ontbreken voor GW%s -- die gameweek(s) niet meegerekend"
-              % ",".join(str(x) for x in sorted(_pundit_kapot)))
-
-    def _pundit_verwacht(pd0, g):
-        """Verwachte punten volgens Pundit, of None als die gameweek onbruikbaar is."""
-        if int(g) in _pundit_kapot:
-            return None
-        xp = (pd0.get("xp") or {}).get(str(g))
-        if xp is None:
-            return None
-        xp = float(xp)
-        st = (pd0.get("start") or {}).get(str(g))
-        if st is None:
-            return xp
-        return xp * max(0.0, min(1.0, float(st)))
-
-    ff_ratio = {}
-    if pundit.get("spelers"):
-        import statistics as _st
-        _paren = {}
-        for _e in bs["elements"]:
-            _cp = copilot.get("spelers", {}).get(str(_e["id"]))
-            _pd = pundit.get("spelers", {}).get(str(_e["id"]))
-            if not _cp or not _pd:
-                continue
-            _gs = [cp_start + i for i in range(len(_cp["gw"]))]
-            _gedeeld = [g for g in _gs if _pundit_verwacht(_pd, g) is not None]
-            if not _gedeeld:
-                continue
-            _h = sum(float(_cp["gw"][g - cp_start]) for g in _gedeeld)
-            _f = sum(_pundit_verwacht(_pd, g) for g in _gedeeld)
-            if _h <= 4 or _f <= 4:
-                continue
-            _cpmin = (_cp.get("mn") or [0])[0] or 0
-            _stk = (_pd.get("start") or {}).get(str(_gedeeld[0]), 0)
-            if _cpmin < 70 or _stk < 0.70:
-                continue                      # geen eensgezindheid over speeltijd
-            _paren.setdefault(pos[_e["element_type"]], []).append(_h / _f)
-        for _P, _v in _paren.items():
-            if len(_v) >= 10:
-                ff_ratio[_P] = max(0.5, min(2.0, _st.median(_v)))
-        if _paren:
-            print("  Pundit geschaald naar Copilot-niveau (mediaan over spelers die "
-                  "volgens beide bronnen vast spelen): "
-                  + ", ".join("%s %.3f (n=%d)" % (P, ff_ratio.get(P, 1.0), len(_paren[P]))
-                              for P in sorted(_paren)))
-    _ff_ratio_oud = {}
-    if False and fplform.get("spelers"):
-        _som = {}
-        for _e in bs["elements"]:
-            _cp = copilot.get("spelers", {}).get(str(_e["id"]))
-            _ff = fplform.get("spelers", {}).get(str(_e["id"]))
-            if not _cp or not _ff:
-                continue
-            _P = pos[_e["element_type"]]
-            _gs = [cp_start + i for i in range(len(_cp["gw"]))]
-            _h = sum(float(v) for v in _cp["gw"])
-            _f = sum(float(_ff["xp"].get(str(g), 0)) for g in _gs)
-            if _h > 4 and _f > 4:
-                a, b, n = _som.get(_P, (0.0, 0.0, 0))
-                _som[_P] = (a + _h, b + _f, n + 1)
-        for _P, (a, b, n) in _som.items():
-            if n >= 10 and b > 0:
-                ff_ratio[_P] = max(0.5, min(2.0, a / b))
-        print("  FPL Form geschaald naar Copilot-niveau: "
-              + ", ".join("%s %.3f (n=%d)" % (P, ff_ratio.get(P, 1.0), _som[P][2])
-                          for P in sorted(_som)))
+    # ---- verwachte punten: ons eigen rekenmodel (model.py) ----
+    leer = MODEL.lees_leer()
+    xp = MODEL.alle_spelers(leer, bs, historie, fx_proj, alle_gws, teamdata, _snap_vorig, vandaag,
+                            {k: float(v["minuten_factor"]) for k, v in (starters.get("spelers") or {}).items()},
+                            (_lees("minuten_invoer.json", {}) or {}).get("per_gw"))
 
     # ---- spelersdatabase met projectie PER gameweek ----
     db = []
     for e in bs["elements"]:
         P = pos[e["element_type"]]
         club = sn[e["team"]]
-        # Niet de rauwe velden van de API: die dragen na gameweek 1 alleen nog
-        # dit seizoen en zeggen dan niets. Zie _historie().
-        mins, starts, hist_pt, hist_bron = _historie(e)
-        p90 = (hist_pt / mins * 90.0) if mins >= 450 else 0.0
-        p90_geschat = False
-        # De prijsgrens van 45 (£4,5m) die hier stond sloot juist de klasse uit
-        # waar promovendi-verdedigers zitten: een £4,0m speler met te weinig
-        # minuten hield p90 = 0 en projecteerde dus 0,0 zodra Copilots horizon
-        # ophield. Dat maakte elke goedkope inschuiver waardeloos op lange
-        # horizon. De prijs zegt niets over of iemand speelt; de minuten wel.
-        # Daarom: schat altijd, maar alleen bij bewijs dat hij het veld op komt.
-        if p90 <= 0:
-            _cp_ev = copilot.get("spelers", {}).get(str(e["id"]))
-            _mn_ev = (_cp_ev.get("mn") or [None])[0] if _cp_ev else None
-            speelt = (float(_mn_ev) >= 45 if _mn_ev else False) or (e.get("starts") or 0) >= 1
-            if speelt:
-                p90 = geschat_p90(P, e["now_cost"])
-                p90_geschat = True
-        # minutenverwachting uit starts vorig seizoen; promovendi hebben geen PL-historie
-        # Copilot geeft per speler een verwachting van minuten per duel. Dat is
-        # vooruitkijkend en dus beter dan tellen hoe vaak hij vorig jaar startte.
-        _cp0 = copilot.get("spelers", {}).get(str(e["id"]))
-        pd0 = pundit.get("spelers", {}).get(str(e["id"]))
-        _cpmin0 = (_cp0.get("mn") or [None])[0] if _cp0 else None
-        if _cpmin0:
-            min_factor = max(0.0, min(1.0, float(_cpmin0) / 90.0))
-        elif starts:
-            min_factor = min(1.0, starts / 30.0)
-        elif p90_geschat:
-            # geen PL-historie: we weten niet of hij start. Bewust gedempt tot er
-            # teamnieuws is; starters.json kan dit per speler overschrijven.
-            min_factor = 0.55
-        else:
-            min_factor = 0.35 if mins else 0.15
+        m = xp[e["id"]]
+        mins = e.get("minutes") or 0
+        p90 = (e.get("total_points") or 0) / mins * 90.0 if mins >= 450 else 0.0
         ov = starters.get("spelers", {}).get("%s|%s" % (e["web_name"], club))
-        min_bron = None
-        if ov:
-            min_factor = float(ov["minuten_factor"])
-            min_bron = {"reden": ov["reden"], "bron": ov["bron"], "datum": ov.get("datum")}
-            # zonder bruikbare p90 (te weinig minuten) valt de projectie alsnog op nul terug;
-            # gebruik dan het positiegemiddelde van spelers met een vergelijkbare prijs
-            if p90 <= 0:
-                p90 = {"GKP": 3.3, "DEF": 3.4, "MID": 3.6, "FWD": 3.8}[P]
+        min_bron = {"reden": ov["reden"], "bron": ov["bron"], "datum": ov.get("datum")} if ov else None
         st = e.get("status", "a")
-        if st in ("i", "s", "u"):
-            besch = 0.0
-        elif st == "d":
-            besch = float(e.get("chance_of_playing_next_round") or 50) / 100.0
-        else:
-            besch = 1.0
-
-        wa, wd = POS_WEGING[P]
-        gem_xg, gem_cs = club_gem.get(club, (1.0, 25.0))
-        per_gw, uitleg = {}, None
-        for g in alle_gws:
-            cellen = fx_proj.get(club, {}).get(g, [])
-            tot = 0.0
-            for c in cellen:
-                fa = (c["xg"] / gem_xg) if gem_xg else 1.0
-                fd = (c["cs"] / gem_cs) if gem_cs else 1.0
-                tot += p90 * min_factor * besch * (wa * fa + wd * fd)
-                if uitleg is None:   # bewaar de opbouw van de eerste gameweek als voorbeeld
-                    uitleg = {"gw": g, "opp": c["opp"], "thuis": c["thuis"],
-                              "p90": round(p90, 2), "minf": round(min_factor, 2),
-                              "besch": besch, "wa": wa, "wd": wd,
-                              "fa": round(fa, 2), "fd": round(fd, 2),
-                              "xg": c["xg"], "cs": c["cs"],
-                              "uit": round(p90 * min_factor * besch * (wa * fa + wd * fd), 2)}
-            per_gw[g] = round(tot, 2)
-        eigen_gw = dict(per_gw)
-
-        # Copilot overschrijft onze berekening waar hij die speler kent.
-        # Sinds 14-08-2026 is de koppeling op FPL-id in plaats van naam+club,
-        # waardoor de dekking van 240 naar 581 van de 584 spelers ging.
-        cp = copilot.get("spelers", {}).get(str(e["id"]))
-        bron_proj = "eigen model"
-        ff = fplform.get("spelers", {}).get(str(e["id"]))
-        # Startkans voor de eerstvolgende gameweek. Kwam van FPL Form; komt nu van
-        # Pundit, die hem als apart veld publiceert (`start_pct`) in plaats van
-        # hem in het puntencijfer te verstoppen.
-        ff_kans = None
-        if pd0 and alle_gws and alle_gws[0] not in _pundit_kapot:
-            _k = pd0.get("start") or {}
-            ff_kans = _k.get(str(alle_gws[0]))
-        if cp:
-            bron_proj = "FPL Copilot"
-            for i, v in enumerate(cp["gw"]):
-                g = cp_start + i
-                if g in per_gw:
-                    per_gw[g] = float(v)
-            # gameweeks voorbij Copilots horizon: schaal ons model zo dat het
-            # aansluit op hun niveau, in plaats van een sprong in de reeks
-            dekking = [cp_start + i for i in range(len(cp["gw"])) if cp_start + i in per_gw]
-            if dekking:
-                eigen = sum(round(p90 * min_factor * besch *
-                                  (wa * ((c["xg"] / gem_xg) if gem_xg else 1) +
-                                   wd * ((c["cs"] / gem_cs) if gem_cs else 1)), 2)
-                            for g2 in dekking for c in fx_proj.get(club, {}).get(g2, []))
-                hun = sum(float(v) for v in cp["gw"][:len(dekking)])
-                sch = (hun / eigen) if eigen > 0.5 else 1.0
-                sch = max(0.4, min(2.5, sch))
-                for g2 in per_gw:
-                    if g2 not in dekking:
-                        per_gw[g2] = round(per_gw[g2] * sch, 2)
-
-        # ---- BRONNEN VERZAMELEN ----
-        # Hier alleen inzamelen, nog niet middelen. De schaalcorrectie voor ons
-        # eigen model wordt pas na deze lus bepaald (die meet over alle spelers
-        # heen), en middelen vóór dat moment zou appels met peren optellen.
-        # Het mengen gebeurt verderop, in een tweede doorloop.
-        bron_strijd = None
-        bron_ruw = {}
-        for g in list(per_gw):
-            w = {}
-            if cp:
-                _i = g - cp_start
-                if 0 <= _i < len(cp["gw"]):
-                    w["FPL Copilot"] = round(float(cp["gw"][_i]), 2)
-            if pd0 and _pundit_verwacht(pd0, g) is not None:
-                w["Pundit"] = round(_pundit_verwacht(pd0, g), 3)
-            if eigen_gw.get(g) is not None:
-                w["eigen model"] = round(float(eigen_gw[g]), 3)
-            if g == alle_gws[0] and "FPL Copilot" not in w and str(e["id"]) in onside:
-                w["Onside"] = onside[str(e["id"])]["xp"]
-            if w:
-                bron_ruw[str(g)] = w
-        eigen_schaal = sch if (cp and "sch" in dir()) else None
-
-        # ---- CEILING EN FLOOR ----
-        # xP is een gemiddelde. Voor de aanvoerder wil je juist weten wie kan uitschieten.
-        # Berekend uit Poisson-kansen op goals en assists (Opta xG/xA per duel), de
-        # clean-sheetkans van zijn ploeg en de DefCon-kans. Geen simulatie met willekeur:
-        # de puntenverdeling wordt exact uitgerekend en daarvan nemen we percentielen.
-        import math as _m
-        duels = max(1, (mins or 0) / 90.0)
-        xg_pd = (op["xg"] / duels) if (op := spelers_opta.get(e["id"])) and duels else 0.0
-        xa_pd = (float(e.get("expected_assists") or 0) / duels) if duels else 0.0
-        goal_ptn = {"GKP": 10, "DEF": 6, "MID": 5, "FWD": 4}[P]
-        cs_ptn = {"GKP": 4, "DEF": 4, "MID": 1, "FWD": 0}[P]
-        cel0 = fx_proj.get(club, {}).get(alle_gws[0], [])
-        cs_kans = (cel0[0]["cs"] / 100.0) if cel0 else 0.25
-        dc_kans = 0.0
-        if P != "GKP" and (e.get("defensive_contribution_per_90") or 0):
-            drem = 10 if P == "DEF" else 12
-            dc_kans = min(0.9, max(0.0, (float(e["defensive_contribution_per_90"]) / drem) ** 2 * 0.5))
-
-        def _pois(k, lam):
-            return _m.exp(-lam) * lam ** k / _m.factorial(k) if lam > 0 else (1.0 if k == 0 else 0.0)
-
-        verdeling = {}
-        for g_n in range(0, 4):
-            for a_n in range(0, 3):
-                for cs in (0, 1):
-                    for dc in (0, 1):
-                        kans = (_pois(g_n, xg_pd) * _pois(a_n, xa_pd)
-                                * (cs_kans if cs else 1 - cs_kans)
-                                * (dc_kans if dc else 1 - dc_kans))
-                        if kans < 1e-6:
-                            continue
-                        ptn = 2 + g_n * goal_ptn + a_n * 3 + (cs * cs_ptn) + (dc * 2)
-                        verdeling[ptn] = verdeling.get(ptn, 0) + kans
-        speelkans = min_factor * besch
-        rij = sorted(verdeling.items())
-        tot, cum, floor_v, ceil_v = sum(v for _, v in rij), 0.0, 0, 0
-        for ptn, kans in rij:
-            cum += kans / (tot or 1)
-            if floor_v == 0 and cum >= 0.20:
-                floor_v = ptn
-            if ceil_v == 0 and cum >= 0.90:
-                ceil_v = ptn
-        floor_v = round(floor_v * speelkans)
-        ceil_v = round(ceil_v * speelkans)
-
         op = spelers_opta.get(e["id"])
         db.append({
             "id": e["id"], "n": e["web_name"], "t": club, "tid": e["team"], "p": P,
@@ -747,21 +290,14 @@ def build():
             "c": e["now_cost"] / 10.0, "tp": e["total_points"],
             "ppg": float(e["points_per_game"] or 0), "p90": round(p90, 2),
             "own": float(e["selected_by_percent"] or 0),
-            # Let op: mins/starts hierboven zijn de GEMENGDE rekenwaarden voor
-            # de projectie. Wat je op het scherm ziet moet zijn wat er dit
-            # seizoen werkelijk gebeurd is — anders staat Haaland na één duel
-            # op 900 minuten en tien starts.
             "min": e.get("minutes") or 0, "st": e.get("starts") or 0,
             "g": e["goals_scored"], "a": e["assists"],
-            # waar de projectie zijn tarief vandaan haalt, zodat dat navraagbaar is
-            "histbron": hist_bron, "hist_min": mins,
             # Opta-cijfers gaan over 2025/26 en moeten dus door DAT aantal
             # duels gedeeld worden, niet door de duels van dit seizoen. Zonder
             # dit kreeg Haaland straks 25,39 xG over drie duels toebedeeld.
             "o_min": (_snap_vorig.get(e["id"], {}).get("minutes") or 0),
             "status": st, "news": (e.get("news") or "")[:110],
-            # FPL's eigen speelkans, nodig om een twijfelgeval bij het
-            # opstellen naar beneden te wegen in plaats van vol mee te tellen
+            # FPL's eigen speelkans. Zit al in de verwachte punten.
             "speelkans": speelkans_van(st, e.get("chance_of_playing_next_round")),
             "tin": e.get("transfers_in_event", 0), "tout": e.get("transfers_out_event", 0),
             # Prijsverandering. FPL publiceert sinds dit seizoen zelf een
@@ -785,18 +321,17 @@ def build():
             "eig_n": round(float(e["selected_by_percent"] or 0) / 100.0 * (bs.get("total_players") or 1)),
             "pen": e.get("penalties_order"), "cor": e.get("corners_and_indirect_freekicks_order"),
             "dfk": e.get("direct_freekicks_order"),
-            "gw": per_gw,
-            "uitleg": uitleg,
-            "minf": round(min_factor, 2), "minbron": min_bron,
-            "projbron": bron_proj,
-            "ffkans": ff_kans,
-            "bronstrijd": bron_strijd,
-            "_ruw": bron_ruw or None,
-            "_eigenschaal": eigen_schaal,
-            "cpmin": (next((m for m in cp["mn"] if m is not None), None) if cp else None),
-                        "floor": floor_v, "ceiling": ceil_v,
-                        "p90geschat": p90_geschat,
-            "wa": wa, "wd": wd,
+            "gw": m["gw"],
+            # hoe het cijfer van de eerste gameweek waarin hij meedoet is opgebouwd
+            "opbouw": m["opbouw"],
+            "minf": round(m["minuten"] / 90.0, 2), "minbron": min_bron,
+            "projbron": "eigen model",
+            "cpmin": round(m["minuten"]),
+            "ps": round(m["speelt"] * 100), "p60": round(m["zestig"] * 100),
+            # Ter controle, telt niet mee: Onside en de verwachting van FPL zelf.
+            "onside": (onside.get(str(e["id"])) or {}).get("xp"),
+            "epn": _getal(e.get("ep_next")),
+            "floor": m["laag"], "ceiling": m["hoog"],
             # ── DIT SEIZOEN, uit FPL zelf ─────────────────────────────────
             # De Opta-velden hieronder gaan over VORIG seizoen: Haaland staat er
             # met 25,39 xG over 2953 minuten. Dat is precies wat je wilt zien om
@@ -835,116 +370,6 @@ def build():
             "oxgs": op["xg_per_shot"] if op else None,
             "oconv": op["conv"] if op else None,
         })
-    # KALIBRATIE. Copilot en ons model liggen niet op dezelfde schaal; zonder correctie
-    # lijken spelers zonder Copilot-cijfer kunstmatig beter in vergelijkingen.
-    # Bepaal de verhouding op de spelers die beide hebben, per positie, en schaal
-    # de rest daarmee. Zo zijn alle getallen in het dashboard onderling vergelijkbaar.
-    kal_gws = [g for g in alle_gws[:8]]
-    ratio_per_pos, kal_info = {}, {}
-    for P in ("GKP", "DEF", "MID", "FWD"):
-        hun, onze = 0.0, 0.0
-        for d0 in db:
-            if d0["projbron"] != "FPL Copilot" or d0["p"] != P:
-                continue
-            hun += sum(d0["gw"].get(g, 0) for g in kal_gws)
-            onze += sum(d0.get("eigen", {}).get(g, 0) for g in kal_gws)
-        r = (hun / onze) if onze > 1 else 1.0
-        ratio_per_pos[P] = max(0.35, min(2.5, r))
-        kal_info[P] = {"ratio": round(ratio_per_pos[P], 3),
-                       "n": sum(1 for d0 in db if d0["projbron"] == "FPL Copilot" and d0["p"] == P)}
-    for d0 in db:
-        if d0["projbron"] == "FPL Copilot":
-            continue
-        r = ratio_per_pos.get(d0["p"], 1.0)
-        d0["gw"] = {g: round(v * r, 2) for g, v in d0["gw"].items()}
-        d0["kalibratie"] = round(r, 3)
-
-    # ---- TWEEDE DOORLOOP: BRONNEN MIDDELEN MET HERKOMST ----
-    # Nu alle schalen bekend zijn kan er gemiddeld worden. Elk getal dat hierna
-    # in het dashboard staat is het gewogen gemiddelde van de bronnen die het
-    # kennen, en draagt in `gwbron` mee hoe het is opgebouwd — dat is wat je ziet
-    # als je op een projectie hovert.
-    #
-    # Wegingen. De twee externe modellen krijgen vol gewicht; ons eigen model telt
-    # half mee, want het weet niets van blessures, rolwijzigingen of teamnieuws.
-    # Het is een stem, geen doorslaggevende.
-    #
-    # Eén uitzondering op het middelen: zegt FPL Form dat iemand vrijwel zeker NIET
-    # speelt (kans onder 15%), dan is dat een uitspraak over een feit — geblesseerd,
-    # geschorst, niet in de selectie — en geen modelmening. Middelen zou een speler
-    # die niet op het veld staat alsnog punten geven.
-    # Twee externe modellen tellen vol mee. Ons eigen model telt licht: het weet
-    # niets van blessures, rolwijzigingen of teamnieuws en is er alleen om gaten
-    # te vullen waar geen enkele bron iets zegt. Justin vroeg terecht waarom een
-    # cijfer dat hij niet kan navertellen even zwaar zou wegen als een model dat
-    # de markt verwerkt. Antwoord: dat hoort niet, en nu is het ook zo.
-    GEWICHT = {"FPL Copilot": 1.0, "Pundit": 1.0, "Onside": 1.0, "eigen model": 0.35}
-    gemengd_n = strijd_n = gevolgd_n = 0
-    for d0 in db:
-        if str(d0["id"]) in onside:
-            d0["onside"] = onside[str(d0["id"])]["xp"]
-        ruw = d0.pop("_ruw", None)
-        eigen_schaal = d0.pop("_eigenschaal", None)
-        d0["gwbron"] = None
-        if not ruw:
-            continue
-        P = d0["p"]
-        f_sch = ff_ratio.get(P, 1.0)
-        e_sch = eigen_schaal if eigen_schaal else ratio_per_pos.get(P, 1.0)
-        kans = d0.get("ffkans")
-        niet_speler = kans is not None and kans < 0.15
-        toon, strijd_tekst = {}, None
-        # `gw` gebruikt dezelfde sleutels als de rest van het bestand; die kunnen
-        # geheel getal of tekst zijn. Door elkaar heen schrijven laat json.dumps
-        # struikelen op het sorteren, dus we nemen over wat er al ligt.
-        _sleutel = (lambda x: int(x)) if any(isinstance(k, int) for k in d0["gw"]) \
-                   else (lambda x: str(x))
-        for g, w in ruw.items():
-            op_schaal = {}
-            if "FPL Copilot" in w:
-                op_schaal["FPL Copilot"] = w["FPL Copilot"]
-            if "Onside" in w:
-                op_schaal["Onside"] = w["Onside"]
-            if "Pundit" in w:
-                op_schaal["Pundit"] = round(w["Pundit"] * f_sch, 2)
-            if "eigen model" in w:
-                op_schaal["eigen model"] = round(w["eigen model"] * e_sch, 2)
-            if not op_schaal:
-                continue
-            if False and niet_speler and "Pundit" in op_schaal:
-                # Uitgezet: één bron alleen laten spreken maakte elke speler
-                # 0,0 toen Pundit voor een hele gameweek startkans 0 meldde.
-                # Pundit is al maal startkans; het gemiddelde zakt vanzelf.
-                d0["gw"][_sleutel(g)] = op_schaal["Pundit"]
-            else:
-                gem = BRONNEN.meng(op_schaal, GEWICHT)
-                d0["gw"][_sleutel(g)] = gem["waarde"]
-                # De vlag gaat alleen over de EXTERNE bronnen. Dat ons eigen model
-                # ergens anders uitkomt is te verwachten en zou de vlag betekenisloos
-                # maken; twee externe modellen die elkaar tegenspreken is het signaal
-                # dat je wilt zien.
-                if strijd_tekst is None and int(g) in alle_gws[:6]:
-                    extern = {k: v for k, v in op_schaal.items() if k != "eigen model"}
-                    if len(extern) > 1:
-                        strijd_tekst = BRONNEN.strijd(BRONNEN.meng(extern), 0.30)
-            if len(op_schaal) > 1:
-                toon[g] = op_schaal
-        if toon:
-            d0["gwbron"] = toon
-            gemengd_n += 1
-            eerste = toon.get(str(alle_gws[0])) or list(toon.values())[0]
-            d0["projbron"] = "%d bronnen: %s" % (len(eerste), ", ".join(sorted(eerste)))
-        if niet_speler:
-            d0["bronstrijd"] = ("Pundit: startkans %.0f%% -- zijn cijfer weegt daardoor "
-                                "vrijwel niets mee" % (kans * 100))
-            gevolgd_n += 1
-        elif strijd_tekst:
-            d0["bronstrijd"] = strijd_tekst
-            strijd_n += 1
-    print("  Bronnen gemengd: %d spelers met 2+ bronnen, %d met een echt "
-          "meningsverschil, %d waar de startkans onder 15%% ligt"
-          % (gemengd_n, strijd_n, gevolgd_n))
-
     dbmap = {d["id"]: d for d in db}
 
     # ---- fixture ticker: FDR + xG + clean sheet, alle gameweeks ----
@@ -1263,9 +688,7 @@ def build():
     # bouw van dezelfde ronde nooit de cache raakte en op GitHub in de
     # tijdslimiet liep. Nu hangt hij aan wat de zware sommen werkelijk
     # sturen: de gameweek, je selectie en bank, en de INHOUD van de
-    # projectiebronnen (zonder hun ophaalstempel). Verandert Copilot of
-    # Pundit niet, dan worden de sommen ook niet opnieuw gedaan -- ook niet
-    # in de volgende ronde.
+    # bronnen van het model (zonder hun ophaalstempel).
     def _bronvinger(naam):
         d = _lees(naam, {}) or {}
         d = {k: v for k, v in d.items() if k not in ("_opgehaald", "opgehaald", "_bijgewerkt")}
@@ -1274,12 +697,12 @@ def build():
         "gw": gw,
         "squad": sorted(x["id"] for x in squad) if squad else [],
         "bank": (entry_meta or {}).get("last_deadline_bank"),
-        "copilot": _bronvinger("xp_copilot.json"),
-        "pundit": _bronvinger("xp_pundit.json"),
-        "estimator": _bronvinger("xp_estimator.json"),
+        "model": [_bronvinger("minutenmodel.json"), _bronvinger("historie.json")],
+        "fit": [[e["id"], e.get("status"), e.get("chance_of_playing_next_round"), e.get("news")]
+                for e in bs["elements"] if e.get("status") != "a"],
         "chipvenster": CHIPVENSTER,
         "teams": [_bronvinger("odds.json"), _bronvinger("team_xg.json")],
-        "versie": 3,          # Pundit maal startkans, kapotte gameweeks overgeslagen (16-09-2026)
+        "versie": 4,          # eigen rekenmodel (2027-01-01)
     }, sort_keys=True).encode()).hexdigest()
     _cachepad = os.path.join(STATE, "zwaar_cache.json")
     _cache = _lees("zwaar_cache.json", {}) or {}
@@ -1425,8 +848,7 @@ def build():
                     sp1 = [dbmap[i] for i in ids1 if i in dbmap]
                     chip1 = SOLVER.beste_xi(sp1, g2)[0]
                     eigen1 = SOLVER.beste_xi(eigen, g2)[0]
-                    rij = {"gw": g2, "chip": round(chip1, 1), "eigen": round(eigen1, 1),
-                           "zeker": "copilot" if g2 <= cp_laatste else "eigen model"}
+                    rij = {"gw": g2, "chip": round(chip1, 1), "eigen": round(eigen1, 1)}
                     rij["team"] = _team(ids1, g2, [g2])
                     wanneer["freehit"].append(rij)
 
@@ -1441,14 +863,12 @@ def build():
                     chip5 = sum(SOLVER.beste_xi(sp5, g4)[0] for g4 in venster)
                     basis5 = sum(basis_per_gw.get(g4, 0) for g4 in venster)
                     rij = {"gw": g2, "chip": round(chip5, 1), "eigen": round(basis5, 1),
-                           "venster": [venster[0], venster[-1]],
-                           "zeker": "copilot" if venster[-1] <= cp_laatste else "eigen model"}
+                           "venster": [venster[0], venster[-1]]}
                     rij["team"] = _team(ids5, g2, venster)
                     wanneer["wildcard"].append(rij)
 
             chipteams["wanneer"] = wanneer
             chipteams["_venster"] = [kandidaten_gw[0], kandidaten_gw[-1]]
-            chipteams["_cp_laatste"] = cp_laatste
             chipteams["_basis"] = basis_bron
         chipteams["_methode"] = (
             "bouwer.py met een horizon per chip: Free Hit over een gameweek, "
@@ -1836,7 +1256,6 @@ def build():
                       (_lees("odds.json"))),
         "chipteams": chipteams,
         "ideaal": ideaal,
-        "kalibratie": kal_info,
         # Welk seizoen beschrijven de historische velden in bootstrap-static?
         # Voor de eerste afgeronde gameweek draagt FPL nog de eindstand van 25/26;
         # daarna schrijft FPL ze over met de cijfers van dit seizoen.
@@ -1862,25 +1281,15 @@ def build():
                            "officieel": len(blessures.get("officieel_pl", [])),
                            "extra_geflagd": extern_geflagd,
                            "fpl_zelf": sum(1 for d0 in db if d0["status"] != "a" and not d0.get("extern"))},
-        "copilot_scheef": bool(cp_scheef),
-        # Tot en met deze gameweek komt de projectie van Copilot; daarna van
-        # het eigen model. Dat verschil hoort zichtbaar te zijn, want elk
-        # advies verderop rust op een andere bron.
-        "copilot_grens": cp_laatste,
+        "model": {"regels": leer["regels"][0], "geleerd": leer["geleerd"],
+                  "gws": len(historie.get("gws") or [])},
         "bronkeuring": keuringen,
         "concept": _concept,
         "budget_info": budget_info,
         "awards": _lees("awards_historie.json", {}) or {},
         "arena": _lees("arena.json", {}) or {},
         "terugblik": terugblik,
-        "historie": _lees("historie.json", {}) or {},
-        "copilot_meta": {"aantal": len(copilot.get("spelers", {})),
-                         "bron": copilot.get("_bron", ""),
-                         "opgehaald": copilot.get("_opgehaald", ""),
-                         "horizon": cp_start + 7,
-                         "dekking": copilot.get("_dekking", ""),
-                         "methode": copilot.get("_methode", ""),
-                         "zonder": copilot.get("_zonder_copilot", [])},
+        "historie": historie,
         "helften": {"een": [g for g in alle_gws if g <= 19],
                     "twee": [g for g in alle_gws if g >= 20]},
         "opta_meta": {"spelers": O["aantal_opta_spelers"], "gekoppeld": len(spelers_opta),
@@ -2354,7 +1763,7 @@ def render_web(d):
 # de map bij elke bouw gelijkgetrokken, zodat dat niet meer kan gebeuren.
 WEB_SCRIPTS = [
     "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "next_teams.mjs", "next_tijdlijn.mjs", "next_ploeg.mjs", "next_live.mjs", "next_duel.mjs", "next_helft.mjs", "next_stand.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
-    "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
+    "xi_opt.py", "fpl.py", "model.py", "minuten_leren.py", "voorspellingen.py",
     "voetbaldata_ophalen.py", "onside_ophalen.py", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "chips.py", "vorm.py",
     "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_stijl.css", "cockpit_jas.js", "cockpit_laden.js",
@@ -2368,12 +1777,9 @@ WEB_STATE = [
     # ── Laatst bekende goede uitkomst van elke ophaalstap ─────────────────
     # Deze bestanden worden bij elke ronde opnieuw opgehaald, dus in theorie
     # hoeven ze niet mee. In de praktijk wel: mislukt een ophaalstap op
-    # GitHub, dan stond er niets en viel het dashboard terug op het eigen
-    # model. Alle 595 spelers kregen dan andere cijfers dan FPL Copilot —
-    # Haaland van 6,7 naar 8,4 in gameweek 1 — zonder dat er iets stukging.
-    # Met een gezaaide versie in de repo degradeert een mislukte ronde naar
-    # "de cijfers van gisteren" in plaats van naar een heel ander model.
-    "xp_copilot.json", "copilot_ruw.json",
+    # GitHub, dan stond er niets. Met een gezaaide versie in de repo degradeert een
+    # mislukte ronde naar "de cijfers van gisteren".
+    "minutenmodel.json", "minuten_invoer.json", "historie.json",
     "odds.json", "odds_ruw.json", "team_xg.json", "xp_onside.json",
     "stand.json", "vorm.json", "rotatie.json",
     # prijsgeschiedenis: zonder deze twee kan een prijswijziging niet gezien

@@ -1,0 +1,37 @@
+name: Verversen vlak voor de deadline
+
+# Gestart door ververs.yml zodra er binnen tien uur een deadline is. Start dan drie uur,
+# een uur en twintig minuten voor de deadline een verversing (scripts/deadline.py).
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: fpl-deadline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  wacht:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Wachten en verversen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          begin=$(date +%s)
+          while true; do
+            uit=$(python3 scripts/deadline.py wacht "$begin")
+            echo "$(date -u '+%H:%M') UTC: $uit"
+            case "$uit" in
+              nu) gh workflow run ververs.yml --ref "$GITHUB_REF_NAME" ;;
+              later) gh workflow run deadline.yml --ref "$GITHUB_REF_NAME"; exit 0 ;;
+              *) exit 0 ;;
+            esac
+          done

@@ -34,20 +34,12 @@ XI_MAX = {"GKP": 1, "DEF": 5, "MID": 5, "FWD": 3}
 def inzet(p, gw, nu=None):
     """Wat hij oplevert als je hem OPSTELT, niet zijn ruwe projectie.
 
-    Voor de eerstvolgende gameweek telt beschikbaarheid mee: wie geblesseerd
-    of geschorst is scoort nul, hoe hoopvol een externe bron ook is. Verderop
-    in het venster laten we die bron met rust, want dan kan hij terug zijn.
+    Blessures en twijfel zitten al in de verwachte punten (model.py). Alleen wie de
+    eerstvolgende week zeker weg is gaat hier nog hard op nul.
     """
-    v = p["gw"].get(gw, 0)
-    if nu is None or gw != nu:
-        return v
-    if p.get("status") in ("i", "s", "u", "n"):
+    if gw == nu and p.get("status") in ("i", "s", "u", "n"):
         return 0.0
-    if p.get("status") == "d":
-        k = p.get("speelkans")
-        k = 50 if k is None else k
-        return v * max(0.0, min(1.0, k / 100.0))
-    return v
+    return p["gw"].get(gw, 0)
 
 
 def beste_xi(squad, gw, nu=None):
@@ -100,7 +92,7 @@ def kandidaten(db, squad, uit, budget, horizon, gws, top=14):
         if (c["p"] != uit["p"] or c["id"] in have or c["c"] > ruimte + 1e-9
                 or c["status"] in ("i", "s", "u")):
             continue
-        if c["st"] < 15 and c["min"] < 900 and not c.get("p90geschat"):
+        if (c.get("cpmin") or 0) < 55:
             continue
         if clubs.get(c["t"], 0) >= 3:
             continue
@@ -234,7 +226,7 @@ def main():
     for p in paden[1:4]:
         zetten = [("GW%d %s→%s" % (s["gw"], a2, b2)) for s in p["pad"] for a2, b2 in s["acties"]]
         print("  %.1f ptn : %s" % (p["punten"], ", ".join(zetten) or "niets doen"))
-    print("\nBron: xP per speler per gameweek uit het dashboard (FPL Copilot waar beschikbaar).")
+    print("\nBron: xP per speler per gameweek uit het dashboard.")
     print("Transferregels: fantasy.premierleague.com/help/rules")
 
 

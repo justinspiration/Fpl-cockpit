@@ -1,15 +1,14 @@
 #!/bin/bash
 # Ververst alle data en bouwt het dashboard opnieuw.
 #   ./ververs.sh          normaal
-#   ./ververs.sh --zichtbaar   met een zichtbaar Chrome-venster, om mee te kijken
 set -e
 cd "$(dirname "$0")"
-echo "1/10  Copilot ophalen…"
-node copilot_ophalen.js "$@"
-echo "2/10  koppelen aan FPL-id's…"
-python3 copilot_verwerk.py
-echo "3/10  bookmakersodds ophalen…"
-node odds_ophalen.js "$@" || echo "     LET OP: odds mislukt — dashboard valt terug op het eigen model"
+echo "1/10  FPL-data per gameweek en het minutenmodel…"
+python3 historie_ophalen.py && python3 minuten_leren.py || echo "     LET OP: mislukt, de vorige stand blijft"
+echo "2/10  bookmakers en xG…"
+python3 voetbaldata_ophalen.py || echo "     LET OP: football-data mislukt"
+echo "3/10  Onside (controle)…"
+python3 onside_ophalen.py || echo "     LET OP: Onside mislukt"
 echo "4/10  doelpuntverwachtingen afleiden…"
 python3 odds_verwerk.py || echo "     LET OP: odds niet verwerkt"
 echo "5/10 competitiestand…"
