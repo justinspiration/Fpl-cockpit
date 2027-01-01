@@ -1,7 +1,7 @@
 {
- "gemaakt": "2027-01-01T12:45:30+00:00",
+ "gemaakt": "2027-01-01T15:30:24+00:00",
  "gw": 19,
- "bron": "data/dashboard.json van 2027-01-01T12:44:11+00:00",
+ "bron": "data/dashboard.json van 2027-01-01T15:28:43+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -26,7 +26,7 @@
     "n": "Gabriel",
     "t": "ARS",
     "p": "DEF",
-    "xp": 30.0,
+    "xp": 30.3,
     "prijs": 8.4
    }
   },
@@ -36,7 +36,7 @@
     "n": "Palmer",
     "t": "CHE",
     "p": "MID",
-    "xp": 30.0,
+    "xp": 30.1,
     "prijs": 9.5
    },
    "in": {
@@ -44,15 +44,15 @@
     "n": "Ødegaard",
     "t": "ARS",
     "p": "MID",
-    "xp": 31.4,
+    "xp": 31.1,
     "prijs": 6.9
    }
   }
  ],
- "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+3.4 punten t.o.v. wachten).",
- "verschil_vs_wachten": 3.41,
+ "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+3.1 punten t.o.v. wachten).",
+ "verschil_vs_wachten": 3.09,
  "beste": {
-  "waarde": 301.65,
+  "waarde": 301.35,
   "plan": [
    {
     "gw": 19,
@@ -177,7 +177,7 @@
   ]
  },
  "wachten": {
-  "waarde": 298.24,
+  "waarde": 298.26,
   "plan": [
    {
     "gw": 19,
@@ -194,90 +194,90 @@
    {
     "gw": 20,
     "uit": [
-     "Hill"
+     "Hill",
+     "Palmer"
     ],
     "in": [
-     "Murillo"
+     "Thomas",
+     "B.Fernandes"
     ],
     "uit_id": [
-     60
+     60,
+     154
     ],
     "in_id": [
-     472
+     173,
+     426
     ],
-    "aanvoerder": "Gibbs-White",
-    "aanvoerder_id": 480,
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 3,
-    "bank": 0.8
+    "bank": 0.1
    },
    {
     "gw": 21,
     "uit": [
-     "Murillo",
+     "Egan",
      "Gibbs-White"
     ],
     "in": [
      "Silva",
-     "Ødegaard"
+     "Dewsbury-Hall"
     ],
     "uit_id": [
-     472,
+     277,
      480
     ],
     "in_id": [
      566,
-     15
+     236
     ],
     "aanvoerder": "Haaland",
     "aanvoerder_id": 411,
     "hits": 0,
-    "vrij": 3,
-    "bank": 2.0
+    "vrij": 2,
+    "bank": 0
    },
    {
     "gw": 22,
     "uit": [
-     "Palmer",
      "João Pedro"
     ],
     "in": [
-     "B.Fernandes",
      "Calvert-Lewin"
     ],
     "uit_id": [
-     154,
      165
     ],
     "in_id": [
-     426,
      346
     ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
     "hits": 0,
-    "vrij": 2,
-    "bank": 0.7
+    "vrij": 1,
+    "bank": 1.0
    },
    {
     "gw": 23,
     "uit": [
-     "Egan"
+     "Thomas"
     ],
     "in": [
      "Disasi"
     ],
     "uit_id": [
-     277
+     173
     ],
     "in_id": [
      153
     ],
-    "aanvoerder": "Szoboszlai",
-    "aanvoerder_id": 368,
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 1,
-    "bank": 0.2
+    "bank": 0.5
    },
    {
     "gw": 24,
@@ -285,19 +285,19 @@
      "Wirtz"
     ],
     "in": [
-     "Barnes"
+     "Gibbs-White"
     ],
     "uit_id": [
      366
     ],
     "in_id": [
-     453
+     480
     ],
     "aanvoerder": "De Cuyper",
     "aanvoerder_id": 115,
     "hits": 0,
     "vrij": 1,
-    "bank": 1.1
+    "bank": 0.3
    }
   ]
  },
