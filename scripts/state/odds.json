@@ -1,7 +1,7 @@
 {
  "_bron": "football-data.co.uk",
  "_markt": "1X2 en meer/minder dan 2,5 goals, gemiddelde van de bookmakers",
- "_opgehaald": "2027-01-01T15:28:38Z",
+ "_opgehaald": "2027-01-01T17:21:53Z",
  "_url": "https://www.football-data.co.uk/matches.php",
  "_methode": "Quoteringen ontdaan van de bookmakersmarge, daarna de twee doelpuntverwachtingen opgelost zodat een Poisson-model dezelfde kansen oplevert. Clean sheet volgt als e^(-lambda) van de tegenstander.",
  "_aannames": [
