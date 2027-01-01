@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
 <link rel="manifest" href="cockpit.webmanifest">
-<link rel="icon" type="image/png" href="img/app/cockpit-192.png">
-<link rel="apple-touch-icon" href="img/app/cockpit-180.png">
+<link rel="icon" type="image/png" href="img/app/cockpit-192.png?v=2">
+<link rel="apple-touch-icon" href="img/app/cockpit-180.png?v=2">
 <meta charset="utf-8">
 <title>Cockpit</title>
 <!-- Barlow: vrije koppenletter voor de awards (sportuitzending-gevoel); de rest blijft de systeemletter. -->
@@ -17885,10 +17885,10 @@ try{ UITSLUIT=new Set(JSON.parse(localStorage.getItem(UITS)||"[]").filter(id=>D.
 function bewaarUitsluit(){ try{ localStorage.setItem(UITS,JSON.stringify([...UITSLUIT])); }catch(e){} }
 function sluitUit(id,aan){ if(aan) UITSLUIT.add(id); else UITSLUIT.delete(id); bewaarUitsluit(); advies(); if(typeof analist==="function") analist(); if($("#solverbox")) solverPaneel(); }
 
-const VASTE_SPELERS=["calafiori"];
+const VASTE_SPELERS=["joão pedro"];
 /* Justins vaste regels (AGENTS.md), overal dezelfde: wie fit is en vast staat gaat
    er niet uit, en hooguit twee keepers of verdedigers van één club. */
-const blijftVast=p=>VASTE_SPELERS.includes(p.n.toLowerCase())&&p.status==="a";
+const blijftVast=p=>VASTE_SPELERS.includes(p.n.toLowerCase())&&(p.status==="a"||p.status==="d");
 const teVeelAchter=(ploeg,uit,c)=>(c.p==="GKP"||c.p==="DEF")&&
   ploeg.filter(p=>p.id!==uit.id&&p.t===c.t&&(p.p==="GKP"||p.p==="DEF")).length>=2;
 function transferRoutes(g,N){

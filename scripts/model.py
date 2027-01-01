@@ -32,7 +32,8 @@ WEG = ("i", "s", "u", "n")
 
 # ---- speeltijd -----------------------------------------------------------
 KENMERKEN = ["start1", "start2", "start5", "start_alles", "min1", "min2", "min3", "min5",
-             "prijs", "eigendom", "twijfel", "kans", "uit", "start_fit", "was_weg", "terug_rol"] + list(POSITIES)
+             "prijs", "eigendom", "twijfel", "kans", "uit", "start_fit", "was_weg", "terug_rol",
+             "rol_fit", "min_fit", "recent_vlag", "vlag_rol", "net_terug", "net_terug_rol"] + list(POSITIES)
 MAANDEN = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 
 
@@ -65,13 +66,21 @@ def kenmerken(duels, pos, prijs, eigendom, status, kans):
     fit = [a for a, x in zip(s, duels) if not x.get("weg") or x.get("min")][-6:]
     rol = gem(fit) if fit else gem(s)
     weg = gem([1 if x.get("weg") and not x.get("min") else 0 for x in duels[-3:]] or [0])
+    # Invalbeurten in een week met een vlaggetje zijn opbouw, geen verloren plek. Daarom ook
+    # zijn rol in alleen de weken zonder vlaggetje, en of hij net terug is.
+    schoon = [(a, b) for a, b, x in zip(s, m, duels) if not x.get("weg")]
+    rol_fit = gem([a for a, _ in schoon[-8:]]) if len(schoon) >= 2 else rol
+    min_fit = gem([b for _, b in schoon[-5:]]) if schoon else gem(m)
+    vlag = gem([1 if x.get("weg") else 0 for x in duels[-3:]] or [0])
+    net = 1 if status == "a" and duels and duels[-1].get("weg") else 0
     if status == "a":
         kans = 100
     elif kans is None:
         kans = 50 if status == "d" else 0
     return [s[-1], s[-2] if len(s) > 1 else 0, gem(s[-5:]), gem(s), m[-1], m[-2] if len(m) > 1 else 0,
             gem(m[-3:]), gem(m[-5:]), prijs, math.log1p(eigendom), 1 if status == "d" else 0,
-            kans, 1 if status in WEG else 0, rol, weg, rol * weg] + [1 if pos == p else 0 for p in POSITIES]
+            kans, 1 if status in WEG else 0, rol, weg, rol * weg,
+            rol_fit, min_fit, vlag, rol_fit * vlag, net, net * rol_fit] + [1 if pos == p else 0 for p in POSITIES]
 
 
 def met_afwezig(per, weken, invoer, pid):
@@ -293,6 +302,8 @@ def voorspel(leer, sp, fx, gws, vandaag):
                 s, z = sp["nieuw"]
             if sp.get("factor") is not None and s > 0:   # met de hand gezet, uit teamnieuws
                 z = sp["factor"]
+                if i == 0 and sp["status"] == "d" and sp["kans"]:
+                    z *= sp["kans"] / 100.0
                 s = max(s, z)
             duel = {"xg": c["xg"], "xga": c["xga"], "cs": c["cs"], "basis": sp["basis"]}
             pt, o = punten(pos, p9, s, z, duel, vol)
