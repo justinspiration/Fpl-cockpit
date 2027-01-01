@@ -12,7 +12,7 @@ import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HIER, "..", "data", "dashboard.json")
-VASTE_SPELERS = {"joão pedro"}
+VASTE_SPELERS = set()
 
 
 def controleer(d):
