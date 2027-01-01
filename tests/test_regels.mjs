@@ -12,7 +12,8 @@ const code = namen.map(naam=>{
   assert.notEqual(start,-1,naam);
   const regel = js.slice(start,js.indexOf('\n',start)).trimEnd();
   return regel.endsWith('}') ? regel : js.slice(start,js.indexOf('\n}',start)+2);
-}).join('\n');
+}).join('\n')+'\n'+js.match(/const blijftVast=.*\n/)[0].replace('const','var')
+  +js.match(/const teVeelAchter=[\s\S]*?;\n/)[0].replace('const','var');
 
 function team(){
   const pos='GKP DEF DEF DEF DEF MID MID MID MID FWD FWD GKP DEF MID FWD'.split(' ');
@@ -65,4 +66,10 @@ test('transferRoutes telt keeper en verdedigers van dezelfde club samen',()=>{
   const opties=c.transferRoutes(4,1).enkel;
   assert.ok(opties.length>0);
   assert.equal(opties[0].in.id,16);
+});
+test('transferRoutes verkoopt een vaste speler niet, tenzij hij uitvalt',()=>{
+  const c=team(); c.D.db[0].t='B'; c.VASTE_SPELERS.push('p2');
+  assert.ok(c.transferRoutes(4,1).enkel.every(r=>r.uit.id!==3));
+  c.D.db[2].status='i';
+  assert.ok(c.transferRoutes(4,1).enkel.some(r=>r.uit.id===3));
 });

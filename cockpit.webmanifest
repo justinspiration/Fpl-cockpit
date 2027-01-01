@@ -1,0 +1,17 @@
+{
+  "id": "./cockpit.html",
+  "name": "Reijning Champion Cockpit",
+  "short_name": "Cockpit",
+  "lang": "nl",
+  "start_url": "./cockpit.html",
+  "scope": "./cockpit.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071c3a",
+  "theme_color": "#071c3a",
+  "icons": [
+    {"src": "img/app/cockpit-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/app/cockpit-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/app/cockpit-rand-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

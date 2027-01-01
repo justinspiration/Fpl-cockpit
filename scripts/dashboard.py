@@ -166,6 +166,12 @@ def to_nl(dt):
     return dt.astimezone(timezone(timedelta(hours=2 if a <= dt < b else 1)))
 
 
+def nl_datum(t):
+    """vr 1 jan 19:30"""
+    return "%s %d %s %s" % ("ma di wo do vr za zo".split()[t.weekday()], t.day,
+                            "jan feb mrt apr mei jun jul aug sep okt nov dec".split()[t.month - 1], t.strftime("%H:%M"))
+
+
 def build():
     now = datetime.now(timezone.utc)
     bs = get(BASE + "/bootstrap-static/")
@@ -424,12 +430,28 @@ def build():
     _od = _lees("odds.json", {}) or {}
     if _od.get("per_club"):
         _od_uur = BRONNEN._leeftijd_uur(_od.get("_opgehaald"))
-        keuringen.append({"bron": "bookmakers (OddsPortal)",
-                          "ok": _od_uur is None or _od_uur <= 36,
-                          "reden": "" if (_od_uur is None or _od_uur <= 36)
+        keuringen.append({"bron": "bookmakers (%s)" % (_od.get("_bron") or "").split(" — ")[0],
+                          "ok": _od_uur is None or _od_uur <= 120,
+                          "reden": "" if (_od_uur is None or _od_uur <= 120)
                                    else "%.0f uur oud" % _od_uur,
                           "leeftijd_uur": round(_od_uur, 1) if _od_uur is not None else None,
                           "dekking": len(_od["per_club"])})
+    _tx = _lees("team_xg.json", {}) or {}
+    if _tx.get("per_club"):
+        _tx_uur = BRONNEN._leeftijd_uur(_tx.get("opgehaald"))
+        keuringen.append({"bron": "xG dit seizoen (football-data.co.uk)",
+                          "ok": _tx_uur is None or _tx_uur <= 240,
+                          "reden": "" if (_tx_uur is None or _tx_uur <= 240) else "%.0f uur oud" % _tx_uur,
+                          "leeftijd_uur": round(_tx_uur, 1) if _tx_uur is not None else None,
+                          "dekking": len(_tx["per_club"])})
+    # Onside telt alleen mee als FPL Copilot uitvalt; anders is hij controle (onside_ophalen.py).
+    onside = _lees("xp_onside.json", {}) or {}
+    if onside.get("spelers"):
+        _ko = BRONNEN.keur_spelerbron("Onside", onside, bs, min_dekking=200)
+        if _ko.ok and onside.get("gw") != alle_gws[0]:
+            _ko.ok, _ko.reden = False, "gaat over GW%s" % onside.get("gw")
+        keuringen.append(_ko.dict())
+    onside = onside.get("spelers", {}) if onside.get("spelers") and _ko.ok else {}
     for k in keuringen:
         print("  Bron %-24s %s%s" % (k["bron"], "toegelaten" if k["ok"] else "GEWEIGERD",
                                      (" - " + k["reden"]) if k["reden"] else ""))
@@ -666,6 +688,8 @@ def build():
                 w["Pundit"] = round(_pundit_verwacht(pd0, g), 3)
             if eigen_gw.get(g) is not None:
                 w["eigen model"] = round(float(eigen_gw[g]), 3)
+            if g == alle_gws[0] and "FPL Copilot" not in w and str(e["id"]) in onside:
+                w["Onside"] = onside[str(e["id"])]["xp"]
             if w:
                 bron_ruw[str(g)] = w
         eigen_schaal = sch if (cp and "sch" in dir()) else None
@@ -854,9 +878,11 @@ def build():
     # te vullen waar geen enkele bron iets zegt. Justin vroeg terecht waarom een
     # cijfer dat hij niet kan navertellen even zwaar zou wegen als een model dat
     # de markt verwerkt. Antwoord: dat hoort niet, en nu is het ook zo.
-    GEWICHT = {"FPL Copilot": 1.0, "Pundit": 1.0, "eigen model": 0.35}
+    GEWICHT = {"FPL Copilot": 1.0, "Pundit": 1.0, "Onside": 1.0, "eigen model": 0.35}
     gemengd_n = strijd_n = gevolgd_n = 0
     for d0 in db:
+        if str(d0["id"]) in onside:
+            d0["onside"] = onside[str(d0["id"])]["xp"]
         ruw = d0.pop("_ruw", None)
         eigen_schaal = d0.pop("_eigenschaal", None)
         d0["gwbron"] = None
@@ -877,6 +903,8 @@ def build():
             op_schaal = {}
             if "FPL Copilot" in w:
                 op_schaal["FPL Copilot"] = w["FPL Copilot"]
+            if "Onside" in w:
+                op_schaal["Onside"] = w["Onside"]
             if "Pundit" in w:
                 op_schaal["Pundit"] = round(w["Pundit"] * f_sch, 2)
             if "eigen model" in w:
@@ -1250,6 +1278,7 @@ def build():
         "pundit": _bronvinger("xp_pundit.json"),
         "estimator": _bronvinger("xp_estimator.json"),
         "chipvenster": CHIPVENSTER,
+        "teams": [_bronvinger("odds.json"), _bronvinger("team_xg.json")],
         "versie": 3,          # Pundit maal startkans, kapotte gameweeks overgeslagen (16-09-2026)
     }, sort_keys=True).encode()).hexdigest()
     _cachepad = os.path.join(STATE, "zwaar_cache.json")
@@ -1761,7 +1790,7 @@ def build():
         "gegenereerd": now.isoformat(timespec="seconds"),
         "gw": gw, "gw_naam": ev["name"], "alle_gws": alle_gws,
         "deadline_utc": deadline.isoformat(),
-        "deadline_nl": to_nl(deadline).strftime("%a %d %b %Y %H:%M"),
+        "deadline_nl": nl_datum(to_nl(deadline)),
         "spelers_totaal": bs.get("total_players"),
         "db": db, "ticker": ticker, "squad": squad, "picks_gw": picks_gw,
         "entry": ({"naam": entry_meta.get("name"),
@@ -1857,7 +1886,7 @@ def build():
         "opta_meta": {"spelers": O["aantal_opta_spelers"], "gekoppeld": len(spelers_opta),
                       "gemist": O["gemist"][:20],
                       "promovendi": [k for k, v in teamdata.items() if v["bron"] == "championship"],
-                      "teamdata": {k: {"xgf": v["xgf"], "xga": v["xga"], "bron": v["bron"]}
+                      "teamdata": {k: {"xgf": v["xgf"], "xga": v["xga"], "bron": v["bron"], "duels": v.get("duels", 0)}
                                    for k, v in teamdata.items()}},
     }
 
@@ -2326,8 +2355,9 @@ def render_web(d):
 WEB_SCRIPTS = [
     "dashboard.py", "dashboard_template.html", "awards_module.html", "awards_schil.html", "awards_trofeeen.js", "awards_trofeeen.css", "next_app.mjs", "next_regels.mjs", "next_toestel.mjs", "next_geluid.mjs", "next_inlog.mjs", "next_teams.mjs", "next_tijdlijn.mjs", "next_ploeg.mjs", "next_live.mjs", "next_duel.mjs", "next_helft.mjs", "next_stand.mjs", "arena_stemmen.mjs", "next.css", "opta.py", "bouwer.py", "solver.py",
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
-    "odds_ophalen.js", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
+    "voetbaldata_ophalen.py", "onside_ophalen.py", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "chips.py", "vorm.py",
+    "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_jas.js", "cockpit_laden.js",
 ]
 # Gegevens die de scripts nodig hebben maar niet zelf ophalen: jouw id's, de
 # spelregels, handmatig geverifieerde blessures en rolwijzigingen, en de
@@ -2344,7 +2374,7 @@ WEB_STATE = [
     # Met een gezaaide versie in de repo degradeert een mislukte ronde naar
     # "de cijfers van gisteren" in plaats van naar een heel ander model.
     "xp_copilot.json", "copilot_ruw.json",
-    "odds.json", "odds_ruw.json",
+    "odds.json", "odds_ruw.json", "team_xg.json", "xp_onside.json",
     "stand.json", "vorm.json", "rotatie.json",
     # prijsgeschiedenis: zonder deze twee kan een prijswijziging niet gezien
     # worden, want daar is een vorige stand voor nodig
@@ -2414,6 +2444,9 @@ if __name__ == "__main__":
         os.makedirs(os.path.join(a.web, "data"), exist_ok=True)
         web = "<!doctype html>\n" + render_web(data)
         open(os.path.join(a.web, "index.html"), "w", encoding="utf-8").write(web)
+        # Dezelfde pagina als telefoonapp: zelfde code en cijfers, andere jas.
+        import cockpit_jas
+        open(os.path.join(a.web, "cockpit.html"), "w", encoding="utf-8").write(cockpit_jas.jas(web))
         djson = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(a.web, "data", "dashboard.json"), "w", encoding="utf-8").write(djson)
         verwacht = verwacht_bij(data, _lees("verwacht.json", {}))

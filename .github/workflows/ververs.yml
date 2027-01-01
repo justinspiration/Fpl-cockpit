@@ -250,31 +250,17 @@ jobs:
           T 2m "ClubElo" python3 clubelo_ophalen.py || echo "::warning::ClubElo ophalen mislukt - vorige ratings blijven staan"
           T 2m "Wedstrijdhistorie" python3 historie_ophalen.py || echo "::warning::historie ophalen mislukt ‚Äî terugblik blijft op de vorige stand"
           echo "2/9  bookmakersodds"
-          # Odds: eerst de API, dan pas de scraper.
-          #
-          # Scrapen van odds is een verloren gevecht. Gemeten op 10-09-2026 geeft
-          # Oddschecker een 403 met bot-controle, en OddsPortal serveert zelfs in
-          # een echte browser met de cookiemuur afgehandeld alleen nog advertenties.
-          # Die sites verdedigen zich actief, want hun odds zijn geld waard.
-          #
-          # the-odds-api.com is gedocumenteerd en verandert niet zonder aankondiging.
-          # E√©n markt in √©√©n regio kost 1 credit; de gratis laag geeft er 500 per
-          # maand. We halen daarom NIET elk uur op maar twee keer per dag ‚Äî odds
-          # bewegen op teamnieuws, niet per uur. Dat kost 60 van de 500.
-          #
-          # Zonder ODDS_API_KEY slaat het script zichzelf netjes over en proberen
-          # we alsnog de scraper, voor het geval die het die dag wel doet.
+          # Gratis en zonder sleutel: de gemiddelde quoteringen van alle bookmakers en de
+          # xG van alle gespeelde duels, in twee bestanden van football-data.co.uk. Staat
+          # er een sleutel voor the-odds-api.com, dan is die verser: twee keer per dag,
+          # want elke aanroep kost een credit. OddsPortal geeft sinds augustus 2026 niets
+          # meer en is hier weggehaald.
           UUR=$(date -u +%H)
-          if [ "$UUR" = "06" ] || [ "$UUR" = "16" ] || [ -n "$HANDMATIG" ]; then
-            if T 2m "odds via API" python3 odds_api_ophalen.py; then
-              echo "Odds via de API."
-            else
-              echo "::warning::odds-API mislukt ‚Äî scraper als terugval"
-              T 3m "odds scrapen" node odds_ophalen.js || echo "::warning::ook de scraper mislukte"
-            fi
-          else
-            echo "   odds overgeslagen dit uur (API-credits sparen; om 06 en 16 UTC wel)"
+          T 2m "bookmakers en xG" python3 voetbaldata_ophalen.py || echo "::warning::football-data mislukt - vorige cijfers blijven staan"
+          if [ -n "$ODDS_API_KEY" ] && { [ "$UUR" = "06" ] || [ "$UUR" = "16" ] || [ -n "$HANDMATIG" ]; }; then
+            T 2m "odds via API" python3 odds_api_ophalen.py || echo "::warning::odds-API mislukt - football-data blijft staan"
           fi
+          T 2m "Onside" python3 onside_ophalen.py || echo "::warning::Onside ophalen mislukt"
           T 2m "odds verwerken" python3 odds_verwerk.py || echo "::warning::odds verwerken mislukt"
           echo "3/9  Europees schema"
           T 3m "rotatie" python3 rotatie.py || echo "::warning::rotatie mislukt of over tijd"
@@ -307,7 +293,7 @@ jobs:
           # De awards gaan wel door; de laatste stap laat deze ronde dan rood eindigen.
           if ! python3 controle_cijfers.py; then
             touch "$RUNNER_TEMP/cijfers_fout"
-            git checkout -- ../index.html ../data/dashboard.json ../data/transferplan.json
+            git checkout -- ../index.html ../cockpit.html ../data/dashboard.json ../data/transferplan.json
           fi
           # Controleer eerst de exacte publicatie. Bij een afwijking blijft de vorige online.
           python3 controle_uitslagen.py
@@ -323,7 +309,7 @@ jobs:
           git config user.email "actions@github.com"
           # scripts/state bevat het league-archief: dat groeit elke gameweek en
           # is nergens anders te herstellen, dus dat moet mee.
-          git add data/ index.html awards.html scripts/state/
+          git add data/ index.html cockpit.html awards.html scripts/state/
           if git diff --staged --quiet; then
             echo "Niets veranderd."
             exit 0
