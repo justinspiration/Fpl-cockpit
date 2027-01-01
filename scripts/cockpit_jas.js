@@ -106,11 +106,48 @@ themaKleur();
 /* Zoeken: het veld komt over de kop te staan en het toetsenbord gaat meteen open. */
 const zoekUit=()=>{ document.body.classList.remove("zoekt"); const i=document.getElementById("zoekin"); i.value=""; i.blur(); document.getElementById("zoekres").hidden=true; };
 document.querySelector(".zoekbalk").insertAdjacentHTML("beforeend",`<button type="button" class="aprond" id="apzoekuit" aria-label="Zoeken sluiten">${ik("sluit",20)}</button>`);
-document.getElementById("apzoek").onclick=()=>{ document.body.classList.add("zoekt"); document.getElementById("zoekin").focus(); };
+document.getElementById("apzoek").onclick=()=>{ document.body.classList.add("zoekt"); document.getElementById("zoekin").focus({preventScroll:true}); };
 document.getElementById("apzoekuit").onclick=zoekUit;
 document.getElementById("zoekres").addEventListener("click",()=>setTimeout(zoekUit,60));
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.body.classList.contains("zoekt")) zoekUit(); });
 document.getElementById("apstel").onclick=()=>document.getElementById("stuurknop").click();
+
+/* Mijn team: gameweek, weergave en chips op één rij, met Opslaan alleen als er iets te bewaren is. */
+{ const h=document.querySelector("#teamkaart>h2"), menu=document.getElementById("squadmenu");
+  h.prepend(document.querySelector("#teamkaart .weekstap"));
+  ["toonchips","resetBtn","saveBtn"].forEach(id=>menu.before(document.getElementById(id)));
+  document.getElementById("toonchips").setAttribute("aria-label","Chips");
+  document.querySelectorAll("#weergave button").forEach(b=>b.setAttribute("aria-label",b.textContent.trim())); }
+
+/* Transfers: het advies als blikvanger. Heb je het overgenomen, dan staat hier wat er klaarstaat. */
+adviesRegel=function(G){
+  const a=vastAdvies(G), gepland=geplandeTransfers(G), van=id=>D.db.find(p=>p.id===id);
+  const zetten=a?(a.besluit==="wissel"?a.zetten.map(z=>[z.uit.id,z.in.id,z.uit.xp,z.in.xp]):[]):gepland.map(t=>[t.uit,t.in]);
+  if(!a&&!zetten.length) return "";
+  if(!zetten.length) return `<section class="aheld"><h2>Bewaar je transfer</h2><p class="ah-rust">Geen enkele wissel levert in GW${G} genoeg op. Wachten is nu de beste keuze.</p></section>`;
+  const sp=(id,kl,xp)=>{ const p=van(id); if(!p) return ""; const f=spelerFoto(p,"500x500");
+    return `<button type="button" class="ah-sp ${kl}" data-ahsp="${id}" aria-label="${esc(p.n)}, ${kl==="uit"?"eruit":"erin"}">${p.code?`<img alt="" draggable="false" src="${f}" data-alt="${fotoAlt(p,f)}" onerror="fotoFout(this)">`:""}<b>${esc(p.n)}</b><span>${
+      xp!=null?xp.toFixed(1)+" punten":"£"+p.c.toFixed(1)+"m"}</span></button>`; };
+  const tot=a?G+a.horizon-1:0;
+  return `<section class="aheld"><h2>${a?`Advies voor GW${G}`:`Gepland voor GW${G}`}</h2>
+    <div class="ah-paren">${zetten.map(z=>`<div class="ah-paar">${sp(z[0],"uit",z[2])}<span class="ah-pijl">${ik("pijlr",22)}</span>${sp(z[1],"in",z[3])}</div>`).join("")}</div>
+    <div class="ah-voet">${a?`<strong>+${a.verschil_vs_wachten.toFixed(1)}</strong><span>punten meer dan wachten, tot en met GW${tot}</span>`
+      :`<span style="grid-column:1/-1">Zo staat het in je planning. In de FPL-app moet je de transfer zelf nog doen.</span>`}
+      <div class="ah-doe">${a?`<button type="button" data-ahdoe="plan">Zet in mijn team</button>`:`<button type="button" class="stil" data-ahdoe="terug">Terugdraaien</button><button type="button" data-ahdoe="team">Bekijk mijn team</button>`}</div></div></section>`;
+};
+IK.pijlr='<path d="M4 12h15M13 6l6 6-6 6"/>';
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-ahsp]"); if(s) return openProfiel(+s.dataset.ahsp);
+  const k=e.target.closest("[data-ahdoe]")?.dataset.ahdoe; if(!k) return;
+  if(k==="team") return gaNaar("team");
+  const G=PLANGW, a=vastAdvies(G);
+  if(k==="plan"&&a) a.zetten.forEach(z=>planTransfer(G,z.uit.id,z.in.id,true));
+  if(k==="terug") geplandeTransfers(G).slice().forEach(t=>haalTransferWeg(G,t.uit));
+});
+if(document.getElementById("vastadvies").innerHTML) document.getElementById("vastadvies").innerHTML=adviesRegel(PLANGW);
+
+/* Clubvlakken effen in de clubkleur, met letters die je kunt lezen. */
+clubTegel=function(t,kl){ const k=shirtKleur(t); return `<i class="ctegel${kl?" "+kl:""}" style="background:${k.hoofd};color:${k.tekst}">${esc(t)}</i>`; };
 
 /* Zelf verversen: bij terugkomst na een kwartier, en elk kwartier als hij open blijft.
    Ben je net bezig, dan verspringt er niets maar zie je dat er nieuwe cijfers zijn. */

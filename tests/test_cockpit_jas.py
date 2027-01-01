@@ -30,6 +30,15 @@ class Jas(unittest.TestCase):
         for kleur in ("#071c3a", "#0e2b53", "#123461", "#8ed4ff"):
             self.assertNotIn(kleur, self.html.lower())
 
+    def test_verzorgde_teksten(self):
+        """Geen bestandsnamen, losse streepjes of onleesbare verlopen in beeld."""
+        zicht = re.sub(r"/\*.*?\*/|<!--.*?-->", "", self.html, flags=re.S)
+        for fout in (" \u2014 ", "transferplan.py \u00b7", "clubelo_ophalen.py", ">JIJ<", "linear-gradient(150deg,${k.hoofd},${k.acc})"):
+            self.assertNotIn(fout, zicht, fout)
+
+    def test_weekkeuze_kort(self):
+        self.assertIn(">GW${g}</option>", self.html)
+
     def test_onderbalk(self):
         for naam in ("Team", "Transfers", "Spelers", "Data", "Meer"):
             self.assertIn(naam, self.html)

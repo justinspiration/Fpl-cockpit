@@ -6,6 +6,8 @@ knoppen en cijfers zijn dus dezelfde; verandert er iets in het sjabloon, dan
 verandert het hier mee. Dit bestand legt er alleen een jas overheen:
 
   cockpit_jas.css   kleuren, letters, balk onderin, vensters van onderaf
+  cockpit_paginas.css  maten per pagina op een telefoon
+  cockpit_stijl.css    bouwstenen en blikvangers uit de awards-app
   cockpit_jas.js    de vijf knoppen onderin, zoeken, 'Meer' en zelf verversen
 
 Gebruik:  jas(render_web(data)) geeft de complete pagina terug.
@@ -42,6 +44,32 @@ def leesbaar(t):
     return re.sub(r"letter-spacing:\s*\.\d+em", "letter-spacing:0", t)
 
 
+# Woorden voor een lezer in plaats van voor de bouwer van de pagina.
+ZINNEN = [
+    ("Bodem — plafond", "Bodem tot plafond"),
+    ("Bodem \\u2014 plafond in", "Bodem tot plafond in"),
+    ("Kansen — niet nodig, wel winst", "Niet nodig, wel winst"),
+    ("ClubElo is nog niet opgehaald. Na de eerste run met scripts/clubelo_ophalen.py staat hier het programma op teamsterkte.",
+     "ClubElo is nu niet bereikbaar. Zodra die site weer werkt, staat hier het programma op teamsterkte."),
+    ('<span class="dot"></span>Transfers\n', '<span class="dot"></span>Andere routes\n'),
+    ("rood = de zwakste basisspeler;", "gekozen is steeds de zwakste basisspeler;"),
+    ("klik om te volgen", "tik om te volgen"),
+    ("transferplan.py · ${", "berekend op ${"),
+    ("<i>AANVAL</i>", "<i>Aanval</i>"), ("<i>ACHTERIN</i>", "<i>Achterin</i>"),
+    (">JIJ</span>", ">jij</span>"), (">IN TEAM</span>", ">jij</span>"),
+    ('"✓ in gebruik":"✕ geweigerd"', '"in gebruik":"te oud"'),
+    ('.join(" \\u2192 ")}.', '.join(", ")}.'),
+]
+
+
+def verzorg(t):
+    for oud, nieuw in ZINNEN:
+        t = t.replace(oud, nieuw)
+    t = t.replace(" — ", ", ").replace(" \\u2014 ", ", ")
+    # Clubvlakken in één kleur: in een verloop naar wit valt de afkorting weg.
+    return re.sub(r"linear-gradient\(150deg,\$\{(\w+)\.hoofd\},\$\{\1\.acc\}\)", r"${\1.hoofd}", t)
+
+
 def _stuk(tekst, begin, eind, nieuw):
     i = tekst.index(begin)
     j = tekst.index(eind, i)
@@ -50,11 +78,11 @@ def _stuk(tekst, begin, eind, nieuw):
 
 def jas(html):
     lees = lambda n: open(os.path.join(HIER, n), encoding="utf-8").read()
-    html = leesbaar(html.replace("<!doctype html>", "", 1).lstrip())
+    html = html.replace("<title>Reijning Champion — FPL Cockpit</title>", "<title>Cockpit</title>", 1)
+    html = verzorg(leesbaar(html.replace("<!doctype html>", "", 1).lstrip()))
     # De letters staan in de app zelf: sneller, en ze werken zonder verbinding.
     html = re.sub(r'<link rel="preconnect" href="https://fonts[^\n]*\n', "", html)
     html = re.sub(r'<link rel="stylesheet" href="https://fonts[^\n]*\n', "", html)
-    html = html.replace("<title>Reijning Champion — FPL Cockpit</title>", "<title>Cockpit</title>", 1)
     # Eerst de bewaarde cijfers laten zien en op de achtergrond verversen.
     html = _stuk(html, '<div id="laadscherm"', "<script>\n(async function(){",
                  '<div id="laadscherm"><b>Reijning Champion</b><i></i></div>\n')
@@ -62,10 +90,11 @@ def jas(html):
                  lees("cockpit_laden.js"))
     i = html.index("<style>\n:root{")
     j = html.index("</style>", i)
-    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + lees("cockpit_paginas.css") + html[j:]
+    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + lees("cockpit_paginas.css") + lees("cockpit_stijl.css") + html[j:]
     # Op een telefoon tik je; op een computer klopt dat woord ook.
     html = re.sub(r"\b([Kk])lik een\b", lambda m: ("Tik" if m.group(1) == "K" else "tik") + " op een", html)
     html = html.replace("klik hem aan", "tik hem aan").replace("Hover over een", "Tik op een").replace("Zweef erover om", "Tik erop om")
+    html = html.replace('>Gameweek ${g}${extra?", "+extra:""}', ">GW${g}").replace("⇆</button>", '${ik("wissel",19)}</button>')
     k = html.rindex("\n})();\n</script>")
     html = html[:k] + "\n" + lees("cockpit_jas.js") + html[k:]
     return "<!doctype html>\n" + KOP + html
