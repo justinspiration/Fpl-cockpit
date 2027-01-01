@@ -18,7 +18,7 @@ Deze repository is **publiek**. Lees dit volledig voor je iets verandert.
 - Max 3 spelers per club.
 
 ## Voorkeuren van Justin (voor adviescode)
-- Geen keeperstransfers. João Pedro blijft zolang hij fit is (Justin, 1 januari 2027; Calafiori niet meer). Max 2 keepers/verdedigers per club.
+- Geen keeperstransfers. Geen vaste spelers: ieder advies volgt uit cijfers en teamnieuws (Justin, 1 januari 2027). Max 2 keepers/verdedigers per club.
 - Eén concreet advies, geen menu.
 
 ## Controleren vóór je PR

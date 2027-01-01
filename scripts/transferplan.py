@@ -10,7 +10,7 @@ de meeste verwachte punten oplevert. Het model weegt alles tegelijk:
 - vrije transfers: +1 per gameweek, maximaal 5 gespaard; elke extra kost 4 pt
 - horizon: standaard 6 gameweeks, latere weken tellen minder (verval 0,9)
 - opstelling: per week het beste elftal, aanvoerder dubbel, bank telt licht mee
-- Justins vaste regels: geen keeperstransfers, João Pedro blijft zolang hij fit is, max 2
+- Justins vaste regels: geen keeperstransfers, max 2
   keepers/verdedigers per club, max 3 spelers per club
 
 Het vergelijkt het beste plan met "deze week niets doen" en schrijft het
@@ -33,7 +33,7 @@ VORM = {"GKP": (2, 1, 1), "DEF": (5, 3, 5), "MID": (5, 2, 5), "FWD": (3, 1, 3)}
 VERVAL = 0.9
 BANKGEWICHT = 0.1        # kans dat een bankspeler invalt, ruw
 HIT = 4
-VASTE_SPELERS = {"joão pedro"}      # blijven zolang ze fit of twijfelachtig zijn (Justin, 1 jan 2027)
+VASTE_SPELERS = set()      # blijven zolang ze fit of twijfelachtig zijn; nu niemand (Justin, 1 jan 2027)
 
 
 # Zoveel moet wisselen minstens opleveren tegenover wachten.
@@ -250,7 +250,7 @@ def main():
            "bron": "data/dashboard.json van %s" % d.get("gegenereerd"),
            "horizon": a.horizon, "verval": VERVAL,
            "aannames": ["je echte verkoopprijzen" if echt else "verkoopprijzen niet bevestigd door FPL",
-                        "geen keeperstransfers; João Pedro blijft zolang hij fit is",
+                        "geen keeperstransfers",
                         "max 2 keepers/verdedigers per club"],
            "besluit": besluit, "gekozen": gekozen,
            "zetten": zet(d, eerste, a.horizon) if besluit == "wissel" else [],

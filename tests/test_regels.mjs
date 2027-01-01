@@ -6,7 +6,7 @@ import html from './sjabloon.mjs';
 const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 // Alleen de productie-functies laden, zonder browseropstart en netwerk.
 const namen = ['vrijeTransfers','hitKosten','squadInGW','transferSaldo','herordenBank',
-  'geplandeTransfers','transferRoutes','inzet','somGW','verkoopPrijsVan'];
+  'geplandeTransfers','transferRoutes','metInvallers','sterksteElf','inzet','somGW','verkoopPrijsVan'];
 const code = namen.map(naam=>{
   const start = js.indexOf('function '+naam+'(');
   assert.notEqual(start,-1,naam);
@@ -72,4 +72,28 @@ test('transferRoutes verkoopt een vaste speler niet, tenzij hij uitvalt',()=>{
   assert.ok(c.transferRoutes(4,1).enkel.every(r=>r.uit.id!==3));
   c.D.db[2].status='i';
   assert.ok(c.transferRoutes(4,1).enkel.some(r=>r.uit.id===3));
+});
+
+test('twijfelgeval start als een zekere bankspeler kan invallen',()=>{
+  const c=team(), l=c.D.db.slice(0,15).map(p=>({...p,ps:100,gw:{4:4}}));
+  Object.assign(l[2],{n:'Hill',gw:{4:3.05},ps:74}); Object.assign(l[3],{n:'Van Hecke',gw:{4:3.35}});
+  Object.assign(l[4],{gw:{4:3.2}});
+  const b=c.sterksteElf(l,4);
+  assert.ok(b.xi.some(p=>p.n==='Hill'));
+  assert.equal(b.xi.length,11); assert.equal(b.xi.filter(p=>p.p==='GKP').length,1);
+  // zonder twijfel telt gewoon het hoogste cijfer
+  l[2].ps=100; assert.ok(!c.sterksteElf(l,4).xi.some(p=>p.n==='Hill'));
+});
+test('invaller moet de formatie geldig houden',()=>{
+  const c=team(), m=(p,v,ps=100)=>({p,ps,status:'a',gw:{4:v}});
+  const xi=[m('GKP',4),m('DEF',2,50),m('DEF',4),m('DEF',4),...Array.from({length:5},()=>m('MID',4)),m('FWD',4),m('FWD',4)];
+  const som=46; // 2 + 10 x 4 + de band
+  assert.equal(c.metInvallers(xi,[m('FWD',3.5),m('DEF',1)],4),som+.5);
+});
+
+test('een bankzitter start nooit om een topspeler te laten invallen',()=>{
+  const c=team(), l=c.D.db.slice(0,15).map(p=>({...p,ps:95,gw:{4:4}}));
+  Object.assign(l[9],{n:'Top',gw:{4:7}}); Object.assign(l[14],{n:'Reserve',gw:{4:.3},ps:5}); Object.assign(l[12],{n:'Half',gw:{4:1.7},ps:50});
+  const namen=c.sterksteElf(l,4).xi.map(p=>p.n);
+  assert.ok(namen.includes('Top')&&!namen.includes('Reserve')&&!namen.includes('Half'),namen.join());
 });

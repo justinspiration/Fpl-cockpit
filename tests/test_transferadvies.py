@@ -79,6 +79,9 @@ class Controle(unittest.TestCase):
         self.d["squad"][8]["verkoop"] = 4.8
         self.assertIn("meer dan je hebt", self.fouten()[0])
         self.d["squad"][8].update(verkoop=5.0, n="João Pedro")
+        self.assertEqual(self.fouten(), [])            # nu staat niemand vast
+        C.VASTE_SPELERS = {"joão pedro"}
+        self.addCleanup(setattr, C, "VASTE_SPELERS", set())
         self.assertIn("vaste speler", self.fouten()[0])
 
 

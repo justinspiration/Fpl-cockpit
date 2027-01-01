@@ -9258,6 +9258,46 @@ function besteXI(sq,g){
   }
   return best<0?0:best;
 }
+/* Wat een elftal oplevert met de automatische wissel erbij. Speelt iemand geen minuut, dan
+   komt de eerste bankspeler erin die de formatie geldig laat. Daarom is een twijfelgeval in
+   de basis, met een zekere speler op de bank, vaak beter dan andersom. */
+function metInvallers(xi,bank,g){
+  const aantal=t=>xi.reduce((n,p)=>n+(p.p===t),0);
+  // vrij: kans dat deze bankspeler nog niet voor een ander is ingevallen
+  const over=bank.slice().sort((a,b)=>inzet(b,g)-inzet(a,g)).map(p=>({p,vrij:1}));
+  let som=0, kop=0;
+  for(const p of xi){
+    const v=inzet(p,g); som+=v; kop=Math.max(kop,v);
+    let weg=g===D.gw&&p.ps!=null?1-p.ps/100:0;
+    if(weg<=0) continue;
+    const krap=aantal(p.p)<=({DEF:3,MID:2,FWD:1}[p.p]||1);
+    for(const b of over){
+      if((p.p==="GKP"||b.p.p==="GKP"||krap)&&b.p.p!==p.p) continue;
+      const in_=weg*b.vrij;
+      som+=in_*inzet(b.p,g); weg-=in_; b.vrij-=in_;
+    }
+  }
+  som+=kop;                                        // de aanvoerder telt dubbel
+  return som;
+}
+function sterksteElf(lijst,g){
+  const per={GKP:[],DEF:[],MID:[],FWD:[]};
+  lijst.forEach(p=>per[p.p]&&per[p.p].push(p));
+  for(const k in per) per[k].sort((a,b)=>inzet(b,g)-inzet(a,g));
+  const kies=(r,n)=>n===0?[[]]:r.length<n?[]:[...kies(r.slice(1),n-1).map(x=>[r[0],...x]),...kies(r.slice(1),n)];
+  let beste=null;
+  for(let d=3;d<=5;d++) for(let m=2;m<=5;m++){
+    const f=10-d-m;
+    if(f<1||f>3) continue;
+    for(const k of kies(per.GKP,1)) for(const D_ of kies(per.DEF,d)) for(const M of kies(per.MID,m)) for(const F of kies(per.FWD,f)){
+      const xi=[...k,...D_,...M,...F], som=metInvallers(xi,lijst.filter(p=>!xi.includes(p)),g);
+      // wie meestal niet speelt, zet je niet in de basis in de hoop op een invaller
+      const rang=som-xi.filter(p=>g===D.gw&&p.ps<50).length;
+      if(!beste||rang>beste.rang+1e-9) beste={xi,som,rang};
+    }
+  }
+  return beste;
+}
 function squadLegaal(sq,budget){
   if(sq.length!==15||budget<-1e-9) return false;
   const c={},t={};
@@ -14992,26 +15032,12 @@ function analyseer(){
   // minder dan drie overhoudt. Daarom zoeken we de beste GELDIGE opstelling
   // en vergelijken die met wat er nu staat.
   const bankPt=bank.reduce((a,p)=>a+(p.gw[G]||0),0);
-  const optimaal=(()=>{
-    const per={GKP:[],DEF:[],MID:[],FWD:[]};
-    lijst.forEach(p=>{ if(per[p.p]) per[p.p].push(p); });
-    for(const k in per) per[k].sort((a,b)=>(b.gw[G]||0)-(a.gw[G]||0));
-    let beste=null;
-    for(let d=3;d<=5;d++) for(let m=2;m<=5;m++) for(let f=1;f<=3;f++){
-      if(1+d+m+f!==11) continue;
-      if(per.GKP.length<1||per.DEF.length<d||per.MID.length<m||per.FWD.length<f) continue;
-      const elf=[...per.GKP.slice(0,1),...per.DEF.slice(0,d),...per.MID.slice(0,m),...per.FWD.slice(0,f)];
-      const som=elf.reduce((a,x)=>a+(x.gw[G]||0),0);
-      if(!beste||som>beste.som) beste={som,elf};
-    }
-    return beste;
-  })();
+  const optimaal=sterksteElf(lijst,G);
   if(optimaal){
-    const nuSom=xi.reduce((a,p)=>a+(p.gw[G]||0),0);
-    const winst=optimaal.som-nuSom;
+    const winst=optimaal.som-metInvallers(xi,bank,G);
     const nuIds=new Set(xi.map(p=>p.id));
-    const erin=optimaal.elf.filter(p=>!nuIds.has(p.id));
-    const eruit=xi.filter(p=>!optimaal.elf.some(x=>x.id===p.id));
+    const erin=optimaal.xi.filter(p=>!nuIds.has(p.id));
+    const eruit=xi.filter(p=>!optimaal.xi.some(x=>x.id===p.id));
     if(winst>0.4&&erin.length&&erin.length===eruit.length){
       // koppel per positie zodat de wissel klopt en uitlegbaar is
       const paren=[];
@@ -15027,7 +15053,7 @@ function analyseer(){
           ? `${esc(paren[0].in.n)} hoort in je basis in plaats van ${esc(paren[0].uit.n)}`
           : `Je opstelling laat ${winst.toFixed(1)} punt liggen`,
         kern:`${paren.map(x=>`${esc(x.in.n)} (${(x.in.gw[G]||0).toFixed(1)}) voor ${esc(x.uit.n)} (${(x.uit.gw[G]||0).toFixed(1)})`).join(", ")}. `
-          +`Samen scheelt dat ${winst.toFixed(1)} punt, en de formatie blijft geldig, dit is de best mogelijke elf uit je vijftien.`,
+          +`Samen scheelt dat ${winst.toFixed(1)} punt, en de formatie blijft geldig. De automatische wissel telt mee als iemand niet speelt.`,
         bewijs:[
           ...paren.slice(0,3).map(x=>({bron:"rekenmodel",
             tekst:`${x.in.n} ${(x.in.gw[G]||0).toFixed(1)} tegenover ${x.uit.n} ${(x.uit.gw[G]||0).toFixed(1)}, beiden ${x.in.p===x.uit.p?x.in.p:"wisselbaar binnen de formatie"}`})),
@@ -16936,22 +16962,8 @@ function tekenVeld(box,lijst){
   const bankSom=bn.reduce((a,p)=>a+pt(p),0);
   const capX=band.cap?pt(band.cap):0;
   const xiSom=xi.reduce((a,p)=>a+pt(p),0)+capX*(tcActief?2:1)+(bbActief?bankSom:0);
-  // opstellingsverlies: beste XI zonder aanvoerder tegen jouw XI zonder aanvoerder
-  const xiKaal=xi.reduce((a,p)=>a+(p.gw[g]||0),0);
-  const besteKaal=(()=>{
-    const per={GKP:[],DEF:[],MID:[],FWD:[]};
-    lijst.forEach(p=>per[p.p]&&per[p.p].push(p));
-    for(const k in per) per[k].sort((a,b)=>(b.gw[g]||0)-(a.gw[g]||0));
-    let b=0;
-    for(let d=3;d<=5;d++) for(let m=2;m<=5;m++) for(let f=1;f<=3;f++){
-      if(1+d+m+f!==11) continue;
-      if(per.DEF.length<d||per.MID.length<m||per.FWD.length<f) continue;
-      const som=[...per.GKP.slice(0,1),...per.DEF.slice(0,d),...per.MID.slice(0,m),...per.FWD.slice(0,f)]
-        .reduce((a,x)=>a+(x.gw[g]||0),0);
-      if(som>b) b=som;
-    }
-    return b;})();
-  const verlies=ENKEL?(besteKaal-xiKaal):null;
+  // opstellingsverlies: sterkste elf tegen jouw elf, allebei met de automatische wissel
+  const verlies=ENKEL?sterksteElf(lijst,g).som-metInvallers(xi,bn,g):null;
   // aanvoerderverlies apart
   const capBeste=xi.filter(p=>p.p!=="GKP").reduce((a,p)=>Math.max(a,p.gw[g]||0),0);
   const capNu=band.cap?(band.cap.gw[g]||0):0;
@@ -17136,18 +17148,10 @@ function openCtx(pid,x,y){
 }
 /* zet het sterkste elftal neer voor deze gameweek */
 function optimaliseerXI(){
-  const g=PLANGW, lijst=squadInGW(g);
-  const per={GKP:[],DEF:[],MID:[],FWD:[]};
-  lijst.forEach(p=>per[p.p]&&per[p.p].push(p));
-  for(const k in per) per[k].sort((a,b)=>(b.gw[g]||0)-(a.gw[g]||0));
-  let beste=null;
-  for(let d=3;d<=5;d++) for(let m2=2;m2<=5;m2++) for(let f=1;f<=3;f++){
-    if(1+d+m2+f!==11) continue;
-    if(per.DEF.length<d||per.MID.length<m2||per.FWD.length<f) continue;
-    const xi=[...per.GKP.slice(0,1),...per.DEF.slice(0,d),...per.MID.slice(0,m2),...per.FWD.slice(0,f)];
-    const s2=xi.reduce((a,x)=>a+(x.gw[g]||0),0);
-    if(!beste||s2>beste.s){beste={s:s2,xi};}
-  }
+  const g=PLANGW, lijst=squadInGW(g), beste=sterksteElf(lijst,g);
+  const nu=lijst.filter(p=>p.slot<=11);
+  // een paar honderdsten verschil is geen wissel waard
+  if(beste&&beste.som-metInvallers(nu,lijst.filter(p=>p.slot>11),g)<=.15){ statusUit("Je staat al optimaal opgesteld",true); return; }
   if(!beste) return;
   const inXI=new Set(beste.xi.map(p=>p.id));
   const huidigXI=new Set(lijst.filter(p=>p.slot<=11).map(p=>p.id));
@@ -17885,7 +17889,7 @@ try{ UITSLUIT=new Set(JSON.parse(localStorage.getItem(UITS)||"[]").filter(id=>D.
 function bewaarUitsluit(){ try{ localStorage.setItem(UITS,JSON.stringify([...UITSLUIT])); }catch(e){} }
 function sluitUit(id,aan){ if(aan) UITSLUIT.add(id); else UITSLUIT.delete(id); bewaarUitsluit(); advies(); if(typeof analist==="function") analist(); if($("#solverbox")) solverPaneel(); }
 
-const VASTE_SPELERS=["joão pedro"];
+const VASTE_SPELERS=[];       // namen in kleine letters; nu niemand (Justin, 1 januari 2027)
 /* Justins vaste regels (AGENTS.md), overal dezelfde: wie fit is en vast staat gaat
    er niet uit, en hooguit twee keepers of verdedigers van één club. */
 const blijftVast=p=>VASTE_SPELERS.includes(p.n.toLowerCase())&&(p.status==="a"||p.status==="d");
