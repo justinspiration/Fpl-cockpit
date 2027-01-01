@@ -4865,6 +4865,7 @@ body::after{
 #db tbody td:first-child{ border-radius:9px 0 0 9px; }
 #db tbody td:last-child{ border-radius:0 9px 9px 0; }
 #db tbody tr:hover td{ background:color-mix(in srgb,var(--accent) 7%,transparent); }
+.dbsub{ display:none; }
 .dbclub{ display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10.5px; }
 #db .pos{ font-size:9px; padding:2px 6px; border-radius:99px; background:color-mix(in srgb,var(--fg) 7%,transparent); font-weight:700; letter-spacing:.06em; }
 #db .ster{ border-radius:7px; }
@@ -6136,9 +6137,10 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
         <div class="scroll" style="max-height:560px"><table id="db"></table></div>
         <div class="legend">
           <span><b>Proj</b> expected points van FPL Copilot waar beschikbaar; anders ons model. Inclusief clean sheets en verdedigende bijdrage, niet alleen goals</span>
-          <span><b>P/90</b> punten per 90 minuten in 25/26</span>
-          <span><b>xG</b> verwachte goals (Opta)</span>
+          <span><b>P/90</b> punten per 90 minuten</span>
+          <span><b>xG, xA</b> verwachte goals en assists dit seizoen (FPL)</span>
           <span><b>G−xG</b> goals boven of onder verwachting</span>
+          <span><b>CS</b> clean sheets · <b>xGC</b> verwachte tegengoals terwijl hij speelde</span>
           <span><b>Verw.min</b> verwachte speelminuten per duel (FPL Copilot) · oranje onder 70 = rotatierisico</span>
           <span><b>Floor / Ceil</b> slechte en goede week (20e en 90e percentiel)</span>
           <span><b>DC/90</b> DefCon-acties per 90 min · groen = haalt de drempel</span>
@@ -6432,7 +6434,7 @@ const IK={
   /* pagina-iconen in de navigatie */
   shirt:'<path d="M8 3 4 5.5l2 4 2-1V21h8V8.5l2 1 2-4L16 3a4 4 0 0 1-8 0Z"/>',
   vonk:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/>',
-  loep:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/>',
+  loep:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>',
   krant:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2ZM17 9h3v8a2 2 0 0 1-2 2M7 9h6M7 13h6M7 16h4"/>',
   beker:'<path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6M10 17h4"/>',
   raster:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
@@ -6528,7 +6530,7 @@ function kickTijd(iso,langvorm){
   if(!iso) return "";
   const d=new Date(iso);
   if(isNaN(d)) return "";
-  return d.toLocaleString(undefined,langvorm
+  return d.toLocaleString("nl-NL",langvorm
     ? {weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}
     : {weekday:"short",hour:"2-digit",minute:"2-digit"});
 }
@@ -6656,6 +6658,7 @@ function bronTip(p,g){
                             +(k==="eigen model"?"  (telt licht mee)":""));
   let t="\n\nGW"+g+" \u2014 opbouw van dit cijfer:\n"+regels.join("\n")
         +"\n  = "+Number(p.gw[g]||0).toFixed(2)+" gewogen gemiddelde";
+  if(p.onside!=null&&b.Onside==null&&+g===D.alle_gws[0]) t+="\nOnside, ter controle en niet meegeteld: "+p.onside.toFixed(2);
   if(p.ffkans!=null) t+="\nspeelkans volgens FPL Form: "+Math.round(p.ffkans*100)+"%";
   if(p.bronstrijd) t+="\nLET OP: "+p.bronstrijd;
   return t;
@@ -7075,7 +7078,7 @@ function antwoord(vraag){
     if(s.length){
       const p=s[0];
       h=`<b>${esc(p.n)}</b> — ${esc(p.t)}, ${p.p}, £${p.c.toFixed(1)}m<br>`+
-        `Projectie ${HZ} GW: <b>${proj(p,HZ).toFixed(1)}</b> · ${p.tp} punten in 25/26 · ${p.p90.toFixed(2)} per 90 · ${p.st} starts · eigendom ${p.own.toFixed(1)}%`+
+        `Projectie ${HZ} GW: <b>${proj(p,HZ).toFixed(1)}</b> · ${p.tp} punten in ${esc((D.seizoen&&D.seizoen.live_is)||"dit seizoen")} · ${p.p90.toFixed(2)} per 90 · ${p.st} starts · eigendom ${p.own.toFixed(1)}%`+
         (p.oxg!=null?`<br>Opta: ${p.oxg.toFixed(1)} xG, ${p.ogxg>0?"+":""}${p.ogxg.toFixed(1)} tegenover zijn goals, ${p.oshots} schoten.`:"")+
         `<br>Fixtures: ${esc(fixtureTekst(p,Math.min(HZ,5)))}`;
       h+=tabelKop()+s.map(kaart).join("")+"</tbody></table>";
@@ -7253,12 +7256,13 @@ function solveJS(startSquad,startBudget,gws,startVrij,opt){
   const zettenVoor=(squad,uit,ruimte,venster)=>{
     bouwCache(venster);
     if(uit.p==="GKP"&&uit.status==="a"&&(uit.cpmin||90)>=60) return [];   // keepers alleen bij een probleem
+    if(blijftVast(uit)) return [];
     const have=new Set(squad.map(p=>p.id));
     const clubs={}; squad.forEach(p=>{ if(p.id!==uit.id) clubs[p.t]=(clubs[p.t]||0)+1; });
     const uitW=wsom(uit);
     const uitkomst=[];
     for(const c of POOL[uit.p]){          // al op projectie gesorteerd
-      if(have.has(c.id)||c.c>ruimte+1e-9||(clubs[c.t]||0)>=3) continue;
+      if(have.has(c.id)||c.c>ruimte+1e-9||(clubs[c.t]||0)>=3||teVeelAchter(squad,uit,c)) continue;
       const w=wsom(c)-uitW, vrijgeld=verkoop(uit)-c.c;
       if(!(w>0||(vrijgeld>=0.4&&w>-3.5))) continue;
       uitkomst.push({c,w,vrij:vrijgeld});
@@ -10366,6 +10370,7 @@ function puntenlijn(box,p){
       ${r.punten.map(([g,v])=>`<circle cx="${x(g)}" cy="${y(v)}" r="${i?1.8:3.6}"><title>GW${g} · ${esc(r.naam)} · ${v} pt</title></circle>`).join("")}</g>`).reverse().join("")}
     </svg></div><small>Gameweek · FPL en projecties · ${esc(D.gegenereerd?.slice(0,10)||"datum onbekend")}</small>`;
   const svg=vak.querySelector("svg"), rol=svg.parentElement;
+  rol.scrollLeft=x(D.gw)-rol.clientWidth*.6;   // de komende gameweek in beeld
   const stijl=getComputedStyle(vak);
   // De zwevende tooltip hangt aan body, buiten het HUD-palet.
   const tipReeksen=reeksen.map((r,i)=>i<2?r:{...r,kleur:stijl.getPropertyValue("--s-"+(1+(i-2)%4))});
@@ -10414,7 +10419,7 @@ function profielIn(box,p){
   const rangOp=(haal,omg)=>percentiel(p,haal,omg,GR);
   const somK=x=>gws.reduce((a,g)=>a+(x.gw[g]||0),0);
   const rVerw=rangOp(somK);
-  const POSMV={GKP:"KEEPERS",DEF:"VERDEDIGERS",MID:"MIDDENVELDERS",FWD:"AANVALLERS"};
+  const POSMV={GKP:"keepers",DEF:"verdedigers",MID:"middenvelders",FWD:"aanvallers"};
   const assenRadar=[
     ["Verwachting",rVerw,`${komend.toFixed(1)} verwachte punten over de komende ${gws.length}`],
     ["Speeltijd",rangOp(x=>x.cpmin!=null?x.cpmin:null),`${p.cpmin!=null?p.cpmin+"'":"\u2014"} verwacht per duel`],
@@ -10470,7 +10475,7 @@ function profielIn(box,p){
   const vorm=laatste.length?`<div class="pfvorm"><i class="pfvorm-l">vorm</i>${laatste.map(g=>{const r=hist0[g]||{}; const pt=r.pt||0, sp=(r.min||0)>0;
     const kl=!sp?"leeg":pt>=10?"top":pt>=6?"goed":pt>=3?"ok":"laag";
     return `<b class="${kl}" title="GW${g}${r.opp?" tegen "+esc(r.opp)+(r.thuis?" (T)":" (U)"):""}: ${sp?pt+" punten, "+(r.min||0)+" minuten":"niet gespeeld"}">${sp?pt:"\u2013"}</b>`;}).join("")}</div>`:"";
-  const rang=rVerw?`<div class="pfrang" title="Plaats ${rVerw.plaats} van ${rVerw.n} ${p.p}-spelers op verwachte punten over de komende ${gws.length} gameweeks"><b>#${rVerw.plaats}</b><i>van ${rVerw.n}<br>${(POSMV[p.p]||p.p).toLowerCase()}</i></div>`:"";
+  const rang=rVerw?`<div class="pfrang" title="Plaats ${rVerw.plaats} van ${rVerw.n} ${p.p}-spelers op verwachte punten over de komende ${gws.length} gameweeks"><b>#${rVerw.plaats}</b><i>van ${rVerw.n} <br>${(POSMV[p.p]||p.p).toLowerCase()}</i></div>`:"";
   const maxK=Math.max(...GR.groep.map(somK),1);
 
   const kop=`<div class="pfkop${p.code?" metfoto":""}" style="--k1:${k.hoofd};--k2:${k.acc};--kt:${k.tekst}">
@@ -10544,7 +10549,7 @@ function profielIn(box,p){
 
      Ze door elkaar halen is het ergste van beide. Daarom een schakelaar, en bij
      elk cijfer staat welk seizoen je ziet. */
-  const nuSeizoen=(PFSEIZOEN!=="vorig");
+  const nuSeizoen=(PFSEIZOEN!=="vorig"||p.p==="GKP");   // van keepers hebben we alleen dit seizoen
   const NU_DREMPEL=90;                       // minstens één volledige wedstrijd
   const groepNu=pctGroepNu(p.p,NU_DREMPEL);
   const p90nu=x=>x.smin?x.spt/(x.smin/90):null;
@@ -10607,10 +10612,9 @@ function profielIn(box,p){
   const speelduur=nuSeizoen?`${p.smin||0} minuten in ${p.sst||0} basisplaats${(p.sst||0)===1?"":"en"}`:"";
   const onderliggend=`<section class="pfblok">
     <h4>De onderliggende cijfers
-      <span class="pfseiz" role="group" aria-label="Kies een seizoen">
+      ${p.p==="GKP"?"":`<span class="pfseiz" role="group" aria-label="Kies een seizoen">
         <button data-pfs="nu" aria-pressed="${nuSeizoen}">Dit seizoen</button>
-        <button data-pfs="vorig" aria-pressed="${!nuSeizoen}">${esc(SEIZOEN)}</button>
-      </span></h4>
+        <button data-pfs="vorig" aria-pressed="${!nuSeizoen}">Vorig seizoen</button></span>`}</h4>
     <p class="pfuit">${nuSeizoen
       ? `Wat hij tot nu toe <b>werkelijk</b> heeft gedaan: ${speelduur}. Vergeleken met de
          ${groepNu.n} ${p.p}-spelers die dit seizoen minstens één volledige wedstrijd speelden.
@@ -10703,7 +10707,7 @@ function profielIn(box,p){
   const oPer90=(v)=>oDuels>=5&&v!=null?v/oDuels:null;
   const mkt=marktDiepte(p.t,G);
   const rijen90=[
-    ["Verwachte goals per 90",   oPer90(p.oxg),     2, "2025/26"],
+    ["Verwachte goals per 90",   per90(p.sxg),      2, SEIZOEN],
     ["Schoten per 90",           oPer90(p.oshots),  1, "2025/26"],
     ["Verwachte assists per 90", per90(p.xa),       2, SEIZOEN],
     ["Doelpunten per 90",        per90(p.g),        2, SEIZOEN],
@@ -10721,7 +10725,7 @@ function profielIn(box,p){
       const g2=percentiel(p,x=>{
         const du=x.min?x.min/90:0, od=x.o_min?x.o_min/90:0;
         // Opta-rijen tegen Opta-duels, FPL-rijen tegen FPL-duels
-        if(l.includes("Verwachte goals")) return (od>=5&&x.oxg!=null)?x.oxg/od:null;
+        if(l.includes("Verwachte goals")) return (du>=3&&x.sxg!=null)?x.sxg/du:null;
         if(l.includes("Schoten"))         return (od>=5&&x.oshots!=null)?x.oshots/od:null;
         if(du<3) return null;
         return l.includes("DefCon")?x.dc90
@@ -11909,15 +11913,20 @@ function herkomst(){
     {w:"xG, goals-vs-xG, schoten, conversie",
      b:"Opta via The Analyst", n:opta+" spelers", k:"echt",
      u:"https://theanalyst.com/competition/premier-league/stats"},
-    {w:"xGF en xGA per club",
-     b:"Opta via The Analyst", n:"17 clubs met PL-data", k:"echt",
+    {w:"Kansen per duel van de bookmakers",
+     b:"football-data.co.uk, gemiddelde van alle bookmakers", n:D.ticker.reduce((a,t)=>a+Object.values(t.cellen).flat().filter(metMarkt).length,0)/2+" duels vooruit", k:"echt",
+     u:"https://www.football-data.co.uk/matches.php"},
+    {w:"xG voor en tegen per club, dit seizoen",
+     b:"football-data.co.uk", n:Math.max(0,...Object.values(D.opta_meta.teamdata||{}).map(t=>t.duels||0))+" duels per club", k:"echt",
+     u:"https://www.football-data.co.uk/englandm.php"},
+    {w:"xG voor en tegen per club, vorig seizoen",
+     b:"Opta via The Analyst; Coventry, Hull en Ipswich omgerekend uit de Championship", n:"20 clubs", k:"omgerekend",
      u:"https://theanalyst.com/competition/premier-league/table"},
-    {w:"Coventry, Hull en Ipswich",
-     b:"Championship 25/26, omgerekend −33,5% aanval en +60% tegendoelpunten",
-     n:"3 clubs", k:"omgerekend",
-     u:"https://databetweenthelines.substack.com/p/the-promotion-effect"},
-    {w:"Verwachte goals en clean-sheetkans per duel",
-     b:"Poisson-berekening uit de Opta-cijfers hierboven", n:"alle duels", k:"berekend"},
+    {w:"Verwachte goals en clean sheets per duel",
+     b:"berekend uit de bookmakers en de xG hierboven", n:"alle duels", k:"berekend"},
+    {w:"Tweede mening over verwachte punten",
+     b:"Onside (CC BY 4.0), ter controle; telt alleen mee als FPL Copilot uitvalt", n:D.db.filter(p=>p.onside!=null).length+" spelers", k:"echt",
+     u:"https://onsidearena.com/"},
     {w:"Projectie voor spelers zonder Copilot-cijfer",
      b:"eigen model, geschaald op Copilots niveau (DEF ×"+D.kalibratie.DEF.ratio+", MID ×"+D.kalibratie.MID.ratio+")",
      n:(D.db.length-cp)+" spelers", k:"berekend"},
@@ -11933,12 +11942,12 @@ function herkomst(){
     rijen.map(r=>`<tr><td style="white-space:normal">${esc(r.w)}</td>
       <td style="white-space:normal">${r.u?`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.b)}</a>`:esc(r.b)}</td>
       <td class="club">${esc(r.n)}</td>
-      <td><span class="badge" style="color:${kl[r.k]}">${r.k.toUpperCase()}</span></td></tr>`).join("")+
+      <td><span class="badge" style="color:${kl[r.k]}">${r.k}</span></td></tr>`).join("")+
     `</tbody></table></div>
-     <div class="legend"><span><b>ECHT</b> rechtstreeks opgehaald bij de bron</span>
-       <span><b>OMGEREKEND</b> echte data uit een andere competitie, herschaald</span>
-       <span><b>BEREKEND</b> door ons afgeleid uit echte data</span>
-       <span><b>AANNAME</b> vaste waarde, niet uit data</span></div>`;
+     <div class="legend"><span><b>Echt</b> rechtstreeks opgehaald bij de bron</span>
+       <span><b>Omgerekend</b> echte data uit een andere competitie, herschaald</span>
+       <span><b>Berekend</b> door ons afgeleid uit echte data</span>
+       <span><b>Aanname</b> vaste waarde, niet uit data</span></div>`;
   bron("#src-herkomst",[{label:"deze tabel beschrijft",bron:"alle andere blokken op deze pagina"}]);
 }
 
@@ -12152,28 +12161,58 @@ function tekenAccount(){
     b.onclick=inlogVenster;
   }
 }
+/* De code uit de mail. Op het beginscherm van een iPhone opent een link in Safari
+   en niet in de app; met de code log je in waar je bent. */
+async function inlogCode(email,code){
+  const d=await supa("/auth/v1/verify",{method:"POST",geenToken:true,body:{type:"email",email,token:code}});
+  if(!d||!d.access_token) throw new Error("geen geldige sessie");
+  sesZet({access_token:d.access_token,refresh_token:d.refresh_token,email:(d.user&&d.user.email)||email,
+    verloopt:Date.now()+((d.expires_in||3600)*1000)});
+  await wieBenIk(); await synchroniseer(true); tekenAccount();
+}
+const INLOGWACHT="fplcockpit_inlogwacht_v1";
 function inlogVenster(){
+  let wacht=null; try{ wacht=JSON.parse(localStorage.getItem(INLOGWACHT)||"null"); }catch(e){}
+  if(wacht&&Date.now()-wacht.t>36e5) wacht=null;
   toonVenster("Inloggen",`
-    <p class="leegtxt" style="margin-top:0">Vul je e-mailadres in. Je krijgt een link waarmee je
-      binnenkomt — geen wachtwoord om te onthouden of te lekken. Daarna blijft dit apparaat
-      ingelogd en houden je telefoon en laptop elkaar bij.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    <p class="leegtxt" style="margin-top:0">Vul je e-mailadres in, dan krijg je een code. Daarna blijft dit
+      apparaat ingelogd en staat je plan op je telefoon en je computer hetzelfde.</p>
+    <form id="inlogform" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
       <input id="inlogmail" type="email" autocomplete="email" placeholder="jij@voorbeeld.nl"
         aria-label="E-mailadres" style="flex:1;min-width:200px">
-      <button class="knop" id="inlogdoe">Stuur de link</button>
-    </div>
-    <p class="leegtxt" id="inlogmelding" style="margin-bottom:0"></p>`);
-  const inp=$("#inlogmail"), knop=$("#inlogdoe"), mld=$("#inlogmelding");
-  const doe=async()=>{
+      <button class="knop" id="inlogdoe">Stuur de code</button>
+    </form>
+    <form id="codeform" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" hidden>
+      <input id="inlogcode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="Code uit de mail"
+        aria-label="Code uit de mail" style="flex:1;min-width:200px">
+      <button class="knop" id="codedoe">Log in</button>
+    </form>
+    <p class="leegtxt" id="inlogmelding" role="status" style="margin-bottom:0"></p>`);
+  const inp=$("#inlogmail"), knop=$("#inlogdoe"), mld=$("#inlogmelding"), cf=$("#codeform"), code=$("#inlogcode"), cknop=$("#codedoe");
+  const naarCode=(e,tekst)=>{ cf.hidden=false; cf.style.display="flex"; inp.value=e; mld.textContent=tekst; code.focus(); };
+  cf.style.display="none";
+  $("#inlogform").onsubmit=async ev=>{
+    ev.preventDefault();
     const e=(inp.value||"").trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ mld.textContent="Dat lijkt geen geldig e-mailadres."; return; }
     knop.disabled=true; mld.textContent="Bezig…";
-    try{ await inlogLink(e); mld.textContent=`Verstuurd naar ${e}. Open de link op dit apparaat — dan ben je hier meteen ingelogd.`; }
-    catch(err){ mld.textContent="Versturen lukte niet: "+err.message; knop.disabled=false; }
+    try{ await inlogLink(e); wacht={email:e,t:Date.now()};
+      try{ localStorage.setItem(INLOGWACHT,JSON.stringify(wacht)); }catch(x){}
+      naarCode(e,`Verstuurd naar ${e}. Vul hier de code in, of open de link in de mail.`); }
+    catch(err){ mld.textContent=err.status===429?"Er is net al een code gestuurd. Wacht een minuut en probeer het opnieuw.":"Versturen lukte niet: "+err.message; }
+    knop.disabled=false;
   };
-  knop.onclick=doe;
-  inp.onkeydown=ev=>{ if(ev.key==="Enter") doe(); };
-  setTimeout(()=>inp&&inp.focus(),50);
+  cf.onsubmit=async ev=>{
+    ev.preventDefault();
+    const c=(code.value||"").replace(/\D/g,"");
+    if(c.length<6){ mld.textContent="De code bestaat uit minstens 6 cijfers."; return; }
+    cknop.disabled=true; mld.textContent="Bezig…";
+    try{ await inlogCode((inp.value||"").trim(),c); try{ localStorage.removeItem(INLOGWACHT); }catch(x){}
+      $("#venster")?.remove(); statusUit("Ingelogd, je apparaten houden elkaar nu bij",true); }
+    catch(err){ mld.textContent=err.status===403||err.status===400?"Deze code klopt niet of is verlopen. Kijk in de nieuwste mail.":"Inloggen lukte niet: "+err.message; cknop.disabled=false; }
+  };
+  if(wacht) naarCode(wacht.email,`We stuurden een code naar ${wacht.email}.`);
+  else setTimeout(()=>inp&&inp.focus(),50);
 }
 async function syncStart(){
   if(!syncAan()){ tekenAccount(); return; }
@@ -13523,7 +13562,7 @@ ${combi?`<div class="combi">
       <div class="crij">${combi.keuze.map(o=>`<span class="ck" data-slot="${LEEG.find(l=>l.p===o.x.p&&!combi._g)?"":""}">
         <b>${esc(o.x.n)}</b><span>${esc(o.x.t)} · ${o.x.p} · £${o.x.c.toFixed(1)}m</span>
         <em>${o.xp.toFixed(1)}</em></span>`).join('<i class="plus">+</i>')}
-        <span class="ctot"><b>${combi.som.toFixed(1)}</b><small>PUNTEN OVER ${combi.N===1?"GW"+g:combi.N+" GW"}</small></span>
+        <span class="ctot"><b>${combi.som.toFixed(1)}</b><small>punten over ${combi.N===1?"GW"+g:combi.N+" GW"}</small></span>
       </div>
       <div class="cvoet">
         <button class="cdoe" id="combiDoe">${ik("vink",15)}Vul ${LEEG.length===1?"deze plek":`alle ${LEEG.length} plekken`} in</button>
@@ -14208,9 +14247,8 @@ function uitlegIn(box,p){
         <td class="n"><b style="color:${xpKleur(xp,1)}">${xp.toFixed(1)}</b></td></tr>`;}).join("");
     box.className="explain open";
     box.innerHTML=`<b>${esc(p.n)} — ${ENKEL?`${(p.gw[PLANGW]||0).toFixed(1)} punten in GW${PLANGW}`:`${proj(p,HZ).toFixed(1)} punten over ${HZ} gameweeks`}</b>
-      <div style="margin-top:6px">Deze cijfers komen <b>niet</b> uit ons eigen model maar rechtstreeks van
-      <a href="https://fplcopilot.com/expected-points" target="_blank" rel="noopener">FPL Copilot</a>,
-      een publiek toegankelijk FPL-model met expected points per gameweek.</div>
+      <div style="margin-top:6px">Gewogen gemiddelde van ${esc((p.projbron||"").replace(/^\d+ bronnen: /,""))}.
+      <a href="https://fplcopilot.com/expected-points" target="_blank" rel="noopener">FPL Copilot</a> weegt het zwaarst.${p.onside!=null?` Ter controle: <a href="https://onsidearena.com/" target="_blank" rel="noopener">Onside</a> verwacht ${p.onside.toFixed(1)} in GW${D.gw}.`:""}</div>
       <div class="scroll" style="margin:8px 0"><table><thead><tr>
         <th>Gameweek</th><th>Tegenstander</th><th style="text-align:right">FDR</th>
         <th style="text-align:right" title="Verwachte goals van zijn ploeg">team-xG</th>
@@ -14218,9 +14256,9 @@ function uitlegIn(box,p){
         <th style="text-align:right">Punten</th></tr></thead><tbody>${rijen}</tbody></table></div>
       <div style="font-size:11.5px;color:var(--fg-3)">Verwachte speeltijd volgens Copilot: <b style="color:var(--fg-2)">${p.cpmin}'</b> per wedstrijd ·
         bereik per duel <b style="color:var(--fg-2)">${p.floor}–${p.ceiling}</b> punten (slechte tot goede week)</div>
-      <div>Ter vergelijking uit onze eigen data: ${p.tp} punten in ${p.min} minuten in 25/26
+      <div>Ter vergelijking uit onze eigen data: ${p.tp} punten in ${p.min} minuten in ${esc((D.seizoen&&D.seizoen.live_is)||"dit seizoen")}
       (${p.p90.toFixed(2)} per 90) en ${p.st} starts.
-      ${p.oxg!=null?`Opta: ${p.oxg.toFixed(1)} xG, ${p.ogxg>0?"+":""}${p.ogxg.toFixed(1)} tegenover zijn goals.`:""}</div>
+      ${p.sxg!=null?`Verwachte goals: ${p.sxg.toFixed(1)}, dus ${p.sgxg>0?"+":""}${(p.sgxg||0).toFixed(1)} tegenover zijn goals.`:""}</div>
       <div style="margin-top:7px;color:var(--fg-3)">Voorbij gameweek ${D.copilot_meta.horizon} houdt Copilots horizon op.
       Daarna schalen we ons eigen model zo dat het naadloos op hun niveau aansluit.</div>`;
     return;
@@ -14229,14 +14267,14 @@ function uitlegIn(box,p){
   const u=p.uitleg, tot=proj(p,HZ);
   const bronRegel=p.minbron
     ? `<div style="margin-top:7px;color:var(--warn)">⚑ Minuten handmatig gezet op ${p.minf}: ${esc(p.minbron.reden)} <a href="${esc(p.minbron.bron)}" target="_blank" rel="noopener">bron</a></div>`
-    : `<div style="margin-top:7px"><span class="k">Minutenfactor ${p.minf}</span> — afgeleid uit ${p.st} starts in 25/26 (${p.st}/30, max 1,0).</div>`;
+    : `<div style="margin-top:7px"><span class="k">Minutenfactor ${p.minf}</span> — afgeleid uit ${p.st} starts.</div>`;
   const posUitleg = p.wd>=0.6
     ? `Een ${p.p==="GKP"?"keeper":"verdediger"} verdient het meeste via clean sheets, saves en verdedigende bijdrage — daarom weegt de clean-sheetkans hier ${(p.wd*100).toFixed(0)}% mee en de aanval maar ${(p.wa*100).toFixed(0)}%.`
     : p.wa>=0.9 ? `Een spits scoort vrijwel uitsluitend aanvallende punten, dus de verwachte goals van zijn ploeg wegen 100% mee.`
     : `Een middenvelder verdient zowel aanvallend als via clean sheets; hier ${(p.wa*100).toFixed(0)}% aanval en ${(p.wd*100).toFixed(0)}% verdediging.`;
   box.className="explain open";
   box.innerHTML=`<b>${esc(p.n)} — hoe komt ${tot.toFixed(1)} punten over ${HZ} gameweek${HZ>1?"s":""} tot stand?</b>
-    <div style="margin-top:6px"><span class="k">Basis:</span> ${p.tp} punten in ${p.min} minuten in 25/26 = <b>${p.p90.toFixed(2)} punten per 90 minuten</b>.</div>
+    <div style="margin-top:6px"><span class="k">Basis:</span> ${p.tp} punten in ${p.min} minuten in ${esc((D.seizoen&&D.seizoen.live_is)||"dit seizoen")} = <b>${p.p90.toFixed(2)} punten per 90 minuten</b>.</div>
     ${bronRegel}
     <div style="margin-top:7px">${posUitleg}</div>
     <div class="form">GW${u.gw} tegen ${esc(u.opp)} (${u.thuis?"thuis":"uit"}) — Opta: ${u.xg} verwachte goals, ${u.cs}% clean-sheetkans
@@ -14480,6 +14518,11 @@ function bewaarUitsluit(){ try{ localStorage.setItem(UITS,JSON.stringify([...UIT
 function sluitUit(id,aan){ if(aan) UITSLUIT.add(id); else UITSLUIT.delete(id); bewaarUitsluit(); advies(); if(typeof analist==="function") analist(); if($("#solverbox")) solverPaneel(); }
 
 const VASTE_SPELERS=["calafiori"];
+/* Justins vaste regels (AGENTS.md), overal dezelfde: wie fit is en vast staat gaat
+   er niet uit, en hooguit twee keepers of verdedigers van één club. */
+const blijftVast=p=>VASTE_SPELERS.includes(p.n.toLowerCase())&&p.status==="a";
+const teVeelAchter=(ploeg,uit,c)=>(c.p==="GKP"||c.p==="DEF")&&
+  ploeg.filter(p=>p.id!==uit.id&&p.t===c.t&&(p.p==="GKP"||p.p==="DEF")).length>=2;
 function transferRoutes(g,N){
   const lijst=squadInGW(g), bank=budgetIn(g), vrij=vrijeTransfers(g);
   const heb=new Set(lijst.map(p=>p.id));
@@ -14526,7 +14569,7 @@ function transferRoutes(g,N){
     const uit=[];
     lijst.forEach(cur=>{
       if(cur.p==="GKP"&&cur.status==="a"&&(cur.cpmin||90)>=60) return;   // keepers alleen bij een probleem
-      if(VASTE_SPELERS.includes(cur.n.toLowerCase())&&cur.status==="a") return;   // Justins vaste spelers (AGENTS.md)
+      if(blijftVast(cur)) return;
       const vast=goed(cur);
       pool.filter(c=>c.p===cur.p).forEach(c=>{
         const r=waarde(c)-waarde(cur);
@@ -14788,6 +14831,7 @@ function advies(){
   // presteert of niet beschikbaar is, verschijnt hier. Dat voorkomt dat je een
   // City-verdediger wegdoet omdat er ergens 0,4 punt te halen valt.
   const reden=(cur)=>{
+    if(blijftVast(cur)) return null;
     if(["i","s","u","n"].includes(cur.status)) return {r:"niet beschikbaar",dwang:true};
     if(cur.status==="d") return {r:"twijfelgeval",dwang:true};
     if((cur.cpmin||90)<60) return {r:`maar ${cur.cpmin}' verwacht`,dwang:true};
@@ -14802,7 +14846,7 @@ function advies(){
     for(const c of D.db){
       if(c.p!==cur.p||heb.has(c.id)||c.c>room) continue;
       if(["i","s","u","n"].includes(c.status)||(c.cpmin||0)<60) continue;
-      if(c.t!==cur.t&&(clubs[c.t]||0)>=3) continue;
+      if((c.t!==cur.t&&(clubs[c.t]||0)>=3)||teVeelAchter(lijst,cur,c)) continue;
       const w=somGW(c,PLANGW,HOR)-somGW(cur,PLANGW,HOR);
       if(w>top) top=w;
     }
@@ -14824,7 +14868,7 @@ function advies(){
       // dezelfde kwaliteitsvloer als de routes; alleen bij een noodgeval
       // (geblesseerd, geschorst) volstaat een gewone basisspeler
       if(!voldoetVloer(c,PLANGW,HOR)&&!(rd.dwang&&(c.cpmin||0)>=60)) return;
-      if(c.t!==cur.t&&(clubs[c.t]||0)>=3) return;
+      if((c.t!==cur.t&&(clubs[c.t]||0)>=3)||teVeelAchter(lijst,cur,c)) return;
       const r=reeksVan(c,PLANGW,HOR);
       if(r.langst<REEKS) return;                        // geen eendagsvlieg
       const winst=somGW(c,PLANGW,N)-somGW(cur,PLANGW,N);
@@ -14851,13 +14895,13 @@ function advies(){
   // maar je een serieuze upgrade ook niet mist.
   const kans=[];
   lijst.forEach(cur=>{
-    if(cur.p==="GKP") return;
+    if(cur.p==="GKP"||blijftVast(cur)) return;
     const room=bank+cur.c;
     D.db.forEach(c=>{
       if(c.p!==cur.p||heb.has(c.id)||c.c>room) return;
       if(["i","s","u","n"].includes(c.status)||!speeltMee(c,45)) return;
       if(!voldoetVloer(c,PLANGW,Math.max(N,5))) return;
-      if(c.t!==cur.t&&(clubs[c.t]||0)>=3) return;
+      if((c.t!==cur.t&&(clubs[c.t]||0)>=3)||teVeelAchter(lijst,cur,c)) return;
       const w=somGW(c,PLANGW,Math.max(N,5))-somGW(cur,PLANGW,Math.max(N,5));
       const r=reeksVan(c,PLANGW,Math.max(N,5));
       const ondergrens=Math.max(0.9,3.0*N/5), bovengrens=Math.max(1.2,4.0*N/5);
@@ -14885,14 +14929,14 @@ function advies(){
     const N2=hzVan("transfers");
     const vrij=[];
     lijst.forEach(cur=>{
-      if(cur.p==="GKP") return;
+      if(cur.p==="GKP"||blijftVast(cur)) return;
       const room=bank+cur.c;
       let best=null;
       D.db.forEach(c=>{
         if(c.p!==cur.p||heb.has(c.id)||c.c>room) return;
         if(["i","s","u","n"].includes(c.status)||!speeltMee(c,45)) return;
         if(!voldoetVloer(c,PLANGW,N2)) return;
-        if(c.t!==cur.t&&(clubs[c.t]||0)>=3) return;
+        if((c.t!==cur.t&&(clubs[c.t]||0)>=3)||teVeelAchter(lijst,cur,c)) return;
         const w=somGW(c,PLANGW,N2)-somGW(cur,PLANGW,N2);
         if(!best||w>best.w) best={c,w};
       });
@@ -14915,7 +14959,7 @@ function advies(){
           <span class="fxs">${strook(v.c,5,PLANGW)}</span>
           <span class="kost" style="color:${v.c.c>v.cur.c?"var(--warn)":"var(--good)"}">${
             v.c.c>v.cur.c?"−":"+"}£${Math.abs(v.c.c-v.cur.c).toFixed(1)}m</span>
-          <span class="wns">+${v.w.toFixed(1)}${v.tm&&v.tm.beste.gw!==PLANGW?`<small>BESTE: GW${v.tm.beste.gw}</small>`:"<small>NU</small>"}</span>
+          <span class="wns">+${v.w.toFixed(1)}${v.tm&&v.tm.beste.gw!==PLANGW?`<small>beste: GW${v.tm.beste.gw}</small>`:"<small>nu</small>"}</span>
           <button class="doe" data-uit="${v.cur.id}" data-in="${v.c.id}">Plan</button>
         </div>`).join("")}</div>`:""}`;
     box.querySelectorAll(".kansen .doe").forEach(b=>b.onclick=()=>{
@@ -14955,10 +14999,10 @@ function advies(){
     return `<div class="trow${gepland?" open":""}" data-i="${i}">
       <div class="hd">
         <span class="caret">${ik("chevron",13)}</span>
-        <span class="nm">${clubTegel(r.cur.t)}<span class="nmtxt"><b>${esc(r.cur.n)}</b><span>${esc(r.cur.t)} · £${r.cur.c.toFixed(1)}m · <em style="font-style:normal;color:${r.rd.dwang?"var(--bad)":r.rd.kans?"var(--good)":"var(--warn)"}">${esc(r.rd.r)}</em>${gepland?" · WISSEL GEPLAND":""}</span></span></span>
+        <span class="nm">${clubTegel(r.cur.t)}<span class="nmtxt"><b>${esc(r.cur.n)}</b><span>${esc(r.cur.t)} · £${r.cur.c.toFixed(1)}m · <em style="font-style:normal;color:${r.rd.dwang?"var(--bad)":r.rd.kans?"var(--good)":"var(--warn)"}">${esc(r.rd.r)}</em>${gepland?" · wissel gepland":""}</span></span></span>
         <span class="fxs">${strook(r.cur,5,PLANGW)}</span>
         ${mini(r.cur)}
-        <span class="best">+${r.opties[0].d.toFixed(1)}<small>OVER ${hzVan("transfers")===1?"GW"+PLANGW:hzVan("transfers")+" GW"}</small></span>
+        <span class="best">+${r.opties[0].d.toFixed(1)}<small>over ${hzVan("transfers")===1?"GW"+PLANGW:hzVan("transfers")+" GW"}</small></span>
       </div>
       <div class="opts">${r.opties.map(o=>{
         const actief=gepland&&gepland["in"]===o.c.id;
@@ -14999,7 +15043,7 @@ function advies(){
         <span class="in">${clubTegel(k.c.t,"klein")}<span class="ktxt"><b>${esc(k.c.n)}</b><span>${esc(k.c.t)} · £${k.c.c.toFixed(1)}m · ${k.c.own.toFixed(1)}%</span></span></span>
         <span class="fxs">${strook(k.c,5,PLANGW)}</span>
         <span class="kost" style="color:${k.kosten>0?"var(--warn)":"var(--good)"}">${k.kosten>0?"−":"+"}£${Math.abs(k.kosten).toFixed(1)}m</span>
-        <span class="wns">+${k.w.toFixed(1)}<small>${k.r.langst} WK OP RIJ</small></span>
+        <span class="wns">+${k.w.toFixed(1)}<small>${k.r.langst} weken op rij</small></span>
         <button class="doe" data-uit="${k.cur.id}" data-in="${k.c.id}">Plan</button>
       </div>`).join("")}</div>`);
     box.querySelectorAll(".kansen .doe").forEach(b=>b.onclick=()=>{
@@ -15252,7 +15296,7 @@ function dbDraw(){
   const cols=[["ster","",0],["n","Speler",0],["t","Club",0],["p","Pos",0],["c","£",1],["proj",`Proj`,1],
     ["floor","Floor",1],["ceiling","Ceil",1],
     ["tp","Ptn",1],["p90","P/90",1],["own","Eig%",1],["cpmin","Verw.min",1],["st","Starts",1],["min","Min",1],
-    ["g","G",1],["a","A",1],["oxg","xG",1],["ogxg","G−xG",1],["oshots","Sh",1],["oxgs","xG/sh",1],
+    ["g","G",1],["a","A",1],["sxg","xG",1],["sxa","xA",1],["sgxg","G−xG",1],["sxg90","xG/90",1],["sxa90","xA/90",1],["scs","CS",1],["sxgc","xGC",1],["oshots","Sh 25/26",1],
     ["dc90","DC/90",1],["dc","DC",1],["cbi","CBI",1],["tkl","Tkl",1],["rec","Rec",1],
     ["bonus","Bon",1],["bps","BPS",1],["set","Set",0]];
   const r=dbRows();
@@ -15270,7 +15314,7 @@ function dbDraw(){
     const na=v=>v==null?'<span style="color:var(--fg-3)">–</span>':v;
     h+=`<tr><td><button class="ster" aria-pressed="${watchAan(p.id)}" data-ster="${p.id}"
         aria-label="${watchAan(p.id)?"Uit je volglijst halen":"Volgen"}" title="${watchAan(p.id)?"Uit je volglijst halen":"Volgen"}">${ik(watchAan(p.id)?"sterVol":"ster",13)}</button></td>
-      <td>${spnm(p)}${fl}</td><td class="club">${esc(p.t)}${prom}</td>
+      <td>${spnm(p)}${fl}<small class="dbsub">${esc(p.t)} · ${p.p}</small></td><td class="club">${esc(p.t)}${prom}</td>
       <td><span class="pos">${p.p}</span></td><td class="n">${p.c.toFixed(1)}</td>
       <td class="n"><b>${dbProj(p).toFixed(1)}</b></td>
       <td class="n" style="color:var(--fg-3)">${p.floor}</td>
@@ -15280,9 +15324,11 @@ function dbDraw(){
       <td class="n" style="color:${p.cpmin==null?"var(--fg-3)":p.cpmin<70?"var(--warn)":p.cpmin>=85?"var(--good)":""}">${p.cpmin!=null?p.cpmin+"'":"–"}</td>
       <td class="n">${p.st}</td><td class="n">${p.min}</td>
       <td class="n">${p.g}</td><td class="n">${p.a}</td>
-      <td class="n">${na(p.oxg!=null?p.oxg.toFixed(1):null)}</td>
-      <td class="n" style="color:${p.ogxg==null?"":p.ogxg>0?"var(--good)":"var(--bad)"}">${na(p.ogxg!=null?(p.ogxg>0?"+":"")+p.ogxg.toFixed(1):null)}</td>
-      <td class="n">${na(p.oshots)}</td><td class="n">${na(p.oxgs!=null?p.oxgs.toFixed(2):null)}</td>
+      <td class="n">${na(p.sxg!=null?p.sxg.toFixed(1):null)}</td><td class="n">${na(p.sxa!=null?p.sxa.toFixed(1):null)}</td>
+      <td class="n" style="color:${!p.sgxg?"":p.sgxg>0?"var(--good)":"var(--bad)"}">${na(p.sgxg!=null?(p.sgxg>0?"+":"")+p.sgxg.toFixed(1):null)}</td>
+      <td class="n">${na(p.sxg90!=null?p.sxg90.toFixed(2):null)}</td><td class="n">${na(p.sxa90!=null?p.sxa90.toFixed(2):null)}</td>
+      <td class="n">${na(p.scs)}</td><td class="n">${na(p.sxgc!=null?p.sxgc.toFixed(1):null)}</td>
+      <td class="n">${na(p.oshots)}</td>
       <td class="n" style="color:${p.drempel&&p.dc90>=p.drempel?"var(--good)":p.drempel&&p.dc90>=p.drempel-2?"var(--warn)":""}">${p.dc90?p.dc90.toFixed(1):"–"}</td>
       <td class="n">${p.dc||"–"}</td><td class="n">${p.cbi||"–"}</td>
       <td class="n">${p.tkl||"–"}</td><td class="n">${p.rec||"–"}</td>
@@ -15312,7 +15358,7 @@ document.querySelectorAll("[data-pos]").forEach(b=>b.onclick=()=>{pos=b.dataset.
 $("#fpen").onclick=e=>{onlyPen=!onlyPen;e.target.setAttribute("aria-pressed",onlyPen);dbDraw();};
 $("#ffit").onclick=e=>{onlyFit=!onlyFit;e.target.setAttribute("aria-pressed",onlyFit);dbDraw();};
 try{ WATCH=JSON.parse(localStorage.getItem("fplcockpit_watch_v1")||"[]").filter(x=>D.db.some(p=>p.id===x)); }catch(e){ WATCH=[]; }
-$("#dbtag").textContent="xG-kolommen: Opta · – = geen Opta-match (meestal keepers)";
+$("#dbtag").textContent="cijfers van dit seizoen · schoten van vorig seizoen";
 
 
 /* ══════════════════════════════════════════════════════════════════════

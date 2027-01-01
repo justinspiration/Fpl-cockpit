@@ -132,3 +132,6 @@ setInterval(()=>{ if(!document.hidden&&Date.now()-laatstGekeken>9e5) kijkNieuw(f
 try{ const [v,s]=JSON.parse(sessionStorage.getItem("cockpit_plek")||"[]"); if(v&&VLAKNAAM[v]&&v!=="team") s?gaNaarSub(v,s):gaNaar(v); }catch(e){}
 apKop();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw-cockpit.js",{scope:"./cockpit.html"}).catch(()=>{});
+
+/* Uitleg onder een kop: één tik open, één tik dicht. */
+document.addEventListener("click",e=>{ const h=e.target.closest(".pfblok>h4,.ins>h4"); if(h&&!e.target.closest("button,a")&&h.nextElementSibling?.matches("p")) h.parentElement.classList.toggle("toonuit"); });

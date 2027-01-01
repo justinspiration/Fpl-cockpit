@@ -69,7 +69,7 @@
 
 /* ── Meer ────────────────────────────────────────────────────────────────── */
 .jas body>#apmeer{position:fixed;inset:auto 0 0;width:100%;max-width:560px;max-height:88dvh;margin:0 auto;padding:10px 16px calc(14px + var(--onder));border:0;border-radius:20px 20px 0 0;background:var(--ink-2);color:var(--fg);overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .22s var(--uit)}
-#apmeer.open{transform:none}
+.jas body>#apmeer.open{transform:none}
 #apmeer::backdrop{background:#020b19a6;opacity:0;transition:opacity .2s}#apmeer.open::backdrop{opacity:1}
 .apgreep{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 #apmeer h2{font:italic 900 27px/1 var(--kop);margin:0 0 8px}

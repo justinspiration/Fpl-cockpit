@@ -1,225 +1,260 @@
 {
- "_bron": "OddsPortal — https://www.oddsportal.com/football/england/premier-league/",
- "_markt": "1X2, gemiddelde van de getoonde bookmakers",
- "_opgehaald": "2026-08-31T15:15:10.620Z",
- "_methode": "1X2-odds ontdaan van de bookmakersmarge (proportioneel), daarna de twee doelpuntverwachtingen exact opgelost zodat een Poisson-model diezelfde drie kansen oplevert. Clean sheet volgt als e^(-lambda) van de tegenstander.",
+ "_bron": "football-data.co.uk",
+ "_markt": "1X2 en meer/minder dan 2,5 goals, gemiddelde van de bookmakers",
+ "_opgehaald": "2027-01-01T15:13:05Z",
+ "_url": "https://www.football-data.co.uk/matches.php",
+ "_methode": "Quoteringen ontdaan van de bookmakersmarge, daarna de twee doelpuntverwachtingen opgelost zodat een Poisson-model dezelfde kansen oplevert. Clean sheet volgt als e^(-lambda) van de tegenstander.",
  "_aannames": [
   "Poisson-verdeling per ploeg",
   "beide ploegen scoren onafhankelijk",
   "marge proportioneel verdeeld over de drie uitkomsten"
  ],
- "_grootste_afwijking": 6e-05,
- "_duels": 21,
+ "_grootste_afwijking": 0.0,
+ "_duels": 10,
  "per_club": {
-  "AVL": [
+  "LEE": [
    {
-    "thuis": "AVL",
-    "uit": "ARS",
-    "tijd": "21:00",
+    "thuis": "LEE",
+    "uit": "EVE",
+    "datum": "01/01/2027",
+    "tijd": "20:00",
     "odds": {
-     "thuis": 6.2,
-     "gelijk": 4.43,
-     "uit": 1.5
+     "thuis": 1.79,
+     "gelijk": 3.5,
+     "uit": 4.5,
+     "over": 2.01,
+     "onder": 1.75
     },
-    "marge": 5.37,
+    "marge": 6.66,
     "kans": {
-     "thuis": 15.3,
-     "gelijk": 21.4,
-     "uit": 63.3
+     "thuis": 52.4,
+     "gelijk": 26.8,
+     "uit": 20.8
     },
     "xg": {
-     "thuis": 0.817,
-     "uit": 1.917
+     "thuis": 1.608,
+     "uit": 0.928
     },
     "cs": {
-     "thuis": 14.7,
-     "uit": 44.2
+     "thuis": 39.5,
+     "uit": 20.0
     },
     "afwijking": 0.0,
     "thuisduel": true
-   },
+   }
+  ],
+  "EVE": [
    {
-    "thuis": "HUL",
-    "uit": "AVL",
-    "tijd": "18:30",
+    "thuis": "LEE",
+    "uit": "EVE",
+    "datum": "01/01/2027",
+    "tijd": "20:00",
     "odds": {
-     "thuis": 4.1,
-     "gelijk": 3.66,
-     "uit": 1.83
+     "thuis": 1.79,
+     "gelijk": 3.5,
+     "uit": 4.5,
+     "over": 2.01,
+     "onder": 1.75
     },
-    "marge": 6.36,
+    "marge": 6.66,
     "kans": {
-     "thuis": 22.9,
-     "gelijk": 25.7,
-     "uit": 51.4
+     "thuis": 52.4,
+     "gelijk": 26.8,
+     "uit": 20.8
     },
     "xg": {
-     "thuis": 0.934,
-     "uit": 1.537
+     "thuis": 1.608,
+     "uit": 0.928
     },
     "cs": {
-     "thuis": 21.5,
-     "uit": 39.3
+     "thuis": 39.5,
+     "uit": 20.0
     },
     "afwijking": 0.0,
     "thuisduel": false
-   },
+   }
+  ],
+  "BHA": [
    {
-    "thuis": "AVL",
-    "uit": "NFO",
-    "tijd": "16:00",
+    "thuis": "BHA",
+    "uit": "MUN",
+    "datum": "02/01/2027",
+    "tijd": "12:30",
     "odds": {
-     "thuis": 1.94,
-     "gelijk": 3.58,
-     "uit": 3.78
+     "thuis": 1.8,
+     "gelijk": 3.97,
+     "uit": 3.87,
+     "over": 1.5,
+     "onder": 2.49
     },
-    "marge": 5.93,
+    "marge": 6.58,
     "kans": {
-     "thuis": 48.7,
-     "gelijk": 26.4,
-     "uit": 25.0
+     "thuis": 52.1,
+     "gelijk": 23.6,
+     "uit": 24.2
     },
     "xg": {
-     "thuis": 1.467,
-     "uit": 0.97
+     "thuis": 1.942,
+     "uit": 1.277
     },
     "cs": {
-     "thuis": 37.9,
-     "uit": 23.1
+     "thuis": 27.9,
+     "uit": 14.3
     },
     "afwijking": 0.0,
     "thuisduel": true
+   }
+  ],
+  "MUN": [
+   {
+    "thuis": "BHA",
+    "uit": "MUN",
+    "datum": "02/01/2027",
+    "tijd": "12:30",
+    "odds": {
+     "thuis": 1.8,
+     "gelijk": 3.97,
+     "uit": 3.87,
+     "over": 1.5,
+     "onder": 2.49
+    },
+    "marge": 6.58,
+    "kans": {
+     "thuis": 52.1,
+     "gelijk": 23.6,
+     "uit": 24.2
+    },
+    "xg": {
+     "thuis": 1.942,
+     "uit": 1.277
+    },
+    "cs": {
+     "thuis": 27.9,
+     "uit": 14.3
+    },
+    "afwijking": 0.0,
+    "thuisduel": false
    }
   ],
   "ARS": [
    {
-    "thuis": "AVL",
-    "uit": "ARS",
-    "tijd": "21:00",
-    "odds": {
-     "thuis": 6.2,
-     "gelijk": 4.43,
-     "uit": 1.5
-    },
-    "marge": 5.37,
-    "kans": {
-     "thuis": 15.3,
-     "gelijk": 21.4,
-     "uit": 63.3
-    },
-    "xg": {
-     "thuis": 0.817,
-     "uit": 1.917
-    },
-    "cs": {
-     "thuis": 14.7,
-     "uit": 44.2
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
     "thuis": "ARS",
-    "uit": "CHE",
-    "tijd": "17:30",
+    "uit": "IPS",
+    "datum": "02/01/2027",
+    "tijd": "15:00",
     "odds": {
-     "thuis": 1.68,
-     "gelijk": 3.67,
-     "uit": 5.1
+     "thuis": 1.16,
+     "gelijk": 7.61,
+     "uit": 14.19,
+     "over": 1.41,
+     "onder": 2.79
     },
-    "marge": 6.38,
+    "marge": 6.39,
     "kans": {
-     "thuis": 56.0,
-     "gelijk": 25.6,
-     "uit": 18.4
+     "thuis": 81.0,
+     "gelijk": 12.4,
+     "uit": 6.6
     },
     "xg": {
-     "thuis": 1.545,
-     "uit": 0.763
+     "thuis": 2.754,
+     "uit": 0.666
     },
     "cs": {
-     "thuis": 46.6,
-     "uit": 21.3
+     "thuis": 51.4,
+     "uit": 6.4
     },
     "afwijking": 0.0,
     "thuisduel": true
-   },
+   }
+  ],
+  "IPS": [
    {
-    "thuis": "SUN",
-    "uit": "ARS",
-    "tijd": "21:00",
+    "thuis": "ARS",
+    "uit": "IPS",
+    "datum": "02/01/2027",
+    "tijd": "15:00",
     "odds": {
-     "thuis": 6.4,
-     "gelijk": 4.1,
-     "uit": 1.52
+     "thuis": 1.16,
+     "gelijk": 7.61,
+     "uit": 14.19,
+     "over": 1.41,
+     "onder": 2.79
     },
-    "marge": 5.8,
+    "marge": 6.39,
     "kans": {
-     "thuis": 14.8,
-     "gelijk": 23.1,
-     "uit": 62.2
+     "thuis": 81.0,
+     "gelijk": 12.4,
+     "uit": 6.6
     },
     "xg": {
-     "thuis": 0.708,
-     "uit": 1.741
+     "thuis": 2.754,
+     "uit": 0.666
     },
     "cs": {
-     "thuis": 17.5,
-     "uit": 49.3
+     "thuis": 51.4,
+     "uit": 6.4
     },
     "afwijking": 0.0,
     "thuisduel": false
    }
   ],
-  "IPS": [
+  "BRE": [
    {
-    "thuis": "IPS",
-    "uit": "LIV",
-    "tijd": "21:00",
+    "thuis": "BRE",
+    "uit": "CRY",
+    "datum": "02/01/2027",
+    "tijd": "15:00",
     "odds": {
-     "thuis": 5,
-     "gelijk": 4.41,
-     "uit": 1.57
+     "thuis": 1.58,
+     "gelijk": 4.29,
+     "uit": 5.06,
+     "over": 1.54,
+     "onder": 2.36
     },
-    "marge": 6.37,
+    "marge": 6.36,
     "kans": {
-     "thuis": 18.8,
-     "gelijk": 21.3,
-     "uit": 59.9
+     "thuis": 59.5,
+     "gelijk": 21.9,
+     "uit": 18.6
     },
     "xg": {
-     "thuis": 1.02,
-     "uit": 1.99
+     "thuis": 2.056,
+     "uit": 1.073
     },
     "cs": {
-     "thuis": 13.7,
-     "uit": 36.1
+     "thuis": 34.2,
+     "uit": 12.8
     },
     "afwijking": 0.0,
     "thuisduel": true
-   },
+   }
+  ],
+  "CRY": [
    {
-    "thuis": "CRY",
-    "uit": "IPS",
-    "tijd": "16:00",
+    "thuis": "BRE",
+    "uit": "CRY",
+    "datum": "02/01/2027",
+    "tijd": "15:00",
     "odds": {
-     "thuis": 1.84,
-     "gelijk": 3.65,
-     "uit": 4.25
+     "thuis": 1.58,
+     "gelijk": 4.29,
+     "uit": 5.06,
+     "over": 1.54,
+     "onder": 2.36
     },
-    "marge": 5.27,
+    "marge": 6.36,
     "kans": {
-     "thuis": 51.6,
-     "gelijk": 26.0,
-     "uit": 22.4
+     "thuis": 59.5,
+     "gelijk": 21.9,
+     "uit": 18.6
     },
     "xg": {
-     "thuis": 1.51,
-     "uit": 0.895
+     "thuis": 2.056,
+     "uit": 1.073
     },
     "cs": {
-     "thuis": 40.8,
-     "uit": 22.1
+     "thuis": 34.2,
+     "uit": 12.8
     },
     "afwijking": 0.0,
     "thuisduel": false
@@ -227,485 +262,92 @@
   ],
   "LIV": [
    {
-    "thuis": "IPS",
-    "uit": "LIV",
-    "tijd": "21:00",
-    "odds": {
-     "thuis": 5,
-     "gelijk": 4.41,
-     "uit": 1.57
-    },
-    "marge": 6.37,
-    "kans": {
-     "thuis": 18.8,
-     "gelijk": 21.3,
-     "uit": 59.9
-    },
-    "xg": {
-     "thuis": 1.02,
-     "uit": 1.99
-    },
-    "cs": {
-     "thuis": 13.7,
-     "uit": 36.1
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
     "thuis": "LIV",
-    "uit": "FUL",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.46,
-     "gelijk": 4.75,
-     "uit": 6.3
-    },
-    "marge": 5.42,
-    "kans": {
-     "thuis": 65.0,
-     "gelijk": 20.0,
-     "uit": 15.1
-    },
-    "xg": {
-     "thuis": 2.088,
-     "uit": 0.892
-    },
-    "cs": {
-     "thuis": 41.0,
-     "uit": 12.4
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   }
-  ],
-  "NEW": [
-   {
-    "thuis": "NEW",
-    "uit": "BOU",
-    "tijd": "13:30",
-    "odds": {
-     "thuis": 2.22,
-     "gelijk": 3.67,
-     "uit": 2.92
-    },
-    "marge": 6.54,
-    "kans": {
-     "thuis": 42.3,
-     "gelijk": 25.6,
-     "uit": 32.1
-    },
-    "xg": {
-     "thuis": 1.466,
-     "uit": 1.245
-    },
-    "cs": {
-     "thuis": 28.8,
-     "uit": 23.1
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   },
-   {
-    "thuis": "LEE",
-    "uit": "NEW",
-    "tijd": "21:00",
-    "odds": {
-     "thuis": 2.55,
-     "gelijk": 3.45,
-     "uit": 2.66
-    },
-    "marge": 5.8,
-    "kans": {
-     "thuis": 37.1,
-     "gelijk": 27.4,
-     "uit": 35.5
-    },
-    "xg": {
-     "thuis": 1.235,
-     "uit": 1.203
-    },
-    "cs": {
-     "thuis": 30.0,
-     "uit": 29.1
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   }
-  ],
-  "BOU": [
-   {
-    "thuis": "NEW",
-    "uit": "BOU",
-    "tijd": "13:30",
-    "odds": {
-     "thuis": 2.22,
-     "gelijk": 3.67,
-     "uit": 2.92
-    },
-    "marge": 6.54,
-    "kans": {
-     "thuis": 42.3,
-     "gelijk": 25.6,
-     "uit": 32.1
-    },
-    "xg": {
-     "thuis": 1.466,
-     "uit": 1.245
-    },
-    "cs": {
-     "thuis": 28.8,
-     "uit": 23.1
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
-    "thuis": "BOU",
-    "uit": "BRE",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 2.48,
-     "gelijk": 3.58,
-     "uit": 2.69
-    },
-    "marge": 5.43,
-    "kans": {
-     "thuis": 38.2,
-     "gelijk": 26.5,
-     "uit": 35.3
-    },
-    "xg": {
-     "thuis": 1.322,
-     "uit": 1.258
-    },
-    "cs": {
-     "thuis": 28.4,
-     "uit": 26.7
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   }
-  ],
-  "BRE": [
-   {
-    "thuis": "BRE",
-    "uit": "SUN",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.58,
-     "gelijk": 3.99,
-     "uit": 5.57
-    },
-    "marge": 6.31,
-    "kans": {
-     "thuis": 59.5,
-     "gelijk": 23.6,
-     "uit": 16.9
-    },
-    "xg": {
-     "thuis": 1.716,
-     "uit": 0.787
-    },
-    "cs": {
-     "thuis": 45.5,
-     "uit": 18.0
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   },
-   {
-    "thuis": "BOU",
-    "uit": "BRE",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 2.48,
-     "gelijk": 3.58,
-     "uit": 2.69
-    },
-    "marge": 5.43,
-    "kans": {
-     "thuis": 38.2,
-     "gelijk": 26.5,
-     "uit": 35.3
-    },
-    "xg": {
-     "thuis": 1.322,
-     "uit": 1.258
-    },
-    "cs": {
-     "thuis": 28.4,
-     "uit": 26.7
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   }
-  ],
-  "SUN": [
-   {
-    "thuis": "BRE",
-    "uit": "SUN",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.58,
-     "gelijk": 3.99,
-     "uit": 5.57
-    },
-    "marge": 6.31,
-    "kans": {
-     "thuis": 59.5,
-     "gelijk": 23.6,
-     "uit": 16.9
-    },
-    "xg": {
-     "thuis": 1.716,
-     "uit": 0.787
-    },
-    "cs": {
-     "thuis": 45.5,
-     "uit": 18.0
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
-    "thuis": "SUN",
-    "uit": "ARS",
-    "tijd": "21:00",
-    "odds": {
-     "thuis": 6.4,
-     "gelijk": 4.1,
-     "uit": 1.52
-    },
-    "marge": 5.8,
-    "kans": {
-     "thuis": 14.8,
-     "gelijk": 23.1,
-     "uit": 62.2
-    },
-    "xg": {
-     "thuis": 0.708,
-     "uit": 1.741
-    },
-    "cs": {
-     "thuis": 17.5,
-     "uit": 49.3
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   }
-  ],
-  "BHA": [
-   {
-    "thuis": "BHA",
-    "uit": "LEE",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.83,
-     "gelijk": 3.62,
-     "uit": 4.13
-    },
-    "marge": 6.48,
-    "kans": {
-     "thuis": 51.3,
-     "gelijk": 25.9,
-     "uit": 22.7
-    },
-    "xg": {
-     "thuis": 1.516,
-     "uit": 0.914
-    },
-    "cs": {
-     "thuis": 40.1,
-     "uit": 22.0
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   },
-   {
-    "thuis": "COV",
-    "uit": "BHA",
+    "uit": "COV",
+    "datum": "02/01/2027",
     "tijd": "15:00",
     "odds": {
-     "thuis": 4.4,
-     "gelijk": 3.78,
-     "uit": 1.77
+     "thuis": 1.22,
+     "gelijk": 6.6,
+     "uit": 10.23,
+     "over": 1.33,
+     "onder": 3.21
     },
-    "marge": 5.68,
+    "marge": 6.89,
     "kans": {
-     "thuis": 21.5,
-     "gelijk": 25.0,
-     "uit": 53.5
+     "thuis": 76.7,
+     "gelijk": 14.2,
+     "uit": 9.1
     },
     "xg": {
-     "thuis": 0.914,
-     "uit": 1.6
+     "thuis": 2.774,
+     "uit": 0.882
     },
     "cs": {
-     "thuis": 20.2,
-     "uit": 40.1
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   }
-  ],
-  "LEE": [
-   {
-    "thuis": "BHA",
-    "uit": "LEE",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.83,
-     "gelijk": 3.62,
-     "uit": 4.13
-    },
-    "marge": 6.48,
-    "kans": {
-     "thuis": 51.3,
-     "gelijk": 25.9,
-     "uit": 22.7
-    },
-    "xg": {
-     "thuis": 1.516,
-     "uit": 0.914
-    },
-    "cs": {
-     "thuis": 40.1,
-     "uit": 22.0
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
-    "thuis": "LEE",
-    "uit": "NEW",
-    "tijd": "21:00",
-    "odds": {
-     "thuis": 2.55,
-     "gelijk": 3.45,
-     "uit": 2.66
-    },
-    "marge": 5.8,
-    "kans": {
-     "thuis": 37.1,
-     "gelijk": 27.4,
-     "uit": 35.5
-    },
-    "xg": {
-     "thuis": 1.235,
-     "uit": 1.203
-    },
-    "cs": {
-     "thuis": 30.0,
-     "uit": 29.1
+     "thuis": 41.4,
+     "uit": 6.2
     },
     "afwijking": 0.0,
     "thuisduel": true
-   }
-  ],
-  "MCI": [
-   {
-    "thuis": "MCI",
-    "uit": "COV",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.19,
-     "gelijk": 7.27,
-     "uit": 11.33
-    },
-    "marge": 6.61,
-    "kans": {
-     "thuis": 78.8,
-     "gelijk": 12.9,
-     "uit": 8.3
-    },
-    "xg": {
-     "thuis": 2.92,
-     "uit": 0.877
-    },
-    "cs": {
-     "thuis": 41.6,
-     "uit": 5.4
-    },
-    "afwijking": 6e-05,
-    "thuisduel": true
-   },
-   {
-    "thuis": "MUN",
-    "uit": "MCI",
-    "tijd": "17:30",
-    "odds": {
-     "thuis": 3.13,
-     "gelijk": 3.73,
-     "uit": 2.14
-    },
-    "marge": 5.49,
-    "kans": {
-     "thuis": 30.3,
-     "gelijk": 25.4,
-     "uit": 44.3
-    },
-    "xg": {
-     "thuis": 1.202,
-     "uit": 1.508
-    },
-    "cs": {
-     "thuis": 22.1,
-     "uit": 30.1
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
    }
   ],
   "COV": [
    {
-    "thuis": "MCI",
+    "thuis": "LIV",
     "uit": "COV",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.19,
-     "gelijk": 7.27,
-     "uit": 11.33
-    },
-    "marge": 6.61,
-    "kans": {
-     "thuis": 78.8,
-     "gelijk": 12.9,
-     "uit": 8.3
-    },
-    "xg": {
-     "thuis": 2.92,
-     "uit": 0.877
-    },
-    "cs": {
-     "thuis": 41.6,
-     "uit": 5.4
-    },
-    "afwijking": 6e-05,
-    "thuisduel": false
-   },
-   {
-    "thuis": "COV",
-    "uit": "BHA",
+    "datum": "02/01/2027",
     "tijd": "15:00",
     "odds": {
-     "thuis": 4.4,
-     "gelijk": 3.78,
-     "uit": 1.77
+     "thuis": 1.22,
+     "gelijk": 6.6,
+     "uit": 10.23,
+     "over": 1.33,
+     "onder": 3.21
     },
-    "marge": 5.68,
+    "marge": 6.89,
     "kans": {
-     "thuis": 21.5,
-     "gelijk": 25.0,
-     "uit": 53.5
+     "thuis": 76.7,
+     "gelijk": 14.2,
+     "uit": 9.1
     },
     "xg": {
-     "thuis": 0.914,
-     "uit": 1.6
+     "thuis": 2.774,
+     "uit": 0.882
     },
     "cs": {
-     "thuis": 20.2,
-     "uit": 40.1
+     "thuis": 41.4,
+     "uit": 6.2
+    },
+    "afwijking": 0.0,
+    "thuisduel": false
+   }
+  ],
+  "NFO": [
+   {
+    "thuis": "NFO",
+    "uit": "FUL",
+    "datum": "02/01/2027",
+    "tijd": "15:00",
+    "odds": {
+     "thuis": 1.88,
+     "gelijk": 3.49,
+     "uit": 4.06,
+     "over": 1.95,
+     "onder": 1.79
+    },
+    "marge": 6.48,
+    "kans": {
+     "thuis": 50.0,
+     "gelijk": 26.9,
+     "uit": 23.1
+    },
+    "xg": {
+     "thuis": 1.584,
+     "uit": 1.004
+    },
+    "cs": {
+     "thuis": 36.6,
+     "uit": 20.5
     },
     "afwijking": 0.0,
     "thuisduel": true
@@ -713,215 +355,61 @@
   ],
   "FUL": [
    {
-    "thuis": "FUL",
-    "uit": "CRY",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 2.26,
-     "gelijk": 3.36,
-     "uit": 3.08
-    },
-    "marge": 6.48,
-    "kans": {
-     "thuis": 41.6,
-     "gelijk": 28.0,
-     "uit": 30.5
-    },
-    "xg": {
-     "thuis": 1.276,
-     "uit": 1.05
-    },
-    "cs": {
-     "thuis": 35.0,
-     "uit": 27.9
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   },
-   {
-    "thuis": "LIV",
-    "uit": "FUL",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.46,
-     "gelijk": 4.75,
-     "uit": 6.3
-    },
-    "marge": 5.42,
-    "kans": {
-     "thuis": 65.0,
-     "gelijk": 20.0,
-     "uit": 15.1
-    },
-    "xg": {
-     "thuis": 2.088,
-     "uit": 0.892
-    },
-    "cs": {
-     "thuis": 41.0,
-     "uit": 12.4
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   }
-  ],
-  "CRY": [
-   {
-    "thuis": "FUL",
-    "uit": "CRY",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 2.26,
-     "gelijk": 3.36,
-     "uit": 3.08
-    },
-    "marge": 6.48,
-    "kans": {
-     "thuis": 41.6,
-     "gelijk": 28.0,
-     "uit": 30.5
-    },
-    "xg": {
-     "thuis": 1.276,
-     "uit": 1.05
-    },
-    "cs": {
-     "thuis": 35.0,
-     "uit": 27.9
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
-    "thuis": "CRY",
-    "uit": "IPS",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.84,
-     "gelijk": 3.65,
-     "uit": 4.25
-    },
-    "marge": 5.27,
-    "kans": {
-     "thuis": 51.6,
-     "gelijk": 26.0,
-     "uit": 22.4
-    },
-    "xg": {
-     "thuis": 1.51,
-     "uit": 0.895
-    },
-    "cs": {
-     "thuis": 40.8,
-     "uit": 22.1
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   }
-  ],
-  "NFO": [
-   {
     "thuis": "NFO",
-    "uit": "TOT",
-    "tijd": "16:00",
+    "uit": "FUL",
+    "datum": "02/01/2027",
+    "tijd": "15:00",
     "odds": {
-     "thuis": 2.5,
-     "gelijk": 3.3,
-     "uit": 2.75
+     "thuis": 1.88,
+     "gelijk": 3.49,
+     "uit": 4.06,
+     "over": 1.95,
+     "onder": 1.79
     },
-    "marge": 6.67,
+    "marge": 6.48,
     "kans": {
-     "thuis": 37.5,
-     "gelijk": 28.4,
-     "uit": 34.1
-    },
-    "xg": {
-     "thuis": 1.18,
-     "uit": 1.111
-    },
-    "cs": {
-     "thuis": 32.9,
-     "uit": 30.7
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   },
-   {
-    "thuis": "AVL",
-    "uit": "NFO",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.94,
-     "gelijk": 3.58,
-     "uit": 3.78
-    },
-    "marge": 5.93,
-    "kans": {
-     "thuis": 48.7,
-     "gelijk": 26.4,
-     "uit": 25.0
-    },
-    "xg": {
-     "thuis": 1.467,
-     "uit": 0.97
-    },
-    "cs": {
-     "thuis": 37.9,
+     "thuis": 50.0,
+     "gelijk": 26.9,
      "uit": 23.1
     },
+    "xg": {
+     "thuis": 1.584,
+     "uit": 1.004
+    },
+    "cs": {
+     "thuis": 36.6,
+     "uit": 20.5
+    },
     "afwijking": 0.0,
     "thuisduel": false
    }
   ],
-  "TOT": [
+  "SUN": [
    {
-    "thuis": "NFO",
-    "uit": "TOT",
-    "tijd": "16:00",
+    "thuis": "SUN",
+    "uit": "HUL",
+    "datum": "02/01/2027",
+    "tijd": "15:00",
     "odds": {
-     "thuis": 2.5,
-     "gelijk": 3.3,
-     "uit": 2.75
+     "thuis": 1.99,
+     "gelijk": 3.28,
+     "uit": 3.84,
+     "over": 2.18,
+     "onder": 1.64
     },
-    "marge": 6.67,
+    "marge": 6.78,
     "kans": {
-     "thuis": 37.5,
-     "gelijk": 28.4,
-     "uit": 34.1
+     "thuis": 47.1,
+     "gelijk": 28.6,
+     "uit": 24.4
     },
     "xg": {
-     "thuis": 1.18,
-     "uit": 1.111
-    },
-    "cs": {
-     "thuis": 32.9,
-     "uit": 30.7
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
-    "thuis": "TOT",
-    "uit": "EVE",
-    "tijd": "18:30",
-    "odds": {
-     "thuis": 2.07,
-     "gelijk": 3.43,
-     "uit": 3.55
-    },
-    "marge": 5.63,
-    "kans": {
-     "thuis": 45.7,
-     "gelijk": 27.6,
-     "uit": 26.7
-    },
-    "xg": {
-     "thuis": 1.351,
-     "uit": 0.961
+     "thuis": 1.434,
+     "uit": 0.962
     },
     "cs": {
      "thuis": 38.2,
-     "uit": 25.9
+     "uit": 23.8
     },
     "afwijking": 0.0,
     "thuisduel": true
@@ -929,218 +417,219 @@
   ],
   "HUL": [
    {
-    "thuis": "HUL",
-    "uit": "AVL",
-    "tijd": "18:30",
-    "odds": {
-     "thuis": 4.1,
-     "gelijk": 3.66,
-     "uit": 1.83
-    },
-    "marge": 6.36,
-    "kans": {
-     "thuis": 22.9,
-     "gelijk": 25.7,
-     "uit": 51.4
-    },
-    "xg": {
-     "thuis": 0.934,
-     "uit": 1.537
-    },
-    "cs": {
-     "thuis": 21.5,
-     "uit": 39.3
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   },
-   {
-    "thuis": "CHE",
+    "thuis": "SUN",
     "uit": "HUL",
-    "tijd": "16:00",
-    "odds": {
-     "thuis": 1.23,
-     "gelijk": 6.1,
-     "uit": 11.5
-    },
-    "marge": 6.39,
-    "kans": {
-     "thuis": 76.4,
-     "gelijk": 15.4,
-     "uit": 8.2
-    },
-    "xg": {
-     "thuis": 2.421,
-     "uit": 0.657
-    },
-    "cs": {
-     "thuis": 51.8,
-     "uit": 8.9
-    },
-    "afwijking": 1e-05,
-    "thuisduel": false
-   }
-  ],
-  "EVE": [
-   {
-    "thuis": "EVE",
-    "uit": "MUN",
+    "datum": "02/01/2027",
     "tijd": "15:00",
     "odds": {
-     "thuis": 3.09,
-     "gelijk": 3.43,
-     "uit": 2.22
+     "thuis": 1.99,
+     "gelijk": 3.28,
+     "uit": 3.84,
+     "over": 2.18,
+     "onder": 1.64
     },
-    "marge": 6.56,
+    "marge": 6.78,
     "kans": {
-     "thuis": 30.4,
-     "gelijk": 27.4,
-     "uit": 42.3
+     "thuis": 47.1,
+     "gelijk": 28.6,
+     "uit": 24.4
     },
     "xg": {
-     "thuis": 1.08,
-     "uit": 1.326
-    },
-    "cs": {
-     "thuis": 26.5,
-     "uit": 34.0
-    },
-    "afwijking": 0.0,
-    "thuisduel": true
-   },
-   {
-    "thuis": "TOT",
-    "uit": "EVE",
-    "tijd": "18:30",
-    "odds": {
-     "thuis": 2.07,
-     "gelijk": 3.43,
-     "uit": 3.55
-    },
-    "marge": 5.63,
-    "kans": {
-     "thuis": 45.7,
-     "gelijk": 27.6,
-     "uit": 26.7
-    },
-    "xg": {
-     "thuis": 1.351,
-     "uit": 0.961
+     "thuis": 1.434,
+     "uit": 0.962
     },
     "cs": {
      "thuis": 38.2,
-     "uit": 25.9
+     "uit": 23.8
     },
     "afwijking": 0.0,
     "thuisduel": false
    }
   ],
-  "MUN": [
+  "BOU": [
    {
-    "thuis": "EVE",
-    "uit": "MUN",
-    "tijd": "15:00",
-    "odds": {
-     "thuis": 3.09,
-     "gelijk": 3.43,
-     "uit": 2.22
-    },
-    "marge": 6.56,
-    "kans": {
-     "thuis": 30.4,
-     "gelijk": 27.4,
-     "uit": 42.3
-    },
-    "xg": {
-     "thuis": 1.08,
-     "uit": 1.326
-    },
-    "cs": {
-     "thuis": 26.5,
-     "uit": 34.0
-    },
-    "afwijking": 0.0,
-    "thuisduel": false
-   },
-   {
-    "thuis": "MUN",
-    "uit": "MCI",
+    "thuis": "BOU",
+    "uit": "AVL",
+    "datum": "02/01/2027",
     "tijd": "17:30",
     "odds": {
-     "thuis": 3.13,
-     "gelijk": 3.73,
-     "uit": 2.14
+     "thuis": 2.26,
+     "gelijk": 3.63,
+     "uit": 2.88,
+     "over": 1.58,
+     "onder": 2.3
     },
-    "marge": 5.49,
+    "marge": 6.52,
     "kans": {
-     "thuis": 30.3,
-     "gelijk": 25.4,
-     "uit": 44.3
+     "thuis": 41.5,
+     "gelijk": 25.9,
+     "uit": 32.6
     },
     "xg": {
-     "thuis": 1.202,
-     "uit": 1.508
+     "thuis": 1.639,
+     "uit": 1.433
     },
     "cs": {
-     "thuis": 22.1,
-     "uit": 30.1
+     "thuis": 23.9,
+     "uit": 19.4
     },
     "afwijking": 0.0,
     "thuisduel": true
+   }
+  ],
+  "AVL": [
+   {
+    "thuis": "BOU",
+    "uit": "AVL",
+    "datum": "02/01/2027",
+    "tijd": "17:30",
+    "odds": {
+     "thuis": 2.26,
+     "gelijk": 3.63,
+     "uit": 2.88,
+     "over": 1.58,
+     "onder": 2.3
+    },
+    "marge": 6.52,
+    "kans": {
+     "thuis": 41.5,
+     "gelijk": 25.9,
+     "uit": 32.6
+    },
+    "xg": {
+     "thuis": 1.639,
+     "uit": 1.433
+    },
+    "cs": {
+     "thuis": 23.9,
+     "uit": 19.4
+    },
+    "afwijking": 0.0,
+    "thuisduel": false
    }
   ],
   "CHE": [
    {
-    "thuis": "ARS",
-    "uit": "CHE",
-    "tijd": "17:30",
+    "thuis": "CHE",
+    "uit": "NEW",
+    "datum": "03/01/2027",
+    "tijd": "14:00",
     "odds": {
-     "thuis": 1.68,
-     "gelijk": 3.67,
-     "uit": 5.1
+     "thuis": 1.76,
+     "gelijk": 3.96,
+     "uit": 4.11,
+     "over": 1.54,
+     "onder": 2.38
     },
-    "marge": 6.38,
+    "marge": 6.4,
     "kans": {
-     "thuis": 56.0,
-     "gelijk": 25.6,
-     "uit": 18.4
+     "thuis": 53.4,
+     "gelijk": 23.7,
+     "uit": 22.9
     },
     "xg": {
-     "thuis": 1.545,
-     "uit": 0.763
+     "thuis": 1.931,
+     "uit": 1.208
     },
     "cs": {
-     "thuis": 46.6,
-     "uit": 21.3
+     "thuis": 29.9,
+     "uit": 14.5
+    },
+    "afwijking": 0.0,
+    "thuisduel": true
+   }
+  ],
+  "NEW": [
+   {
+    "thuis": "CHE",
+    "uit": "NEW",
+    "datum": "03/01/2027",
+    "tijd": "14:00",
+    "odds": {
+     "thuis": 1.76,
+     "gelijk": 3.96,
+     "uit": 4.11,
+     "over": 1.54,
+     "onder": 2.38
+    },
+    "marge": 6.4,
+    "kans": {
+     "thuis": 53.4,
+     "gelijk": 23.7,
+     "uit": 22.9
+    },
+    "xg": {
+     "thuis": 1.931,
+     "uit": 1.208
+    },
+    "cs": {
+     "thuis": 29.9,
+     "uit": 14.5
     },
     "afwijking": 0.0,
     "thuisduel": false
-   },
+   }
+  ],
+  "MCI": [
    {
-    "thuis": "CHE",
-    "uit": "HUL",
-    "tijd": "16:00",
+    "thuis": "MCI",
+    "uit": "TOT",
+    "datum": "03/01/2027",
+    "tijd": "16:30",
     "odds": {
-     "thuis": 1.23,
-     "gelijk": 6.1,
-     "uit": 11.5
+     "thuis": 1.65,
+     "gelijk": 4.14,
+     "uit": 4.59,
+     "over": 1.55,
+     "onder": 2.36
     },
-    "marge": 6.39,
+    "marge": 6.55,
     "kans": {
-     "thuis": 76.4,
-     "gelijk": 15.4,
-     "uit": 8.2
+     "thuis": 56.9,
+     "gelijk": 22.7,
+     "uit": 20.4
     },
     "xg": {
-     "thuis": 2.421,
-     "uit": 0.657
+     "thuis": 1.995,
+     "uit": 1.127
     },
     "cs": {
-     "thuis": 51.8,
-     "uit": 8.9
+     "thuis": 32.4,
+     "uit": 13.6
     },
-    "afwijking": 1e-05,
+    "afwijking": 0.0,
     "thuisduel": true
+   }
+  ],
+  "TOT": [
+   {
+    "thuis": "MCI",
+    "uit": "TOT",
+    "datum": "03/01/2027",
+    "tijd": "16:30",
+    "odds": {
+     "thuis": 1.65,
+     "gelijk": 4.14,
+     "uit": 4.59,
+     "over": 1.55,
+     "onder": 2.36
+    },
+    "marge": 6.55,
+    "kans": {
+     "thuis": 56.9,
+     "gelijk": 22.7,
+     "uit": 20.4
+    },
+    "xg": {
+     "thuis": 1.995,
+     "uit": 1.127
+    },
+    "cs": {
+     "thuis": 32.4,
+     "uit": 13.6
+    },
+    "afwijking": 0.0,
+    "thuisduel": false
    }
   ]
  }

@@ -1,0 +1,3288 @@
+{
+ "bron": "football-data.co.uk",
+ "opgehaald": "2027-01-01T15:13:05Z",
+ "seizoen": "2627",
+ "duels": 180,
+ "per_club": {
+  "ARS": [
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "21/08/2026",
+    "xg": 1.88,
+    "xga": 0.2,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "31/08/2026",
+    "xg": 1.05,
+    "xga": 0.32,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "06/09/2026",
+    "xg": 2.05,
+    "xga": 0.39,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "12/09/2026",
+    "xg": 1.88,
+    "xga": 1.8,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "19/09/2026",
+    "xg": 1.63,
+    "xga": 1.31,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "10/10/2026",
+    "xg": 2.33,
+    "xga": 0.62,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "18/10/2026",
+    "xg": 1.14,
+    "xga": 0.9,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "24/10/2026",
+    "xg": 1.96,
+    "xga": 0.63,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "01/11/2026",
+    "xg": 0.96,
+    "xga": 1.05,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "07/11/2026",
+    "xg": 1.26,
+    "xga": 0.36,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "21/11/2026",
+    "xg": 1.49,
+    "xga": 1.71,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "29/11/2026",
+    "xg": 1.92,
+    "xga": 1.1,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 2.9,
+    "xga": 1.41,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "06/12/2026",
+    "xg": 0.92,
+    "xga": 1.51,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "13/12/2026",
+    "xg": 3.71,
+    "xga": 1.72,
+    "g": 4,
+    "ga": 1
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "20/12/2026",
+    "xg": 1.19,
+    "xga": 2.84,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "27/12/2026",
+    "xg": 1.33,
+    "xga": 0.55,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "30/12/2026",
+    "xg": 2.88,
+    "xga": 1.17,
+    "g": 2,
+    "ga": 1
+   }
+  ],
+  "COV": [
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "21/08/2026",
+    "xg": 0.2,
+    "xga": 1.88,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "29/08/2026",
+    "xg": 1.28,
+    "xga": 0.73,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "05/09/2026",
+    "xg": 1.37,
+    "xga": 2.12,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "13/09/2026",
+    "xg": 1.34,
+    "xga": 2.8,
+    "g": 0,
+    "ga": 5
+   },
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "19/09/2026",
+    "xg": 0.67,
+    "xga": 1.1,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "12/10/2026",
+    "xg": 1.43,
+    "xga": 1.84,
+    "g": 4,
+    "ga": 1
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "19/10/2026",
+    "xg": 0.82,
+    "xga": 0.87,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "24/10/2026",
+    "xg": 0.51,
+    "xga": 0.55,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 0.69,
+    "xga": 1.82,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "06/11/2026",
+    "xg": 1.21,
+    "xga": 1.43,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "21/11/2026",
+    "xg": 2.06,
+    "xga": 1.73,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "28/11/2026",
+    "xg": 0.58,
+    "xga": 2.82,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "01/12/2026",
+    "xg": 2.12,
+    "xga": 1.09,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "05/12/2026",
+    "xg": 1.18,
+    "xga": 2.21,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "13/12/2026",
+    "xg": 0.87,
+    "xga": 3.3,
+    "g": 0,
+    "ga": 6
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "19/12/2026",
+    "xg": 1.24,
+    "xga": 1.84,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "27/12/2026",
+    "xg": 1.35,
+    "xga": 1.99,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "30/12/2026",
+    "xg": 1.08,
+    "xga": 2.56,
+    "g": 1,
+    "ga": 3
+   }
+  ],
+  "HUL": [
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "22/08/2026",
+    "xg": 1.01,
+    "xga": 1.83,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "29/08/2026",
+    "xg": 0.73,
+    "xga": 1.28,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "05/09/2026",
+    "xg": 0.57,
+    "xga": 1.93,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "12/09/2026",
+    "xg": 1.38,
+    "xga": 0.9,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "19/09/2026",
+    "xg": 1.59,
+    "xga": 1.44,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "11/10/2026",
+    "xg": 1.33,
+    "xga": 1.68,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "17/10/2026",
+    "xg": 0.16,
+    "xga": 1.38,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "25/10/2026",
+    "xg": 1.57,
+    "xga": 1.74,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 0.78,
+    "xga": 1.06,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "07/11/2026",
+    "xg": 0.36,
+    "xga": 1.26,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "22/11/2026",
+    "xg": 1.83,
+    "xga": 2.23,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "29/11/2026",
+    "xg": 1.28,
+    "xga": 1.14,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 1.96,
+    "xga": 1.09,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "05/12/2026",
+    "xg": 0.82,
+    "xga": 1.46,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "14/12/2026",
+    "xg": 1.33,
+    "xga": 1.72,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "19/12/2026",
+    "xg": 0.42,
+    "xga": 2.19,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "26/12/2026",
+    "xg": 1.56,
+    "xga": 2.91,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "29/12/2026",
+    "xg": 0.14,
+    "xga": 2.31,
+    "g": 0,
+    "ga": 5
+   }
+  ],
+  "MUN": [
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "22/08/2026",
+    "xg": 1.83,
+    "xga": 1.01,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "30/08/2026",
+    "xg": 4.56,
+    "xga": 2.01,
+    "g": 5,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "06/09/2026",
+    "xg": 0.69,
+    "xga": 1.01,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "13/09/2026",
+    "xg": 1.0,
+    "xga": 1.1,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "20/09/2026",
+    "xg": 1.6,
+    "xga": 1.62,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "10/10/2026",
+    "xg": 0.8,
+    "xga": 1.62,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "18/10/2026",
+    "xg": 0.92,
+    "xga": 1.41,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "25/10/2026",
+    "xg": 1.17,
+    "xga": 2.15,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 1.24,
+    "xga": 3.0,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "08/11/2026",
+    "xg": 3.55,
+    "xga": 2.88,
+    "g": 4,
+    "ga": 4
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "22/11/2026",
+    "xg": 0.65,
+    "xga": 4.35,
+    "g": 0,
+    "ga": 4
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "28/11/2026",
+    "xg": 2.39,
+    "xga": 2.43,
+    "g": 0,
+    "ga": 4
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 1.4,
+    "xga": 1.97,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "05/12/2026",
+    "xg": 2.21,
+    "xga": 1.18,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "13/12/2026",
+    "xg": 2.78,
+    "xga": 1.86,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "20/12/2026",
+    "xg": 2.84,
+    "xga": 1.19,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "27/12/2026",
+    "xg": 0.62,
+    "xga": 1.07,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "30/12/2026",
+    "xg": 1.64,
+    "xga": 0.33,
+    "g": 2,
+    "ga": 0
+   }
+  ],
+  "EVE": [
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "22/08/2026",
+    "xg": 1.12,
+    "xga": 1.96,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "29/08/2026",
+    "xg": 1.84,
+    "xga": 2.15,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "06/09/2026",
+    "xg": 1.01,
+    "xga": 0.69,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "12/09/2026",
+    "xg": 1.11,
+    "xga": 0.69,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "19/09/2026",
+    "xg": 2.24,
+    "xga": 1.44,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "11/10/2026",
+    "xg": 1.68,
+    "xga": 1.33,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "17/10/2026",
+    "xg": 0.43,
+    "xga": 1.47,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "24/10/2026",
+    "xg": 0.63,
+    "xga": 1.96,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "02/11/2026",
+    "xg": 2.15,
+    "xga": 1.47,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "06/11/2026",
+    "xg": 1.43,
+    "xga": 1.21,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "23/11/2026",
+    "xg": 0.23,
+    "xga": 2.77,
+    "g": 0,
+    "ga": 4
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "29/11/2026",
+    "xg": 0.71,
+    "xga": 1.59,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 2.18,
+    "xga": 1.77,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "06/12/2026",
+    "xg": 2.57,
+    "xga": 1.63,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "13/12/2026",
+    "xg": 0.73,
+    "xga": 2.05,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "20/12/2026",
+    "xg": 0.81,
+    "xga": 2.67,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "26/12/2026",
+    "xg": 1.41,
+    "xga": 1.04,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "29/12/2026",
+    "xg": 0.85,
+    "xga": 0.54,
+    "g": 0,
+    "ga": 0
+   }
+  ],
+  "CRY": [
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "22/08/2026",
+    "xg": 1.96,
+    "xga": 1.12,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "28/08/2026",
+    "xg": 0.66,
+    "xga": 2.21,
+    "g": 1,
+    "ga": 4
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "05/09/2026",
+    "xg": 1.97,
+    "xga": 3.14,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "12/09/2026",
+    "xg": 0.61,
+    "xga": 1.68,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "20/09/2026",
+    "xg": 1.06,
+    "xga": 1.31,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "11/10/2026",
+    "xg": 2.41,
+    "xga": 3.34,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "18/10/2026",
+    "xg": 0.77,
+    "xga": 2.0,
+    "g": 0,
+    "ga": 5
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "25/10/2026",
+    "xg": 1.59,
+    "xga": 0.95,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 0.14,
+    "xga": 3.47,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "08/11/2026",
+    "xg": 2.6,
+    "xga": 2.65,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "21/11/2026",
+    "xg": 1.73,
+    "xga": 2.06,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "29/11/2026",
+    "xg": 1.14,
+    "xga": 1.28,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 1.18,
+    "xga": 1.83,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "05/12/2026",
+    "xg": 0.62,
+    "xga": 1.96,
+    "g": 3,
+    "ga": 3
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "13/12/2026",
+    "xg": 1.86,
+    "xga": 2.78,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "20/12/2026",
+    "xg": 0.86,
+    "xga": 1.19,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "27/12/2026",
+    "xg": 0.55,
+    "xga": 1.33,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "30/12/2026",
+    "xg": 0.65,
+    "xga": 3.11,
+    "g": 0,
+    "ga": 2
+   }
+  ],
+  "IPS": [
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "22/08/2026",
+    "xg": 1.8,
+    "xga": 0.66,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "30/08/2026",
+    "xg": 2.01,
+    "xga": 4.56,
+    "g": 2,
+    "ga": 5
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "04/09/2026",
+    "xg": 0.76,
+    "xga": 0.68,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "12/09/2026",
+    "xg": 1.68,
+    "xga": 0.61,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "19/09/2026",
+    "xg": 1.44,
+    "xga": 2.24,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "10/10/2026",
+    "xg": 1.15,
+    "xga": 1.81,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "17/10/2026",
+    "xg": 1.66,
+    "xga": 3.53,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "23/10/2026",
+    "xg": 0.46,
+    "xga": 2.31,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 1.06,
+    "xga": 0.78,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "08/11/2026",
+    "xg": 1.26,
+    "xga": 2.23,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "21/11/2026",
+    "xg": 0.47,
+    "xga": 2.65,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "28/11/2026",
+    "xg": 0.83,
+    "xga": 2.21,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "01/12/2026",
+    "xg": 1.09,
+    "xga": 2.12,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "05/12/2026",
+    "xg": 0.44,
+    "xga": 1.14,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "12/12/2026",
+    "xg": 0.78,
+    "xga": 1.13,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "20/12/2026",
+    "xg": 1.11,
+    "xga": 3.25,
+    "g": 0,
+    "ga": 4
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "26/12/2026",
+    "xg": 1.26,
+    "xga": 1.05,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "30/12/2026",
+    "xg": 0.15,
+    "xga": 1.51,
+    "g": 0,
+    "ga": 4
+   }
+  ],
+  "SUN": [
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "22/08/2026",
+    "xg": 0.66,
+    "xga": 1.8,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "30/08/2026",
+    "xg": 2.02,
+    "xga": 0.95,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "05/09/2026",
+    "xg": 1.71,
+    "xga": 1.2,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "12/09/2026",
+    "xg": 1.8,
+    "xga": 1.88,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "20/09/2026",
+    "xg": 3.57,
+    "xga": 2.82,
+    "g": 3,
+    "ga": 5
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "10/10/2026",
+    "xg": 0.72,
+    "xga": 1.41,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "18/10/2026",
+    "xg": 0.07,
+    "xga": 4.23,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "25/10/2026",
+    "xg": 0.83,
+    "xga": 0.76,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 1.82,
+    "xga": 0.69,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "08/11/2026",
+    "xg": 2.38,
+    "xga": 0.66,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "21/11/2026",
+    "xg": 0.25,
+    "xga": 1.03,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "29/11/2026",
+    "xg": 0.71,
+    "xga": 1.4,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 0.72,
+    "xga": 2.68,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "06/12/2026",
+    "xg": 1.02,
+    "xga": 1.28,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "13/12/2026",
+    "xg": 2.27,
+    "xga": 2.08,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "20/12/2026",
+    "xg": 1.19,
+    "xga": 0.86,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "26/12/2026",
+    "xg": 1.04,
+    "xga": 1.41,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "30/12/2026",
+    "xg": 0.33,
+    "xga": 1.64,
+    "g": 0,
+    "ga": 2
+   }
+  ],
+  "NFO": [
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "22/08/2026",
+    "xg": 0.66,
+    "xga": 0.47,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "29/08/2026",
+    "xg": 2.3,
+    "xga": 1.75,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "05/09/2026",
+    "xg": 0.92,
+    "xga": 1.07,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "12/09/2026",
+    "xg": 2.28,
+    "xga": 0.82,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "19/09/2026",
+    "xg": 1.1,
+    "xga": 0.67,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "11/10/2026",
+    "xg": 3.34,
+    "xga": 2.41,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "18/10/2026",
+    "xg": 0.9,
+    "xga": 1.14,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "23/10/2026",
+    "xg": 2.31,
+    "xga": 0.46,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 0.86,
+    "xga": 0.46,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "07/11/2026",
+    "xg": 1.06,
+    "xga": 1.76,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "21/11/2026",
+    "xg": 1.99,
+    "xga": 2.89,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "27/11/2026",
+    "xg": 1.36,
+    "xga": 1.19,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 1.09,
+    "xga": 1.96,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "05/12/2026",
+    "xg": 1.66,
+    "xga": 1.56,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "13/12/2026",
+    "xg": 2.08,
+    "xga": 2.27,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "20/12/2026",
+    "xg": 2.67,
+    "xga": 0.81,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "27/12/2026",
+    "xg": 1.07,
+    "xga": 0.62,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "30/12/2026",
+    "xg": 2.13,
+    "xga": 1.49,
+    "g": 2,
+    "ga": 2
+   }
+  ],
+  "LEE": [
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "22/08/2026",
+    "xg": 0.47,
+    "xga": 0.66,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "30/08/2026",
+    "xg": 1.43,
+    "xga": 1.56,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "05/09/2026",
+    "xg": 2.5,
+    "xga": 2.2,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "14/09/2026",
+    "xg": 1.91,
+    "xga": 0.85,
+    "g": 4,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "20/09/2026",
+    "xg": 1.31,
+    "xga": 1.06,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "10/10/2026",
+    "xg": 0.62,
+    "xga": 2.33,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "18/10/2026",
+    "xg": 1.41,
+    "xga": 0.92,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "25/10/2026",
+    "xg": 0.76,
+    "xga": 0.83,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 0.71,
+    "xga": 1.29,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "07/11/2026",
+    "xg": 1.96,
+    "xga": 0.72,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "21/11/2026",
+    "xg": 2.77,
+    "xga": 0.64,
+    "g": 4,
+    "ga": 1
+   },
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "28/11/2026",
+    "xg": 2.82,
+    "xga": 0.58,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 0.49,
+    "xga": 1.03,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "05/12/2026",
+    "xg": 1.14,
+    "xga": 0.44,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "12/12/2026",
+    "xg": 1.16,
+    "xga": 2.4,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "19/12/2026",
+    "xg": 3.93,
+    "xga": 0.32,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "26/12/2026",
+    "xg": 0.76,
+    "xga": 1.66,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "29/12/2026",
+    "xg": 2.31,
+    "xga": 0.14,
+    "g": 5,
+    "ga": 0
+   }
+  ],
+  "BRE": [
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "22/08/2026",
+    "xg": 3.88,
+    "xga": 0.57,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "30/08/2026",
+    "xg": 1.56,
+    "xga": 1.43,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "05/09/2026",
+    "xg": 1.2,
+    "xga": 1.71,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "12/09/2026",
+    "xg": 0.5,
+    "xga": 1.75,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "18/09/2026",
+    "xg": 2.65,
+    "xga": 0.85,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "10/10/2026",
+    "xg": 1.06,
+    "xga": 2.28,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "17/10/2026",
+    "xg": 0.88,
+    "xga": 1.64,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "25/10/2026",
+    "xg": 1.74,
+    "xga": 1.57,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 0.46,
+    "xga": 0.86,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "08/11/2026",
+    "xg": 0.59,
+    "xga": 2.11,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "23/11/2026",
+    "xg": 2.77,
+    "xga": 0.23,
+    "g": 4,
+    "ga": 0
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "28/11/2026",
+    "xg": 2.43,
+    "xga": 2.39,
+    "g": 4,
+    "ga": 0
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 1.41,
+    "xga": 2.9,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "05/12/2026",
+    "xg": 2.22,
+    "xga": 2.37,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "12/12/2026",
+    "xg": 1.78,
+    "xga": 2.02,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "19/12/2026",
+    "xg": 1.53,
+    "xga": 1.63,
+    "g": 1,
+    "ga": 4
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "26/12/2026",
+    "xg": 1.05,
+    "xga": 1.26,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "30/12/2026",
+    "xg": 2.56,
+    "xga": 1.08,
+    "g": 3,
+    "ga": 1
+   }
+  ],
+  "TOT": [
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "22/08/2026",
+    "xg": 0.57,
+    "xga": 3.88,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "29/08/2026",
+    "xg": 1.04,
+    "xga": 0.75,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "05/09/2026",
+    "xg": 1.07,
+    "xga": 0.92,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "12/09/2026",
+    "xg": 0.69,
+    "xga": 1.11,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "19/09/2026",
+    "xg": 1.56,
+    "xga": 1.16,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "10/10/2026",
+    "xg": 1.62,
+    "xga": 0.8,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "19/10/2026",
+    "xg": 0.87,
+    "xga": 0.82,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "24/10/2026",
+    "xg": 0.74,
+    "xga": 0.47,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 3.47,
+    "xga": 0.14,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "07/11/2026",
+    "xg": 0.72,
+    "xga": 1.96,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "21/11/2026",
+    "xg": 2.65,
+    "xga": 0.47,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "29/11/2026",
+    "xg": 1.4,
+    "xga": 0.71,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "03/12/2026",
+    "xg": 0.49,
+    "xga": 0.85,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "06/12/2026",
+    "xg": 1.51,
+    "xga": 0.92,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "14/12/2026",
+    "xg": 1.72,
+    "xga": 1.33,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "19/12/2026",
+    "xg": 1.34,
+    "xga": 1.65,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "26/12/2026",
+    "xg": 1.34,
+    "xga": 0.96,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "29/12/2026",
+    "xg": 2.29,
+    "xga": 1.39,
+    "g": 1,
+    "ga": 1
+   }
+  ],
+  "BHA": [
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "23/08/2026",
+    "xg": 3.77,
+    "xga": 0.28,
+    "g": 4,
+    "ga": 0
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "30/08/2026",
+    "xg": 1.4,
+    "xga": 2.93,
+    "g": 3,
+    "ga": 4
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "05/09/2026",
+    "xg": 2.2,
+    "xga": 2.5,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "13/09/2026",
+    "xg": 2.8,
+    "xga": 1.34,
+    "g": 5,
+    "ga": 0
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "19/09/2026",
+    "xg": 1.31,
+    "xga": 1.63,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "10/10/2026",
+    "xg": 1.41,
+    "xga": 0.72,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "18/10/2026",
+    "xg": 2.0,
+    "xga": 0.77,
+    "g": 5,
+    "ga": 0
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "25/10/2026",
+    "xg": 1.32,
+    "xga": 1.2,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 1.0,
+    "xga": 1.64,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "08/11/2026",
+    "xg": 2.11,
+    "xga": 0.59,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "22/11/2026",
+    "xg": 2.23,
+    "xga": 1.83,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "29/11/2026",
+    "xg": 1.73,
+    "xga": 1.0,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "02/12/2026",
+    "xg": 1.2,
+    "xga": 1.46,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "05/12/2026",
+    "xg": 1.56,
+    "xga": 1.66,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "13/12/2026",
+    "xg": 2.05,
+    "xga": 0.73,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "20/12/2026",
+    "xg": 3.25,
+    "xga": 1.11,
+    "g": 4,
+    "ga": 0
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "26/12/2026",
+    "xg": 3.49,
+    "xga": 0.31,
+    "g": 4,
+    "ga": 0
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "29/12/2026",
+    "xg": 1.39,
+    "xga": 2.29,
+    "g": 1,
+    "ga": 1
+   }
+  ],
+  "AVL": [
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "23/08/2026",
+    "xg": 0.28,
+    "xga": 3.77,
+    "g": 0,
+    "ga": 4
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "31/08/2026",
+    "xg": 0.32,
+    "xga": 1.05,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "05/09/2026",
+    "xg": 1.93,
+    "xga": 0.57,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "12/09/2026",
+    "xg": 0.82,
+    "xga": 2.28,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "19/09/2026",
+    "xg": 1.16,
+    "xga": 1.56,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "10/10/2026",
+    "xg": 2.28,
+    "xga": 1.06,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "17/10/2026",
+    "xg": 1.57,
+    "xga": 0.99,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "24/10/2026",
+    "xg": 0.61,
+    "xga": 1.56,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 1.83,
+    "xga": 2.24,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "08/11/2026",
+    "xg": 2.88,
+    "xga": 3.55,
+    "g": 4,
+    "ga": 4
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "21/11/2026",
+    "xg": 1.03,
+    "xga": 0.25,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "28/11/2026",
+    "xg": 2.21,
+    "xga": 0.83,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 1.77,
+    "xga": 2.18,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "05/12/2026",
+    "xg": 1.96,
+    "xga": 0.62,
+    "g": 3,
+    "ga": 3
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "13/12/2026",
+    "xg": 3.3,
+    "xga": 0.87,
+    "g": 6,
+    "ga": 0
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "21/12/2026",
+    "xg": 1.56,
+    "xga": 1.12,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "26/12/2026",
+    "xg": 1.66,
+    "xga": 0.76,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "30/12/2026",
+    "xg": 2.23,
+    "xga": 3.39,
+    "g": 2,
+    "ga": 5
+   }
+  ],
+  "MCI": [
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "23/08/2026",
+    "xg": 2.36,
+    "xga": 0.63,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "28/08/2026",
+    "xg": 2.21,
+    "xga": 0.66,
+    "g": 4,
+    "ga": 1
+   },
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "05/09/2026",
+    "xg": 2.12,
+    "xga": 1.37,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "13/09/2026",
+    "xg": 1.1,
+    "xga": 1.0,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "20/09/2026",
+    "xg": 2.82,
+    "xga": 3.57,
+    "g": 5,
+    "ga": 3
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "11/10/2026",
+    "xg": 1.29,
+    "xga": 0.94,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "IPS",
+    "thuis": true,
+    "datum": "17/10/2026",
+    "xg": 3.53,
+    "xga": 1.66,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "24/10/2026",
+    "xg": 1.56,
+    "xga": 0.61,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 1.64,
+    "xga": 1.0,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "07/11/2026",
+    "xg": 1.76,
+    "xga": 1.06,
+    "g": 1,
+    "ga": 3
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "21/11/2026",
+    "xg": 1.87,
+    "xga": 0.74,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "29/11/2026",
+    "xg": 1.1,
+    "xga": 1.92,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 1.03,
+    "xga": 0.49,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "05/12/2026",
+    "xg": 2.37,
+    "xga": 2.22,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "12/12/2026",
+    "xg": 3.12,
+    "xga": 1.51,
+    "g": 3,
+    "ga": 3
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "19/12/2026",
+    "xg": 2.19,
+    "xga": 0.42,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "26/12/2026",
+    "xg": 2.16,
+    "xga": 0.97,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "29/12/2026",
+    "xg": 0.54,
+    "xga": 0.85,
+    "g": 0,
+    "ga": 0
+   }
+  ],
+  "BOU": [
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "23/08/2026",
+    "xg": 0.63,
+    "xga": 2.36,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "29/08/2026",
+    "xg": 2.15,
+    "xga": 1.84,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "05/09/2026",
+    "xg": 1.37,
+    "xga": 0.71,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "12/09/2026",
+    "xg": 1.75,
+    "xga": 0.5,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "20/09/2026",
+    "xg": 0.79,
+    "xga": 1.65,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "10/10/2026",
+    "xg": 1.38,
+    "xga": 1.1,
+    "g": 1,
+    "ga": 5
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "18/10/2026",
+    "xg": 4.23,
+    "xga": 0.07,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "MUN",
+    "thuis": false,
+    "datum": "25/10/2026",
+    "xg": 2.15,
+    "xga": 1.17,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 1.29,
+    "xga": 0.71,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "08/11/2026",
+    "xg": 2.23,
+    "xga": 1.26,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "21/11/2026",
+    "xg": 2.89,
+    "xga": 1.99,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "29/11/2026",
+    "xg": 1.85,
+    "xga": 1.6,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 1.46,
+    "xga": 1.2,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "05/12/2026",
+    "xg": 1.46,
+    "xga": 0.82,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "13/12/2026",
+    "xg": 1.72,
+    "xga": 3.71,
+    "g": 1,
+    "ga": 4
+   },
+   {
+    "opp": "COV",
+    "thuis": true,
+    "datum": "19/12/2026",
+    "xg": 1.84,
+    "xga": 1.24,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "26/12/2026",
+    "xg": 0.96,
+    "xga": 1.34,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "30/12/2026",
+    "xg": 3.11,
+    "xga": 0.65,
+    "g": 2,
+    "ga": 0
+   }
+  ],
+  "NEW": [
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "23/08/2026",
+    "xg": 1.57,
+    "xga": 2.98,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "29/08/2026",
+    "xg": 0.75,
+    "xga": 1.04,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "05/09/2026",
+    "xg": 0.71,
+    "xga": 1.37,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "14/09/2026",
+    "xg": 0.85,
+    "xga": 1.91,
+    "g": 1,
+    "ga": 4
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "19/09/2026",
+    "xg": 1.44,
+    "xga": 1.59,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "12/10/2026",
+    "xg": 1.84,
+    "xga": 1.43,
+    "g": 1,
+    "ga": 4
+   },
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "17/10/2026",
+    "xg": 0.99,
+    "xga": 1.57,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "25/10/2026",
+    "xg": 0.95,
+    "xga": 1.59,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "EVE",
+    "thuis": true,
+    "datum": "02/11/2026",
+    "xg": 1.47,
+    "xga": 2.15,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "07/11/2026",
+    "xg": 1.14,
+    "xga": 0.7,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "21/11/2026",
+    "xg": 1.71,
+    "xga": 1.49,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "BHA",
+    "thuis": false,
+    "datum": "29/11/2026",
+    "xg": 1.0,
+    "xga": 1.73,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 1.97,
+    "xga": 1.4,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "06/12/2026",
+    "xg": 1.28,
+    "xga": 1.02,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "12/12/2026",
+    "xg": 1.13,
+    "xga": 0.78,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "19/12/2026",
+    "xg": 1.63,
+    "xga": 1.53,
+    "g": 4,
+    "ga": 1
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "26/12/2026",
+    "xg": 0.97,
+    "xga": 2.16,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "30/12/2026",
+    "xg": 1.49,
+    "xga": 2.13,
+    "g": 2,
+    "ga": 2
+   }
+  ],
+  "LIV": [
+   {
+    "opp": "NEW",
+    "thuis": false,
+    "datum": "23/08/2026",
+    "xg": 2.98,
+    "xga": 1.57,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "NFO",
+    "thuis": true,
+    "datum": "29/08/2026",
+    "xg": 1.75,
+    "xga": 2.3,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "04/09/2026",
+    "xg": 0.68,
+    "xga": 0.76,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "FUL",
+    "thuis": true,
+    "datum": "12/09/2026",
+    "xg": 1.28,
+    "xga": 0.68,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "BOU",
+    "thuis": false,
+    "datum": "20/09/2026",
+    "xg": 1.65,
+    "xga": 0.79,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "MCI",
+    "thuis": true,
+    "datum": "11/10/2026",
+    "xg": 0.94,
+    "xga": 1.29,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "17/10/2026",
+    "xg": 1.64,
+    "xga": 0.88,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "25/10/2026",
+    "xg": 1.2,
+    "xga": 1.32,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "01/11/2026",
+    "xg": 1.05,
+    "xga": 0.96,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": false,
+    "datum": "08/11/2026",
+    "xg": 2.65,
+    "xga": 2.6,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "22/11/2026",
+    "xg": 4.35,
+    "xga": 0.65,
+    "g": 4,
+    "ga": 0
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "29/11/2026",
+    "xg": 1.59,
+    "xga": 0.71,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "SUN",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 2.68,
+    "xga": 0.72,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "CHE",
+    "thuis": false,
+    "datum": "05/12/2026",
+    "xg": 0.65,
+    "xga": 2.76,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "12/12/2026",
+    "xg": 2.4,
+    "xga": 1.16,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "19/12/2026",
+    "xg": 1.65,
+    "xga": 1.34,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "HUL",
+    "thuis": false,
+    "datum": "26/12/2026",
+    "xg": 2.91,
+    "xga": 1.56,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "30/12/2026",
+    "xg": 3.39,
+    "xga": 2.23,
+    "g": 5,
+    "ga": 2
+   }
+  ],
+  "FUL": [
+   {
+    "opp": "CHE",
+    "thuis": true,
+    "datum": "24/08/2026",
+    "xg": 1.35,
+    "xga": 1.7,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "30/08/2026",
+    "xg": 0.95,
+    "xga": 2.02,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "05/09/2026",
+    "xg": 3.14,
+    "xga": 1.97,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "LIV",
+    "thuis": false,
+    "datum": "12/09/2026",
+    "xg": 0.68,
+    "xga": 1.28,
+    "g": 0,
+    "ga": 0
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "20/09/2026",
+    "xg": 1.62,
+    "xga": 1.6,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "10/10/2026",
+    "xg": 1.81,
+    "xga": 1.15,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "17/10/2026",
+    "xg": 1.38,
+    "xga": 0.16,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "24/10/2026",
+    "xg": 0.55,
+    "xga": 0.51,
+    "g": 1,
+    "ga": 0
+   },
+   {
+    "opp": "AVL",
+    "thuis": false,
+    "datum": "31/10/2026",
+    "xg": 2.24,
+    "xga": 1.83,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "NEW",
+    "thuis": true,
+    "datum": "07/11/2026",
+    "xg": 0.7,
+    "xga": 1.14,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "21/11/2026",
+    "xg": 0.74,
+    "xga": 1.87,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "29/11/2026",
+    "xg": 1.6,
+    "xga": 1.85,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "TOT",
+    "thuis": false,
+    "datum": "03/12/2026",
+    "xg": 0.85,
+    "xga": 0.49,
+    "g": 1,
+    "ga": 1
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "06/12/2026",
+    "xg": 1.63,
+    "xga": 2.57,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "BRE",
+    "thuis": true,
+    "datum": "12/12/2026",
+    "xg": 2.02,
+    "xga": 1.78,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "LEE",
+    "thuis": false,
+    "datum": "19/12/2026",
+    "xg": 0.32,
+    "xga": 3.93,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "26/12/2026",
+    "xg": 0.31,
+    "xga": 3.49,
+    "g": 0,
+    "ga": 4
+   },
+   {
+    "opp": "ARS",
+    "thuis": true,
+    "datum": "30/12/2026",
+    "xg": 1.17,
+    "xga": 2.88,
+    "g": 1,
+    "ga": 2
+   }
+  ],
+  "CHE": [
+   {
+    "opp": "FUL",
+    "thuis": false,
+    "datum": "24/08/2026",
+    "xg": 1.7,
+    "xga": 1.35,
+    "g": 3,
+    "ga": 2
+   },
+   {
+    "opp": "BHA",
+    "thuis": true,
+    "datum": "30/08/2026",
+    "xg": 2.93,
+    "xga": 1.4,
+    "g": 4,
+    "ga": 3
+   },
+   {
+    "opp": "ARS",
+    "thuis": false,
+    "datum": "06/09/2026",
+    "xg": 0.39,
+    "xga": 2.05,
+    "g": 1,
+    "ga": 2
+   },
+   {
+    "opp": "HUL",
+    "thuis": true,
+    "datum": "12/09/2026",
+    "xg": 0.9,
+    "xga": 1.38,
+    "g": 2,
+    "ga": 2
+   },
+   {
+    "opp": "BRE",
+    "thuis": false,
+    "datum": "18/09/2026",
+    "xg": 0.85,
+    "xga": 2.65,
+    "g": 0,
+    "ga": 3
+   },
+   {
+    "opp": "BOU",
+    "thuis": true,
+    "datum": "10/10/2026",
+    "xg": 1.1,
+    "xga": 1.38,
+    "g": 5,
+    "ga": 1
+   },
+   {
+    "opp": "EVE",
+    "thuis": false,
+    "datum": "17/10/2026",
+    "xg": 1.47,
+    "xga": 0.43,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "TOT",
+    "thuis": true,
+    "datum": "24/10/2026",
+    "xg": 0.47,
+    "xga": 0.74,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "MUN",
+    "thuis": true,
+    "datum": "31/10/2026",
+    "xg": 3.0,
+    "xga": 1.24,
+    "g": 2,
+    "ga": 0
+   },
+   {
+    "opp": "SUN",
+    "thuis": false,
+    "datum": "08/11/2026",
+    "xg": 0.66,
+    "xga": 2.38,
+    "g": 0,
+    "ga": 1
+   },
+   {
+    "opp": "LEE",
+    "thuis": true,
+    "datum": "21/11/2026",
+    "xg": 0.64,
+    "xga": 2.77,
+    "g": 1,
+    "ga": 4
+   },
+   {
+    "opp": "NFO",
+    "thuis": false,
+    "datum": "27/11/2026",
+    "xg": 1.19,
+    "xga": 1.36,
+    "g": 2,
+    "ga": 3
+   },
+   {
+    "opp": "CRY",
+    "thuis": true,
+    "datum": "02/12/2026",
+    "xg": 1.83,
+    "xga": 1.18,
+    "g": 2,
+    "ga": 1
+   },
+   {
+    "opp": "LIV",
+    "thuis": true,
+    "datum": "05/12/2026",
+    "xg": 2.76,
+    "xga": 0.65,
+    "g": 3,
+    "ga": 0
+   },
+   {
+    "opp": "MCI",
+    "thuis": false,
+    "datum": "12/12/2026",
+    "xg": 1.51,
+    "xga": 3.12,
+    "g": 3,
+    "ga": 3
+   },
+   {
+    "opp": "AVL",
+    "thuis": true,
+    "datum": "21/12/2026",
+    "xg": 1.12,
+    "xga": 1.56,
+    "g": 0,
+    "ga": 2
+   },
+   {
+    "opp": "COV",
+    "thuis": false,
+    "datum": "27/12/2026",
+    "xg": 1.99,
+    "xga": 1.35,
+    "g": 3,
+    "ga": 1
+   },
+   {
+    "opp": "IPS",
+    "thuis": false,
+    "datum": "30/12/2026",
+    "xg": 1.51,
+    "xga": 0.15,
+    "g": 4,
+    "ga": 0
+   }
+  ]
+ }
+}

@@ -166,6 +166,12 @@ def to_nl(dt):
     return dt.astimezone(timezone(timedelta(hours=2 if a <= dt < b else 1)))
 
 
+def nl_datum(t):
+    """vr 1 jan 19:30"""
+    return "%s %d %s %s" % ("ma di wo do vr za zo".split()[t.weekday()], t.day,
+                            "jan feb mrt apr mei jun jul aug sep okt nov dec".split()[t.month - 1], t.strftime("%H:%M"))
+
+
 def build():
     now = datetime.now(timezone.utc)
     bs = get(BASE + "/bootstrap-static/")
@@ -1784,7 +1790,7 @@ def build():
         "gegenereerd": now.isoformat(timespec="seconds"),
         "gw": gw, "gw_naam": ev["name"], "alle_gws": alle_gws,
         "deadline_utc": deadline.isoformat(),
-        "deadline_nl": to_nl(deadline).strftime("%a %d %b %Y %H:%M"),
+        "deadline_nl": nl_datum(to_nl(deadline)),
         "spelers_totaal": bs.get("total_players"),
         "db": db, "ticker": ticker, "squad": squad, "picks_gw": picks_gw,
         "entry": ({"naam": entry_meta.get("name"),
@@ -2351,7 +2357,7 @@ WEB_SCRIPTS = [
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "voetbaldata_ophalen.py", "onside_ophalen.py", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "chips.py", "vorm.py",
-    "cockpit_jas.py", "cockpit_jas.css", "cockpit_jas.js", "cockpit_laden.js",
+    "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_jas.js", "cockpit_laden.js",
 ]
 # Gegevens die de scripts nodig hebben maar niet zelf ophalen: jouw id's, de
 # spelregels, handmatig geverifieerde blessures en rolwijzigingen, en de

@@ -62,7 +62,10 @@ def jas(html):
                  lees("cockpit_laden.js"))
     i = html.index("<style>\n:root{")
     j = html.index("</style>", i)
-    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + html[j:]
+    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + lees("cockpit_paginas.css") + html[j:]
+    # Op een telefoon tik je; op een computer klopt dat woord ook.
+    html = re.sub(r"\b([Kk])lik een\b", lambda m: ("Tik" if m.group(1) == "K" else "tik") + " op een", html)
+    html = html.replace("klik hem aan", "tik hem aan").replace("Hover over een", "Tik op een").replace("Zweef erover om", "Tik erop om")
     k = html.rindex("\n})();\n</script>")
     html = html[:k] + "\n" + lees("cockpit_jas.js") + html[k:]
     return "<!doctype html>\n" + KOP + html
