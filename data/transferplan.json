@@ -1,7 +1,7 @@
 {
- "gemaakt": "2027-01-01T20:02:28+00:00",
+ "gemaakt": "2027-01-01T20:52:28+00:00",
  "gw": 20,
- "bron": "data/dashboard.json van 2027-01-01T20:02:07+00:00",
+ "bron": "data/dashboard.json van 2027-01-01T20:51:31+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -32,7 +32,7 @@
   }
  ],
  "advies": "Wissel nu: Bogle eruit, Gabriel erin (+1.2 punten t.o.v. wachten).",
- "verschil_vs_wachten": 1.21,
+ "verschil_vs_wachten": 1.23,
  "beste": {
   "waarde": 280.65,
   "plan": [
@@ -155,7 +155,7 @@
   ]
  },
  "wachten": {
-  "waarde": 279.44,
+  "waarde": 279.42,
   "plan": [
    {
     "gw": 20,
@@ -256,13 +256,13 @@
    {
     "gw": 25,
     "uit": [
-     "Van Hecke"
+     "Hill"
     ],
     "in": [
      "Hincapie"
     ],
     "uit_id": [
-     112
+     60
     ],
     "in_id": [
      9
@@ -271,7 +271,7 @@
     "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 1,
-    "bank": 0.4
+    "bank": 1.1
    }
   ]
  },
