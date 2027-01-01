@@ -31,6 +31,7 @@ Gebruik:
 """
 import json, sys, random, argparse, urllib.request
 from datetime import datetime, timezone
+from fpl_net import haal_json
 
 BASE = "https://fantasy.premierleague.com/api"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
@@ -49,8 +50,7 @@ WK_ZWAAR = {"Mac Allister", "Konsa", "Rodri", "Anderson", "L.Martínez", "Martin
 
 
 def get(url):
-    return json.load(urllib.request.urlopen(
-        urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30))
+    return haal_json(url, {"User-Agent": UA})
 
 
 def load(gws):
