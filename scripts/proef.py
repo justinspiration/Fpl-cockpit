@@ -1,7 +1,9 @@
 """Tijdelijk: toetst drie openbare bronnen op gespeelde gameweeks. Schrijft niets weg, gebruikt geen sleutels."""
 import urllib.request,concurrent.futures as cf,json,csv,io,math,random
 import opta, odds_verwerk as O
-def g(u): return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0 (compatible; fpl-dashboard)","Accept":"*/*"}),timeout=40).read()
+def g(u):
+    try: return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0 (compatible; fpl-dashboard)","X-Requested-With":"XMLHttpRequest"}),timeout=40).read()
+    except Exception as e: print("MIS",u,e); return b""
 U={"on":"https://onsidearena.com/data/graded-predictions.csv","fix":"https://www.football-data.co.uk/fixtures.csv","e0":"https://www.football-data.co.uk/mmz4281/2627/E0.csv",
 "poly":"https://gamma-api.polymarket.com/events?tag_slug=epl&closed=false&limit=100&order=startDate&ascending=false"}
 R=dict(zip(U,cf.ThreadPoolExecutor(4).map(g,U.values())))
@@ -66,4 +68,4 @@ for m in L[0][0]:
     n=len(L);p=[x[0][m] for x in L]
     print("%-10s logloss %.4f cs-brier %.4f xg-mse %.4f gem %.2f %.2f"%(m,sum(pl(q[0],x[1])+pl(q[1],x[2]) for q,x in zip(p,L))/n/2,sum((math.exp(-q[0])-(x[1]==0))**2+(math.exp(-q[1])-(x[2]==0))**2 for q,x in zip(p,L))/n/2,sum((q[0]-x[3])**2+(q[1]-x[4])**2 for q,x in zip(p,L) if x[3] is not None)/n/2,sum(q[0] for q in p)/n,sum(q[1] for q in p)/n))
 print("nu",[(N[r["HomeTeam"]],N[r["AwayTeam"]],r["Date"],[round(z,2) for z in viaou(*[f(r[c]) for c in C])]) for r in fx])
-for e in json.loads(R["poly"])[:60]: print(e.get("title"),"|",e.get("endDate"),"|",[(m.get("groupItemTitle") or m.get("question"),m.get("outcomePrices")) for m in e.get("markets",[])[:3]])
+for e in json.loads(R["poly"] or b"[]")[:60]: print(e.get("title"),"|",e.get("endDate"),"|",[(m.get("groupItemTitle") or m.get("question"),m.get("outcomePrices")) for m in e.get("markets",[])[:3]])
