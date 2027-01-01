@@ -28,6 +28,7 @@ labelt het als zodanig.
 import os, json, math, unicodedata, urllib.request
 
 import bronnen
+from fpl_net import haal_json
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state")
@@ -60,8 +61,7 @@ def norm(s):
 
 
 def get(u):
-    return json.load(urllib.request.urlopen(
-        urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30))
+    return haal_json(u, {"User-Agent": UA})
 
 
 # Vorig seizoen telt als acht duels; elk gespeeld duel van dit seizoen telt voor één.

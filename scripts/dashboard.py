@@ -31,6 +31,7 @@ from datetime import date, datetime, timezone, timedelta
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fpl_net import haal_json
 import opta as OPTA
 import bronnen as BRONNEN
 import chips as CHIPS
@@ -129,8 +130,7 @@ CLUBKLEUR = {
 
 
 def get(u):
-    return json.load(urllib.request.urlopen(
-        urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30))
+    return haal_json(u, {"User-Agent": UA})
 
 
 def try_get(u):

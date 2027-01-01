@@ -29,6 +29,7 @@ import os
 import sys
 import urllib.request
 from datetime import datetime, timezone
+from fpl_net import haal_json
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HIER, "state")
@@ -45,8 +46,7 @@ except Exception:
 
 def get(url):
     try:
-        return json.load(urllib.request.urlopen(
-            urllib.request.Request(url, headers=UA), timeout=30))
+        return haal_json(url, UA)
     except Exception:
         return None
 
