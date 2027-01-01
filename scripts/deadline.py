@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Vaste verversrondes voor elke deadline: drie uur, een uur en twintig minuten ervoor.
+"""Vaste verversrondes rond elke deadline: drie uur, een uur en twintig minuten ervoor,
+en drie kwartier en anderhalf uur erna.
 
 GitHub slaat geplande rondes soms uren over. Juist voor de deadline komt het
 blessurenieuws binnen, dus dan wacht een aparte taak (deadline.yml) het moment af.
+Erna zet FPL de teams klaar; dan moet de cockpit door naar de volgende gameweek.
 
-deadline.py nodig          ->  "ja" als er binnen tien uur een deadline is
+deadline.py nodig          ->  "ja" als er binnen tien uur een deadline is, of net een was
 deadline.py wacht [begin]  ->  slaapt tot het volgende moment en zegt dan "nu"; "klaar" als
                                er niets meer komt, "later" als de taak te lang loopt
 """
@@ -15,7 +17,7 @@ from datetime import datetime
 import archief
 
 UUR = 3600
-VOORAF = (3 * UUR, UUR, 20 * 60)
+VOORAF = (3 * UUR, UUR, 20 * 60, -45 * 60, -90 * 60)     # onder nul: na de deadline
 BINNEN, DUUR = 10 * UUR, 5.5 * UUR
 
 
