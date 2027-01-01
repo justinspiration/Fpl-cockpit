@@ -1,7 +1,7 @@
 {
- "gemaakt": "2027-01-01T15:30:24+00:00",
+ "gemaakt": "2027-01-01T17:27:54+00:00",
  "gw": 19,
- "bron": "data/dashboard.json van 2027-01-01T15:28:43+00:00",
+ "bron": "data/dashboard.json van 2027-01-01T17:26:31+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -18,166 +18,166 @@
     "n": "Hill",
     "t": "BOU",
     "p": "DEF",
-    "xp": 18.5,
+    "xp": 19.4,
     "prijs": 5.8
    },
    "in": {
-    "id": 4,
-    "n": "Gabriel",
-    "t": "ARS",
+    "id": 598,
+    "n": "Elvedi",
+    "t": "LEE",
     "p": "DEF",
-    "xp": 30.3,
-    "prijs": 8.4
+    "xp": 22.3,
+    "prijs": 4.6
    }
   },
   {
    "uit": {
-    "id": 154,
-    "n": "Palmer",
+    "id": 165,
+    "n": "João Pedro",
     "t": "CHE",
-    "p": "MID",
-    "xp": 30.1,
-    "prijs": 9.5
+    "p": "FWD",
+    "xp": 16.6,
+    "prijs": 7.6
    },
    "in": {
-    "id": 15,
-    "n": "Ødegaard",
-    "t": "ARS",
-    "p": "MID",
-    "xp": 31.1,
-    "prijs": 6.9
+    "id": 346,
+    "n": "Calvert-Lewin",
+    "t": "LEE",
+    "p": "FWD",
+    "xp": 25.7,
+    "prijs": 6.6
    }
   }
  ],
- "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+3.1 punten t.o.v. wachten).",
- "verschil_vs_wachten": 3.09,
+ "advies": "Wissel nu: Hill, João Pedro eruit, Elvedi, Calvert-Lewin erin (+4.2 punten t.o.v. wachten).",
+ "verschil_vs_wachten": 4.22,
  "beste": {
-  "waarde": 301.35,
+  "waarde": 280.89,
   "plan": [
    {
     "gw": 19,
     "uit": [
      "Hill",
-     "Palmer"
-    ],
-    "in": [
-     "Gabriel",
-     "Ødegaard"
-    ],
-    "uit_id": [
-     60,
-     154
-    ],
-    "in_id": [
-     4,
-     15
-    ],
-    "aanvoerder": "Haaland",
-    "aanvoerder_id": 411,
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.5
-   },
-   {
-    "gw": 20,
-    "uit": [],
-    "in": [],
-    "uit_id": [],
-    "in_id": [],
-    "aanvoerder": "Gibbs-White",
-    "aanvoerder_id": 480,
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.5
-   },
-   {
-    "gw": 21,
-    "uit": [
-     "Egan",
-     "Gibbs-White"
-    ],
-    "in": [
-     "Silva",
-     "Barnes"
-    ],
-    "uit_id": [
-     277,
-     480
-    ],
-    "in_id": [
-     566,
-     453
-    ],
-    "aanvoerder": "Haaland",
-    "aanvoerder_id": 411,
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.2
-   },
-   {
-    "gw": 22,
-    "uit": [
      "João Pedro"
     ],
     "in": [
+     "Elvedi",
      "Calvert-Lewin"
     ],
     "uit_id": [
+     60,
      165
     ],
     "in_id": [
+     598,
      346
     ],
     "aanvoerder": "Haaland",
     "aanvoerder_id": 411,
     "hits": 0,
-    "vrij": 1,
-    "bank": 1.2
+    "vrij": 2,
+    "bank": 2.7
    },
    {
-    "gw": 23,
+    "gw": 20,
     "uit": [
-     "Gabriel"
-    ],
-    "in": [
-     "Disasi"
-    ],
-    "uit_id": [
-     4
-    ],
-    "in_id": [
-     153
-    ],
-    "aanvoerder": "Szoboszlai",
-    "aanvoerder_id": 368,
-    "hits": 0,
-    "vrij": 1,
-    "bank": 5.2
-   },
-   {
-    "gw": 24,
-    "uit": [
-     "Wirtz"
+     "Palmer"
     ],
     "in": [
      "B.Fernandes"
     ],
     "uit_id": [
-     366
+     154
     ],
     "in_id": [
      426
     ],
-    "aanvoerder": "De Cuyper",
-    "aanvoerder_id": 115,
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 1,
-    "bank": 1.1
+    "bank": 0.4
+   },
+   {
+    "gw": 21,
+    "uit": [
+     "De Cuyper"
+    ],
+    "in": [
+     "Silva"
+    ],
+    "uit_id": [
+     115
+    ],
+    "in_id": [
+     566
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.3
+   },
+   {
+    "gw": 22,
+    "uit": [
+     "Egan"
+    ],
+    "in": [
+     "Hume"
+    ],
+    "uit_id": [
+     277
+    ],
+    "in_id": [
+     534
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0
+   },
+   {
+    "gw": 23,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0
+   },
+   {
+    "gw": 24,
+    "uit": [
+     "Silva",
+     "Wirtz"
+    ],
+    "in": [
+     "De Cuyper",
+     "Barnes"
+    ],
+    "uit_id": [
+     566,
+     366
+    ],
+    "in_id": [
+     115,
+     453
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.3
    }
   ]
  },
  "wachten": {
-  "waarde": 298.26,
+  "waarde": 276.67,
   "plan": [
    {
     "gw": 19,
@@ -218,86 +218,82 @@
    {
     "gw": 21,
     "uit": [
-     "Egan",
-     "Gibbs-White"
+     "De Cuyper",
+     "João Pedro"
     ],
     "in": [
      "Silva",
-     "Dewsbury-Hall"
+     "N.Jackson"
     ],
     "uit_id": [
-     277,
-     480
+     115,
+     165
     ],
     "in_id": [
      566,
-     236
+     166
     ],
     "aanvoerder": "Haaland",
     "aanvoerder_id": 411,
     "hits": 0,
     "vrij": 2,
-    "bank": 0
+    "bank": 0.6
    },
    {
     "gw": 22,
     "uit": [
-     "João Pedro"
+     "Egan"
     ],
     "in": [
-     "Calvert-Lewin"
+     "Hume"
     ],
     "uit_id": [
-     165
+     277
     ],
     "in_id": [
-     346
+     534
     ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 1,
-    "bank": 1.0
+    "bank": 0.3
    },
    {
     "gw": 23,
-    "uit": [
-     "Thomas"
-    ],
-    "in": [
-     "Disasi"
-    ],
-    "uit_id": [
-     173
-    ],
-    "in_id": [
-     153
-    ],
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
     "hits": 0,
     "vrij": 1,
-    "bank": 0.5
+    "bank": 0.3
    },
    {
     "gw": 24,
     "uit": [
+     "Silva",
      "Wirtz"
     ],
     "in": [
-     "Gibbs-White"
+     "De Cuyper",
+     "Barnes"
     ],
     "uit_id": [
+     566,
      366
     ],
     "in_id": [
-     480
+     115,
+     453
     ],
-    "aanvoerder": "De Cuyper",
-    "aanvoerder_id": 115,
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.3
+    "vrij": 2,
+    "bank": 0.6
    }
   ]
  },

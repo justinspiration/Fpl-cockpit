@@ -1123,20 +1123,6 @@ body.geldbalkaan .tabbalk{top:var(--gbh,58px)}
   .kandidaat{grid-template-columns:1fr auto auto auto}}
 
 /* ── Grens van de echte data ───────────────────────────────────────── */
-.grens{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:10px;
-  font-size:13px;line-height:1.5;margin-bottom:11px;border:1px solid}
-.grens::before{content:"";width:6px;height:6px;border-radius:50%;flex:0 0 auto;margin-top:5px}
-.grens.deels{background:color-mix(in srgb,var(--warn) 9%,transparent);
-  border-color:color-mix(in srgb,var(--warn) 34%,transparent);color:var(--fg-2)}
-.grens.deels::before{background:var(--warn)}
-.grens.model{background:color-mix(in srgb,var(--bad) 9%,transparent);
-  border-color:color-mix(in srgb,var(--bad) 34%,transparent);color:var(--fg-2)}
-.grens.model::before{background:var(--bad)}
-th.namodel,td.namodel{opacity:.62}
-th.grenskolom,td.grenskolom{border-left:2px solid var(--warn)}
-.xpr i.namodel{background-image:repeating-linear-gradient(45deg,
-  rgba(255,255,255,.28) 0 2px,transparent 2px 4px)}
-
 /* duel waarvan de cijfers uit de markt komen */
 .fdr.markt{position:relative}
 .fdr.markt::after{content:"";position:absolute;top:2px;right:2px;width:4px;height:4px;
@@ -2975,14 +2961,7 @@ td .spnm,.nm .spnm,.sgn .spnm{max-width:100%;overflow:hidden;text-overflow:ellip
   margin:var(--s6) 0 var(--s3)}
 .ctteamkop h5{margin:0;font-size:var(--t-md);font-weight:650;letter-spacing:-.012em}
 .cttag{font-size:var(--t-xs);color:var(--fg-3);font-weight:600}
-.ctwaarschuw{display:flex;gap:var(--s2);align-items:flex-start;margin:var(--s4) 0 0;
-  padding:var(--s3);border-radius:var(--r1);background:color-mix(in srgb,var(--warn) 9%,transparent);
-  border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);
-  font-size:var(--t-sm);line-height:1.6;color:var(--fg-2)}
-.ctwaarschuw .ik-svg{color:var(--warn);flex:none;margin-top:2px}
 .ctwb.gekozen{background:var(--accent-dim);border-radius:var(--r1)}
-.ctwb.onzeker i{background-image:repeating-linear-gradient(45deg,transparent,transparent 3px,
-  rgba(255,255,255,.28) 3px,rgba(255,255,255,.28) 6px)}
 .ctwb i.neg{background:var(--bad)}
 
 /* ══ Droomelftal ═══════════════════════════════════════════════════════ */
@@ -6154,7 +6133,6 @@ body::after{
 .tkclub{ display:inline-flex; align-items:center; gap:8px; }
 .fdr{ border-radius:7px; min-width:54px; padding:4px 6px; font-weight:700; letter-spacing:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 1px 2px rgba(0,0,0,.2); }
-#ticker td.namodel .fdr{ opacity:.55; }
 #rotbox .rotrij{ border-radius:var(--r1); }
 
 /* clubs */
@@ -8235,12 +8213,12 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
         </div>
         <div class="scroll" style="max-height:560px"><table id="db"></table></div>
         <div class="legend">
-          <span><b>Proj</b> expected points van FPL Copilot waar beschikbaar; anders ons model. Inclusief clean sheets en verdedigende bijdrage, niet alleen goals</span>
+          <span><b>Proj</b> verwachte punten uit ons rekenmodel. Inclusief clean sheets en verdedigende bijdrage, niet alleen goals</span>
           <span><b>P/90</b> punten per 90 minuten</span>
           <span><b>xG, xA</b> verwachte goals en assists dit seizoen (FPL)</span>
           <span><b>G−xG</b> goals boven of onder verwachting</span>
           <span><b>CS</b> clean sheets · <b>xGC</b> verwachte tegengoals terwijl hij speelde</span>
-          <span><b>Verw.min</b> verwachte speelminuten per duel (FPL Copilot) · oranje onder 70 = rotatierisico</span>
+          <span><b>Verw.min</b> verwachte speelminuten in zijn eerstvolgende duel · oranje onder 65 = rotatierisico</span>
           <span><b>Floor / Ceil</b> slechte en goede week (20e en 90e percentiel)</span>
           <span><b>DC/90</b> DefCon-acties per 90 min · groen = haalt de drempel</span>
           <span><b>CBI</b> clearances, blocks, interceptions · <b>Tkl</b> tackles · <b>Rec</b> recoveries</span>
@@ -8645,35 +8623,12 @@ const gen=new Date(D.gegenereerd);
    is een advies dat klopte inmiddels achterhaald. De haal-actie draait elke
    drie uur; wordt het ouder dan zes uur, dan is er iets mis met de verversing
    en hoor je dat te zien in plaats van te moeten vermoeden. */
-/* Waarschuwen als de projecties niet van de gewone bron komen.
-
-   Dit ging een keer stil mis: de ophaalstap voor FPL Copilot mislukte op
-   GitHub, er stond geen bestand, en alle 595 spelers kregen cijfers uit het
-   eigen model. De pagina zag er normaal uit, alleen klopte geen enkel getal
-   meer met Copilot. Zoiets hoort te schreeuwen, niet te fluisteren. */
+/* Waarschuwen als een bron van het rekenmodel ontbreekt of te oud is. */
 function bronAlarm(){
-  const m=D.copilot_meta||{}, n=(D.db||[]).length;
   const uit=$("#bronalarm"); if(!uit) return;
-  /* Sinds elk cijfer een gemiddelde van meerdere bronnen is, staat in projbron
-     niet meer één naam maar een opsomming ("3 bronnen: FPL Copilot, FPL Form,
-     eigen model"). De oude gelijkheidstoets vond die nooit meer en riep dus
-     altijd vals alarm. Nu tellen we of Copilot ergens IN de opsomming zit. */
-  const metCopilot=(D.db||[]).filter(p=>(p.projbron||"").includes("FPL Copilot")).length;
-  const deel=n?metCopilot/n:0;
-  const externe=(D.bronkeuring||[]).filter(b=>b.ok).length;
-  let waarschuwing=null;
-  if(!m.aantal||deel<0.5){
-    waarschuwing={hard:externe<2, tekst:`FPL Copilot ontbreekt in de projecties
-      (${metCopilot} van de ${n} spelers). ${externe>=2
-        ? `De cijfers steunen nu op de overige ${externe} bronnen; dat werkt, maar de
-           kruiscontrole met Copilot is weg.`
-        : `De ophaalstap is misgegaan en er is te weinig over om op te bouwen.`}`};
-  } else if(m.opgehaald){
-    const dagen=(Date.now()-new Date(m.opgehaald+"T12:00:00Z").getTime())/864e5;
-    if(dagen>2) waarschuwing={hard:false, tekst:`De cijfers van FPL Copilot zijn van
-      ${new Date(m.opgehaald+"T12:00:00Z").toLocaleDateString("nl-NL",{day:"numeric",month:"long"})},
-      ${Math.floor(dagen)} dagen geleden. De laatste rondes hebben ze niet kunnen verversen.`};
-  }
+  const stuk=(D.bronkeuring||[]).filter(b=>b.bron!=="Onside"&&(!b.ok||b.reden));
+  const waarschuwing=stuk.length?{hard:stuk.some(b=>/FPL-data/.test(b.bron)&&!b.ok),
+    tekst:`${stuk.map(b=>`${b.bron}: ${b.reden||"ontbreekt"}`).join("; ")}. De cijfers steunen nu op de andere bronnen.`}:null;
   if(!waarschuwing){ uit.hidden=true; uit.innerHTML=""; return; }
   uit.hidden=false;
   uit.className="bronalarm"+(waarschuwing.hard?" hard":"");
@@ -8717,14 +8672,6 @@ function versheidTonen(){
     :uren<24?`${uren.toFixed(uren<10?1:0)} uur oud`
     :`${Math.floor(uren/24)} dag${Math.floor(uren/24)>1?"en":""} oud`;
   el.textContent=` · ${tekst}`;
-  // waar houdt de externe bron op? Alles daarna is eigen rekenwerk.
-  const gr=document.getElementById("bronsgrens");
-  if(gr&&D.copilot_grens){
-    gr.textContent=` · FPL Copilot t/m GW${D.copilot_grens}, daarna eigen model`;
-    gr.title="Copilot publiceert acht gameweeks vooruit. Voor alles daarna rekent "
-      +"het dashboard zelf, op basis van doelpuntverwachtingen per duel. Adviezen "
-      +"die verder kijken dan GW"+D.copilot_grens+" leunen dus op een zwakkere bron.";
-  }
   /* Bronnenstatus. Elk cijfer in dit dashboard is een gemiddelde van de bronnen
      die het kennen, en elke bron is vooraf gekeurd tegen de levende FPL API.
      Wordt er een geweigerd, dan hoor je dat te zien in plaats van te moeten
@@ -8737,14 +8684,14 @@ function versheidTonen(){
       el2.textContent=" · "+ok.length+" bron"+(ok.length===1?"":"nen")+" actief"
                       +(nee.length?", "+nee.length+" geweigerd":"");
       el2.className=nee.length?"vers let":"vers goed";
-      el2.title="Elk getal is een gewogen gemiddelde van de bronnen die het kennen.\n\n"
+      el2.title="Waar de cijfers op rusten:\n\n"
         +D.bronkeuring.map(b=>(b.ok?"\u2713 ":"\u2717 ")+b.bron
             +(b.leeftijd_uur!=null?"  (opgehaald "+b.leeftijd_uur+" uur geleden)":"")
             +(b.inhoud_leeftijd_uur!=null&&b.inhoud_leeftijd_uur>b.leeftijd_uur+1
                ?", cijfers "+Math.round(b.inhoud_leeftijd_uur)+" uur ongewijzigd":"")
             +(b.reden?" , "+b.reden:"")
             +(b.opmerking?"\n     "+b.opmerking:"")).join("\n")
-        +"\n\nWegingen: externe modellen tellen vol mee, ons eigen model half.";
+        +"\n\nOnside is controle en telt niet mee.";
     }
   }
   el.className=uren>24?"vers oud":uren>6?"vers let":"vers goed";
@@ -8766,7 +8713,7 @@ Object.defineProperty(window,"ENKEL",{get:()=>hzVan()===1});
 const HZN = {
   team:      1,   // je opstelling gaat over deze speelronde
   transfers: 5,   // een transfer moet zich over weken terugverdienen
-  plan:      8,   // chips en pad kijken zover Copilot reikt
+  plan:      8,   // chips en pad kijken acht weken vooruit
   inzichten: 5,
   prijzen:   1,   // prijsdruk is een momentopname
   fixtures:  8,
@@ -8787,8 +8734,8 @@ function hzVan(v){ return HZN[v||VLAK]||1; }
    externe modellen tellen vol mee, ons eigen model half, dat weet niets van
    blessures, rolwijzigingen of opstellingsnieuws. */
 /* Herkomst van een fixture-cijfer: verwachte goals en clean sheet-kans komen
-   uit drie richtingen die elkaar controleren, bookmakersodds, GoalIQ en ons
-   eigen Poisson-model op Opta-data. Zie ook bronTip() voor puntenprojecties. */
+   uit twee richtingen die elkaar controleren: de bookmakers en ons
+   eigen model op de xG van beide clubs. Zie ook bronTip() voor puntenprojecties. */
 function fixtureTip(c){
   if(!c) return "";
   const blok=(titel,d,eenheid,dec)=>{
@@ -8801,12 +8748,6 @@ function fixtureTip(c){
   return blok("verwachte goals",c.bronxg,"",2)+blok("clean sheet",c.broncs,"%",1);
 }
 /* FPL's `explain` gebruikt technische namen; dit maakt ze leesbaar. */
-/* Sinds elk cijfer uit meerdere bronnen komt, staat in `projbron` een opsomming
-   in plaats van één naam. Overal waar de code vroeger op de exacte tekst
-   "FPL Copilot" toetste, vond hij niets meer. Deze twee helpers houden dat op
-   één plek, zodat een volgende bron er niet weer overheen struikelt. */
-function viaCopilot(p){ return !!p && (p.projbron||"").includes("FPL Copilot"); }
-function alleenEigen(p){ return !!p && !/Copilot|FPL Form/.test(p.projbron||""); }
 function puntNaam(k){
   return ({minutes:"speeltijd",goals_scored:"doelpunt",assists:"assist",
     clean_sheets:"clean sheet",goals_conceded:"tegendoelpunten",own_goals:"eigen doelpunt",
@@ -8815,17 +8756,10 @@ function puntNaam(k){
     defensive_contribution:"DefCon"})[k]||k;
 }
 function bronTip(p,g){
-  const alle=p.gwbron||{};
-  const b=alle[g]||alle[String(g)];
-  if(!b) return "";
-  const namen=Object.keys(b).sort();
-  const regels=namen.map(k=>"  "+k+": "+Number(b[k]).toFixed(2)
-                            +(k==="eigen model"?"  (telt licht mee)":""));
-  let t="\n\nGW"+g+", opbouw van dit cijfer:\n"+regels.join("\n")
-        +"\n  = "+Number(p.gw[g]||0).toFixed(2)+" gewogen gemiddelde";
-  if(p.onside!=null&&b.Onside==null&&+g===D.alle_gws[0]) t+="\nOnside, ter controle en niet meegeteld: "+p.onside.toFixed(2);
-  if(p.ffkans!=null) t+="\nspeelkans volgens FPL Form: "+Math.round(p.ffkans*100)+"%";
-  if(p.bronstrijd) t+="\nLET OP: "+p.bronstrijd;
+  if(+g!==D.alle_gws[0]) return "";
+  let t=p.ps!=null?`\n\nKans dat hij speelt: ${p.ps}%, een uur of langer: ${p.p60}%`:"";
+  if(p.onside!=null) t+="\nOnside, ter controle: "+p.onside.toFixed(1);
+  if(p.epn) t+="\nFPL zelf, ter controle: "+p.epn.toFixed(1);
   return t;
 }
 function proj(p,n){ if(ENKEL) return p.gw[PLANGW]||0;
@@ -8859,7 +8793,7 @@ if(D.entry){ if(D.entry.naam)$("#teamnaam").textContent=D.entry.naam;
   if(D.entry.manager)$("#managernaam").textContent=D.entry.manager; }
 $("#genstamp").textContent=gen.toLocaleString("nl-NL",{dateStyle:"medium",timeStyle:"short"});
 versheidTonen();
-$("#optameta").innerHTML="Opta: "+D.opta_meta.gekoppeld+" spelers · <a href='https://fplcopilot.com/expected-points' target='_blank' rel='noopener'>FPL Copilot</a>: "+D.copilot_meta.aantal+" spelers met echte xP t/m GW"+D.copilot_meta.horizon+" · promovendi omgerekend uit Championship: "+D.opta_meta.promovendi.join(", ");
+$("#optameta").innerHTML="Opta: "+D.opta_meta.gekoppeld+" spelers · rekenmodel geleerd van "+((D.model||{}).gws||0)+" gameweeks · promovendi omgerekend uit Championship: "+D.opta_meta.promovendi.join(", ");
 
 const dl=new Date(D.deadline_utc).getTime();
 (function tick(){const n=$("#cd"),ms=dl-Date.now();
@@ -8925,7 +8859,7 @@ function briefing(){
   xi.filter(p=>["i","s","u","n"].includes(p.status)||p.status==="d").forEach(p=>{
     const uit=p.status==="d";
     const beter=D.db.filter(q=>q.p===p.p&&!mijnIds.has(q.id)&&q.c<=p.c+0.1
-        &&!["i","s","u","n"].includes(q.status)&&(q.cpmin||0)>=60)
+        &&!["i","s","u","n"].includes(q.status)&&(q.cpmin||0)>=55)
       .sort((a,b)=>lang(b)-lang(a))[0];
     voeg(uit?8:20, uit?"warn":"urgent", uit?"◑":"●",
       `<b>${esc(p.n)}</b> ${uit?"is twijfelachtig":"speelt niet"} en staat in je basis.`,
@@ -8953,7 +8887,7 @@ function briefing(){
       for(const q of D.db){
         if(mijnIds.has(q.id)||q.p!==p.p) continue;
         if(q.c>p.c+bank+1e-9) continue;
-        if(["i","s","u","n"].includes(q.status)||(q.cpmin||0)<60) continue;
+        if(["i","s","u","n"].includes(q.status)||(q.cpmin||0)<55) continue;
         const clubs={}; live.filter(x=>x.id!==p.id).forEach(x=>clubs[x.t]=(clubs[x.t]||0)+1);
         if((clubs[q.t]||0)>=3) continue;
         const w=lang(q)-lang(p);
@@ -9225,7 +9159,7 @@ function antwoord(vraag){
         `Projectie over ${HZ} gameweek${HZ>1?"s":""}: <b>${proj(p,HZ).toFixed(1)}</b> punten. Eigendom ${p.own.toFixed(1)}%.`;
       if(p.ogxg!=null) h+=` Vorig seizoen ${p.ogxg>0?"scoorde hij "+p.ogxg.toFixed(1)+" boven":"bleef hij "+Math.abs(p.ogxg).toFixed(1)+" onder"} zijn xG van ${p.oxg.toFixed(1)}.`;
       if(p.pen===1) h+=` Hij is de eerste penaltynemer van zijn club.`;
-      if(p.p90geschat) h+=` <span class="est">GESCHAT</span> Hij heeft geen Premier League-historie, dus zijn punten per 90 zijn afgeleid uit spelers in dezelfde prijsklasse.`;
+
       if(p.status!=="a") h+=`<br><span style="color:var(--bad)">Let op: ${esc(p.news||"niet volledig fit")}</span>`;
       h+=`<br>Fixtures: ${esc(fixtureTekst(p,Math.min(HZ,5)))}`;
       if(!heb){
@@ -9290,28 +9224,10 @@ function antwoordIn(vraag){
    Methode: per gameweek de beste enkele zet zoeken met een vooruitblik van drie
    gameweeks, tegen "niets doen" afgezet. Respecteert de transferregels
    (1 gratis, maximaal 5 sparen, -4 per extra) en de squadregels.            */
-/* Wat levert deze speler op als je hem OPSTELT?
-
-   Niet hetzelfde als zijn projectie. Copilot geeft een geblesseerde met een
-   onbekende terugkeerdatum nog altijd een bescheiden verwachting, omdat hij
-   ergens in het venster terug kan komen. Over acht weken is dat verdedigbaar;
-   voor de eerstvolgende gameweek niet, want dan speelt hij simpelweg niet en
-   scoort hij nul.
-
-   Het opstellen ging puur op projectie, dus kon J.Timber met 13,8 over acht
-   weken zomaar in je basis belanden terwijl hij geblesseerd is. Hier telt
-   voor de eerstvolgende week de beschikbaarheid mee; verderop laten we
-   Copilots cijfer staan. De getoonde projectie verandert niet, alleen de
-   keuze wie er speelt. */
+/* Wat levert deze speler op als je hem opstelt? Blessures en twijfel zitten al in
+   zijn verwachte punten. Alleen een wijziging na de laatste bouw vangen we hier af. */
 function inzet(p,g){
-  const v=p.gw[g]||0;
-  if(g!==D.gw) return v;                       // verder weg: Copilot mag zijn gang gaan
-  if(["i","s","u","n"].includes(p.status)) return 0;
-  if(p.status==="d"){
-    const k=(p.speelkans!=null?p.speelkans:50)/100;
-    return v*Math.max(0,Math.min(1,k));
-  }
-  return v;
+  return g===D.gw&&["i","s","u","n"].includes(p.status)?0:p.gw[g]||0;
 }
 function besteXI(sq,g){
   /* Deze functie is de hete lus van de solver: die roept haar tienduizenden
@@ -9396,10 +9312,10 @@ function solveJS(startSquad,startBudget,gws,startVrij,opt){
      "Szoboszlai eruit, Clarke erin" uit: rekenkundig klopte het (goedkoop,
      makkelijk programma), maar Clarke is geen basisspeler die levert en ook
      niet de goedkoopste optie voor de bank. Een binnenkomer moet daarom:
-       - beschikbaar zijn, minstens 75 verwachte minuten hebben en door
+       - beschikbaar zijn, minstens 70 verwachte minuten hebben en door
          minstens 1% van de managers gekozen zijn;
        - boven het gemiddelde van zijn positie draaien (5% marge), óf de
-         goedkoopste van zijn positie zijn met minstens 60 minuten, dat is
+         goedkoopste van zijn positie zijn met minstens 55 minuten, dat is
          de enige bankvuller die je bewust haalt;
        - niet door jou uitgesloten zijn. */
   let WSOM=null, POOL=null, WSLEUTEL=null;
@@ -9420,7 +9336,7 @@ function solveJS(startSquad,startBudget,gws,startVrij,opt){
      verslechteringen. Die laatste alleen als ze geld vrijmaken. */
   const zettenVoor=(squad,uit,ruimte,venster)=>{
     bouwCache(venster);
-    if(uit.p==="GKP"&&uit.status==="a"&&(uit.cpmin||90)>=60) return [];   // keepers alleen bij een probleem
+    if(uit.p==="GKP"&&uit.status==="a"&&(uit.cpmin||90)>=55) return [];   // keepers alleen bij een probleem
     if(blijftVast(uit)) return [];
     const have=new Set(squad.map(p=>p.id));
     const clubs={}; squad.forEach(p=>{ if(p.id!==uit.id) clubs[p.t]=(clubs[p.t]||0)+1; });
@@ -9502,7 +9418,7 @@ function solveJS(startSquad,startBudget,gws,startVrij,opt){
     /* De vooruitblik is altijd vier weken, ook in de laatste week van het
        plan. Toen het venster daar kromp tot één gameweek kwam er
        "Haaland eruit, Isak erin" uit op basis van één speelronde -- geen
-       manager doet dat. Voorbij Copilots bereik rekent het eigen model. */
+       manager doet dat. */
     const venster=D.alle_gws.filter(x=>x>=g).slice(0,lookahead);
     const chip=PLAN.chips[g]||null;
     const chipVrij=chip==="Wildcard"||chip==="Free Hit";
@@ -9657,7 +9573,7 @@ function solverPaneel(){
    Plus "niets doen": wat je huidige selectie oplevert als je alleen doet
    wat al gepland staat. Komen twee strategieën op hetzelfde pad uit, dan
    staat dat erbij in plaats van dat er twee keer hetzelfde staat.
-   Alle punten zijn de projecties (Copilot/Pundit/model) van je beste elf per
+   Alle punten zijn de verwachte punten van je beste elf per
    gameweek, aanvoerder dubbel, strafpunten er al af.                       */
 function solverStappen(sleutel){
   const ctx={sleutel,paden:[]};
@@ -9666,10 +9582,8 @@ function solverStappen(sleutel){
   stappen.push({label:"startpositie",doe:()=>{
     const basisSquad=squadInGW(PLANGW);
     if(basisSquad.length!==15) return klaarMet("Geen volledige squad.");
-    /* Hoe ver vooruit? Precies tot waar FPL Copilot reikt, met acht als
-       bovengrens. Kijk je voorbij dat bereik, dan acht weken op het eigen
-       model, en dat staat er dan bij. */
-    const grens=D.copilot_grens||(PLANGW+7);
+    // acht gameweeks vooruit
+    const grens=PLANGW+7;
     let gws=D.alle_gws.filter(g=>g>=PLANGW&&g<=grens).slice(0,8);
     if(gws.length<2) gws=D.alle_gws.filter(g=>g>=PLANGW).slice(0,8);
     if(!gws.length) return klaarMet("Het seizoen is afgelopen.");
@@ -9707,7 +9621,7 @@ function solverStappen(sleutel){
        binnen het venster écht binnen te halen is, wordt het doelwit. */
     const heb=new Set(ctx.basisSquad.map(p=>p.id));
     const somV=p=>ctx.gws.reduce((a,g)=>a+(p.gw[g]||0),0);
-    const kandidaten=D.db.filter(c=>!heb.has(c.id)&&!UITSLUIT.has(c.id)&&c.status==="a"&&(c.cpmin||0)>=75&&(c.own||0)>=1.0
+    const kandidaten=D.db.filter(c=>!heb.has(c.id)&&!UITSLUIT.has(c.id)&&c.status==="a"&&(c.cpmin||0)>=70&&(c.own||0)>=1.0
         &&somV(c)/ctx.gws.length>=posDrempel(c.p)*1.05).sort((a,b)=>somV(b)-somV(a)).slice(0,4);
     for(const T of kandidaten){
       const R=run({maxZet:3,extra:0,perZet:2.5,doel:T});
@@ -9739,7 +9653,7 @@ function solverStappen(sleutel){
       P.sleutelaankoop=top;
     });
     const niets={sleutel:"niets",naam:"Niets doen",uitleg:ctx.gepland0.length||Object.keys(PLAN.transfers).some(g=>+g>PLANGW)?"alleen wat je al gepland hebt; de lat voor elk pad":"transfers sparen; de lat waar elk pad tegen afgezet wordt",...ctx.basis,winst:0,sleutelaankoop:null};
-    return {klaar:true,res:{sleutel,gws:ctx.gws,grens:ctx.grens,bud:ctx.bud,vrij:ctx.vrij,vrijNa:ctx.vrijNa,gepland0:ctx.gepland0,
+    return {klaar:true,res:{sleutel,gws:ctx.gws,bud:ctx.bud,vrij:ctx.vrij,vrijNa:ctx.vrijNa,gepland0:ctx.gepland0,
                             basisSquad:ctx.basisSquad,basis:ctx.basis,paden,niets,zelfde}};
   }});
   return stappen;
@@ -9865,9 +9779,7 @@ function tekenPaden(box,res){
     ${eindHtml}
   </div>`;
   if(uitgesloten.length) h+=`<div class="rtuitgesloten"><span>Uitgesloten:</span>${uitgesloten.map(p=>`<button data-terug="${p.id}">${esc(p.n)} ${ik("sluit",10)}</button>`).join("")}</div>`;
-  if(laatste>res.grens)
-    h+=`<div class="bronlet" style="margin-top:10px">${ik("info",13)}<span>Dit venster loopt tot GW${laatste}, voorbij het bereik van FPL Copilot (GW${res.grens}). Vanaf daar rekent het dashboard zelf.</span></div>`;
-  h+=`<div class="legend padnotes"><span>Elke weg respecteert de transferregels: 1 gratis per week, maximaal 5 sparen, \u22124 per extra. Binnenkomers zijn beschikbare basisspelers (\u226575 verwachte minuten, \u22651% eigendom) die boven het gemiddelde van hun positie draaien; wie je uitsluit komt in geen enkele weg meer voor.</span>
+  h+=`<div class="legend padnotes"><span>Elke weg respecteert de transferregels: 1 gratis per week, maximaal 5 sparen, \u22124 per extra. Binnenkomers zijn beschikbare basisspelers (\u226570 verwachte minuten, \u22651% eigendom) die boven het gemiddelde van hun positie draaien; wie je uitsluit komt in geen enkele weg meer voor.</span>
     <span>Winst per wissel = wat je beste elf erdoor wint over de vier weken erna; het getal per gameweek is het verschil met niets doen.</span></div></section>`;
   box.innerHTML=h;
   box.querySelectorAll("[data-kies]").forEach(b=>b.onclick=()=>{ SOLVER_KEUS=b.dataset.kies; tekenPaden(box,res); });
@@ -9888,7 +9800,7 @@ function tekenPaden(box,res){
     tekenAlles();
   });
   bron("#src-solver",[
-    {label:"verwachte punten per speler",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
+    {label:"verwachte punten per speler",bron:"ons rekenmodel",calc:1},
     {label:"transferregels",bron:"offici\u00eble FPL-regels",url:"https://fantasy.premierleague.com/help/rules"},
     {label:"berekening",bron:"live in je browser, op basis van je actuele planning",calc:1}]);
 }
@@ -10144,7 +10056,7 @@ function inzichten(){
       <span>Bron: FPL API velden <code>bonus</code> en <code>bps</code></span></div></div>`;
 
   // 3 differentials met onderbouwing
-  const diff=D.db.filter(p=>p.own<12&&p.own>0.3&&somGW(p,D.gw,5)>13&&p.status==="a"&&(p.cpmin||0)>=60)
+  const diff=D.db.filter(p=>p.own<12&&p.own>0.3&&somGW(p,D.gw,5)>13&&p.status==="a"&&(p.cpmin||0)>=55)
     .sort((a,b)=>somGW(b,D.gw,5)-somGW(a,D.gw,5)).slice(0,8);
   h+=`<div class="ins"><h4><span class="tagje">Differentials</span>Laag bezet, hoge verwachting</h4>
     <p>Spelers onder 12% eigendom met een sterke projectie voor de komende vijf gameweeks.
@@ -10195,7 +10107,7 @@ function inzichten(){
     {label:"DefCon, bonus, BPS, blessures, eigendom",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {label:"scoringsregels en drempels",bron:"officiële FPL-regels",url:"https://fantasy.premierleague.com/help/rules"},
     {label:"template",bron:"FPL Focal",url:"https://fpl.page/"},
-    {label:"projecties",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"}]);
+    {label:"projecties",bron:"ons rekenmodel",calc:1}]);
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -10301,7 +10213,7 @@ function teamscore(){
     {n:"Programma",w:GEW.fix,s:sFix,c:`gemiddelde FDR ${fdr.toFixed(2)} over 5 gameweeks`,
      t:"Het gemiddelde van de moeilijkheidsgraad van de komende vijf duels van je basisspelers. Lager is beter."},
     {n:"Minutenzekerheid",w:GEW.min,s:sMin,c:`gemiddeld ${gemMin.toFixed(0)} verwachte minuten per basisspeler`,
-     t:"Verwachte speeltijd volgens FPL Copilot. Een elf die niet speelt scoort niet."},
+     t:"Verwachte speeltijd volgens ons rekenmodel. Een elf die niet speelt scoort niet."},
     {n:"Aanvoerderskeuze",w:GEW.cap,s:sCap,
      c:band.cap?`${band.cap.n} met ${capP.toFixed(1)}${beste&&beste.id!==band.cap.id?`, ${beste.n} staat op ${punt(beste).toFixed(1)}`:", je hoogste"}`:"geen aanvoerder gekozen",
      t:"Vol punt als je captainkeuze op je hoogst geprojecteerde speler valt."},
@@ -10599,7 +10511,7 @@ function vergelijk(){
     return d>=MIN_DUELS&&v!=null?v/d:null;};
   const duels=p=>((hist(p,"min")||0)/90);
   const rijen=[
-    ["kop","Verwachting, FPL Copilot, alle 8 gameweeks"],
+    ["kop","Verwachting, ons rekenmodel"],
     ["Punten GW"+G, p=>p.gw[G]||0, 1, 1],
     ["Punten 5 gameweeks", p=>somGW(p,G,5), 1, 1],
     ["Bodem tot plafond in GW"+G, p=>p.floor!=null?`${p.floor}\u2013${p.ceiling}`:"\u2014", 0, 0],
@@ -10717,7 +10629,7 @@ function vergelijk(){
     </div>`;
   if(seizoenLeeg()) h+=`<div class="ins" style="border-color:var(--warn);margin-bottom:10px">
     <p style="margin:0">Je kijkt naar <b>2026/27</b>, en daar is nog geen bal in geschopt.
-    De verwachtingsblokken hierboven kloppen wel, die komen van Copilot en gaan over de komende duels.
+    De verwachtingsblokken hierboven kloppen wel, die gaan over de komende duels.
     Alles wat over gespeelde wedstrijden gaat blijft leeg tot na gameweek 1.
     Zet hem op 2025/26 om te vergelijken op wat er werkelijk gebeurd is.</p></div>`;
   h+=`<div class="rondekop"><span class="rk a">${esc(a.n)}</span><b>De rondes</b><span class="rk b">${esc(b.n)}</span></div>
@@ -11084,7 +10996,7 @@ function ideaal(){
         ${wegDoen.length?wegDoen.map(p=>rij(p,false)).join(""):'<div class="leegtxt">Niets.</div>'}</div>
     </div>`;
   bron("#src-ideaal",[
-    {label:"verwachte punten",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
+    {label:"verwachte punten",bron:"ons rekenmodel",calc:1},
     {label:"prijzen en beschikbaarheid",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {label:"selectie van 15 binnen alle regels",bron:"bouwer.py, dynamisch programmeren per positie, daarna samengevoegd met de clubregel",calc:1}]);
 }
@@ -11116,7 +11028,6 @@ const BRONNEN=[
   ["FPL",[
     ["FPL officieel","https://fantasy.premierleague.com/statistics"],
     ["Fantasy Football Scout","https://www.fantasyfootballscout.co.uk/?s={q}"],
-    ["FPL Copilot","https://fplcopilot.com/"],
     ["LiveFPL prijzen","https://www.livefpl.net/prices"],
     ["FPL Statistics","https://www.fplstatistics.co.uk/"],
     ["Fantasy Football Fix","https://www.fantasyfootballfix.com/"],
@@ -11194,8 +11105,7 @@ function researchHud(){
 
   /* 3, hoe goed voorspelde elke bron? (scripts/voorspellingen.py) */
   const bs=D.bronscore||{};
-  const reeks=[["gecombineerd (dashboard)","Dashboard","--s-1"],["FPL Copilot","Copilot","--s-2"],
-               ["Pundit","Pundit","--s-3"],["eigen model","Eigen model","--s-4"]];
+  const reeks=[["gecombineerd (dashboard)","Cockpit","--s-1"],["Onside","Onside","--s-2"],["FPL zelf","FPL zelf","--s-3"]];
   const gws=Object.keys(bs.per_gw||{}).map(Number).sort((a,b)=>a-b);
   let score, koppelScore;
   if(gws.length<2){ score=leeg("Nog te weinig afgerekende gameweeks om bronnen te vergelijken."); }
@@ -11248,7 +11158,7 @@ function researchHud(){
       <details><summary>Wat betekenen deze kolommen</summary><p class="hud-noot">
       <b>Ernaast</b>: gemiddeld aantal punten dat de voorspelling per speler naast de uitslag zat (lager is beter).
       <b>Scheef</b>: negatief = de bron voorspelt structureel te laag. <b>Top-20 raak</b>: van de twintig hoogst voorspelde spelers,
-      hoeveel er bij de twintig hoogste scorers zaten. Voorspelling = de laatste stand vóór de deadline, uit de geschiedenis van deze repository.</p>
+      hoeveel er bij de twintig hoogste scorers zaten. Voorspelling = de laatste stand vóór de deadline. Ook wie niet speelde telt mee. ${bs.eigen_vanaf?`De cockpit rekent sinds GW${bs.eigen_vanaf} met ons eigen rekenmodel; daarvoor was het een gemiddelde van andere sites.`:""}</p>
       <table><thead><tr><th>GW</th>${reeks.map(r=>`<th class="n">${esc(r[1])}</th>`).join("")}</tr></thead><tbody>
       ${gws.map(g=>`<tr><td>${g}</td>${reeks.map(([k])=>`<td class="n">${f2((bs.per_gw[g][k]||{}).mae)}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
   }
@@ -11318,13 +11228,13 @@ function researchHud(){
   const top=`<div class="hud-pos">${pos.map(([k,n])=>{
     const l=(D.db||[]).filter(p=>p.p===k&&p.status!=="u").sort((a,b)=>xp6(b)-xp6(a)).slice(0,8);
     return `<div><div class="hud-sub" style="margin-top:0">${n}</div>${l.map(p=>`<div class="hud-sp"><span class="nm${mijnIds.has(p.id)?" mijn":""}" title="${esc(p.n)} · ${esc(p.t)} · £${f1(p.c)}m"><span data-sp="${p.id}">${esc(p.n)}</span> <small style="color:var(--fg-3)">${esc(p.t)}</small></span>${spark(G.map(g=>p.gw?.[g]),G)}<span class="n">${G.every(g=>Number.isFinite(p.gw?.[g]))?f1(xp6(p)):"—"}</span></div>`).join("")}</div>`;}).join("")}</div>
-    <p class="hud-noot" style="padding-bottom:0">Verwachte punten GW${G[0]}–${G[G.length-1]}, bronnen gecombineerd. Vet = in jouw team.</p>`;
+    <p class="hud-noot" style="padding-bottom:0">Verwachte punten GW${G[0]}–${G[G.length-1]}, uit ons rekenmodel. Vet = in jouw team.</p>`;
 
   box.innerHTML=`<div class="hud">${kpis}<div class="hud-grid">
     <section class="card breed"><h2><span class="dot"></span>Transferbesluit<span class="tag">berekend op ${esc(tp.gemaakt?new Date(tp.gemaakt).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"}):"—")}</span></h2><div class="body">${plan}</div></section>
     <section class="card"><h2><span class="dot"></span>Hoe goed voorspellen de bronnen<span class="tag">afgerekend tegen echte punten</span></h2><div class="body">${score}</div></section>
     <section class="card"><h2><span class="dot"></span>Bronnen nu<span class="tag">keuring van deze bouw</span></h2><div class="body"><div class="hud-st">${keur||leeg("Geen keuring beschikbaar.")}</div>
-      <p class="hud-noot" style="padding-bottom:0">Een geweigerde bron telt niet mee in de projecties. Hoe minder bronnen, hoe minder kruiscontrole.</p></div></section>
+      <p class="hud-noot" style="padding-bottom:0">Een geweigerde bron telt niet mee. Onside is altijd alleen controle.</p></div></section>
     <section class="card"><h2><span class="dot"></span>Rivalen<span class="tag">${esc(D.league?D.league.naam:"")}</span></h2><div class="body">${rivalen}</div></section>
     <section class="card"><h2><span class="dot"></span>Programma op teamsterkte<span class="tag">ClubElo</span></h2><div class="body">${elo}</div></section>
     <section class="card breed"><h2><span class="dot"></span>Waar zitten de punten<span class="tag">top 8 per positie</span></h2><div class="body">${top}</div></section>
@@ -11682,7 +11592,7 @@ function droomelftal(){
     DROOMHZ=+b.dataset.dhz; droomelftal(); ideaal(); });
 
   bron("#src-droom",[
-    {label:"verwachte punten per speler",bron:"FPL Copilot waar beschikbaar, anders eigen model",url:"https://fplcopilot.com/expected-points"},
+    {label:"verwachte punten per speler",bron:"ons rekenmodel",calc:1},
     {label:"prijzen, positie en beschikbaarheid",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {label:`exacte beste 15 binnen 2-5-5-3, max 3 per club, £${I._budget}m`,
      bron:"bouwer.py, dynamisch programmeren per positie, daarna samengevoegd met de clubregel",calc:1},
@@ -13507,7 +13417,7 @@ function rotatiePaneel(){
   const kleurVan=z=>z==="krap"?"var(--bad)":z==="mogelijk krap"?"var(--warn)":z==="normaal"?"var(--fg-3)":"transparent";
   box.innerHTML=`<p class="rotuit">${esc(R._waarschuwing)}</p>
     <div class="scroll"><table class="rottab"><thead><tr><th>Club</th><th>Toernooi</th>
-      ${gws.map(g=>`<th class="${echt(g)?"":"namodel"}">GW${g}</th>`).join("")}</tr></thead><tbody>
+      ${gws.map(g=>`<th>GW${g}</th>`).join("")}</tr></thead><tbody>
       ${clubs.map(c=>{
         const k=shirtKleur(c);
         return `<tr${mijn.has(c)?' class="ik"':""}>
@@ -13882,7 +13792,7 @@ function profiel(){
 function puntenlijn(box,p){
   const vak=box.querySelector(".puntenlijn");
   if(!vak) return;
-  const echt=D.historie?.spelers?.[p.id]||{}, bronnen=p.gwbron||{};
+  const echt=D.historie?.spelers?.[p.id]||{}, bronnen=p.onside!=null?{[D.gw]:{Onside:p.onside}}:{};
   const weken=Object.keys({...echt,...p.gw,...bronnen}).map(Number).sort((a,b)=>a-b);
   const gws=weken.length?Array.from({length:weken.at(-1)-weken[0]+1},(_,i)=>weken[0]+i):[];
   const serie=(naam,kleur,lees)=>({naam,kleur,punten:gws.map(g=>[g,lees(g)]).filter(([,v])=>Number.isFinite(v))});
@@ -13998,7 +13908,7 @@ function profielIn(box,p){
   if(opVolglijst) badges.push(["b-volg","gevolgd"]);
   if(rVerw&&rVerw.plaats<=5) badges.push(["b-top",`top 5 ${POSMV[p.p]}`]);
   else if(rVerw&&rVerw.plaats<=10) badges.push(["b-top",`top 10 ${POSMV[p.p]}`]);
-  if((p.cpmin||0)>=85) badges.push(["b-basis","vaste basis"]);
+  if((p.cpmin||0)>=80) badges.push(["b-basis","vaste basis"]);
   else if(p.status==="a"&&p.cpmin!=null&&p.cpmin<65) badges.push(["b-rot","rotatierisico"]);
   if(p.pen===1) badges.push(["b-pen","penalty's"]);
   if((p.own||0)<10&&rVerw&&rVerw.plaats<=15) badges.push(["b-diff","differential"]);
@@ -14057,7 +13967,7 @@ function profielIn(box,p){
       <b style="color:${boven?"var(--good)":"var(--warn)"}">${boven?"boven":"onder"}</b>
       <i>mediaan ${p.p} is ${dr.toFixed(1)}</i></div>
     <div class="pfk"><span class="l">Speeltijd</span>
-      <b style="color:${(p.cpmin||0)>=80?"var(--good)":(p.cpmin||0)>=60?"":"var(--warn)"}">${p.cpmin!=null?p.cpmin+"'":"–"}</b>
+      <b style="color:${(p.cpmin||0)>=75?"var(--good)":(p.cpmin||0)>=55?"":"var(--warn)"}">${p.cpmin!=null?p.cpmin+"'":"–"}</b>
       <i>verwacht per duel</i></div>
     <div class="pfk"><span class="l">Bandbreedte</span>
       <b>${p.floor}–${p.ceiling}</b><i>bodem en plafond</i></div>
@@ -14417,7 +14327,7 @@ function profielIn(box,p){
     else if(a==="verv"){ ladeUit(); gaNaar("team"); wieVervangt(p.id); }
   });
   if(box.id==="profielbox") bron("#src-profiel",[
-    {label:"verwachte punten en minuten",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
+    {label:"verwachte punten en minuten",bron:"ons rekenmodel",calc:1},
     {label:"xG, schoten, afmaakpercentage",bron:"Opta via theanalyst.com",url:"https://theanalyst.com/competition/premier-league/stats"},
     {label:"DefCon, bonus, BPS, set pieces, eigendom",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {label:"verwachte goals en clean sheet per duel",bron:"bookmakers waar beschikbaar, anders xG van de clubs",url:"https://www.football-data.co.uk/matches.php"},
@@ -14804,7 +14714,7 @@ function chipteams(){
   const venster=gekozen.venster?`GW${gekozen.venster[0]}–${gekozen.venster[1]}`:`GW${gekozen.gw}`;
   const anders=spelers.filter(p=>!mijnIds.has(p.id)).length;
   const mx=Math.max(...rijen.map(x=>Math.abs(x.winst)),1);
-  const onzeker=gekozen.zeker!=="copilot";
+
 
   const kaartje=p=>{const k=shirtKleur(p.t); const heb=mijnIds.has(p.id);
     const d=D.db.find(x=>x.id===p.id)||{};
@@ -14844,10 +14754,9 @@ function chipteams(){
         <div class="ctwgetal"><b>${beste.winst>0?"+":""}${beste.winst.toFixed(1)}</b><span>GW${beste.gw}</span></div>
       </div>
       <div class="ctwbalken">${rijen.map(x=>`
-        <button class="ctwb${x.gw===beste.gw?" top":""}${x.gw===gekozen.gw?" gekozen":""}${x.zeker!=="copilot"?" onzeker":""}"
+        <button class="ctwb${x.gw===beste.gw?" top":""}${x.gw===gekozen.gw?" gekozen":""}"
           data-ctgw="${x.gw}"
-          title="Chip in GW${x.gw}: ${x.chip.toFixed(1)} tegenover ${x.eigen.toFixed(1)} als je normaal doortransfert${
-            x.zeker!=="copilot"?", projectie uit ons eigen model":""}">
+          title="Chip in GW${x.gw}: ${x.chip.toFixed(1)} tegenover ${x.eigen.toFixed(1)} als je normaal doortransfert">
           <i style="height:${Math.max(5,Math.abs(x.winst)/mx*100)}%" class="${x.winst<0?"neg":""}"></i>
           <em>${x.winst>0?"+":""}${x.winst.toFixed(1)}</em><span>${x.gw}</span></button>`).join("")}</div>
       <p class="ctwuit">${soort==="freehit"
@@ -14856,13 +14765,6 @@ function chipteams(){
             C._basis==="met normale transfers"?"met je gewone vrije transfers":"zonder transfers"}</b> zou halen over dezelfde vijf weken, niet met een bevroren team, anders lijkt elke wildcard veel meer waard dan hij is. Een min betekent dus: hier koopt de chip je niets wat je normaal ook zou bereiken.`}
         Budget £${C._budget}m.</p>
     </div>
-
-    ${onzeker?`<div class="ctwaarschuw">${ik("info",14)}
-      <span>Gameweek ${gekozen.gw} ligt voorbij het bereik van FPL Copilot (tot en met GW${C._cp_laatste}).
-      Vanaf daar komt de projectie uit ons eigen model, dat per fixture rekent maar geen
-      cijfer heeft voor spelers zonder Premier League-historie, promovendi, verse aankopen
-      en langdurig geblesseerden vallen daar op nul terug. Neem deze weken als richting,
-      niet als uitkomst.</span></div>`:""}
 
     <div class="ctteamkop">
       <h5>Het team voor gameweek ${gekozen.gw}${gekozen.venster?`, gebouwd voor ${venster}`:""}</h5>
@@ -14900,8 +14802,7 @@ function chipteams(){
 
   bron("#src-chipteam",[
     {label:"verwachte punten per speler per gameweek",
-     bron:`FPL Copilot tot en met GW${C._cp_laatste}, daarna ons eigen fixture-model`,
-     url:"https://fplcopilot.com/expected-points"},
+     bron:"ons rekenmodel",calc:1},
     {label:"selectie van 15 binnen alle regels",
      bron:"bouwer.py, exact per positie, daarna samengevoegd met de clubregel",calc:1},
     {label:"bankgeld naar de basis verschoven",
@@ -14947,11 +14848,11 @@ function analyseer(){
   if(band.cap){
     const c=band.cap, bewijs=[], waarsch=[];
     const duel=(cel(c.t)[G]||[])[0];
-    bewijs.push({bron:"FPL Copilot",tekst:`${(c.gw[G]||0).toFixed(1)} verwachte punten, ${c.cpmin||"?"} minuten`});
+    bewijs.push({bron:"rekenmodel",tekst:`${(c.gw[G]||0).toFixed(1)} verwachte punten, ${c.cpmin||"?"} minuten`});
     if(duel) bewijs.push({bron:metMarkt(duel)?"bookmakersodds":"eigen model",
       tekst:`tegen ${duel.opp} ${duel.h?"thuis":"uit"}, ${duel.xg.toFixed(2)} verwachte goals voor ${c.t}`});
-    if((c.cpmin||90)<75){ waarsch.push(`slechts ${c.cpmin} verwachte minuten`);
-      bewijs.push({bron:"FPL Copilot",tekst:`${c.cpmin} minuten is onder de 75, rotatie of invalbeurt ligt op de loer`}); }
+    if((c.cpmin||90)<70){ waarsch.push(`slechts ${c.cpmin} verwachte minuten`);
+      bewijs.push({bron:"rekenmodel",tekst:`${c.cpmin} minuten is onder de 70, rotatie of invalbeurt ligt op de loer`}); }
     const rot=rotatieVan(c.t,G);
     if(rot&&rot.zwaarte!=="ruim"&&rot.rustdagen!=null){
       waarsch.push(`${rot.rustdagen} dagen na een ${rot.toernooi}-duel`);
@@ -15013,12 +14914,12 @@ function analyseer(){
   }
 
   /* ── 3. Beschikbaarheid: statusvlag plus nieuws ───────────────────── */
-  const zorgen=xi.filter(p=>p.status!=="a"||(p.cpmin||90)<60||nieuwsOver(p.n).length>0);
+  const zorgen=xi.filter(p=>p.status!=="a"||(p.cpmin||90)<55||nieuwsOver(p.n).length>0);
   if(zorgen.length){
     const ernstig=zorgen.filter(p=>p.status!=="a");
     const bewijs=zorgen.slice(0,4).map(p=>{
       const nw=nieuwsOver(p.n)[0];
-      return {bron:p.status!=="a"?"FPL statusveld":nw?nw.bron:"FPL Copilot",
+      return {bron:p.status!=="a"?"FPL statusveld":nw?nw.bron:"rekenmodel",
         tekst:p.status!=="a"?`${p.n}: ${p.news||"gemarkeerd"}`
              :nw?`${p.n}: ${nw.titel}`:`${p.n}: ${p.cpmin} verwachte minuten`,
         link:nw?nw.link:null};
@@ -15058,7 +14959,7 @@ function analyseer(){
         kern:`De beste vijftien die met £${D.ideaal._budget}m te koop was, komt in gameweek ${G} op ${I.xp.toFixed(1)}; jij zit op ${mijn15.toFixed(1)}. Je deelt er ${gedeeld} van de 15 mee.`,
         bewijs:[
           {bron:"bouwer.py",tekst:`exacte selectie binnen 2-5-5-3, max 3 per club, £${D.ideaal._budget}m`},
-          ...mist.map(p=>({bron:"FPL Copilot",tekst:`${p.n} (${p.t}, £${p.c.toFixed(1)}m), ${(p.gw[G]||0).toFixed(1)} punten`}))],
+          ...mist.map(p=>({bron:"rekenmodel",tekst:`${p.n} (${p.t}, £${p.c.toFixed(1)}m), ${(p.gw[G]||0).toFixed(1)} punten`}))],
         zekerheid:2,
         doen:`Dat maximum is geen advies: het kent geen rotatierisico en geen mini-league. Gebruik het als bovengrens, niet als boodschappenlijst.`,
       });
@@ -15129,7 +15030,7 @@ function analyseer(){
         kern:`${paren.map(x=>`${esc(x.in.n)} (${(x.in.gw[G]||0).toFixed(1)}) voor ${esc(x.uit.n)} (${(x.uit.gw[G]||0).toFixed(1)})`).join(", ")}. `
           +`Samen scheelt dat ${winst.toFixed(1)} punt, en de formatie blijft geldig, dit is de best mogelijke elf uit je vijftien.`,
         bewijs:[
-          ...paren.slice(0,3).map(x=>({bron:"FPL Copilot",
+          ...paren.slice(0,3).map(x=>({bron:"rekenmodel",
             tekst:`${x.in.n} ${(x.in.gw[G]||0).toFixed(1)} tegenover ${x.uit.n} ${(x.uit.gw[G]||0).toFixed(1)}, beiden ${x.in.p===x.uit.p?x.in.p:"wisselbaar binnen de formatie"}`})),
           {bron:"berekend",tekst:`je bank is samen ${bankPt.toFixed(1)} punten waard`}],
         zekerheid:2,
@@ -15152,7 +15053,7 @@ function analyseer(){
         : `Je selectie staat ${Math.abs(netto).toFixed(1)} punt achter op die van het veld`,
       kern:`Je mist ${mist.map(p=>`${esc(p.n)} (${p.own.toFixed(0)}%)`).join(", ")}. Scoren zij, dan verlies je terrein op iedereen die ze wel heeft, ook zonder dat jij iets fout doet.`,
       bewijs:[{bron:"FPL API selected_by_percent",tekst:`eigendom van alle ${D.db.length} spelers`},
-        ...mist.map(p=>({bron:"FPL Copilot",tekst:`${p.n}: ${(p.gw[G]||0).toFixed(1)} punten bij ${p.own.toFixed(1)}% eigendom`}))],
+        ...mist.map(p=>({bron:"rekenmodel",tekst:`${p.n}: ${(p.gw[G]||0).toFixed(1)} punten bij ${p.own.toFixed(1)}% eigendom`}))],
       zekerheid:2,
       doen:netto<0
         ? `Voor je mini-league telt vooral wat je rivalen hebben, die zie je vanaf gameweek 2 exact bij Leagues.`
@@ -15275,7 +15176,7 @@ function analist(){
       ANOPEN[x.dataset.an]=false;});
     if(wordtOpen){ a.classList.add("open"); b.setAttribute("aria-expanded","true"); ANOPEN[id]=true; }});
   bron("#src-analist",[
-    {label:"verwachte punten en minuten",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
+    {label:"verwachte punten en minuten",bron:"ons rekenmodel",calc:1},
     {label:"clean sheet en verwachte goals",bron:"bookmakers via football-data.co.uk",url:"https://www.football-data.co.uk/matches.php"},
     {label:"blessures, eigendom, prijzen",bron:"FPL API",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {label:"Europees programma",bron:"UEFA-kalenders",url:"https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Champions_League"},
@@ -15437,17 +15338,13 @@ function signalen(){
 
 /* ---------- databetrouwbaarheid ---------- */
 function herkomst(){
-  const cp=D.db.filter(viaCopilot).length;
   const opta=D.db.filter(p=>p.oxg!=null).length;
-  const sq=D.squad.length?D.squad.filter(p=>{
-    const d=D.db.find(x=>x.id===p.id); return d&&viaCopilot(d);}).length:0;
   const rijen=[
     {w:"Prijzen, minuten, starts, set-pieces, blessures, fixtures, FDR",
      b:"officiële FPL API", n:D.db.length+" spelers", k:"echt",
      u:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {w:"Expected points per gameweek + verwachte speeltijd",
-     b:"FPL Copilot", n:cp+" spelers, waarvan "+sq+" van je 15", k:"echt",
-     u:"https://fplcopilot.com/expected-points"},
+     b:"ons rekenmodel, geleerd van "+((D.model||{}).gws||0)+" gameweeks FPL-data", n:D.db.length+" spelers", k:"berekend"},
     {w:"xG, goals-vs-xG, schoten, conversie",
      b:"Opta via The Analyst", n:opta+" spelers", k:"echt",
      u:"https://theanalyst.com/competition/premier-league/stats"},
@@ -15463,11 +15360,8 @@ function herkomst(){
     {w:"Verwachte goals en clean sheets per duel",
      b:"berekend uit de bookmakers en de xG hierboven", n:"alle duels", k:"berekend"},
     {w:"Tweede mening over verwachte punten",
-     b:"Onside (CC BY 4.0), ter controle; telt alleen mee als FPL Copilot uitvalt", n:D.db.filter(p=>p.onside!=null).length+" spelers", k:"echt",
+     b:"Onside (CC BY 4.0), alleen ter controle", n:D.db.filter(p=>p.onside!=null).length+" spelers", k:"echt",
      u:"https://onsidearena.com/"},
-    {w:"Projectie voor spelers zonder Copilot-cijfer",
-     b:"eigen model, geschaald op Copilots niveau (DEF ×"+D.kalibratie.DEF.ratio+", MID ×"+D.kalibratie.MID.ratio+")",
-     n:(D.db.length-cp)+" spelers", k:"berekend"},
     {w:"Verwachte starters bij een rolwijziging",
      b:"handmatig uit teamnieuws, met bron en datum per speler",
      n:Object.keys(D.starters.spelers||{}).length+" spelers", k:"echt"},
@@ -16451,21 +16345,7 @@ function haalUit(pid){
   else LEEG.push(p);
   tekenAlles();
 }
-/* Speelt hij genoeg om te overwegen?
-
-   Dit stond op zes plekken los als (st>=15 || min>=900 || p90geschat): een
-   terugblik op vorig seizoen. Daar vielen precies de interessante gevallen
-   buiten. Kinsky speelde vorig seizoen 630 minuten, te weinig voor die
-   drempels, terwijl Copilot hem op 88 minuten per duel zet en 22% van de
-   managers hem heeft. Hij kwam dus niet in de bladerlijst, maar bij zoeken
-   wél, met "aanbevolen" erbij. Hetzelfde gold voor Isak, White, Havertz en
-   elke goedkope promovendus: die hebben nul Premier League-minuten en zijn
-   te goedkoop voor de schatting, dus verdwenen ze helemaal.
-
-   Negentien spelers met een serieuze projectie waren op die manier onzichtbaar
-   bij het bladeren. Nu is de vraag vooruitkijkend: hoeveel minuten verwacht
-   Copilot? Alleen voor de acht spelers zonder projectie valt hij terug op de
-   historie. */
+/* Speelt hij genoeg om te overwegen? Vooruitkijkend: hoeveel minuten verwacht het model? */
 function speeltMee(c,drempel){
   /* Standaard een lage drempel: bij bláderen wil je niks kwijt. Een reserve
      die twintig minuten per duel maakt hoort gewoon in de lijst te staan —
@@ -16475,7 +16355,7 @@ function speeltMee(c,drempel){
      die de aanroeper meegeeft. */
   const grens=drempel==null?1:drempel;
   if(c.cpmin!=null) return c.cpmin>=grens;
-  return (c.st||0)>=15||(c.min||0)>=900||!!c.p90geschat;
+  return (c.st||0)>=15||(c.min||0)>=900;
 }
 
 function kandidatenVoor(p,budget,zoek){
@@ -16706,7 +16586,7 @@ function toonKiezer(slot,zoek){
   KFILTER.max=Math.min(bereik.max,Math.max(KFILTER.max,bereik.min));
   kand=kand.filter(k=>k.c.c>=KFILTER.min-1e-9&&k.c.c<=KFILTER.max+1e-9
     &&(!KFILTER.alleenBetaalbaar||k.past)
-    &&(!KFILTER.alleenBasis||(k.c.cpmin||0)>=75));
+    &&(!KFILTER.alleenBasis||(k.c.cpmin||0)>=70));
   const sorteer={
     xp:  (a,b)=>b.xp-a.xp,
     fdr: (a,b)=>a.fdr-b.fdr,
@@ -16765,7 +16645,7 @@ function toonKiezer(slot,zoek){
       <div class="kandidaat${k.clubvol?" tepool":k.past?"":" boven"}" data-in="${k.c.id}" data-uit="${slot.id}"
            title="${k.clubvol?"Je hebt al 3 spelers van "+esc(k.c.t)
              :(!k.past?"£"+k.tekort.toFixed(1)+"m boven je saldo, je mag hem kiezen en daarna elders geld vrijmaken":"")}">
-        <span><b>${esc(k.c.n)}</b>${beste.includes(k.c.id)?'<span class="aanbev">AANBEVOLEN</span>':""}${k.c.pen===1?' <span class="badge b-pen">PEN</span>':""}${viaCopilot(k.c)?' <span class="badge" style="color:var(--good)">xP</span>':""}${k.clubvol?' <span class="badge b-inj">3 VAN CLUB</span>':(!k.past?` <span class="badge b-doubt">£${k.tekort.toFixed(1)}m TEKORT</span>`:"")}
+        <span><b>${esc(k.c.n)}</b>${beste.includes(k.c.id)?'<span class="aanbev">AANBEVOLEN</span>':""}${k.c.pen===1?' <span class="badge b-pen">PEN</span>':""}${k.clubvol?' <span class="badge b-inj">3 VAN CLUB</span>':(!k.past?` <span class="badge b-doubt">£${k.tekort.toFixed(1)}m TEKORT</span>`:"")}
           <span class="sub">${esc(k.c.t)} · £${k.c.c.toFixed(1)}m · ${k.c.own.toFixed(1)}% · FDR ${k.fdr.toFixed(1)}${k.c.drempel&&k.c.dc90>=k.c.drempel?" · DefCon-machine":""}</span></span>
         <span class="fxs">${strook(k.c,Math.min(HZ,5),PLANGW)}</span>
         <span class="xp">${k.xp.toFixed(1)}</span>
@@ -17088,7 +16968,7 @@ function tekenVeld(box,lijst){
   const combiRuw=(TMODE&&LEEG.length>=1)?besteCombinatie():null;
   const combi=(combiRuw&&combiRuw.keuze&&combiRuw.keuze.length)?combiRuw:null;
   const combiFout=(combiRuw&&combiRuw.onhaalbaar)?combiRuw:null;
-  box.innerHTML=grensBalk(g,hzVan("team"))+`<div class="pt">
+  box.innerHTML=`<div class="pt">
 ${combiFout?`<div class="combi onhaalbaar">
       <h5>Deze plekken zijn niet te vullen binnen je budget</h5>
       <div class="cvoet"><span class="cuitleg">${combiFout.tekortPositie
@@ -17110,11 +16990,7 @@ ${combi?`<div class="combi">
     </div>`:""}
     ${(()=>{const R=teamRating(g);
       const cel=(l,v)=>`<span class="rt" style="--v:${v==null?0:v};--rk:${ratingKleur(v)}"><b style="color:${ratingKleur(v)}">${v==null?"—":v+"%"}</b><span>${l}</span><i class="rtbalk"></i></span>`;
-      return `${(PLANGW+(ENKEL?0:HZ-1))>(D.copilot_grens||99)?
-        `<div class="bronlet">${ik("info",13)}<span>Je kijkt tot GW${Math.min(38,PLANGW+(ENKEL?0:HZ-1))},
-          maar FPL Copilot reikt tot GW${D.copilot_grens}. Alles daarna komt uit het eigen model
-          en is minder hard.</span></div>`:""}
-      <details class="linies"><summary>Liniescores</summary><div class="ratingbalk" title="Hoe dicht je linies bij het maximum voor hun eigen budget zitten, over ${R.periode===1?"deze gameweek":R.periode+" gameweeks"}">
+      return `      <details class="linies"><summary>Liniescores</summary><div class="ratingbalk" title="Hoe dicht je linies bij het maximum voor hun eigen budget zitten, over ${R.periode===1?"deze gameweek":R.periode+" gameweeks"}">
         ${cel("totaal",R.totaal)}${cel("keeper",R.GKP)}${cel("verdediging",R.DEF)}${cel("middenveld",R.MID)}${cel("aanval",R.FWD)}
         <button class="ratinguit" data-rating="1" title="Wat betekent dit?">?</button>
       </div></details>`;})()}
@@ -17302,7 +17178,7 @@ function lijstRij(p,opts){
   if(p.pen===1) merk.push('<span class="badge b-pen" title="Eerste penaltynemer">PEN</span>');
   if(["i","s","u"].includes(p.status)) merk.push('<span class="badge b-inj">UIT</span>');
   else if(p.status==="d") merk.push('<span class="badge b-doubt">?</span>');
-  if(alleenEigen(p)) merk.push('<span class="badge" style="color:var(--fg-3)" title="Geen extern cijfer; onze eigen berekening">model</span>');
+
   const rm=rotatieMerk(p.t,PLANGW); if(rm) merk.push(rm);
   const kleurXp=xpKleur(xp,ENKEL?1:HZ);
   const dcOK=p.drempel&&p.dc90>=p.drempel;
@@ -17683,28 +17559,6 @@ function squad(){
   keurOpslaan();
 }
 /* projectie vanaf een gekozen gameweek, N gameweeks vooruit */
-/* ══════════════════════════════════════════════════════════════════════
-   De grens van de echte data
-
-   FPL Copilot publiceert acht gameweeks vooruit. Daarna is elk cijfer mijn
-   eigen berekening, en die ligt structureel ~14% lager omdat hij anders
-   gekalibreerd is. Vergelijkingen die de grens oversteken zijn dus scheef.
-   Alles wat een gameweek toont, markeert die grens zichtbaar.
-   ══════════════════════════════════════════════════════════════════════ */
-const ECHT_TM = (D.copilot_meta && D.copilot_meta.horizon) || 8;
-function echt(g){ return g<=ECHT_TM; }
-function grensWaarschuwing(vanaf,n){
-  const eind=Math.min(38,vanaf+n-1);
-  if(vanaf>ECHT_TM) return {klasse:"model",
-    tekst:`GW${vanaf}${n>1?`–${eind}`:""} ligt voorbij de horizon van FPL Copilot. Dit zijn cijfers van mijn eigen model.`};
-  if(eind>ECHT_TM) return {klasse:"deels",
-    tekst:`GW${vanaf}–${ECHT_TM} komt van FPL Copilot, GW${ECHT_TM+1}–${eind} van mijn eigen model. Die twee liggen niet op dezelfde schaal.`};
-  return null;
-}
-function grensBalk(vanaf,n){
-  const w=grensWaarschuwing(vanaf,n);
-  return w?`<div class="grens ${w.klasse}">${esc(w.tekst)}</div>`:"";
-}
 function somGW(p,vanaf,n){       // vaste horizon, negeert de periodeknop
   let s=0,c=0;
   for(const g of D.alle_gws){ if(g<vanaf) continue; if(c>=n) break; s+=(p.gw[g]||0); c++; }
@@ -17771,56 +17625,33 @@ function toonUitleg(pid){
 }
 function uitlegIn(box,p){
   if(!p){box.className="explain";return;}
-  if(viaCopilot(p)){
-    const cel=(D.ticker.find(t=>t.team===p.t)||{}).cellen||{};
-    const rijen=D.alle_gws.slice(0,8).map(g=>{
-      const cs=cel[g]||[];
-      const xp=p.gw[g]||0;
-      return `<tr${g===PLANGW?' style="background:var(--accent-dim)"':""}>
-        <td class="n">GW${g}</td>
-        <td>${cs.length?cs.map(c=>`<span class="fdr c${c.fdr}">${esc(c.h?c.opp:c.opp.toLowerCase())}</span>`).join(" "):'<span style="color:var(--fg-3)">geen duel</span>'}</td>
-        <td class="n">${cs.length?cs[0].fdr:"–"}</td>
-        <td class="n">${cs.length?cs[0].xg.toFixed(2):"–"}</td>
-        <td class="n">${cs.length?cs[0].cs+"%":"–"}</td>
-        <td class="n"><b style="color:${xpKleur(xp,1)}">${xp.toFixed(1)}</b></td></tr>`;}).join("");
-    box.className="explain open";
-    box.innerHTML=`<b>${esc(p.n)}, ${ENKEL?`${(p.gw[PLANGW]||0).toFixed(1)} punten in GW${PLANGW}`:`${proj(p,HZ).toFixed(1)} punten over ${HZ} gameweeks`}</b>
-      <div style="margin-top:6px">Gewogen gemiddelde van ${esc((p.projbron||"").replace(/^\d+ bronnen: /,""))}.
-      <a href="https://fplcopilot.com/expected-points" target="_blank" rel="noopener">FPL Copilot</a> weegt het zwaarst.${p.onside!=null?` Ter controle: <a href="https://onsidearena.com/" target="_blank" rel="noopener">Onside</a> verwacht ${p.onside.toFixed(1)} in GW${D.gw}.`:""}</div>
-      <div class="scroll" style="margin:8px 0"><table><thead><tr>
-        <th>Gameweek</th><th>Tegenstander</th><th style="text-align:right">FDR</th>
-        <th style="text-align:right" title="Verwachte goals van zijn ploeg">team-xG</th>
-        <th style="text-align:right" title="Kans op een clean sheet">CS%</th>
-        <th style="text-align:right">Punten</th></tr></thead><tbody>${rijen}</tbody></table></div>
-      <div style="font-size:13px;color:var(--fg-3)">Verwachte speeltijd volgens Copilot: <b style="color:var(--fg-2)">${p.cpmin}'</b> per wedstrijd ·
-        bereik per duel <b style="color:var(--fg-2)">${p.floor}–${p.ceiling}</b> punten (slechte tot goede week)</div>
-      <div>Ter vergelijking uit onze eigen data: ${p.tp} punten in ${p.min} minuten in ${esc((D.seizoen&&D.seizoen.live_is)||"dit seizoen")}
-      (${p.p90.toFixed(2)} per 90) en ${p.st} starts.
-      ${p.sxg!=null?`Verwachte goals: ${p.sxg.toFixed(1)}, dus ${p.sgxg>0?"+":""}${(p.sgxg||0).toFixed(1)} tegenover zijn goals.`:""}</div>
-      <div style="margin-top:7px;color:var(--fg-3)">Voorbij gameweek ${D.copilot_meta.horizon} houdt Copilots horizon op.
-      Daarna schalen we ons eigen model zo dat het naadloos op hun niveau aansluit.</div>`;
-    return;
-  }
-  if(!p.uitleg){box.className="explain";return;}
-  const u=p.uitleg, tot=proj(p,HZ);
-  const bronRegel=p.minbron
-    ? `<div style="margin-top:7px;color:var(--warn)">⚑ Minuten handmatig gezet op ${p.minf}: ${esc(p.minbron.reden)} <a href="${esc(p.minbron.bron)}" target="_blank" rel="noopener">bron</a></div>`
-    : `<div style="margin-top:7px"><span class="k">Minutenfactor ${p.minf}</span>, afgeleid uit ${p.st} starts.</div>`;
-  const posUitleg = p.wd>=0.6
-    ? `Een ${p.p==="GKP"?"keeper":"verdediger"} verdient het meeste via clean sheets, saves en verdedigende bijdrage, daarom weegt de clean-sheetkans hier ${(p.wd*100).toFixed(0)}% mee en de aanval maar ${(p.wa*100).toFixed(0)}%.`
-    : p.wa>=0.9 ? `Een spits scoort vrijwel uitsluitend aanvallende punten, dus de verwachte goals van zijn ploeg wegen 100% mee.`
-    : `Een middenvelder verdient zowel aanvallend als via clean sheets; hier ${(p.wa*100).toFixed(0)}% aanval en ${(p.wd*100).toFixed(0)}% verdediging.`;
+  const cel=(D.ticker.find(t=>t.team===p.t)||{}).cellen||{}, o=p.opbouw;
+  const rijen=D.alle_gws.slice(0,8).map(g=>{
+    const cs=cel[g]||[], xp=p.gw[g]||0;
+    return `<tr${g===PLANGW?' style="background:var(--accent-dim)"':""}>
+      <td class="n">GW${g}</td>
+      <td>${cs.length?cs.map(c=>`<span class="fdr c${c.fdr}">${esc(c.h?c.opp:c.opp.toLowerCase())}</span>`).join(" "):'<span style="color:var(--fg-3)">geen duel</span>'}</td>
+      <td class="n">${cs.length?cs[0].xg.toFixed(2):"–"}</td>
+      <td class="n">${cs.length?cs[0].cs+"%":"–"}</td>
+      <td class="n"><b style="color:${xpKleur(xp,1)}">${xp.toFixed(1)}</b></td></tr>`;}).join("");
+  const controle=[p.onside!=null?`<a href="https://onsidearena.com/" target="_blank" rel="noopener">Onside</a> ${p.onside.toFixed(1)}`:"",
+    p.epn?`FPL zelf ${p.epn.toFixed(1)}`:""].filter(Boolean);
   box.className="explain open";
-  box.innerHTML=`<b>${esc(p.n)}, hoe komt ${tot.toFixed(1)} punten over ${HZ} gameweek${HZ>1?"s":""} tot stand?</b>
-    <div style="margin-top:6px"><span class="k">Basis:</span> ${p.tp} punten in ${p.min} minuten in ${esc((D.seizoen&&D.seizoen.live_is)||"dit seizoen")} = <b>${p.p90.toFixed(2)} punten per 90 minuten</b>.</div>
-    ${bronRegel}
-    <div style="margin-top:7px">${posUitleg}</div>
-    <div class="form">GW${u.gw} tegen ${esc(u.opp)} (${u.thuis?"thuis":"uit"}), Opta: ${u.xg} verwachte goals, ${u.cs}% clean-sheetkans
-${p.p90.toFixed(2)} p/90  ×  ${u.minf} minuten  ×  ( ${u.wa} × aanval ${u.fa}  +  ${u.wd} × verdediging ${u.fd} )  =  ${u.uit} punten</div>
-    <div><span class="k">Aanval ${u.fa}</span> = de verwachte goals van ${esc(p.t)} in dit duel gedeeld door hun eigen seizoensgemiddelde. Boven 1,00 is een gunstiger duel dan gemiddeld.
-    <span class="k">Verdediging ${u.fd}</span> = idem voor de clean-sheetkans.</div>
-    <div style="margin-top:7px">Dat herhaalt zich voor elke gameweek in de periode; de som is ${tot.toFixed(1)}.</div>
-    <div style="margin-top:7px;color:var(--fg-3)">Dit is een berekening van ons, geen cijfer van Opta of FPL. De ingrediënten komen wél uit die bronnen: punten en minuten uit de FPL API, verwachte goals en clean sheets uit Opta.</div>`;
+  box.innerHTML=`<b>${esc(p.n)}, ${ENKEL?`${(p.gw[PLANGW]||0).toFixed(1)} punten in GW${PLANGW}`:`${proj(p,HZ).toFixed(1)} punten over ${HZ} gameweeks`}</b>
+    <div style="margin-top:6px">Ons rekenmodel kijkt hoeveel hij speelt, wat hij dit seizoen per 90 minuten oplevert en hoe zwaar de tegenstander is.</div>
+    ${o?`<div style="margin-top:10px"><b>GW${o.gw} tegen ${esc(o.opp)} (${o.thuis?"thuis":"uit"})</b></div>
+    <div>Kans dat hij speelt: <b>${p.ps}%</b> · een uur of langer: <b>${p.p60}%</b> · verwacht: <b>${p.cpmin}'</b></div>
+    <div class="scroll" style="margin:6px 0"><table><tbody>${Object.entries(o.delen).sort((a,b)=>b[1]-a[1]).map(([k,w])=>
+      `<tr><td>${esc(k[0].toUpperCase()+k.slice(1))}</td><td class="n">${w>0?"+":""}${w.toFixed(1)}</td></tr>`).join("")}
+      <tr><td><b>Samen</b></td><td class="n"><b>${o.punten.toFixed(1)}</b></td></tr></tbody></table></div>`:""}
+    ${controle.length?`<div>Ter controle voor GW${D.gw}: ${controle.join(" · ")}. Die tellen niet mee.</div>`:""}
+    <div class="scroll" style="margin:8px 0"><table><thead><tr>
+      <th>Gameweek</th><th>Tegenstander</th>
+      <th style="text-align:right" title="Verwachte goals van zijn ploeg">team-xG</th>
+      <th style="text-align:right" title="Kans op een clean sheet">CS%</th>
+      <th style="text-align:right">Punten</th></tr></thead><tbody>${rijen}</tbody></table></div>
+    <div>Bereik in GW${D.gw}: <b>${p.floor} tot ${p.ceiling}</b> punten, van een slechte tot een goede week.</div>
+    ${p.minbron?`<div style="margin-top:7px;color:var(--warn)">Speeltijd met de hand gezet: ${esc(p.minbron.reden)} <a href="${esc(p.minbron.bron)}" target="_blank" rel="noopener">bron</a></div>`:""}`;
 }
 
 /* ---------- aanvoerder ---------- */
@@ -17852,7 +17683,7 @@ function capOnderbouwing(p,g){
     else if(p.cor===1) delen.push("neemt de corners");
     if(p.dc90&&p.drempel&&p.dc90>=p.drempel-2) delen.push(`${p.dc90.toFixed(1)} DefCon per 90`);
   }
-  if(p.cpmin&&p.cpmin<75) delen.push(`${p.cpmin}' verwacht`);
+  if(p.cpmin&&p.cpmin<70) delen.push(`${p.cpmin}' verwacht`);
   return delen.join(" · ");
 }
 function captain(){
@@ -17932,7 +17763,7 @@ function captain(){
   }
   bron("#src-captain",[
     {label:"fixture",bron:"FPL API /fixtures/",url:"https://fantasy.premierleague.com/api/fixtures/"},
-    {label:"expected points",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
+    {label:"expected points",bron:"ons rekenmodel",calc:1},
     {label:"xG, schoten, DefCon",bron:"Opta + FPL API",url:"https://theanalyst.com/competition/premier-league/stats"},
     {label:"clean-sheetkans",bron:"Poisson uit Opta xGF/xGA",calc:1}]);
 }
@@ -17944,7 +17775,7 @@ function captain(){
 
    Een transfer die alleen in gameweek 1 wint is een slechte transfer: je
    betaalt hem terug met de volgende. Deze functies kijken naar het hele
-   verloop van Copilots acht gameweeks.
+   verloop van de komende acht gameweeks.
 
    De drempel voor "goede week" komt uit de data zelf: de mediaan xP van
    spelers op dezelfde positie die minstens zestig minuten verwacht worden.
@@ -17956,7 +17787,7 @@ function posDrempel(P){
   if(!_drempelCache){
     _drempelCache={};
     ["GKP","DEF","MID","FWD"].forEach(pos=>{
-      const v=D.db.filter(p=>p.p===pos&&(p.cpmin||0)>=60)
+      const v=D.db.filter(p=>p.p===pos&&(p.cpmin||0)>=55)
         .map(p=>{const g=D.alle_gws.slice(0,8); return g.reduce((a,x)=>a+(p.gw[x]||0),0)/g.length;})
         .sort((a,b)=>a-b);
       _drempelCache[pos]=v.length?v[Math.floor(v.length/2)]:3.5;
@@ -17967,9 +17798,9 @@ function posDrempel(P){
 /* Kwaliteitsvloer voor binnenkomers -- één definitie voor transfers,
    seizoensplan en advies, zodat een Clarke (56', 0,2% eigendom, onder het
    positiegemiddelde) nergens meer opduikt. Beschikbaar, minstens 1%
-   eigendom, niet uitgesloten, en óf minstens 75 verwachte minuten boven
+   eigendom, niet uitgesloten, en óf minstens 70 verwachte minuten boven
    het positiegemiddelde (5% marge), óf de goedkoopste van zijn positie met
-   minstens 60 minuten: de enige bankvuller die je bewust haalt. */
+   minstens 55 minuten: de enige bankvuller die je bewust haalt. */
 let _minPrijsCache=null;
 function minPrijsVan(P){
   if(!_minPrijsCache){ _minPrijsCache={}; D.db.forEach(c=>{ if(c.status==="a"&&(_minPrijsCache[c.p]==null||c.c<_minPrijsCache[c.p])) _minPrijsCache[c.p]=c.c; }); }
@@ -17977,8 +17808,8 @@ function minPrijsVan(P){
 }
 function voldoetVloer(c,g,N){
   if(c.status!=="a"||(c.own||0)<1.0||UITSLUIT.has(c.id)) return false;
-  const bankvuller=c.c<=minPrijsVan(c.p)+1e-9&&(c.cpmin||0)>=60;
-  if((c.cpmin||0)<75) return bankvuller;
+  const bankvuller=c.c<=minPrijsVan(c.p)+1e-9&&(c.cpmin||0)>=55;
+  if((c.cpmin||0)<70) return bankvuller;
   const n=Math.max(1,N||4);
   return somGW(c,g,n)/n>=posDrempel(c.p)*1.05||bankvuller;
 }
@@ -18043,7 +17874,7 @@ function transferTiming(uitS,inS,vanaf,n){
      Geld vrij      winst én je bank groeit
 
    Plus "niets doen", altijd, met wat dat oplevert. Alle punten zijn de
-   projecties (Copilot/Pundit/model) over precies de periode die je boven
+   verwachte punten over precies de periode die je boven
    de pagina kiest; er wordt niets geschat buiten die cijfers om.
 
    Wie je uitsluit (knop "sluit uit") komt in geen enkele route meer voor.
@@ -18093,7 +17924,7 @@ function transferRoutes(g,N){
      promovendus erin" klopte rekenkundig (makkelijk programma, veel
      minuten) maar is niet wat een goede manager doet. Daarom:
        - een binnenkomer moet zelf boven het positiegemiddelde zitten,
-         minstens 75 verwachte minuten hebben en door minstens 1,5% van
+         minstens 70 verwachte minuten hebben en door minstens 1,5% van
          de managers gekozen zijn (dat filtert de tijdelijke uitschieters
          eruit die alleen het model ziet);
        - wie boven zijn positiegemiddelde draait verkoop je alleen als de
@@ -18101,12 +17932,12 @@ function transferRoutes(g,N){
          over de periode. Onder het gemiddelde, geblesseerd of amper
          speeltijd: dan mag elke verbetering. */
   const drempel=P=>posDrempel(P);
-  const goed=p=>p.status==="a"&&(p.cpmin||0)>=60&&waarde(p)/N>=drempel(p.p);
+  const goed=p=>p.status==="a"&&(p.cpmin||0)>=55&&waarde(p)/N>=drempel(p.p);
   const pool=D.db.filter(c=>!heb.has(c.id)&&voldoetVloer(c,g,N));
   const verzamel=streng=>{
     const uit=[];
     lijst.forEach(cur=>{
-      if(cur.p==="GKP"&&cur.status==="a"&&(cur.cpmin||90)>=60) return;   // keepers alleen bij een probleem
+      if(cur.p==="GKP"&&cur.status==="a"&&(cur.cpmin||90)>=55) return;   // keepers alleen bij een probleem
       if(blijftVast(cur)) return;
       const vast=goed(cur);
       pool.filter(c=>c.p===cur.p).forEach(c=>{
@@ -18296,11 +18127,10 @@ function liniePaneel(){
     return gws.map(gg=>{ const c=(cel[gg]||[])[0]; return c?`<i class="f${c.fdr}" data-tip="GW${gg}: ${esc(c.opp)} ${c.h?"thuis":"uit"} · moeilijkheid ${c.fdr}">${esc(c.h?c.opp:c.opp.toLowerCase())}</i>`:`<i class="f0" data-tip="GW${gg}: geen wedstrijd">–</i>`; }).join(""); };
   const kolom=p=>{ const v=gws.map(gg=>+((p.gw||{})[gg])||0);
     return `<span class="ln-kol">${v.map((w,i)=>`<i style="height:${Math.max(6,Math.min(10,w)/10*100)}%" data-tip="GW${gws[i]}: ${w.toFixed(1)} verwacht"></i>`).join("")}</span>`; };
-  /* bronnen: hoe ver liggen de bronnen voor deze periode uit elkaar? */
-  const eens=p=>{ const per={}; gws.forEach(gg=>Object.entries(((p.gwbron||{})[gg])||{}).forEach(([b,v])=>{ per[b]=(per[b]||0)+(+v||0); }));
-    const v=Object.values(per); if(v.length<2) return `<span class="ln-eens" data-tip="Maar één bron voor deze speler">1 bron</span>`;
-    const sp=Math.max(...v)-Math.min(...v);
-    return `<span class="ln-eens ${sp<=N*0.6?"ok":"wijd"}" data-tip="${Object.entries(per).map(([b,w])=>`${esc(b)}: ${w.toFixed(1)}`).join("<br>")}">${v.length} bronnen ±${(sp/2).toFixed(1)}</span>`; };
+  /* controle: is Onside het voor de eerstvolgende gameweek met ons eens? */
+  const eens=p=>{ if(p.onside==null||g!==D.gw) return "";
+    const w=(p.gw||{})[g]||0, ok=Math.abs(w-p.onside)<=1;
+    return `<span class="ln-eens ${ok?"ok":"wijd"}" data-tip="GW${g}: wij ${w.toFixed(1)}, Onside ${p.onside.toFixed(1)}${p.epn?`, FPL zelf ${p.epn.toFixed(1)}`:""}">Onside ${ok?"eens":"oneens"}</span>`; };
   const pos=[["GKP","Keeper"],["DEF","Verdediging"],["MID","Middenveld"],["FWD","Aanval"]];
   const rijen=pos.map(([P,naam])=>{
     const linie=lijst.filter(p=>p.p===P).sort((a,b)=>xp(a)-xp(b));
@@ -18312,7 +18142,7 @@ function liniePaneel(){
     const mag=c=>{ const cl=(clubs[c.t]||0)-(uit.t===c.t?1:0)+1; if(cl>3) return false;
       if(P==="GKP"||P==="DEF"){ const a=(achter[c.t]||0)-(uit.t===c.t?1:0)+1; if(a>2) return false; } return true; };
     const kand=D.db.filter(c=>c.p===P&&!heb.has(c.id)&&(c.status==="a"||(c.status==="d"&&(c.speelkans||0)>=75))
-        &&(c.cpmin||0)>=60&&c.c<=budget+1e-9&&mag(c))
+        &&(c.cpmin||0)>=55&&c.c<=budget+1e-9&&mag(c))
       .map(c=>({c,w:xp(c)-xp(uit)})).sort((a,b)=>b.w-a.w).slice(0,3);
     const chips=linie.map(p=>`<button class="ln-chip${p.id===uit.id?" aan":""}${VASTE_SPELERS.includes(p.n.toLowerCase())?" vast":""}" data-lnuit="${P}:${p.id}"${p.slot>11?' data-bank="1"':""}
         data-tip="${esc(p.n)} · £${p.c.toFixed(1)}m · ${xp(p).toFixed(1)} verwacht over ${N} GW${VASTE_SPELERS.includes(p.n.toLowerCase())?"<br>vaste speler: wordt niet als zwakste gekozen":""}">${esc(p.n)}<b>${xp(p).toFixed(1)}</b></button>`).join("");
@@ -18372,7 +18202,7 @@ function advies(){
     if(blijftVast(cur)) return null;
     if(["i","s","u","n"].includes(cur.status)) return {r:"niet beschikbaar",dwang:true};
     if(cur.status==="d") return {r:"twijfelgeval",dwang:true};
-    if((cur.cpmin||90)<60) return {r:`maar ${cur.cpmin}' verwacht`,dwang:true};
+    if((cur.cpmin||90)<55) return {r:`maar ${cur.cpmin}' verwacht`,dwang:true};
     const dr=posDrempel(cur.p);
     const eigen=somGW(cur,PLANGW,HOR)/HOR;
     if(eigen<dr) return {r:`onder het niveau van zijn positie, ${eigen.toFixed(1)} per duel tegen ${dr.toFixed(1)}`,dwang:false};
@@ -18383,7 +18213,7 @@ function advies(){
     let top=0;
     for(const c of D.db){
       if(c.p!==cur.p||heb.has(c.id)||c.c>room) continue;
-      if(["i","s","u","n"].includes(c.status)||(c.cpmin||0)<60) continue;
+      if(["i","s","u","n"].includes(c.status)||(c.cpmin||0)<55) continue;
       if((c.t!==cur.t&&(clubs[c.t]||0)>=3)||teVeelAchter(lijst,cur,c)) continue;
       const w=somGW(c,PLANGW,HOR)-somGW(cur,PLANGW,HOR);
       if(w>top) top=w;
@@ -18405,7 +18235,7 @@ function advies(){
       if(!speeltMee(c,45)) return;                      // moet zelf wel spelen
       // dezelfde kwaliteitsvloer als de routes; alleen bij een noodgeval
       // (geblesseerd, geschorst) volstaat een gewone basisspeler
-      if(!voldoetVloer(c,PLANGW,HOR)&&!(rd.dwang&&(c.cpmin||0)>=60)) return;
+      if(!voldoetVloer(c,PLANGW,HOR)&&!(rd.dwang&&(c.cpmin||0)>=55)) return;
       if((c.t!==cur.t&&(clubs[c.t]||0)>=3)||teVeelAchter(lijst,cur,c)) return;
       const r=reeksVan(c,PLANGW,HOR);
       if(r.langst<REEKS) return;                        // geen eendagsvlieg
@@ -18504,7 +18334,7 @@ function advies(){
       planTransfer(PLANGW,+b.dataset.uit,+b.dataset["in"]); tekenAlles();});
     koppelRoutes(box,PLANGW,N2);
     tekenHzSeg();
-    bron("#src-advies",[{label:"vergelijking",bron:"expected points van FPL Copilot",url:"https://fplcopilot.com/expected-points"}]);
+    bron("#src-advies",[{label:"vergelijking",bron:"verwachte punten uit ons rekenmodel",calc:1}]);
     return;
   }
   if(false){box.innerHTML=`<div class="empty"><b>Geen wissel nodig.</b><br>
@@ -18519,7 +18349,7 @@ function advies(){
     const v=gws.map(g=>p.gw[g]||0), mx=Math.max(...v,r.drempel,1);
     return `<span class="xpr lang" title="${v.map((x,i)=>"GW"+gws[i]+": "+x.toFixed(1)).join(" · ")}
 , drempel ${r.drempel.toFixed(1)} = mediaan van ${p.p}-spelers met 60+ verwachte minuten">`+
-      v.map((x,i)=>`<i style="height:${Math.max(3,x/mx*26).toFixed(0)}px" class="${x>=r.drempel?"hi":""}${echt(gws[i])?"":" namodel"}"></i>`).join("")+
+      v.map((x,i)=>`<i style="height:${Math.max(3,x/mx*26).toFixed(0)}px" class="${x>=r.drempel?"hi":""}"></i>`).join("")+
       `</span>`;
   };
   const mini=(p)=>{ // staafje met xP per gameweek
@@ -18532,7 +18362,7 @@ function advies(){
   tekenHzSeg();
   const tt=$("#trtag");
   if(tt) tt.textContent = ENKEL?`winst in GW${PLANGW}`:`winst over GW${PLANGW}–${Math.min(38,PLANGW+HZ-1)}`;
-  box.innerHTML=tekenRoutes(PLANGW,N)+`<h4 class="adviesh4">Per speler, wie onder zijn niveau zit, en wie er klaarstaat</h4>`+grensBalk(PLANGW,Math.max(N,5))+rijen.map((r,i)=>{
+  box.innerHTML=tekenRoutes(PLANGW,N)+`<h4 class="adviesh4">Per speler, wie onder zijn niveau zit, en wie er klaarstaat</h4>`+rijen.map((r,i)=>{
     const gepland=tr.find(t=>t.uit===r.cur.id);
     return `<div class="trow${gepland?" open":""}" data-i="${i}">
       <div class="hd">
@@ -18545,7 +18375,7 @@ function advies(){
       <div class="opts">${r.opties.map(o=>{
         const actief=gepland&&gepland["in"]===o.c.id;
         return `<div class="opt">
-          <span class="who">${clubTegel(o.c.t,"klein")}<span class="whotxt"><b>${esc(o.c.n)}</b>${o.c.pen===1?' <span class="badge b-pen" title="Eerste penaltynemer">PEN</span>':""}${viaCopilot(o.c)?' <span class="badge" style="color:var(--good)" title="Verwachte punten komen van FPL Copilot, een extern FPL-model. Zonder dit label is het onze eigen berekening.">xP</span>':' <span class="badge" style="color:var(--fg-3)" title="Geen extern cijfer beschikbaar; dit is onze eigen berekening, geschaald op het niveau van FPL Copilot.">model</span>'}
+          <span class="who">${clubTegel(o.c.t,"klein")}<span class="whotxt"><b>${esc(o.c.n)}</b>${o.c.pen===1?' <span class="badge b-pen" title="Eerste penaltynemer">PEN</span>':""}
             <span>${esc(o.c.t)} · £${o.c.c.toFixed(1)}m · ${o.c.own.toFixed(1)}% eigendom${o.c.cpmin?" · "+o.c.cpmin+"' verwacht":""}</span></span></span>
           <span class="fxs">${strook(o.c,5,PLANGW)}</span>
           ${mini8(o.c,o.r)}
@@ -18608,13 +18438,11 @@ function advies(){
     if(g) haalTransferWeg(PLANGW,uit); else planTransfer(PLANGW,uit,inn);});
 
   box.insertAdjacentHTML("beforeend",`<div class="legend">
-    <span><span class="badge" style="color:var(--good)">xP</span> verwachte punten van FPL Copilot, een extern model</span>
-    <span><span class="badge" style="color:var(--fg-3)">model</span> onze eigen berekening, geschaald op hetzelfde niveau</span>
     <span><span class="badge b-pen">PEN</span> eerste penaltynemer</span>
     <span>Staafjes = verwachte punten per gameweek</span></div>`);
   bron("#src-advies",[
     {label:"prijzen en minuten",bron:"FPL API",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
-    {label:"expected points",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
+    {label:"expected points",bron:"ons rekenmodel",calc:1},
     {label:"winst",bron:"verschil in xP vanaf GW"+PLANGW+" over "+HZ+" GW",calc:1}]);
 }
 
@@ -18668,7 +18496,7 @@ function chips(){
     const fhOpt=toekomst.map(g=>{const r=fhRij(g); return r?{g,w:r.chip-r.eigen,r}:null;}).filter(Boolean).sort((a,b)=>b.w-a.w);
     const fh=fhOpt[0];
     const fhHtml=fh?`<div class="chipadvies"><span class="chipcijfer">+${fh.w.toFixed(1)}</span><span class="chiptxt"><i>Beste week</i><b>GW${fh.g}</b>
-        <span>beste Free Hit-elf ${fh.r.chip.toFixed(1)} tegenover jouw ${fh.r.eigen.toFixed(1)}${fh.r.zeker!=="copilot"?" · eigen model":""}</span></span></div>`
+        <span>beste Free Hit-elf ${fh.r.chip.toFixed(1)} tegenover jouw ${fh.r.eigen.toFixed(1)}</span></span></div>`
       :`<p class="chipuit">Chipteams zijn nog niet doorgerekend voor deze helft.</p>`;
     const wcOpt=toekomst.map(g=>{const r=wcRij(g); return r?{g,w:r.chip-r.eigen,r}:null;}).filter(Boolean).sort((a,b)=>b.w-a.w);
     const wc=wcOpt[0];
@@ -18695,7 +18523,7 @@ function chips(){
   box.innerHTML=h;
   bron("#src-chips",[
     {label:"gebruikte chips",bron:"FPL API /entry/{id}/history/ (chips)",url:"https://fantasy.premierleague.com/api/entry/258669/history/"},
-    {label:"projecties per gameweek",bron:"FPL Copilot / Pundit / eigen model",url:"https://fplcopilot.com/expected-points"},
+    {label:"projecties per gameweek",bron:"ons rekenmodel",calc:1},
     {label:"chipteams per gameweek",bron:"bouwer.py",calc:1}]);
 }
 
@@ -18752,9 +18580,7 @@ function ticker(){
     return TKMODE==="fdr"?a.gem-b.gem:b.gem-a.gem; });
   const kop=TKMODE==="fdr"?"Gem FDR":TKMODE==="xg"?"Gem xG":"Gem CS%";
   let h=`<thead><tr><th>Club</th><th style="text-align:right" title="Gemiddelde over de getoonde gameweeks">${kop}<br><span style="font-weight:400;text-transform:none;letter-spacing:0">GW${gws[0]}–${gws[gws.length-1]}</span></th>`;
-  gws.forEach(g=>h+=`<th style="text-align:center" class="${echt(g)?"":"namodel"}${g===ECHT_TM+1?" grenskolom":""}">GW${g}${
-    g===D.gw?'<br><span style="font-weight:400;text-transform:none;color:var(--accent)">nu</span>':
-    g===ECHT_TM+1?'<br><span style="font-weight:400;text-transform:none;color:var(--warn)">model →</span>':""}</th>`);
+  gws.forEach(g=>h+=`<th style="text-align:center">GW${g}${g===D.gw?'<br><span style="font-weight:400;text-transform:none;color:var(--accent)">nu</span>':""}</th>`);
   h+="</tr></thead><tbody>";
   rows.forEach(r=>{
     const prom=D.opta_meta.promovendi.includes(r.team);
@@ -18762,7 +18588,7 @@ function ticker(){
     h+=`<td class="n">${r.gem==null?"—":TKMODE==="cs"?r.gem.toFixed(0)+"%":r.gem.toFixed(2)}</td>`;
     gws.forEach(g=>{
       const cs=r.cellen[g]||[];
-      h+=`<td style="text-align:center" class="${echt(g)?"":"namodel"}${g===ECHT_TM+1?" grenskolom":""}">`;
+      h+=`<td style="text-align:center" >`;
       if(!cs.length) h+='<span class="fdr blank">—</span>';
       else h+=cs.map(c=>{
         let kl,tx;
@@ -18847,8 +18673,7 @@ function dbDraw(){
   r.forEach(p=>{
     const set=[p.pen===1?"P":"",p.cor===1?"C":"",p.dfk===1?"V":""].filter(Boolean).join("");
     const fl=p.status!=="a"?` <span class="badge ${p.status==="d"?"b-doubt":"b-inj"}" title="${esc(p.news)}">${p.status==="d"?"?":"UIT"}</span>`:"";
-    const prom=(D.opta_meta.promovendi.includes(p.t)?' <span class="badge b-prom" title="Promovendus: geen PL-data">P</span>':"")
-      +(p.p90geschat?' <span class="est" title="Punten per 90 geschat uit de prijsklasse; geen PL-minuten">≈</span>':"");
+    const prom=(D.opta_meta.promovendi.includes(p.t)?' <span class="badge b-prom" title="Promovendus: geen PL-data">P</span>':"");
     const na=v=>v==null?'<span style="color:var(--fg-3)">–</span>':v;
     h+=`<tr><td><button class="ster" aria-pressed="${watchAan(p.id)}" data-ster="${p.id}"
         aria-label="${watchAan(p.id)?"Uit je volglijst halen":"Volgen"}" title="${watchAan(p.id)?"Uit je volglijst halen":"Volgen"}">${ik(watchAan(p.id)?"sterVol":"ster",13)}</button></td>
@@ -18859,7 +18684,7 @@ function dbDraw(){
       <td class="n" style="color:var(--good)">${p.ceiling}</td>
       <td class="n">${p.tp}</td>
       <td class="n">${p.p90.toFixed(2)}</td><td class="n">${p.own.toFixed(1)}</td>
-      <td class="n" style="color:${p.cpmin==null?"var(--fg-3)":p.cpmin<70?"var(--warn)":p.cpmin>=85?"var(--good)":""}">${p.cpmin!=null?p.cpmin+"'":"–"}</td>
+      <td class="n" style="color:${p.cpmin==null?"var(--fg-3)":p.cpmin<65?"var(--warn)":p.cpmin>=80?"var(--good)":""}">${p.cpmin!=null?p.cpmin+"'":"–"}</td>
       <td class="n">${p.st}</td><td class="n">${p.min}</td>
       <td class="n">${p.g}</td><td class="n">${p.a}</td>
       <td class="n">${na(p.sxg!=null?p.sxg.toFixed(1):null)}</td><td class="n">${na(p.sxa!=null?p.sxa.toFixed(1):null)}</td>
@@ -19643,7 +19468,7 @@ function clubs(){
           .sort((a,b)=>b.v-a.v)[0];
         const scherpste=sp.filter(p=>p.oxg!=null&&p.g!=null&&(p.min||0)>=600)
           .map(p=>({p,d:p.g-p.oxg})).sort((a,b)=>b.d-a.d)[0];
-        const rotatie=speelt.filter(p=>(p.cpmin||0)<70).length;
+        const rotatie=speelt.filter(p=>(p.cpmin||0)<65).length;
         const rij=(l,w)=>w?`<div class="clbfeit"><span class="l">${l}</span><span class="w">${w}</span></div>`:"";
         const nm=p=>p?spnm(p):null;
         return `<h5 class="clbkopje">De ploeg in cijfers</h5>
@@ -19709,7 +19534,7 @@ function clubs(){
   bron("#src-clubs",[
     {label:"verwachte goals voor en tegen per duel",bron:"bookmakers waar beschikbaar, anders xG van de clubs",url:"https://www.football-data.co.uk/matches.php"},
     {label:"FDR, prijzen, eigendom, blessurestatus",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
-    {label:"verwachte punten per speler",bron:"FPL Copilot waar beschikbaar",url:"https://fplcopilot.com/expected-points"},
+    {label:"verwachte punten per speler",bron:"ons rekenmodel",calc:1},
     {label:"Europees programma en rustdagen",bron:"UEFA-kalenders 2026/27",calc:0},
     {label:"nieuws",bron:"RSS van zes redacties",calc:0}]);
 }
@@ -20717,18 +20542,18 @@ bron("#src-doel",[
   {label:"stand mini-league",bron:"FPL API leagues-classic 81158",url:"https://fantasy.premierleague.com/api/leagues-classic/81158/standings/"},
   {label:"2352 punten en rang 49.961 in 2025/26",bron:"Justins eigen eindstand",calc:1}]);
 bron("#src-tscore",[
-  {label:"projectie basiself en bank",bron:"FPL Copilot waar beschikbaar, anders eigen model",url:"https://fplcopilot.com/expected-points"},
+  {label:"projectie basiself en bank",bron:"ons rekenmodel",calc:1},
   {label:"template-elf als ijkpunt",bron:"FPL Focal",url:"https://fpl.page/"},
   {label:"FDR, verwachte minuten, blessurestatus",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
   {label:"weging van de zes onderdelen",bron:"eigen keuze, de onderliggende cijfers niet",calc:1}]);
 bron("#src-radar",[
   {label:"eigendom wereldwijd",bron:"FPL API selected_by_percent",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
   {label:"effectief eigendom in je league",bron:"FPL API picks van elke manager",url:"https://fantasy.premierleague.com/api/leagues-classic/81158/standings/"},
-  {label:"projecties",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"}]);
+  {label:"projecties",bron:"ons rekenmodel",calc:1}]);
 bron("#src-vgl",[
   {label:"xG, xG per schot, schoten, afmaakpercentage",bron:"Opta, PLAYERS > Attacking",url:"https://theanalyst.com/competition/premier-league/stats"},
   {label:"DefCon, bonus, BPS, eigendom, set pieces",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
-  {label:"verwachte punten en minuten",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"}]);
+  {label:"verwachte punten en minuten",bron:"ons rekenmodel",calc:1}]);
 $("#weergave").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   WEERGAVE=b.dataset.w;
   $("#weergave").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -20776,7 +20601,7 @@ $("#resetBtn").onclick=()=>{
   else statusUit("",false);})();
 bron("#src-db",[{label:"prijzen, minuten, set-pieces",bron:"FPL API bootstrap",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
   {label:"xG, G−xG, shots",bron:"Opta, PLAYERS > Attacking",url:"https://theanalyst.com/competition/premier-league/stats"},
-  {label:"Proj",bron:"FPL Copilot waar beschikbaar, anders eigen model",url:"https://fplcopilot.com/expected-points"}]);
+  {label:"Proj",bron:"ons rekenmodel",calc:1}]);
 
 /* ══ DE JAS: dezelfde cockpit, met de werking van de awards-app ════════════
    Vijf knoppen onderin. Research is verdeeld over Spelers en Data, omdat je
