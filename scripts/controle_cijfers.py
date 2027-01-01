@@ -12,7 +12,7 @@ import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HIER, "..", "data", "dashboard.json")
-VASTE_SPELERS = {"calafiori"}
+VASTE_SPELERS = {"joão pedro"}
 
 
 def controleer(d):
@@ -81,7 +81,7 @@ def controleer(d):
             if u not in na or i in na or i not in db:
                 fout.append("advies klopt niet met je team: %s eruit, %s erin" % (z["uit"]["n"], z["in"]["n"]))
                 continue
-            if na[u]["p"] == "GKP" or na[u]["n"].lower() in VASTE_SPELERS:
+            if na[u]["p"] == "GKP" or (na[u]["n"].lower() in VASTE_SPELERS and (db.get(u) or {}).get("status", "a") in ("a", "d")):
                 fout.append("advies verkoopt een vaste speler: " + na[u]["n"])
             if na[u]["p"] != db[i]["p"]:
                 fout.append("advies ruilt verschillende posities: %s, %s" % (na[u]["n"], db[i]["n"]))

@@ -31,6 +31,20 @@ class Afwezig(unittest.TestCase):
         blessure = reken(status="i", kans=0, nieuws="Knee injury - Expected back 9 Jan")["gw"]
         self.assertLess(blessure[21], met[21])
 
+    def test_opbouw_na_blessure_is_geen_verloren_plek(self):
+        basis = [dict(VOL[0]) for _ in range(7)]
+        weg = [{"weg": True} for _ in range(8)]
+        terug = [dict(VOL[0], min=28, st=0, weg=True), dict(VOL[0], min=65), dict(VOL[0], min=10, st=0, weg=True)]
+        bank = [dict(VOL[0], min=10, st=0) for _ in range(11)]
+        k = lambda d: M.speeltijd(LEER, M.kenmerken(d, "FWD", 7.8, 40, "a", None), 0)[1]
+        self.assertGreater(k(basis + weg + terug), 0.45)
+        self.assertLess(k(basis + bank), 0.35)
+
+    def test_teamnieuws_en_speelkans_samen(self):
+        r = reken(status="d", kans=75, factor=0.8)
+        self.assertAlmostEqual(r["zestig"], 0.6)
+        self.assertEqual(reken(status="i", kans=0, factor=0.8)["gw"][19], 0)
+
     def test_vertrokken_blijft_nul(self):
         self.assertEqual(set(reken(status="u", kans=0, nieuws="Joined Roma permanently")["gw"].values()), {0})
 

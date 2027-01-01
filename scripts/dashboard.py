@@ -697,12 +697,12 @@ def build():
         "gw": gw,
         "squad": sorted(x["id"] for x in squad) if squad else [],
         "bank": (entry_meta or {}).get("last_deadline_bank"),
-        "model": [_bronvinger("minutenmodel.json"), _bronvinger("historie.json")],
+        "model": [_bronvinger("minutenmodel.json"), _bronvinger("historie.json"), _bronvinger("starters.json")],
         "fit": [[e["id"], e.get("status"), e.get("chance_of_playing_next_round"), e.get("news")]
                 for e in bs["elements"] if e.get("status") != "a"],
         "chipvenster": CHIPVENSTER,
         "teams": [_bronvinger("odds.json"), _bronvinger("team_xg.json")],
-        "versie": 4,          # eigen rekenmodel (2027-01-01)
+        "versie": 5,          # eigen rekenmodel (2027-01-01)
     }, sort_keys=True).encode()).hexdigest()
     _cachepad = os.path.join(STATE, "zwaar_cache.json")
     _cache = _lees("zwaar_cache.json", {}) or {}

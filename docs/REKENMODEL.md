@@ -36,6 +36,11 @@ Vijf weken vooruit zit dit model gemiddeld 0,00 tot 0,05 naast de echte punten, 
 tot 0,32 te hoog. De verschillen in typische fout vallen binnen het toeval: dit model is dus
 even goed als Copilot, niet aantoonbaar beter.
 
+Wie net terug is van een blessure: korte invalbeurten in een week met een blessuremelding gelden
+als opbouw, niet als verloren basisplek. Over 65 zulke gevallen speelde 72% weer een uur mee; de
+eerste versie zei 54%, nu 58%. Waar de trainer meer vertelt, staat dat met bron en datum in
+`state/starters.json`.
+
 Speeltijd, getoetst op 7.444 regels: vaste krachten 94% voorspeld en 95% echt, twijfelgevallen
 39% voorspeld en 42% echt. De bovengrens wordt in 9% van de gevallen overschreden (bedoeld 10%).
 

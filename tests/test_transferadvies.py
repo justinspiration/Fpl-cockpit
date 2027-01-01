@@ -78,7 +78,7 @@ class Controle(unittest.TestCase):
     def test_advies_te_duur_of_vaste_speler(self):
         self.d["squad"][8]["verkoop"] = 4.8
         self.assertIn("meer dan je hebt", self.fouten()[0])
-        self.d["squad"][8].update(verkoop=5.0, n="Calafiori")
+        self.d["squad"][8].update(verkoop=5.0, n="João Pedro")
         self.assertIn("vaste speler", self.fouten()[0])
 
 

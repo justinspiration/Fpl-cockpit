@@ -14347,10 +14347,10 @@ try{ UITSLUIT=new Set(JSON.parse(localStorage.getItem(UITS)||"[]").filter(id=>D.
 function bewaarUitsluit(){ try{ localStorage.setItem(UITS,JSON.stringify([...UITSLUIT])); }catch(e){} }
 function sluitUit(id,aan){ if(aan) UITSLUIT.add(id); else UITSLUIT.delete(id); bewaarUitsluit(); advies(); if(typeof analist==="function") analist(); if($("#solverbox")) solverPaneel(); }
 
-const VASTE_SPELERS=["calafiori"];
+const VASTE_SPELERS=["joão pedro"];
 /* Justins vaste regels (AGENTS.md), overal dezelfde: wie fit is en vast staat gaat
    er niet uit, en hooguit twee keepers of verdedigers van één club. */
-const blijftVast=p=>VASTE_SPELERS.includes(p.n.toLowerCase())&&p.status==="a";
+const blijftVast=p=>VASTE_SPELERS.includes(p.n.toLowerCase())&&(p.status==="a"||p.status==="d");
 const teVeelAchter=(ploeg,uit,c)=>(c.p==="GKP"||c.p==="DEF")&&
   ploeg.filter(p=>p.id!==uit.id&&p.t===c.t&&(p.p==="GKP"||p.p==="DEF")).length>=2;
 function transferRoutes(g,N){
