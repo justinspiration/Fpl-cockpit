@@ -1,31 +1,25 @@
 #!/usr/bin/env python3
-"""Hoe goed voorspelt elke bron? Archief + afrekening per gameweek.
+"""Hoe goed voorspelt ons model? Archief en afrekening per gameweek.
 
-Elk uur zet dashboard.py per speler en per gameweek de voorspelling van elke
-bron in data/dashboard.json (`gwbron`), plus de gecombineerde voorspelling
-(`gw`). Dit script bevriest voor elke gameweek de LAATSTE stand van vóór de
-deadline en legt die naast de echte punten uit /event/{gw}/live/
-(scripts/state/historie.json). Zo zien we zwart op wit welke bron het best
-voorspelt, en of een bron structureel te hoog of te laag zit.
+Elke ronde zet dashboard.py de verwachte punten in data/dashboard.json. Dit script
+bewaart voor elke gameweek de laatste stand van VOOR de deadline en legt die naast de
+echte punten uit de FPL-data (state/historie.json). Ernaast staan twee maatstaven van
+buiten, die nooit meetellen: Onside en de verwachting van FPL zelf (ep_next).
 
-Twee standen:
-  python3 voorspellingen.py               werk bij met de huidige dashboard.json
-  python3 voorspellingen.py --terugvullen  lees de hele git-geschiedenis van
-                                           data/dashboard.json (eenmalig)
+  python3 voorspellingen.py     werk bij met de huidige dashboard.json
 
 Uitvoer:
-  scripts/state/voorspellingen.json   bevroren voorspellingen per gameweek
-  scripts/state/bronscore.json        afrekening per bron en per gameweek
+  state/voorspellingen.json     bevroren voorspellingen per gameweek
+  state/minuten_invoer.json     wat we voor de deadline wisten (voor minuten_leren.py)
+  state/bronscore.json          afrekening per bron en per gameweek
 
-Niets wordt verzonnen: een bron die voor een speler geen getal had, telt voor
-die speler niet mee. Spelers zonder minuten tellen wél mee (een voorspelling
-van 4 voor een bankzitter is een echte misser), behalve als niemand iets
-voorspelde.
+Iedereen telt mee, ook wie niet speelde: 4 punten voor een bankzitter is een echte
+misser. Alleen wie volgens niemand een punt zou halen blijft eruit, anders bestaat de
+score vooral uit spelers waar niemand naar kijkt. Alle bronnen worden over precies
+dezelfde spelers afgerekend.
 """
 import json
 import os
-import subprocess
-import sys
 import datetime as dt
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -33,7 +27,9 @@ STATE = os.path.join(HIER, "state")
 ARCHIEF = os.path.join(STATE, "voorspellingen.json")
 SCORE = os.path.join(STATE, "bronscore.json")
 DASH = os.path.join(HIER, "..", "data", "dashboard.json")
-COMBI = "gecombineerd (dashboard)"
+INVOER = os.path.join(STATE, "minuten_invoer.json")
+COMBI = "gecombineerd (dashboard)"          # wat de cockpit liet zien
+ONSIDE, FPL = "Onside", "FPL zelf"
 
 
 def lees(pad, standaard):
@@ -45,47 +41,42 @@ def lees(pad, standaard):
 
 
 def bevries(d):
-    """Voorspellingen voor de eerstvolgende gameweek uit één dashboard.json."""
-    g = d.get("gw")
-    if not g:
+    """Voorspellingen voor de eerstvolgende gameweek uit dashboard.json. Na de deadline
+    niet meer: dan is het geen voorspelling."""
+    g, sg = d.get("gw"), str(d.get("gw"))
+    if not g or (d.get("deadline_utc") and d["gegenereerd"] >= d["deadline_utc"]):
         return None, None
-    sg = str(g)
     per = {}
     for p in d.get("db") or []:
-        rij = {}
-        v = (p.get("gw") or {}).get(sg)
-        if v is not None:
-            rij[COMBI] = round(float(v), 2)
-        for bron, w in ((p.get("gwbron") or {}).get(sg) or {}).items():
-            if w is not None:
-                rij[bron] = round(float(w), 2)
+        rij = {naam: round(float(v), 2) for naam, v in
+               ((COMBI, (p.get("gw") or {}).get(sg)), (ONSIDE, p.get("onside")), (FPL, p.get("epn")))
+               if v is not None}
         if rij:
             per[str(p["id"])] = rij
     klasse = {str(p["id"]): [p.get("p"), p.get("c")] for p in d.get("db") or []}
-    return g, {"bevroren": d.get("gegenereerd"), "spelers": per, "klasse": klasse}
+    return g, {"bevroren": d.get("gegenereerd"), "eigen_model": bool(d.get("model")), "spelers": per, "klasse": klasse}
 
 
-def terugvullen(archief):
-    os.chdir(os.path.join(HIER, ".."))
-    commits = subprocess.run(
-        ["git", "log", "--reverse", "--format=%H", "--", "data/dashboard.json"],
-        capture_output=True, text=True, check=True).stdout.split()
-    print("  %d versies in de geschiedenis" % len(commits))
-    laatste = {}
-    for i, c in enumerate(commits):
-        try:
-            ruw = subprocess.run(["git", "show", "%s:data/dashboard.json" % c],
-                                 capture_output=True, check=True).stdout
-            d = json.loads(ruw)
-        except (subprocess.CalledProcessError, ValueError):
-            continue
-        g, snap = bevries(d)
-        if g:
-            laatste[g] = snap
-        if i % 100 == 0:
-            print("  ... %d/%d" % (i, len(commits)))
-    for g, snap in laatste.items():
-        archief.setdefault(str(g), snap)
+def invoer_nu(d):
+    """Wat we voor de deadline over iedereen wisten, in de vorm van minuten_invoer.json."""
+    uit = {}
+    for p in d.get("db") or []:
+        st, k = p.get("status") or "a", p.get("speelkans")
+        if "niet gemeld door FPL" in (p.get("news") or ""):
+            st, k = "a", 100
+        uit[str(p["id"])] = [p["p"], p["c"], p.get("own") or 0, st, None if k is None else int(k), p["t"]]
+    return uit
+
+
+def met_maatstaven(archief, buiten):
+    """Onside en FPL zelf erbij voor weken die we zelf niet met hun cijfers bewaarden."""
+    for sg, per in (buiten.get("per_gw") or {}).items():
+        for pid, (onside, fpl) in per.items():
+            rij = ((archief.get(sg) or {}).get("spelers") or {}).get(pid)
+            if rij is not None:
+                for naam, v in ((ONSIDE, onside), (FPL, fpl)):
+                    if v is not None:
+                        rij.setdefault(naam, v)
     return archief
 
 
@@ -95,6 +86,7 @@ def afrekenen(archief, historie):
     uit = {"gemaakt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "bron": "voorspelling: laatste dashboard.json vóór de deadline; "
                    "uitkomst: FPL API /event/{gw}/live/",
+           "eigen_vanaf": min([int(g) for g, x in archief.items() if x.get("eigen_model")], default=None),
            "per_gw": {}, "totaal": {}}
     tot = {}
     groepen = {}
@@ -110,15 +102,19 @@ def afrekenen(archief, historie):
         if not meta and snap.get("bevroren") == oud.get(sg, {}).get("bevroren"):
             meta = oud.get(sg, {}).get("klasse", {})
         groep_week = {}
+        tel = {}
+        for rij in snap["spelers"].values():
+            for bron in rij:
+                tel[bron] = tel.get(bron, 0) + 1
+        mee = [b for b, n in tel.items() if n >= 200]
         for pid, rij in snap["spelers"].items():
-            echt = (spelers.get(pid) or {}).get(sg)
-            if echt is None:
+            if not mee or not all(b in rij for b in mee) or max(rij.values()) < 1:
                 continue
-            pt = echt.get("pt")
-            if pt is None:
-                continue
+            # Niet in de uitslagen betekent: geen minuut gespeeld, nul punten.
+            echt = (spelers.get(pid) or {}).get(sg) or {}
+            pt = echt.get("pt") or 0
             speelde = (echt.get("min") or 0) > 0
-            for bron, v in rij.items():
+            for bron, v in ((b, rij[b]) for b in mee):
                 b = per_bron.setdefault(bron, {"n": 0, "fout": 0.0, "bias": 0.0,
                                                "ns": 0, "fouts": 0.0, "paren": []})
                 positie, prijs = meta.get(pid, (None, None))
@@ -176,14 +172,15 @@ def afrekenen(archief, historie):
 
 
 def main():
-    archief = lees(ARCHIEF, {})
-    if "--terugvullen" in sys.argv:
-        archief = terugvullen(archief)
-    d = lees(DASH, None)
-    if d:
-        g, snap = bevries(d)
-        if g:
-            archief[str(g)] = snap      # tot de deadline telkens de nieuwste stand
+    archief, d = lees(ARCHIEF, {}), lees(DASH, None)
+    g, snap = bevries(d) if d else (None, None)
+    if g:
+        archief[str(g)] = snap          # tot de deadline telkens de nieuwste stand
+        invoer = lees(INVOER, {"per_gw": {}})
+        invoer["per_gw"][str(g)] = invoer_nu(d)
+        with open(INVOER, "w", encoding="utf-8") as f:
+            json.dump(invoer, f, ensure_ascii=False, separators=(",", ":"))
+    met_maatstaven(archief, lees(os.path.join(STATE, "onside_historie.json"), {}))
     with open(ARCHIEF, "w", encoding="utf-8") as f:
         json.dump(archief, f, ensure_ascii=False, separators=(",", ":"))
     score = afrekenen(archief, lees(os.path.join(STATE, "historie.json"), {}))

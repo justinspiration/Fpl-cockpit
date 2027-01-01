@@ -47,11 +47,11 @@ def controleer(d):
         (fout if len(tegen) > 3 or any(p["id"] in mijn for p in tegen) else let_op).append(
             "fit, maar met 0%% speelkans: %s" % ", ".join(p["n"] for p in tegen[:8]))
 
-    # 3. omgekeerd: wie er niet bij is, hoort niet hoog te staan
+    # 3. omgekeerd: wie er niet bij is, krijgt die week geen punten
     weg = [p["n"] for p in db.values() if p.get("status") in ("i", "s", "u", "n")
-           and p.get("speelkans") == 0 and ((p.get("gw") or {}).get(g) or 0) > 2]
+           and ((p.get("gw") or {}).get(g) or 0) > 0]
     if weg:
-        let_op.append("niet beschikbaar maar toch punten: " + ", ".join(weg[:8]))
+        fout.append("niet beschikbaar maar toch punten: " + ", ".join(weg[:8]))
 
     # 4. je team is compleet
     if squad:

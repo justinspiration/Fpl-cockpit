@@ -80,13 +80,6 @@ jobs:
         continue-on-error: true
         run: python3 -m unittest tests/test_awardspagina.py
 
-      - name: Chrome installeren
-        id: chrome
-        uses: browser-actions/setup-chrome@v1
-        with:
-          chrome-version: stable
-          install-chromedriver: false
-
       - name: Wat ligt er klaar?
         working-directory: scripts
         run: |
@@ -103,19 +96,12 @@ jobs:
       - name: Data ophalen en de pagina bouwen
         working-directory: scripts
         env:
-          CHROME_PAD: ${{ steps.chrome.outputs.chrome-path }}
           # Sleutel staat in Settings > Secrets and variables > Actions.
           # Nooit in de repository: die is publiek.
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           HANDMATIG: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: |
           set -e
-          echo "1/9  Copilot"
-          # De projecties zijn het hart van het dashboard. Mislukt het ophalen,
-          # dan blijft het bestand van de vorige ronde staan (dat zit in de
-          # repo) en gaan we verder met die cijfers. Wat NIET mag gebeuren is
-          # doorbouwen zonder projecties: dan valt alles terug op het eigen
-          # model en klopt geen enkel getal meer met FPL Copilot.
           # Elke stap krijgt zijn eigen tijdslimiet.
           #
           # Lokaal duurt de hele keten anderhalve minuut; op GitHub liep hij in
@@ -149,106 +135,11 @@ jobs:
             return $code
           }
           echo "start: $(date -u '+%H:%M:%S') UTC"
-          cp state/xp_copilot.json /tmp/xp_terugval.json 2>/dev/null || true
-          if T 6m "Copilot ophalen" node copilot_ophalen.js && T 2m "Copilot koppelen" python3 copilot_verwerk.py; then
-            echo "Copilot ververst."
-          else
-            echo "::warning::Copilot ophalen mislukt ‚Äî cijfers van de vorige ronde blijven staan"
-            cp /tmp/xp_terugval.json state/xp_copilot.json 2>/dev/null || true
-          fi
-          cp state/xp_pundit.json /tmp/pd_terugval.json 2>/dev/null || true
-          if T 3m "Pundit ophalen" python3 pundit_ophalen.py; then
-            echo "Pundit ververst."
-          else
-            echo "::warning::Pundit ophalen mislukt ‚Äî vorige cijfers blijven staan"
-            cp /tmp/pd_terugval.json state/xp_pundit.json 2>/dev/null || true
-          fi
-          cp state/xp_estimator.json /tmp/es_terugval.json 2>/dev/null || true
-          if T 4m "Estimator ophalen" node estimator_ophalen.js && T 2m "Estimator koppelen" python3 estimator_verwerk.py; then
-            echo "Estimator ververst."
-          else
-            echo "::warning::Estimator ophalen mislukt ‚Äî vorige cijfers blijven staan"
-            cp /tmp/es_terugval.json state/xp_estimator.json 2>/dev/null || true
-          fi
-          if [ ! -s state/xp_copilot.json ] && [ ! -s state/xp_pundit.json ]; then
-            echo "::error::Geen enkele projectiebron beschikbaar (Copilot noch Pundit)."
-            echo "::error::De bouw stopt hier: anders komt er een dashboard online waarvan"
-            echo "::error::elk getal uit ons eigen model komt zonder externe toets."
-            exit 1
-          fi
-          if [ ! -s state/xp_copilot.json ] || [ ! -s state/xp_pundit.json ]; then
-            echo "::warning::Slechts een van de twee projectiebronnen beschikbaar; geen kruiscontrole"
-          fi
-          # Hoe oud is wat er nu ligt?
-          #
-          # Hier ging het mis. Faalde het ophalen, dan zette de stap hierboven het
-          # VORIGE bestand terug en liep de workflow groen door. Dat is bedoeld --
-          # oude cijfers zijn beter dan geen -- maar het werd nergens zichtbaar.
-          # Gevolg: drie dagen lang groene runs met bevroren projecties, en pas
-          # opgemerkt doordat Justin de cijfers herkende.
-          #
-          # Een bestand terugzetten mag. Er stil over blijven niet. Boven de harde
-          # grens gaat de run daarom rood: dan is er iets structureel stuk en moet
-          # het opgelost worden, niet weggewuifd.
-          python3 - <<'PYEOF'
-          import json, os, sys, time
-          HARD, ZACHT = 72.0, 36.0
-          def leeftijd(pad, sleutels):
-              if not os.path.exists(pad): return None
-              try: d = json.load(open(pad, encoding="utf-8"))
-              except Exception: return None
-              for k in sleutels:
-                  v = d.get(k)
-                  if not v: continue
-                  # de scripts schrijven "2026-09-11 05:37:10" (spatie, met seconden);
-                  # die vorm ontbrak, waardoor ELKE bron "geen leesbare ophaaldatum"
-                  # gaf en de controle nooit iets deed. Stempels staan in UTC.
-                  import calendar
-                  for vorm in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
-                      try:
-                          return (time.time() - calendar.timegm(time.strptime(str(v)[:19], vorm))) / 3600.0
-                      except (ValueError, OverflowError): continue
-              return None
-          stuk = False
-          # Alleen de projectiebronnen mogen de ronde rood maken: zonder die
-          # twee klopt geen getal meer. Estimator en GoalIQ zijn aanvullend;
-          # zijn die oud, dan is dat een waarschuwing, geen reden om de
-          # prijzen en de opstelling van vandaag niet te publiceren.
-          kern = {"FPL Copilot", "Pundit"}
-          oud_kern = []
-          for naam, pad in (("FPL Copilot", "state/xp_copilot.json"),
-                            ("Pundit", "state/xp_pundit.json"),
-                            ("FPL Estimator", "state/xp_estimator.json"),
-                            ("GoalIQ", "state/goaliq.json")):
-              u = leeftijd(pad, ("opgehaald", "_opgehaald", "generated_at"))
-              if u is None:
-                  print("::warning::%s heeft geen leesbare ophaaldatum" % naam); continue
-              if u > HARD and naam in kern:
-                  print("::error::%s is %.0f uur oud (harde grens %.0f). Het ophalen "
-                        "mislukt structureel; het dashboard draait op bevroren cijfers."
-                        % (naam, u, HARD))
-                  oud_kern.append(naam)
-              elif u > HARD:
-                  print("::warning::%s is %.0f uur oud -- aanvullende bron, de ronde loopt door"
-                        % (naam, u))
-              elif u > ZACHT:
-                  print("::warning::%s is %.0f uur oud -- het ophalen mislukte deze ronde"
-                        % (naam, u))
-              else:
-                  print("   %s: %.0f uur oud" % (naam, u))
-          # pas rood als BEIDE projectiebronnen te oud zijn
-          stuk = len(oud_kern) == len(kern)
-          sys.exit(1 if stuk else 0)
-          PYEOF
-          cp state/goaliq.json /tmp/gq_terugval.json 2>/dev/null || true
-          if T 2m "GoalIQ ophalen" python3 goaliq_ophalen.py; then
-            echo "GoalIQ ververst."
-          else
-            echo "::warning::GoalIQ ophalen mislukt ‚Äî vorige cijfers blijven staan"
-            cp /tmp/gq_terugval.json state/goaliq.json 2>/dev/null || true
-          fi
+          echo "1/9  FPL-data en het rekenmodel"
           T 2m "ClubElo" python3 clubelo_ophalen.py || echo "::warning::ClubElo ophalen mislukt - vorige ratings blijven staan"
           T 2m "Wedstrijdhistorie" python3 historie_ophalen.py || echo "::warning::historie ophalen mislukt ‚Äî terugblik blijft op de vorige stand"
+          # Wie speelt er? Leert opnieuw zodra er een gameweek bij is.
+          T 2m "minutenmodel" python3 minuten_leren.py || echo "::warning::minutenmodel leren mislukt - het vorige blijft staan"
           echo "2/9  bookmakersodds"
           # Gratis en zonder sleutel: de gemiddelde quoteringen van alle bookmakers en de
           # xG van alle gespeelde duels, in twee bestanden van football-data.co.uk. Staat
@@ -337,7 +228,7 @@ jobs:
       # daarom een aparte taak tot de punten vaststaan en start die dan meteen
       # een ronde, zodat de awards dezelfde avond klaarstaan.
       - name: Wachten op het einde van de gameweek
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -347,6 +238,18 @@ jobs:
           [ "$(python3 scripts/wacht.py nodig)" = "ja" ] || exit 0
           bezig=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/wacht.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
           [ "$bezig" = "0" ] && gh workflow run wacht.yml --ref "$GITHUB_REF_NAME" && echo "wacht gestart"
+
+      # Vlak voor de deadline komt het meeste blessurenieuws binnen. Dan vertrouwen we
+      # niet op het schema, maar wacht deadline.yml de vaste momenten af.
+      - name: Verversrondes voor de deadline klaarzetten
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(python3 scripts/deadline.py nodig)" = "ja" ] || exit 0
+          bezig=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deadline.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
+          [ "$bezig" = "0" ] && gh workflow run deadline.yml --ref main && echo "deadline-rondes gestart"
 
       # Alles is dan al weggeschreven; alleen het cockpit bleef op de vorige stand.
       - name: Melden dat de cijfercontrole iets tegenhield
