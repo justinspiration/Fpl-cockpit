@@ -1,6 +1,6 @@
 {
  "_bron": "FPL Estimator — https://www.fplestimator.com/best-picks",
- "_opgehaald": "2027-01-01 02:08:14",
+ "_opgehaald": "2027-01-01 03:47:10",
  "_venster": "19-23",
  "_aantal": 300,
  "rijen": [
@@ -23,7 +23,7 @@
    "pos": "MID",
    "tekst": "Wirtz Wirtz Liverpool",
    "xpts": 29.6,
-   "prijs": 8
+   "prijs": 8.1
   },
   {
    "rang": 4,
@@ -36,8 +36,8 @@
    "rang": 5,
    "pos": "MID",
    "tekst": "Rogers Rogers Chelsea",
-   "xpts": 25.6,
-   "prijs": 8.1
+   "xpts": 26,
+   "prijs": 8.2
   },
   {
    "rang": 6,
@@ -168,16 +168,16 @@
   {
    "rang": 24,
    "pos": "MID",
-   "tekst": "Cunha Cunha 50% Man Utd",
-   "xpts": 18.5,
-   "prijs": 7.7
-  },
-  {
-   "rang": 25,
-   "pos": "MID",
    "tekst": "Dewsbury-Hall Dewsbury-Hall Everton",
    "xpts": 18.5,
    "prijs": 6.6
+  },
+  {
+   "rang": 25,
+   "pos": "DEF",
+   "tekst": "Muharemović Muharemović Leeds",
+   "xpts": 18.5,
+   "prijs": 5.6
   },
   {
    "rang": 26,
@@ -188,17 +188,17 @@
   },
   {
    "rang": 27,
+   "pos": "MID",
+   "tekst": "Cunha Cunha 50% Man Utd",
+   "xpts": 18.4,
+   "prijs": 7.6
+  },
+  {
+   "rang": 28,
    "pos": "GKP",
    "tekst": "Raya Raya Arsenal",
    "xpts": 18.4,
    "prijs": 6.2
-  },
-  {
-   "rang": 28,
-   "pos": "DEF",
-   "tekst": "Muharemović Muharemović Leeds",
-   "xpts": 18.2,
-   "prijs": 5.5
   },
   {
    "rang": 29,
@@ -219,7 +219,7 @@
    "pos": "FWD",
    "tekst": "Isak Isak Liverpool",
    "xpts": 18,
-   "prijs": 9.1
+   "prijs": 9
   },
   {
    "rang": 32,
@@ -230,24 +230,24 @@
   },
   {
    "rang": 33,
+   "pos": "DEF",
+   "tekst": "Bogle Bogle Leeds",
+   "xpts": 17.8,
+   "prijs": 5
+  },
+  {
+   "rang": 34,
    "pos": "MID",
    "tekst": "Manzambi Manzambi Aston Villa",
    "xpts": 17.7,
    "prijs": 6.4
   },
   {
-   "rang": 34,
+   "rang": 35,
    "pos": "DEF",
    "tekst": "Mukiele Mukiele Sunderland",
    "xpts": 17.5,
    "prijs": 5.3
-  },
-  {
-   "rang": 35,
-   "pos": "DEF",
-   "tekst": "Bogle Bogle Leeds",
-   "xpts": 17.5,
-   "prijs": 4.9
   },
   {
    "rang": 36,
@@ -272,45 +272,45 @@
   },
   {
    "rang": 39,
+   "pos": "DEF",
+   "tekst": "Elvedi Elvedi Leeds",
+   "xpts": 16.8,
+   "prijs": 4.6
+  },
+  {
+   "rang": 40,
    "pos": "MID",
    "tekst": "Garner Garner Everton",
    "xpts": 16.7,
    "prijs": 6
   },
   {
-   "rang": 40,
+   "rang": 41,
    "pos": "DEF",
-   "tekst": "Elvedi Elvedi Leeds",
+   "tekst": "Jacquet Jacquet Liverpool",
    "xpts": 16.7,
-   "prijs": 4.5
+   "prijs": 5.4
   },
   {
-   "rang": 41,
+   "rang": 42,
    "pos": "MID",
    "tekst": "Doku Doku Man City",
    "xpts": 16.6,
    "prijs": 7.4
   },
   {
-   "rang": 42,
+   "rang": 43,
    "pos": "MID",
    "tekst": "Bruno G. Bruno G. Arsenal",
    "xpts": 16.5,
    "prijs": 6.7
   },
   {
-   "rang": 43,
+   "rang": 44,
    "pos": "DEF",
    "tekst": "Araujo Araujo Liverpool",
    "xpts": 16.5,
    "prijs": 5.5
-  },
-  {
-   "rang": 44,
-   "pos": "DEF",
-   "tekst": "Jacquet Jacquet Liverpool",
-   "xpts": 16.5,
-   "prijs": 5.3
   },
   {
    "rang": 45,
@@ -993,31 +993,31 @@
   },
   {
    "rang": 142,
-   "pos": "DEF",
-   "tekst": "Konsa Konsa Arsenal",
-   "xpts": 9.7,
-   "prijs": 4.5
-  },
-  {
-   "rang": 143,
    "pos": "MID",
    "tekst": "Enzo Enzo Man City",
    "xpts": 9.6,
    "prijs": 6.8
   },
   {
-   "rang": 144,
+   "rang": 143,
    "pos": "MID",
    "tekst": "J.Murphy J.Murphy Newcastle",
    "xpts": 9.5,
    "prijs": 5.9
   },
   {
-   "rang": 145,
+   "rang": 144,
    "pos": "MID",
    "tekst": "Sadiki Sadiki Sunderland",
    "xpts": 9.5,
    "prijs": 4.7
+  },
+  {
+   "rang": 145,
+   "pos": "DEF",
+   "tekst": "Konsa Konsa Arsenal",
+   "xpts": 9.5,
+   "prijs": 4.4
   },
   {
    "rang": 146,
@@ -1029,70 +1029,70 @@
   {
    "rang": 147,
    "pos": "MID",
-   "tekst": "Iwobi Iwobi Fulham",
-   "xpts": 9.4,
-   "prijs": 5.4
-  },
-  {
-   "rang": 148,
-   "pos": "DEF",
-   "tekst": "Davis Davis Ipswich Town",
-   "xpts": 9.4,
-   "prijs": 3.9
-  },
-  {
-   "rang": 149,
-   "pos": "MID",
    "tekst": "Armstrong Armstrong Everton",
    "xpts": 9.3,
    "prijs": 5
   },
   {
-   "rang": 150,
+   "rang": 148,
    "pos": "DEF",
    "tekst": "Harwood-Bellis Harwood-Bellis Aston Villa",
    "xpts": 9.2,
    "prijs": 4.5
   },
   {
-   "rang": 151,
+   "rang": 149,
    "pos": "DEF",
    "tekst": "Reinildo Reinildo Sunderland",
    "xpts": 9.2,
    "prijs": 4.4
   },
   {
-   "rang": 152,
+   "rang": 150,
    "pos": "DEF",
    "tekst": "Diop Diop Ipswich Town",
    "xpts": 9.2,
    "prijs": 3.8
   },
   {
-   "rang": 153,
+   "rang": 151,
    "pos": "MID",
    "tekst": "Semenyo Semenyo Man City",
    "xpts": 9.1,
    "prijs": 8.1
   },
   {
-   "rang": 154,
+   "rang": 152,
+   "pos": "MID",
+   "tekst": "Iwobi Iwobi Fulham",
+   "xpts": 9.1,
+   "prijs": 5.3
+  },
+  {
+   "rang": 153,
    "pos": "DEF",
    "tekst": "Acheampong Acheampong Chelsea",
    "xpts": 9.1,
    "prijs": 4.5
   },
   {
-   "rang": 155,
+   "rang": 154,
    "pos": "MID",
    "tekst": "Slater Slater Hull City",
    "xpts": 9.1,
    "prijs": 4.5
   },
   {
-   "rang": 156,
+   "rang": 155,
    "pos": "DEF",
    "tekst": "O'Shea O'Shea Ipswich Town",
+   "xpts": 9.1,
+   "prijs": 3.8
+  },
+  {
+   "rang": 156,
+   "pos": "DEF",
+   "tekst": "Davis Davis Ipswich Town",
    "xpts": 9.1,
    "prijs": 3.8
   },
@@ -1247,8 +1247,8 @@
    "rang": 178,
    "pos": "DEF",
    "tekst": "Dedić Dedić Newcastle",
-   "xpts": 7.9,
-   "prijs": 4.3
+   "xpts": 7.8,
+   "prijs": 4.2
   },
   {
    "rang": 179,
@@ -1500,7 +1500,7 @@
    "pos": "DEF",
    "tekst": "Virgil Virgil 50% Liverpool",
    "xpts": 5.9,
-   "prijs": 6.4
+   "prijs": 6.3
   },
   {
    "rang": 215,
