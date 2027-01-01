@@ -27,6 +27,8 @@ labelt het als zodanig.
 """
 import os, json, math, unicodedata, urllib.request
 
+import bronnen
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state")
 BASE = "https://fantasy.premierleague.com/api"
@@ -62,12 +64,36 @@ def get(u):
         urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30))
 
 
+# Vorig seizoen telt als acht duels; elk gespeeld duel van dit seizoen telt voor één.
+# Per duel 70% xG en 30% echte goals. Beide gekozen in een toets op 130 duels van
+# 2026/27, waarbij elk duel alleen met eerdere duels werd voorspeld: de fout zakte van
+# 1,508 (alleen vorig seizoen) naar 1,485. Tussen 4 en 14 duels maakt weinig uit.
+VORIG_TELT, DEEL_XG = 8, 0.7
+
+
 def laad_teams():
-    """xGF/xGA per club, omgerekend naar 38 duels. Promovendi via Championship."""
+    """xGF/xGA per club voor 38 duels: vorig seizoen, bijgewerkt met dit seizoen."""
+    teams = _teams_vorig()
+    try:
+        with open(os.path.join(STATE, "team_xg.json"), encoding="utf-8") as f:
+            nu = json.load(f).get("per_club", {})
+    except (OSError, ValueError):
+        nu = {}
+    for club, t in teams.items():
+        duels = nu.get(club) or []
+        t["duels"] = len(duels)
+        for veld, x, g in (("xgf", "xg", "g"), ("xga", "xga", "ga")):
+            som = sum(DEEL_XG * d[x] + (1 - DEEL_XG) * d[g] for d in duels)
+            t[veld] = round((VORIG_TELT * t[veld] / 38.0 + som) / (VORIG_TELT + len(duels)) * 38.0, 1)
+    return teams
+
+
+def _teams_vorig():
+    """xGF/xGA van vorig seizoen, omgerekend naar 38 duels. Promovendi via Championship."""
     p = os.path.join(STATE, "opta_teams.tsv")
     uit = {}
     if os.path.exists(p):
-        for line in open(p, encoding="utf-8"):
+        for line in open(p, encoding="utf-8").read().splitlines():
             d = line.rstrip("\n").split("\t")
             if len(d) < 4:
                 continue
@@ -93,7 +119,7 @@ def laad_spelers():
     uit = {}
     if not os.path.exists(p):
         return uit
-    for line in open(p, encoding="utf-8"):
+    for line in open(p, encoding="utf-8").read().splitlines():
         d = line.rstrip("\n").split("\t")
         if len(d) < 10:
             continue
@@ -185,7 +211,10 @@ def _laad_odds():
     if not os.path.exists(pad):
         return {}
     try:
-        return json.load(open(pad)).get("per_club", {})
+        o = json.load(open(pad, encoding="utf-8"))
+        # Een quotering van vorige week zegt niets over de blessures van nu.
+        uur = bronnen._leeftijd_uur(o.get("_opgehaald"))
+        return o.get("per_club", {}) if uur is not None and uur <= 120 else {}
     except Exception:
         return {}
 
@@ -204,7 +233,7 @@ def fixture_projecties(bs, fixtures, teamdata, gws):
     # het dashboard vermeldt dat bij de bronvermelding van de ticker.
     THUIS, UIT = 1.10, 0.90
 
-    GEWICHT_FX = {"bookmakers": 1.0, "GoalIQ": 1.0, "eigen model": 0.5}
+    GEWICHT_FX = {"bookmakers": 1.0, "GoalIQ": 1.0, "eigen model": 0.25}
     uit = {sn[t["id"]]: {} for t in bs["teams"]}
     odds = _laad_odds()
     goaliq = _laad_goaliq()
@@ -233,7 +262,8 @@ def fixture_projecties(bs, fixtures, teamdata, gws):
             # Gewichten. Bookmakers krijgen vol gewicht: daar zit echt geld
             # achter en zij verwerken blessures en opstellingsnieuws van vandaag.
             # GoalIQ ook vol: actuele clubsterktes, meerdere weken vooruit.
-            # Ons eigen model half — dat kent alleen vorig seizoen.
+            # Ons eigen model een kwart: naast de bookmakers voegt het in de toets
+            # niets meetbaars toe, maar zonder bookmakers draagt het de latere weken.
             bxg = {"eigen model": round(lam_voor, 3)}
             bcs = {"eigen model": round(cs, 1)}
             bxga = {"eigen model": round(lam_tegen, 3)}

@@ -1,0 +1,147 @@
+/* ══ DE JAS: nachtblauw met lichtblauw, vlak, vette schuine koppen ══════════
+   Hoort bij cockpit.html. De indeling en functies komen uit het sjabloon;
+   hier staan alleen kleuren, letters, de balk onderin en de telefoonmaten. */
+@font-face{font-family:Barlow;font-weight:500;font-display:block;src:url(img/letters/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:block;src:url(img/letters/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700 900;font-display:block;src:url(img/letters/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:block;src:url(img/letters/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:900;font-style:italic;font-display:block;src:url(img/letters/barlow-condensed-latin-900-italic.woff2) format("woff2")}
+:root.jas{
+  --sans:Barlow,system-ui,sans-serif;--mono:Barlow,system-ui,sans-serif;--kop:"Barlow Condensed","Arial Narrow",sans-serif;
+  --t-xs:12.5px;--t-sm:14px;--t-md:15px;--t-lg:17px;--t-xl:21px;--t-2xl:28px;
+  --r1:10px;--r2:12px;--r3:16px;--r4:18px;--e1:none;--e2:none;--e3:none;--gloed:none;
+  --boven:env(safe-area-inset-top,0px);--onder:env(safe-area-inset-bottom,0px);--nav:58px;--uit:cubic-bezier(.2,.8,.2,1);--zij:14px}
+:root.jas,:root.jas[data-theme="dark"]{color-scheme:dark;
+  --ink:#071c3a;--ink-2:#0e2b53;--ink-3:#17406f;--fg:#fff;--fg-2:#c6d8ee;--fg-3:#a9c2df;
+  --line:#234b7e;--line-2:#1a3d6b;--card:#123461;--card-hi:#1a4377;
+  --accent:#8ed4ff;--accent-2:#b5e3ff;--accent-vlak:#8ed4ff;--accent-dim:#8ed4ff24;--op-accent:#04203f;
+  --good:#86e8bd;--warn:#ffcc6b;--bad:#ffa294;--good-vlak:#146c4c;--bad-vlak:#a53a3a;--warn-vlak:#8a5a10;
+  --f1:#138058;--f2:#2f7f74;--f3:#3c5f8b;--f4:#a2601f;--f5:#b03f4a;
+  --t-team:#8ed4ff;--t-transfers:#8ed4ff;--t-plan:#8ed4ff;--t-inzicht:#8ed4ff;--t-prijs:#8ed4ff;--t-fixture:#8ed4ff;--t-data:#8ed4ff;
+  --t-nieuws:#8ed4ff;--t-league:#8ed4ff;--t-mijn:#8ed4ff;--t-speler:#8ed4ff;--diep:#04132a}
+:root.jas[data-theme="light"]{color-scheme:light;
+  --ink:#eaf2fb;--ink-2:#fff;--ink-3:#d8e6f5;--fg:#06203f;--fg-2:#34516f;--fg-3:#4b6682;
+  --line:#c9dbee;--line-2:#dde9f5;--card:#f3f8fd;--card-hi:#e3eefa;
+  --accent:#0b5fa5;--accent-2:#084b85;--accent-vlak:#0b5fa5;--accent-dim:#0b5fa51a;--op-accent:#fff;
+  --good:#0b6b49;--warn:#7d5108;--bad:#a9303f;--good-vlak:#0b6b49;--bad-vlak:#a9303f;--warn-vlak:#7d5108;
+  --f1:#0d6e4b;--f2:#2c7a6e;--f3:#4d6a8c;--f4:#96561b;--f5:#a9303f;
+  --t-team:#0b5fa5;--t-transfers:#0b5fa5;--t-plan:#0b5fa5;--t-inzicht:#0b5fa5;--t-prijs:#0b5fa5;--t-fixture:#0b5fa5;--t-data:#0b5fa5;
+  --t-nieuws:#0b5fa5;--t-league:#0b5fa5;--t-mijn:#0b5fa5;--t-speler:#0b5fa5;--diep:#fff}
+.jas,.jas body{overscroll-behavior-y:none}
+.jas body{background:var(--ink)!important;font:500 15px/1.45 Barlow,system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(var(--nav) + var(--onder))}
+.jas body::before,.jas body::after{display:none!important}
+.jas button,.jas a,.jas select{touch-action:manipulation}
+.jas img{-webkit-user-drag:none}
+.jas :is(h1,h2,h3):not(.card>h2){letter-spacing:0}
+#laadscherm{position:fixed;inset:0;z-index:999;background:#071c3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#laadscherm b{font:italic 900 34px/1 var(--kop)}
+#laadscherm p{margin:0;max-width:300px;color:#c6d8ee}
+#laadscherm i{width:120px;height:4px;border-radius:2px;background:#17406f;overflow:hidden;position:relative}
+#laadscherm i::after{content:"";position:absolute;inset:0 60% 0 0;border-radius:2px;background:#8ed4ff;animation:jaslaad 1s ease-in-out infinite alternate}
+@keyframes jaslaad{to{transform:translateX(150%)}}
+#laadscherm button{min-height:46px;padding:0 20px;border:0;border-radius:12px;background:#8ed4ff;color:#04203f;font-weight:700}
+
+/* ── Kop ─────────────────────────────────────────────────────────────────── */
+.jas body>header{position:sticky;top:0;z-index:40;border:0;background:var(--ink);padding-top:var(--boven)}
+.jas .hdr{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px var(--zij) 6px;min-height:54px;position:relative}
+.jas .hdr>.brand,.jas .hdrrechts :is(.hdrgw,.count,.moduswrap,.accountknop){display:none!important}
+.jas .apkop{font:italic 900 29px/1 var(--kop);margin:0 auto 0 0;white-space:nowrap}
+.jas .apdl{text-align:right;font-size:13px;line-height:1.25;color:var(--fg-2);white-space:nowrap}
+.jas .apdl b{display:block;color:var(--fg);font-weight:600;font-size:14px}
+.jas .aprond{width:44px;height:44px;border:0;border-radius:50%;background:var(--ink-2);color:var(--fg);display:grid;place-items:center;flex:none;transition:transform .12s;cursor:pointer}
+.jas .aprond:active{transform:scale(.94)}
+.jas .hdrrechts{display:contents}
+.jas .zoekbalk{display:none;position:absolute;inset:0 var(--zij);max-width:none;align-items:center;gap:8px;background:var(--ink);z-index:3}
+.jas .zoekt .zoekbalk{display:flex}
+.jas .zoekbalk input{flex:1;height:46px;font-size:16px;border-radius:12px;background:var(--ink-2);border:1px solid var(--line);color:var(--fg);padding-left:40px;min-width:0}
+.jas .zoekbalk .zoekik{left:13px;color:var(--fg-3)}
+.jas .zoekres{position:absolute;top:58px;left:0;right:0;width:auto;max-height:min(60vh,460px);overflow:auto;border-radius:14px;background:var(--ink-2);border:1px solid var(--line)}
+.jas .tabbalk{display:none}
+
+/* ── Balk onderin ────────────────────────────────────────────────────────── */
+.jas body>#apnav{position:fixed;inset:auto 0 0;z-index:58;display:flex;background:var(--diep);padding:0 8px var(--onder);height:calc(var(--nav) + var(--onder));border-top:1px solid var(--line-2)}
+#apnav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--fg-3);cursor:pointer;transition:color .2s}
+#apnav svg{width:24px;height:24px}
+#apnav [aria-current]{color:var(--accent)}
+.jas body>#apnieuw{position:fixed;z-index:57;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + var(--onder) + 12px);min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--accent-vlak);color:var(--op-accent);font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #0006}
+.jas .chatknop,.jas .stuurknop{display:none!important}
+
+/* ── Meer ────────────────────────────────────────────────────────────────── */
+.jas body>#apmeer{position:fixed;inset:auto 0 0;width:100%;max-width:560px;max-height:88dvh;margin:0 auto;padding:10px 16px calc(14px + var(--onder));border:0;border-radius:20px 20px 0 0;background:var(--ink-2);color:var(--fg);overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .22s var(--uit)}
+#apmeer.open{transform:none}
+#apmeer::backdrop{background:#020b19a6;opacity:0;transition:opacity .2s}#apmeer.open::backdrop{opacity:1}
+.apgreep{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+#apmeer h2{font:italic 900 27px/1 var(--kop);margin:0 0 8px}
+.aplijst button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:6px 2px;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--fg);text-align:left;cursor:pointer}
+.aplijst svg{color:var(--accent);flex:none}
+.aplijst b{display:block;font-size:16px;font-weight:600;line-height:1.25}.aplijst small{display:block;font-size:13.5px;color:var(--fg-2)}
+.apmodus{display:flex;gap:6px;margin:14px 0 10px;padding:4px;border-radius:13px;background:var(--ink)}
+.apmodus button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--fg-2);font-weight:600;cursor:pointer}
+.apmodus [aria-pressed="true"]{background:var(--ink-3);color:var(--fg)}
+.apdicht{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--accent-vlak);color:var(--op-accent);font-weight:700;cursor:pointer}
+
+/* ── Vlakken, koppen, knoppen ────────────────────────────────────────────── */
+.jas .wrap{padding:0 var(--zij) 28px}
+.jas .grid{gap:12px;margin-top:12px}
+.jas .card{background:var(--ink-2);border:0;border-radius:var(--r3);box-shadow:none;animation:none}
+.jas .card::before,.jas .card::after,.jas .kpi::before,.jas .kpi::after{display:none!important}
+.jas .card>h2,.jas :is([data-paneel="team"],[data-paneel="transfers"]) .card:not(#teamkaart)>h2{font:italic 900 24px/1.05 var(--kop);color:var(--fg);letter-spacing:0;padding:16px 16px 4px;gap:8px}
+.jas .card>h2 .dot{display:none}
+.jas .card>h2 .tag{font:500 13px/1.3 Barlow,sans-serif;color:var(--fg-2);margin:0;flex-basis:100%;background:none;border:0;padding:0;text-align:left}
+.jas .card>h2 :is(.seg,select,.lbl,button){font:600 14px/1.2 Barlow,sans-serif;letter-spacing:0}
+.jas .card>.body{padding:10px 16px 16px}
+.jas .src{padding:10px 16px;border-color:var(--line-2);font-size:13px;color:var(--fg-3);min-height:44px}
+.jas :is(h3,h4,h5,h6){letter-spacing:0}
+.jas .seg,.jas .subkeus{background:var(--ink);border:0;border-radius:13px;padding:4px;gap:3px}
+.jas .seg button{min-height:38px;border-radius:10px;padding:0 13px;font-weight:600;color:var(--fg-2)}
+.jas .card .seg{background:var(--ink)}
+.jas .subkeus{position:sticky;top:calc(54px + var(--boven));z-index:30;margin:0 calc(-1*var(--zij)) 2px;padding:4px var(--zij) 8px;border-radius:0;background:var(--ink);gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.jas .subkeus::-webkit-scrollbar{display:none}
+.jas .subkeus button,.jas #trkeus button{flex:0 0 auto;min-width:0;min-height:42px;padding:0 16px;border:0;border-radius:21px;background:var(--ink-2);color:var(--fg-2);box-shadow:none}
+.jas .subkeus button b,.jas #trkeus button b{font-size:15px;font-weight:600;color:inherit}
+.jas .subkeus button span{display:none}
+.jas #trkeus{background:var(--ink);padding:4px var(--zij) 8px;margin:0 calc(-1*var(--zij)) 2px;gap:7px}
+.jas :is(.subkeus,#trkeus,#askeus,#rekeus,#lgkeus) button[aria-pressed="true"]{background:var(--accent-vlak);color:var(--op-accent);box-shadow:none}
+.jas :is(.seg,.sseg,.arkeus) button[aria-pressed="true"]{background:var(--accent-vlak);color:var(--op-accent);box-shadow:none}
+.jas :is(.go,.save,.knop,.chatstuur,.chatb.jij){background:var(--accent-vlak);color:var(--op-accent);box-shadow:none}
+.jas select,.jas input:not([type=checkbox]):not([type=range]){font-size:16px;min-height:44px;border-radius:11px;background:var(--ink);border:1px solid var(--line);color:var(--fg)}
+.jas table{border:0;background:none;border-radius:0;font-size:14px}
+.jas th{background:var(--ink-2);font-size:13px;color:var(--fg-2);border-color:var(--line)}
+.jas td{border-color:var(--line-2)}
+.jas .scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.jas footer{font-size:13px;color:var(--fg-3);border:0}
+.jas .stuur{right:0;left:0;bottom:0;align-items:stretch;z-index:70}
+.jas .stuurpaneel{width:100%;max-width:560px;margin:0 auto;border:0;border-radius:20px 20px 0 0;background:var(--ink-2);padding:6px 2px calc(10px + var(--onder));max-height:86dvh;overflow:auto;box-shadow:none;transform-origin:bottom;transition:transform .22s var(--uit),opacity .2s,visibility .2s}
+.jas .stuurpaneel[hidden]{transform:translateY(100%);opacity:1}
+.jas .stuurdek{background:#020b19a6}
+.jas .stuurvak:has(#snav),.jas .stuurvak:has(#smodus),.jas .stuurvak:has(#stoetsknop){display:none}
+.jas .stuurvak{border:0;padding:12px 16px}
+.jas .stuurvak>h6{font-size:15px;color:var(--fg);font-weight:600}.jas .stuurvak>h6 em{font-size:14px}
+.jas .sgw button{width:48px;height:48px;border:0;background:var(--ink-3);font-size:22px;border-radius:12px}
+.jas .sseg button{min-height:46px;font-size:15px;border-radius:11px;background:var(--ink)}
+.jas .ladevak{background:var(--ink-2);border:0;box-shadow:none;height:calc(100dvh - var(--boven) - 20px);border-radius:20px 20px 0 0}
+.jas .ladescherm{background:#020b19a6;backdrop-filter:none;-webkit-backdrop-filter:none}
+.jas .ladekop{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--ink-2)}
+.jas .ladetitel b{font:italic 900 25px/1.05 var(--kop)}.jas .ladetitel span{font-size:14px;color:var(--fg-2)}
+.jas :is(.ladeterug,.ladesluit){width:44px;height:44px;border:0;border-radius:50%;background:var(--ink-3);color:var(--fg)}
+.jas .ladevol{min-height:44px;min-width:44px;justify-content:center;border:0;background:var(--ink-3);color:var(--fg);border-radius:22px}
+.jas .ladeinhoud{padding-bottom:calc(30px + var(--onder))}
+.jas .chatpaneel{inset:auto 0 0;width:100%;max-width:560px;margin:0 auto;height:min(78dvh,640px);border:0;border-radius:20px 20px 0 0;padding-bottom:var(--onder);background:var(--ink-2);z-index:72;box-shadow:0 0 0 100vmax #020b19a6}
+.jas .chatpaneel:not(.open){box-shadow:none;transform:translateY(100%);opacity:0}
+
+/* Computer: dezelfde knoppen, maar dan bovenaan. */
+@media(min-width:900px){
+  .jas{--zij:24px}
+  .jas body{padding-bottom:0}
+  .jas .hdr{min-height:66px;padding-inline:24px;max-width:var(--maxw)}
+  .jas body>#apnav{inset:calc(var(--boven) + 9px) auto auto 50%;transform:translateX(-50%);height:48px;padding:4px;border:0;border-radius:24px;background:var(--ink-2);gap:2px}
+  #apnav button{flex-direction:row;gap:8px;padding:0 17px;border-radius:20px;font-size:15px}
+  #apnav svg{width:20px;height:20px}
+  #apnav [aria-current]{background:var(--accent-vlak);color:var(--op-accent)}
+  .jas .subkeus{top:66px}
+  .jas body>#apnieuw{bottom:24px}
+  .jas .card>h2 .tag{flex-basis:auto;margin-left:auto}
+  .jas .ladevak{height:auto;border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){.jas *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

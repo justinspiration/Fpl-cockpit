@@ -6443,6 +6443,8 @@ const VLAKKLEUR={team:"--t-team",transfers:"--t-transfers",assistent:"--t-plan",
                  overzicht:"--t-nieuws",leagues:"--t-league",mijnpagina:"--t-mijn"};
 /* Een klein clubvlak in de twee clubkleuren, voor lijsten waar alleen een
    afkorting stond. Kleur herken je sneller dan drie letters. */
+/* Telt de prijs van de bookmakers mee in dit duel? opta.py zet dan "bookmakers+eigen model". */
+const metMarkt=c=>/bookmakers/.test((c&&c.bron)||"");
 function clubTegel(t,kl){
   const k=shirtKleur(t);
   return `<i class="ctegel${kl?" "+kl:""}" style="background:linear-gradient(150deg,${k.hoofd},${k.acc});color:${k.tekst}">${esc(t)}</i>`;
@@ -6627,7 +6629,7 @@ function fixtureTip(c){
     const namen=Object.keys(d).sort();
     if(namen.length<2) return "";
     return "\n"+titel+":\n"+namen.map(k=>"  "+k+": "+Number(d[k]).toFixed(dec)+eenheid
-             +(k==="eigen model"?"  (half gewicht)":"")).join("\n");
+             +(k==="eigen model"?"  (telt licht mee)":"")).join("\n");
   };
   return blok("verwachte goals",c.bronxg,"",2)+blok("clean sheet",c.broncs,"%",1);
 }
@@ -6651,7 +6653,7 @@ function bronTip(p,g){
   if(!b) return "";
   const namen=Object.keys(b).sort();
   const regels=namen.map(k=>"  "+k+": "+Number(b[k]).toFixed(2)
-                            +(k==="eigen model"?"  (half gewicht)":""));
+                            +(k==="eigen model"?"  (telt licht mee)":""));
   let t="\n\nGW"+g+" \u2014 opbouw van dit cijfer:\n"+regels.join("\n")
         +"\n  = "+Number(p.gw[g]||0).toFixed(2)+" gewogen gemiddelde";
   if(p.ffkans!=null) t+="\nspeelkans volgens FPL Form: "+Math.round(p.ffkans*100)+"%";
@@ -10665,7 +10667,7 @@ function profielIn(box,p){
         return cs.map(c=>`<tr${g===G?' class="nu"':""}>
           <td class="n">${g}</td>
           <td><span class="fdr c${c.fdr}">${esc(c.opp)} ${c.h?"(T)":"(U)"}</span>
-            ${c.bron==="odds"?'<span class="pfmarkt" title="Uit de bookmakersodds">markt</span>':""}</td>
+            ${metMarkt(c)?'<span class="pfmarkt" title="Uit de bookmakersodds">markt</span>':""}</td>
           <td class="n">${c.fdr}</td>
           <td class="n">${c.xg.toFixed(2)}</td>
           <td class="n">${c.cs}%</td>
@@ -10876,7 +10878,7 @@ function profielIn(box,p){
     {label:"verwachte punten en minuten",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
     {label:"xG, schoten, afmaakpercentage",bron:"Opta via theanalyst.com",url:"https://theanalyst.com/competition/premier-league/stats"},
     {label:"DefCon, bonus, BPS, set pieces, eigendom",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
-    {label:"verwachte goals en clean sheet per duel",bron:"bookmakersodds waar beschikbaar, anders eigen model",url:"https://www.oddsportal.com/football/england/premier-league/"},
+    {label:"verwachte goals en clean sheet per duel",bron:"bookmakers waar beschikbaar, anders xG van de clubs",url:"https://www.football-data.co.uk/matches.php"},
     {label:"percentielen",bron:"berekend binnen de positie, alleen spelers met 45+ verwachte minuten",calc:1}]);
 }
 
@@ -11404,7 +11406,7 @@ function analyseer(){
     const c=band.cap, bewijs=[], waarsch=[];
     const duel=(cel(c.t)[G]||[])[0];
     bewijs.push({bron:"FPL Copilot",tekst:`${(c.gw[G]||0).toFixed(1)} verwachte punten, ${c.cpmin||"?"} minuten`});
-    if(duel) bewijs.push({bron:duel.bron==="odds"?"bookmakersodds":"eigen model",
+    if(duel) bewijs.push({bron:metMarkt(duel)?"bookmakersodds":"eigen model",
       tekst:`tegen ${duel.opp} ${duel.h?"thuis":"uit"} — ${duel.xg.toFixed(2)} verwachte goals voor ${c.t}`});
     if((c.cpmin||90)<75){ waarsch.push(`slechts ${c.cpmin} verwachte minuten`);
       bewijs.push({bron:"FPL Copilot",tekst:`${c.cpmin} minuten is onder de 75 — rotatie of invalbeurt ligt op de loer`}); }
@@ -11444,7 +11446,7 @@ function analyseer(){
   const afwijkend=[];
   xi.forEach(p=>{
     const d=(cel(p.t)[G]||[])[0];
-    if(!d||d.bron!=="odds"||d.eigen_cs==null) return;
+    if(!d||!metMarkt(d)||d.eigen_cs==null) return;
     const verschil=d.cs-d.eigen_cs;
     if(Math.abs(verschil)>=8) afwijkend.push({p,d,verschil});
   });
@@ -11455,10 +11457,10 @@ function analyseer(){
       actie:`Bekijk ${esc(t.p.n)} tegen ${esc(t.d.opp)}`, getal:t.p.gw[G],
       id:"markt", zwaarte:"midden",
       kop:`De markt denkt anders over ${esc(t.p.t)} dan de FDR suggereert`,
-      kern:`Bij ${esc(t.p.t)}–${esc(t.d.opp)} geven de bookmakers ${t.d.cs}% kans op een clean sheet, terwijl mijn eigen berekening op ${t.d.eigen_cs}% uitkwam — ${Math.abs(t.verschil)} procentpunt verschil. De markt verwerkt blessures en opstellingsnieuws van vandaag; mijn model kent alleen vorig seizoen.`,
+      kern:`Bij ${esc(t.p.t)}–${esc(t.d.opp)} geven de bookmakers ${t.d.cs}% kans op een clean sheet, terwijl mijn eigen berekening op ${t.d.eigen_cs}% uitkwam — ${Math.abs(t.verschil)} procentpunt verschil. De markt verwerkt blessures en opstellingsnieuws van vandaag; mijn model kijkt alleen naar de xG van de clubs.`,
       bewijs:[
-        {bron:"OddsPortal 1X2",tekst:`${t.d.cs}% clean sheet, ${t.d.xg.toFixed(2)} verwachte goals`},
-        {bron:"eigen Poisson-model",tekst:`${t.d.eigen_cs}% clean sheet uit de xGF/xGA van vorig seizoen`},
+        {bron:"Bookmakers via football-data.co.uk",tekst:`${t.d.cs}% clean sheet, ${t.d.xg.toFixed(2)} verwachte goals`},
+        {bron:"eigen Poisson-model",tekst:`${t.d.eigen_cs}% clean sheet uit de xG van de clubs`},
         {bron:"FPL API",tekst:`FDR ${t.d.fdr} voor dit duel`},
       ],
       zekerheid:2,
@@ -11732,7 +11734,7 @@ function analist(){
     if(wordtOpen){ a.classList.add("open"); b.setAttribute("aria-expanded","true"); ANOPEN[id]=true; }});
   bron("#src-analist",[
     {label:"verwachte punten en minuten",bron:"FPL Copilot",url:"https://fplcopilot.com/expected-points"},
-    {label:"clean sheet en verwachte goals",bron:"bookmakersodds via OddsPortal",url:"https://www.oddsportal.com/football/england/premier-league/"},
+    {label:"clean sheet en verwachte goals",bron:"bookmakers via football-data.co.uk",url:"https://www.football-data.co.uk/matches.php"},
     {label:"blessures, eigendom, prijzen",bron:"FPL API",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {label:"Europees programma",bron:"UEFA-kalenders",url:"https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Champions_League"},
     {label:"nieuws",bron:"RSS van vijf FPL- en sportredacties",calc:0},
@@ -11805,7 +11807,7 @@ function prijsdruk(){
 function marktDiepte(club,g){
   const cs=((D.ticker.find(t=>t.team===club)||{}).cellen||{})[g]||[];
   const c=cs[0];
-  if(!c||c.bron!=="odds") return null;
+  if(!c||!metMarkt(c)) return null;
   const lamVoor=c.xg, lamTegen=c.xga!=null?c.xga:null;
   if(lamTegen==null) return null;
   const geenGoal=l=>Math.exp(-l);
@@ -15187,7 +15189,7 @@ function ticker(){
         else if(TKMODE==="xg"){kl="c"+(c.xg>=2.5?1:c.xg>=2.0?2:c.xg>=1.5?3:c.xg>=1.1?4:5);
           tx=c.opp+" "+tu+" "+c.xg.toFixed(1);}
         else{kl="c"+(c.cs>=45?1:c.cs>=36?2:c.cs>=27?3:c.cs>=18?4:5); tx=c.opp+" "+tu+" "+c.cs+"%";}
-        const mkt=c.bron==="odds";
+        const mkt=metMarkt(c);
         return `<span class="fdr ${kl}${c.h?"":" uitduel"}${mkt?" markt":""}" title="${esc(c.opp)} ${c.h?"thuis":"uit"} · FDR ${c.fdr} · xG ${c.xg} · CS ${c.cs}%${
           mkt?` — uit de bookmakersodds. Mijn eigen model kwam op xG ${c.eigen_xg} en CS ${c.eigen_cs}%.`
              :" — eigen berekening; voor dit duel zijn nog geen odds"}">${esc(tx)}</span>`;
@@ -15195,16 +15197,15 @@ function ticker(){
       h+="</td>";});
     h+="</tr>";});
   t.innerHTML=h+"</tbody>";
-  const metOdds=D.ticker.reduce((a,t)=>a+Object.values(t.cellen).flat().filter(c=>c.bron==="odds").length,0);
+  const metOdds=D.ticker.reduce((a,t)=>a+Object.values(t.cellen).flat().filter(c=>metMarkt(c)).length,0);
   const oi=$("#tickerinfo");
   if(oi) oi.innerHTML=metOdds
-    ? `<b>${metOdds} duels</b> hebben een stipje: daar komen xG en clean sheet uit de bookmakersodds
-       in plaats van uit mijn eigen berekening. Zweef erover om beide te zien.`
-    : `Nog geen odds opgehaald — alle cijfers komen uit mijn eigen berekening op de xGF/xGA van vorig seizoen.`;
+    ? `Een stipje betekent dat de bookmakers meewegen. Alle andere duels: xG van dit seizoen, aangevuld met vorig seizoen.`
+    : `Berekend met de xG van dit seizoen, aangevuld met vorig seizoen. Voor deze weken zijn er nog geen quoteringen.`;
   const b=[{label:"fixtures en FDR",bron:"FPL API /fixtures/ — team_h_difficulty",url:"https://fantasy.premierleague.com/api/fixtures/"}];
   if(metOdds) b.push({label:"verwachte goals en clean sheet waar odds beschikbaar zijn",
-    bron:"OddsPortal 1X2, marge eruit, daarna Poisson exact opgelost",url:"https://www.oddsportal.com/football/england/premier-league/"});
-  if(TKMODE!=="fdr") b.push({label:"xGF/xGA per club",bron:"Opta — TABLE > EXPECTED",url:"https://theanalyst.com/competition/premier-league/table"},
+    bron:"gemiddelde van de bookmakers via football-data.co.uk, zonder hun marge",url:"https://www.football-data.co.uk/matches.php"});
+  if(TKMODE!=="fdr") b.push({label:"xG per club dit seizoen",bron:"football-data.co.uk",url:"https://www.football-data.co.uk/englandm.php"},{label:"xG per club vorig seizoen",bron:"Opta",url:"https://theanalyst.com/competition/premier-league/table"},
     {label:TKMODE==="xg"?"verwachte goals":"clean sheet %",bron:"Poisson uit xGF/xGA + thuisvoordeel 1,10/0,90",calc:1});
   b.push({label:"promovendi COV/HUL/IPS",bron:"Championship-omrekening −33,5% / +60%",url:"https://databetweenthelines.substack.com/p/the-promotion-effect"});
   bron("#src-ticker",b);
@@ -16122,7 +16123,7 @@ function clubs(){
          begint staat hier de echte vorm, opgeteld uit de eindstanden in de FPL-API.</p>`);});
   }
   bron("#src-clubs",[
-    {label:"verwachte goals voor en tegen per duel",bron:"bookmakersodds waar beschikbaar, anders Opta via The Analyst",url:"https://www.oddsportal.com/football/england/premier-league/"},
+    {label:"verwachte goals voor en tegen per duel",bron:"bookmakers waar beschikbaar, anders xG van de clubs",url:"https://www.football-data.co.uk/matches.php"},
     {label:"FDR, prijzen, eigendom, blessurestatus",bron:"FPL API bootstrap-static",url:"https://fantasy.premierleague.com/api/bootstrap-static/"},
     {label:"verwachte punten per speler",bron:"FPL Copilot waar beschikbaar",url:"https://fplcopilot.com/expected-points"},
     {label:"Europees programma en rustdagen",bron:"UEFA-kalenders 2026/27",calc:0},
