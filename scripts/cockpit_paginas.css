@@ -219,7 +219,7 @@
 .jas .vsluit{width:44px;height:44px;border:0;border-radius:50%;background:var(--ink-3);color:var(--fg)}
 .jas .vkop b{font:italic 900 25px/1.05 var(--kop)}
 .jas .venster .vak{border:0;border-radius:20px;background:var(--ink-2);box-shadow:none}
-.jas :is(.vensterdek,.ctxdek){background:#020b19a6;backdrop-filter:none;-webkit-backdrop-filter:none}
+.jas :is(.vensterdek,.ctxdek){background:var(--dek);backdrop-filter:none;-webkit-backdrop-filter:none}
 @keyframes jasop{from{transform:translateY(100%)}}
 @media(max-width:899px){
   /* Menu's en vensters komen van onderaf, met knoppen die je duim raakt. */
@@ -240,3 +240,18 @@
   .jas .pfacties>:nth-child(3):last-child{grid-column:1/-1}
 }
 .jas #prijzen tr,.jas #prijzen td{background:none!important}
+
+/* ── Het veld: hetzelfde groen als in de awards-app ── */
+.jas #teamkaart{--veld:#0d4530;--licht:#14593e;--nacht:#0b3526;--krijt:#dff5e6;--munt:#fff}
+.jas #teamkaart .grasmat{background:repeating-linear-gradient(0deg,#fff0 0 12.5%,#ffffff07 12.5% 25%),#0f4a33}
+.jas .tactiek{background:#0b3526}
+.jas .veldkeus{color:#e2f2e8}
+.jas .veldkeus button{border-radius:18px}
+.jas .veldkeus button[aria-pressed=true]{background:#fff;color:#0b3526}
+.jas #teamkaart .sp .naam{color:#1b0620;background:#fff;box-shadow:none}
+.jas #teamkaart .sp .duel{color:#5b3a66}
+.jas #teamkaart .sp .xp{background:#1b0620}
+.jas #teamkaart .sp .band.c{background:#ffd60a;color:#1b0620;box-shadow:0 0 0 2px #1b0620}
+.jas #teamkaart .sp .band.v{background:#fff;color:#1b0620}
+.jas #teamkaart .plek{background:#072619}
+.jas #teamkaart .bankvak .titel{color:#e2f2e8}
