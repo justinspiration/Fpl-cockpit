@@ -25,8 +25,8 @@ KOP = """<html lang="nl" class="jas"><head>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
 <link rel="manifest" href="cockpit.webmanifest">
-<link rel="icon" type="image/png" href="img/app/cockpit-192.png">
-<link rel="apple-touch-icon" href="img/app/cockpit-180.png">
+<link rel="icon" type="image/png" href="img/app/cockpit-192.png?v=2">
+<link rel="apple-touch-icon" href="img/app/cockpit-180.png?v=2">
 """
 
 
