@@ -2357,7 +2357,7 @@ WEB_SCRIPTS = [
     "xi_opt.py", "fpl.py", "copilot_ophalen.js", "copilot_verwerk.py",
     "voetbaldata_ophalen.py", "onside_ophalen.py", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "chips.py", "vorm.py",
-    "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_jas.js", "cockpit_laden.js",
+    "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_stijl.css", "cockpit_jas.js", "cockpit_laden.js",
 ]
 # Gegevens die de scripts nodig hebben maar niet zelf ophalen: jouw id's, de
 # spelregels, handmatig geverifieerde blessures en rolwijzigingen, en de
