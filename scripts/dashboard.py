@@ -324,6 +324,8 @@ def build():
             "gw": m["gw"],
             # hoe het cijfer van de eerste gameweek waarin hij meedoet is opgebouwd
             "opbouw": m["opbouw"],
+            # kans op een goal, een goal of assist en tien punten, per gameweek (aanvoerderskeuze)
+            "kansen": m["kansen"],
             "minf": round(m["minuten"] / 90.0, 2), "minbron": min_bron,
             "projbron": "eigen model",
             "cpmin": round(m["minuten"]),
@@ -1213,6 +1215,7 @@ def build():
         "deadline_nl": nl_datum(to_nl(deadline)),
         "spelers_totaal": bs.get("total_players"),
         "db": db, "ticker": ticker, "squad": squad, "picks_gw": picks_gw,
+        "lopend": lopende_week(_lees("verwacht.json", {}), gw),
         "entry": ({"naam": entry_meta.get("name"),
                    "punten": entry_meta.get("summary_overall_points"),
                    "rang": entry_meta.get("summary_overall_rank"),
@@ -1364,6 +1367,17 @@ def _speler_ids(x, uit):
         for v in x:
             _speler_ids(v, uit)
     return uit
+
+
+def lopende_week(verwacht, gw):
+    """De gameweek van voor de komende deadline: laatste aftrap en wat er verwacht werd.
+
+    De cockpit kijkt vooruit; de livestand heeft de vorige week nog nodig."""
+    v = (verwacht or {}).get(str(gw - 1))
+    if not v:
+        return None
+    aftrap = sorted(c[2] for prog in (v.get("prog") or {}).values() for c in prog if c[2])
+    return {"gw": gw - 1, "laatste": aftrap[-1] if aftrap else None, "xp": v.get("xp") or {}}
 
 
 def verwacht_bij(d, oud):
@@ -1767,6 +1781,7 @@ WEB_SCRIPTS = [
     "voetbaldata_ophalen.py", "onside_ophalen.py", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "chips.py", "vorm.py",
     "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_stijl.css", "cockpit_jas.js", "cockpit_laden.js",
+    "cockpit_team.js", "cockpit_team.css", "cockpit_reken.mjs",
 ]
 # Gegevens die de scripts nodig hebben maar niet zelf ophalen: jouw id's, de
 # spelregels, handmatig geverifieerde blessures en rolwijzigingen, en de

@@ -198,8 +198,8 @@ def punten(pos, p90, speelt, zestig, duel, vol=84.0):
     return sum(o.values()), o
 
 
-def verdeling(pos, p90, speelt, zestig, duel, vol=84.0):
-    """Ondergrens (1 op 5 keer lager) en bovengrens (1 op 10 keer hoger) als hij speelt."""
+def kansverdeling(pos, p90, speelt, zestig, duel, vol=84.0):
+    """Hoe vaak welke score, als hij speelt: ({punten: kans}, verwachte goals, verwachte assists)."""
     f = max(0.4, min(2.0, duel["xg"] / duel["basis"])) if duel.get("basis") else 1.0
     uur = zestig / speelt if speelt > 0 else 0.0
     uren = minuten(1.0, uur, vol) / 90.0
@@ -220,9 +220,33 @@ def verdeling(pos, p90, speelt, zestig, duel, vol=84.0):
                 for d, kd in ((0, 1 - dc), (1, dc)):
                     pt = 1 + uur + i * GOAL[pos] + j * 3 + c + d * 2 + (min(3, 1.6 * (i + j)) if i + j else bonus * 0.3) + redden
                     per[pt] = per.get(pt, 0) + pois(i, g) * pois(j, a) * kc * kd
-    tot, cum, laag, hoog = sum(per.values()), 0.0, None, None
+    tot = sum(per.values())
+    return {pt: k / tot for pt, k in per.items()}, g, a
+
+
+def kansen(pos, p90, speelt, zestig, duel, vol=84.0):
+    """Voor de aanvoerderskeuze: kans op een goal, op een goal of assist en op tien punten of meer."""
+    per, g, a = kansverdeling(pos, p90, speelt, zestig, duel, vol)
+    pct = lambda k: round(100 * speelt * k)
+    return {"goal": pct(1 - math.exp(-g)), "ga": pct(1 - math.exp(-g - a)),
+            "tien": pct(sum(k for pt, k in per.items() if pt >= 9.5)),
+            "xg": round(speelt * g, 2), "xa": round(speelt * a, 2)}
+
+
+def samen(a, b):
+    """Kansen over twee duels in één gameweek: minstens één keer raak, doelpunten opgeteld."""
+    if not a:
+        return b
+    uit = {k: round(100 * (1 - (1 - a[k] / 100) * (1 - b[k] / 100))) for k in ("goal", "ga", "tien")}
+    return {**uit, "xg": round(a["xg"] + b["xg"], 2), "xa": round(a["xa"] + b["xa"], 2)}
+
+
+def verdeling(pos, p90, speelt, zestig, duel, vol=84.0):
+    """Ondergrens (1 op 5 keer lager) en bovengrens (1 op 10 keer hoger) als hij speelt."""
+    per = kansverdeling(pos, p90, speelt, zestig, duel, vol)[0]
+    cum, laag, hoog = 0.0, None, None
     for pt in sorted(per):
-        cum += per[pt] / tot
+        cum += per[pt]
         if laag is None and cum >= 0.2:
             laag = pt
         if hoog is None and cum >= 0.9:
@@ -290,7 +314,7 @@ def voorspel(leer, sp, fx, gws, vandaag):
     pos, duels = sp["pos"], sp["duels"]
     p9, vol = per90(duels, pos, sp["prijs"], sp.get("vorig")), speelduur(duels)
     uit = {"gw": {}, "p90": p9, "minuten": 0.0, "speelt": 0.0, "zestig": 0.0,
-           "opbouw": None, "laag": 0, "hoog": 0}
+           "opbouw": None, "laag": 0, "hoog": 0, "kansen": {}}
     gezien = False
     for i, g in enumerate(gws):
         tot = 0.0
@@ -308,6 +332,9 @@ def voorspel(leer, sp, fx, gws, vandaag):
             duel = {"xg": c["xg"], "xga": c["xga"], "cs": c["cs"], "basis": sp["basis"]}
             pt, o = punten(pos, p9, s, z, duel, vol)
             tot += pt
+            # Alleen voor wie een serieuze aanvoerder kan zijn, zes weken vooruit.
+            if i < 6 and pt >= 3 and pos != "GKP":
+                uit["kansen"][g] = samen(uit["kansen"].get(g), kansen(pos, p9, s, z, duel, vol))
             if not gezien and (s > 0 or i >= 5):
                 gezien = True
                 uit.update(minuten=minuten(s, z, vol), speelt=s, zestig=z,
