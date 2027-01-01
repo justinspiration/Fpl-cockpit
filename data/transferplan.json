@@ -1,7 +1,7 @@
 {
- "gemaakt": "2027-01-01T10:16:08+00:00",
+ "gemaakt": "2027-01-01T12:45:30+00:00",
  "gw": 19,
- "bron": "data/dashboard.json van 2027-01-01T10:14:37+00:00",
+ "bron": "data/dashboard.json van 2027-01-01T12:44:11+00:00",
  "horizon": 6,
  "verval": 0.9,
  "aannames": [
@@ -18,7 +18,7 @@
     "n": "Hill",
     "t": "BOU",
     "p": "DEF",
-    "xp": 18.6,
+    "xp": 18.5,
     "prijs": 5.8
    },
    "in": {
@@ -26,7 +26,7 @@
     "n": "Gabriel",
     "t": "ARS",
     "p": "DEF",
-    "xp": 30.2,
+    "xp": 30.0,
     "prijs": 8.4
    }
   },
@@ -36,7 +36,7 @@
     "n": "Palmer",
     "t": "CHE",
     "p": "MID",
-    "xp": 29.9,
+    "xp": 30.0,
     "prijs": 9.5
    },
    "in": {
@@ -44,15 +44,15 @@
     "n": "Ødegaard",
     "t": "ARS",
     "p": "MID",
-    "xp": 31.2,
+    "xp": 31.4,
     "prijs": 6.9
    }
   }
  ],
- "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+3.6 punten t.o.v. wachten).",
- "verschil_vs_wachten": 3.61,
+ "advies": "Wissel nu: Hill, Palmer eruit, Gabriel, Ødegaard erin (+3.4 punten t.o.v. wachten).",
+ "verschil_vs_wachten": 3.41,
  "beste": {
-  "waarde": 300.64,
+  "waarde": 301.65,
   "plan": [
    {
     "gw": 19,
@@ -177,7 +177,7 @@
   ]
  },
  "wachten": {
-  "waarde": 297.03,
+  "waarde": 298.24,
   "plan": [
    {
     "gw": 19,
@@ -285,19 +285,19 @@
      "Wirtz"
     ],
     "in": [
-     "Gibbs-White"
+     "Barnes"
     ],
     "uit_id": [
      366
     ],
     "in_id": [
-     480
+     453
     ],
     "aanvoerder": "De Cuyper",
     "aanvoerder_id": 115,
     "hits": 0,
     "vrij": 1,
-    "bank": 0
+    "bank": 1.1
    }
   ]
  },
