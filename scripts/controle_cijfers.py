@@ -15,6 +15,15 @@ DATA = os.path.join(HIER, "..", "data", "dashboard.json")
 VASTE_SPELERS = set()
 
 
+def fpl_bezig(d):
+    """Gaf FPL je team niet vrij? Dat gebeurt tijdens hun update na elke deadline.
+
+    Zonder die gegevens kent het advies je vrije transfers en bank niet en rekent het
+    met een gok. Dan is het vorige cockpit beter dan dit.
+    """
+    return bool(d.get("squad")) and not d.get("entry")
+
+
 def controleer(d):
     """Geeft (fouten, let_op)."""
     fout, let_op = [], []
@@ -101,12 +110,16 @@ def controleer(d):
 
 def main():
     with open(sys.argv[1] if len(sys.argv) > 1 else DATA, encoding="utf-8") as f:
-        fout, let_op = controleer(json.load(f))
+        d = json.load(f)
+    fout, let_op = controleer(d)
     for x in let_op:
         print("::warning::cijfers, let op: " + x)
     for x in fout:
         print("::error::cijfers, FOUT: " + x)
     print("Controle cijfers: %d fouten, %d keer let op" % (len(fout), len(let_op)))
+    if not fout and fpl_bezig(d):
+        print("::warning::FPL gaf je team niet vrij (update na de deadline): het vorige cockpit blijft staan")
+        sys.exit(3)
     sys.exit(1 if fout else 0)
 
 

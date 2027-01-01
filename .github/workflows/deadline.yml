@@ -1,7 +1,8 @@
-name: Verversen vlak voor de deadline
+name: Verversen rond de deadline
 
 # Gestart door ververs.yml zodra er binnen tien uur een deadline is. Start dan drie uur,
-# een uur en twintig minuten voor de deadline een verversing (scripts/deadline.py).
+# een uur en twintig minuten voor de deadline een verversing, en drie kwartier en
+# anderhalf uur erna (scripts/deadline.py).
 on:
   workflow_dispatch:
 

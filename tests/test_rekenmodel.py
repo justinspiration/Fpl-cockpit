@@ -133,21 +133,27 @@ class Bewaking(unittest.TestCase):
         self.assertFalse(bronnen.keur_spelerbron("x", fout, bs).ok)
 
 
+class FplBezig(unittest.TestCase):
+    def test_zonder_teamgegevens_blijft_het_vorige_staan(self):
+        self.assertTrue(C.fpl_bezig({"squad": [{"id": 1}], "entry": None}))
+        self.assertFalse(C.fpl_bezig({"squad": [{"id": 1}], "entry": {"vrij": 1}}))
+
+
 class Deadline(unittest.TestCase):
     D = 1_000_000.0
 
-    def test_drie_momenten(self):
+    def test_momenten_voor_en_na(self):
         nu, uit = self.D - 9 * 3600, []
         while True:
             m = deadline.volgende([self.D], nu)
             if m is None:
                 break
             uit.append(round((self.D - m) / 60)); nu = m
-        self.assertEqual(uit, [180, 60, 20])
+        self.assertEqual(uit, [180, 60, 20, -45, -90])
 
     def test_ver_weg_en_voorbij(self):
         self.assertIsNone(deadline.volgende([self.D], self.D - 11 * 3600))
-        self.assertIsNone(deadline.volgende([self.D], self.D + 60))
+        self.assertIsNone(deadline.volgende([self.D], self.D + 2 * 3600))
 
     def test_geeft_het_over_als_het_te_lang_duurt(self):
         klok = [self.D - 9.9 * 3600]
