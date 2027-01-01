@@ -100,7 +100,7 @@ meerDlg.addEventListener("click",e=>{
   else if(k==="inlog") setTimeout(()=>document.getElementById("accountknop").click(),240);
   else { const [v,s]=k.split("/"); s?gaNaarSub(v,s):gaNaar(v); }
 });
-const themaKleur=()=>document.querySelector('meta[name="theme-color"]').content=huidigeModus()==="light"?"#eaf2fb":"#071c3a";
+const themaKleur=()=>document.querySelector('meta[name="theme-color"]').content=huidigeModus()==="light"?"#f5eef7":"#1b0620";
 themaKleur();
 
 /* Zoeken: het veld komt over de kop te staan en het toetsenbord gaat meteen open. */
