@@ -88,7 +88,7 @@ def rekenwerk(lees):
     return ("const CR=(()=>{\n" + re.sub(r"(?m)^export ", "", bron)
             + "\nreturn {leagueNu,invloed,fase,kandidaten,bandkeuze};\n})();\n"
             + "const MTR=(()=>{\n" + re.sub(r"(?m)^export ", "", lees("cockpit_meter.mjs"))
-            + "\nreturn {maakMeter,bandkans};\n})();\n")
+            + "\nreturn {maakMeter,bandkans,liveMeter};\n})();\n")
 
 
 def jas(html):

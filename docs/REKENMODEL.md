@@ -81,6 +81,10 @@ Wie een rivaal de band geeft, weten we pas na de deadline. De kans op een speler
 exp(2 x zijn verwachte punten). Dat past het best op 130 keuzes uit GW6 tot en met GW18: de topkeuze krijgt
 gemiddeld 71%, in het echt was dat 72%. Transfers die rivalen nog doen, kent de meter niet.
 
+Tijdens de gameweek staat dezelfde meter bij Live. Dan rekent hij met de echte teams en aanvoerders en met de
+punten die er al zijn. Alleen wat nog gespeeld moet worden, wordt nagespeeld. Gebruikt een rivaal in die week
+een chip, dan telt de meter de waarde die hij later mist nog niet mee.
+
 Ter controle: in de grote berekening is de kans op plek 1 met hetzelfde plan 1,7%, in de meter 1,8%.
 
 ## Het ene plan

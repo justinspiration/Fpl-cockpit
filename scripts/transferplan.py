@@ -508,6 +508,16 @@ def meter_data(d, sim, spelers, teams, plan, rest):
     return uit
 
 
+def lopende_meter(d, oud):
+    """Na de deadline gaat het plan over de volgende week. De meter van de lopende week blijft bewaard,
+    zodat de kansen tijdens de wedstrijden kunnen meelopen."""
+    loopt = (d.get("lopend") or {}).get("gw")
+    for m in (oud.get("meter"), oud.get("meter_live")):
+        if m and m.get("rest") and m.get("gw") == loopt and loopt != d["gw"]:
+            return m
+    return None
+
+
 # ── het advies ──────────────────────────────────────────────────────────────
 def namen(spelers, ids):
     n = [spelers[i]["n"] for i in ids]
@@ -847,6 +857,7 @@ def main():
            "dubbel": {k: verwacht.get(k) for k in ("dubbel", "leeg", "bevestigd", "gezien_op", "bronnen")},
            "beste": {"waarde": ruw.get(naam, ruw["punten"])["waarde"], "plan": rijen(spelers, plan)},
            "wachten": {"waarde": ruw["wachten"]["waarde"], "plan": rijen(spelers, plan if besluit == "rol" else plannen["wachten"])}}
+    uit["meter_live"] = lopende_meter(d, lees(UIT, {}) or {})
     state = bewaar_advies(lees(ADVIEZEN, {}), d, uit, nu)
     with open(ADVIEZEN, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=1)

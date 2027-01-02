@@ -75,6 +75,8 @@
 .bkheld .bkis{background:#ffffff24}
 .bkbewaar{display:flex;align-items:center;gap:12px;background:var(--ink-2);border-radius:14px;padding:10px 10px 10px 16px;font-size:14px}
 .bkbewaar span{flex:1}.bkbewaar button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--accent-vlak);color:var(--op-accent);font:700 15px/1 Barlow,sans-serif;cursor:pointer}
+.lvmt{background:var(--ink-2);border-radius:18px;padding:14px}.jas .lvmt h3{font:italic 900 21px/1.05 var(--kop);margin:0 0 10px}
+.lvmt>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lvmt span{font-size:13px;line-height:1.25;color:var(--fg-2)}.lvmt b{display:block;font:italic 900 26px/1 var(--kop);color:var(--fg);margin-bottom:4px;font-variant-numeric:tabular-nums}
 .mt{background:var(--ink-2);border-radius:18px;padding:14px;min-width:0}.jas .mt h3{font:italic 900 21px/1.05 var(--kop);margin:0 0 10px}
 .mtkies{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.mtkies::-webkit-scrollbar{display:none}
 .mtkies button{flex:none;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--ink-3);color:var(--fg);font:600 15px/1 Barlow,sans-serif;cursor:pointer}
@@ -102,7 +104,8 @@
 @media(min-width:900px){
   #lvbox{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:14px}
   #lvbox>.lvleeg{grid-column:1/-1}
-  .lvkop2,.lvvoet{grid-column:1/-1}.lvveld{grid-column:1;grid-row:2;gap:14px;padding:18px 10px}.lvbk{grid-column:1;grid-row:3}.lvinv{grid-column:2;grid-row:4}.lvlg{grid-column:2;grid-row:2/4}
+  .lvkop2,.lvvoet,.lvmt{grid-column:1/-1}.lvveld{grid-column:1;grid-row:2;gap:14px;padding:18px 10px}.lvbk{grid-column:1;grid-row:3}.lvinv{grid-row:4}.lvlg{grid-column:2;grid-row:2/4}
+  .lvmt{grid-row:2;padding:20px}.lvmt~.lvveld{grid-row:3}.lvmt~.lvbk{grid-row:4}.lvmt~.lvlg{grid-row:3/5}.lvmt~.lvinv{grid-row:5}.lvmt b{font-size:42px}.lvmt span{font-size:14px}
   .lvveld>div{gap:14px}.lvs{width:96px;flex-basis:96px}.lvf{width:66px;height:62px}.lvf img{height:68px}.lvs>b{font-size:15px}.lvpt{font-size:21px;min-height:27px}
   .lvdrie{grid-template-columns:repeat(3,auto);justify-content:start;gap:56px}.lvdrie .groot b{font-size:72px}.lvdrie b{font-size:42px}
   .lvinv{grid-column:1/-1}

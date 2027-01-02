@@ -201,6 +201,13 @@ class Advies(unittest.TestCase):
         self.assertEqual((uit["3xc"][0]["chip"], plan[0]["chip"], uit["3xc"][1:]), ("3xc", None, plan[1:]))
         self.assertEqual(T.chip_nu(sp, ik, [dict(plan[0], chip="bboost")] + plan[1:], {}), {})
 
+    def test_meter_van_de_lopende_week_blijft(self):
+        oud = {"meter": {"gw": 20, "rest": {"m": [1]}}}
+        self.assertEqual(T.lopende_meter({"gw": 21, "lopend": {"gw": 20}}, oud)["gw"], 20)
+        self.assertEqual(T.lopende_meter({"gw": 21, "lopend": {"gw": 20}}, {"meter": {"gw": 21, "rest": {}}, "meter_live": oud["meter"]})["gw"], 20)
+        self.assertIsNone(T.lopende_meter({"gw": 20, "lopend": {"gw": 19}}, oud))
+        self.assertIsNone(T.lopende_meter({"gw": 21}, {}))
+
     def test_terugblik(self):
         pos = {str(i): p for i, p in enumerate(["GKP"] * 2 + ["DEF"] * 5 + ["MID"] * 5 + ["FWD"] * 3, 1)}
         elf, bank = [1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14], [7, 12, 15, 2]
