@@ -1,14 +1,67 @@
 {
- "_uitleg": "Verwachte lege en dubbele gameweeks. Alleen voor de bewaarwaarde van chips in transferplan.py: zodra FPL een duel verplaatst, staat het in het programma zelf en telt dat.",
+ "_uitleg": "Lege en dubbele gameweeks die FPL nog niet heeft bevestigd. bekers.py maakt er kansen van. Zodra FPL een duel verplaatst, staat het in het programma zelf en doet dit niets meer.",
  "gezien_op": "2027-01-02",
  "bevestigd": false,
- "dubbel": [32, 35, 36],
- "leeg": [30, 33],
- "clubs_dubbel": 6,
- "clubs_leeg": 8,
- "bronnen": [
-  {"naam": "Fantasy Football Scout", "url": "https://www.fantasyfootballscout.co.uk/2026/11/09/when-are-the-fpl-blank-and-double-gameweeks-in-2026-27", "zegt": "leeg GW30 en GW33, ruimte voor dubbel in GW32, GW35 en GW36"},
-  {"naam": "Fantasy Football Hub (Ben Crellin)", "url": "https://www.fantasyfootballhub.co.uk/fpl-blank-double-gameweek-guide", "zegt": "leeg GW30 en GW33, dubbel mogelijk in GW25/26, GW32 en GW35/36; niets bevestigd"}
+ "finale_gw": 30,
+ "halve_finales": [
+  [
+   "EVE",
+   "MCI"
+  ],
+  [
+   "LIV",
+   "CRY"
+  ]
  ],
- "aanname": "Het aantal clubs is onze schatting: GW33 is leeg voor de halvefinalisten van de FA Cup en hun tegenstanders (hooguit 8), een dubbele week haalt een handvol duels in."
+ "finalisten": [],
+ "inhaal": {
+  "EVE": {
+   "26": 0.7,
+   "32": 0.2,
+   "36": 0.1
+  },
+  "LIV": {
+   "26": 0.6,
+   "32": 0.3,
+   "36": 0.1
+  },
+  "MCI": {
+   "26": 0.45,
+   "32": 0.4,
+   "36": 0.15
+  },
+  "CRY": {
+   "26": 0.45,
+   "32": 0.4,
+   "36": 0.15
+  }
+ },
+ "fa_halve_gw": 33,
+ "fa_inhaal": {
+  "35": 0.35,
+  "36": 0.65
+ },
+ "dubbel": [
+  26,
+  32,
+  35,
+  36
+ ],
+ "leeg": [
+  30,
+  33
+ ],
+ "bronnen": [
+  {
+   "naam": "Fantasy Football Scout, 17-12-2026",
+   "url": "https://www.fantasyfootballscout.co.uk/2026/12/17/blank-double-gameweeks-what-the-efl-cup-semi-final-draw-means-for-fpl",
+   "zegt": "EFL Cup-finale in GW30. Finalisten bekend na GW23. Inhalen kan in GW25/26 als de club geen Europese tussenronde speelt (Everton vrij, Fulham-Liverpool het waarschijnlijkst), anders GW32, GW35 of GW36, met GW32 als waarschijnlijkste"
+  },
+  {
+   "naam": "Fantasy Football Hub (Ben Crellin), 18-12-2026",
+   "url": "https://www.fantasyfootballhub.co.uk/fpl-blank-double-gameweek-guide",
+   "zegt": "dubbel verwacht in GW25/26 en GW35/36, GW32 als uitwijk, leeg GW30 en GW33"
+  }
+ ],
+ "aanname": "De verdeling over de inhaalweken is onze schatting op basis van wat de bronnen waarschijnlijk noemen. Wie de finale haalt volgt uit de ploegsterktes. Elke week nakijken, en na GW23 de finalisten invullen."
 }
