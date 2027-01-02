@@ -14,6 +14,9 @@ const gem=a=>a.reduce((x,y)=>x+y,0)/a.length;
 test('gemiddelde punten en speelkans zijn die van het rekenmodel',()=>{
   const S=speel(M,[1,3,8,13,20],6000); for(const i of [1,3,8,13,20]){ assert.ok(Math.abs(gem(S.P[i])-M.spelers[i][5])<.02); assert.ok(Math.abs(gem(S.K[i])-.9)<.02); }
 });
+test('een speler scoort altijd hele punten, anders klopt 10 of meer niet',()=>{
+  const S=speel(M,[8,13,20],3000); for(const i of [8,13,20]) assert.ok(S.P[i].every(v=>Number.isInteger(v)));
+});
 test('zelfde drempelkans als model.py',()=>{ assert.ok(Math.abs(drempelkans(9,10)-0.40322)<1e-4); assert.equal(drempelkans(0,10),0); assert.ok(drempelkans(12,10)>drempelkans(8,10)); });
 test('wissels, aanvoerder, reserve, chips en strafpunten',()=>{
   const S={n:1,P:{},K:{}}, t=M.teams[0]; [...t.elf,...t.bank].forEach(i=>{ S.P[i]=[i]; S.K[i]=[1]; });

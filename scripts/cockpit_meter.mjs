@@ -68,10 +68,11 @@ export function speel(M,ids,n,zaad=7,stand=null){
       }
     }
   }
-  /* Gemiddeld gelijk aan het rekenmodel, zodat de meter en de verwachte punten hetzelfde zeggen. */
+  /* Gemiddeld gelijk aan het rekenmodel, zodat de meter en de verwachte punten hetzelfde zeggen.
+     Het verschil gaat in hele punten, soms wel en soms niet: anders wordt een score van 10 ineens 9,5 en klopt 'haalt 10 of meer' niet. */
   for(const i of lijst){ const nu=stand?.spelers[i], club=M.spelers[i][0];
     if(stand&&Object.entries(stand.duels).some(([k,w])=>w.st&&k.split(">").includes(club))){ if(nu) for(let k=0;k<n;k++){ P[i][k]+=nu.pt; if(nu.min) K[i][k]=1; } continue; }
-    let s=0, m=0; for(let k=0;k<n;k++){ s+=P[i][k]; m+=K[i][k]; } if(m){ const v=(M.spelers[i][5]*n-s)/m; for(let k=0;k<n;k++) if(K[i][k]) P[i][k]+=v; } }
+    let s=0, m=0; for(let k=0;k<n;k++){ s+=P[i][k]; m+=K[i][k]; } if(m){ const v=(M.spelers[i][5]*n-s)/m, heel=Math.floor(v), deel=v-heel; for(let k=0;k<n;k++) if(K[i][k]) P[i][k]+=heel+(D.r()<deel?1:0); } }
   return {P,K,n};
 }
 /* Punten van één team, met automatische wissels, reserve-aanvoerder en chip. capVan: per naspeling een aanvoerder. */
