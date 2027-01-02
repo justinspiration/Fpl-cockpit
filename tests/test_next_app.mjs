@@ -20,10 +20,10 @@ test('rijtjes, plekken en stenen',()=>{
 const tijdlijn=await import('../scripts/next_tijdlijn.mjs'), teams=await import('../scripts/next_teams.mjs'), ploeg=await import('../scripts/next_ploeg.mjs'), inlog=await import('../scripts/next_inlog.mjs'), toestel=await import('../scripts/next_toestel.mjs'), live=await import('../scripts/next_live.mjs'), duel=await import('../scripts/next_duel.mjs'), hm=await import('../scripts/next_helft.mjs'), stand=await import('../scripts/next_stand.mjs');
 /* Doe alsof de eerste helft klaar is, zodat ook die kaart wordt nagelopen. */
 const helft={...hm,maakHelft:R=>{ const h=hm.maakHelft(R); return h&&{...h,klaar:true}; }};
-const doorloop=(D,ik,dicht=false)=>{
+const doorloop=(D,ik,dicht=false,extra={})=>{
   let blad='week', sub=null, n=0;
   const a=app.maakApp({D,AWMAN:{},esc:s=>String(s??''),regels,awVs:()=>'',shirtKleur:()=>({hoofd:'#000',acc:'#fff',tekst:'#fff'}),vsAftel:()=>'1d 2u',vsOpSlot:()=>dicht,
-    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemLaadt:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null,inlog,toestel,teams,tijdlijn,ploeg,live,duel,helft,stand,stemMod:async()=>({config:async()=>({})})});
+    stemRonde:()=>null,stemEigen:k=>k.split('-').includes(ik),stemKeuzes:()=>({}),gw:()=>1,ik:()=>ik,plek:()=>({blad,sub}),posterKlasse:()=>'',stemWacht:()=>false,stemLaadt:()=>false,stemBezig:()=>false,stemJoker:()=>null,meld:()=>null,inlog,toestel,teams,tijdlijn,ploeg,live,duel,helft,stand,stemMod:async()=>({config:async()=>({})}),...extra});
   const niets=()=>'', delen={live:()=>true,league:()=>({gw:1,rijen:[]}),stemPaneel:niets,vorm:niets,kast:niets,szStand:niets,szRecords:niets};
   const kijk=(h,w)=>{ n++; const m=h.match(/.{0,40}(undefined|NaN|\bnull\b|Infinity|\[object).{0,30}/); assert.equal(m&&m[0],null,w); };
   for(const g of a.R.alle){ for(blad of ['week','prijzen']) kijk(a.pagina(g,delen),`${blad} GW${g}`);
@@ -31,6 +31,7 @@ const doorloop=(D,ik,dicht=false)=>{
   for(const [b,l] of Object.entries(app.SUBS)) for(const [k] of l){ blad=b; sub=k; kijk(a.pagina(a.R.alle.at(-1),delen),b+'/'+k); }
   return n;
 };
+
 const ES=regels.maakRegels(D).es(Object.keys(D.archief.gameweeks).map(Number).sort((a,b)=>b-a)[0]);
 test('alle schermen kloppen voor elke manager en zonder gekozen team',()=>{ for(const e of [null,...ES]) assert.ok(doorloop(D,e)>20); });
 test('ook tijdens een lopende week, na één week en zonder Arena',()=>{
@@ -73,4 +74,14 @@ test("manager: vorm, aanvoerder en onderlinge weken tellen alleen afgeronde weke
   const x=R.manager("7","8");
   assert.deepEqual(x.vorm.map(v=>[v.g,v.v,v.gem]),[[1,50,45],[2,52,53.5]]); assert.deepEqual([x.cap.n,x.cap.keer,x.cap.pt],["S1",2,20]);
   assert.deepEqual(x.samen,{ik:1,ander:1,gelijk:0}); assert.equal(R.manager("7","7").samen,null); assert.equal(R.manager("9"),null);
+});
+
+test('wie keek de Wrapped: alleen de beheerder ziet de strook, en de lijst heeft geen gaten',async()=>{
+  const g=regels.maakRegels(D).gws.at(-1), e=ES[0], w=String(g), nu=new Date().toISOString();
+  const data={nu,leden:ES,bekeken:{[w]:[{e,eerst:nu,laatst:nu,keer:2,uit:nu},{e:ES[1],eerst:nu,laatst:nu,keer:1,uit:null}],helft:[{e,eerst:nu,laatst:nu,keer:1,uit:nu}]}};
+  let gevraagd=0; const zag=[];
+  const extra={beheer:()=>true,wrappedLees:async()=>{ gevraagd++; return data; },wrappedZag:(x,k)=>{ zag.push([x,k]); }};
+  assert.ok(doorloop(D,e,false,extra)>20); await new Promise(r=>setTimeout(r,0)); assert.equal(gevraagd,1,'één keer ophalen, niet bij elke tekenronde');
+  assert.ok(doorloop(D,e,false,extra)>20);
+  assert.ok(doorloop(D,e,false,{beheer:()=>false,wrappedLees:async()=>{ throw Error('mag niet'); }})>20);
 });

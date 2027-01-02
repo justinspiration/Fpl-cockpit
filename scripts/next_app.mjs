@@ -304,6 +304,24 @@ export function maakApp(o){
   const helftNu=g=>{ const H=helft(); return !!H?.klaar&&g>=H.L&&R.laatste<=H.L+2; };
   const momentVan=g=>o.regels.weekMoment({nieuwste:g===R.alle.at(-1)&&!ST.oud,loopt:!!nuPaar(),klaar:eindig(g),bekeken:!!lees("awWrapped")[g]&&(!helftNu(g)||!!lees("awWrapped").helft),uren:rest()?(Date.parse(D.deadline_utc)-Date.now())/36e5:null});
   const apart=g=>{ const m=momentVan(g); return m==="live"?nuPaar().r.gw!==g:m==="deadline"; };
+  /* ── Wie keek de Wrapped? ── Alleen de beheerder ziet dit; de server telt alleen ingelogde, gekoppelde managers. */
+  const KW={d:null,t:0,laadt:false,fout:"",kies:null};
+  const kijkLaad=(weer)=>{ if(KW.laadt||!o.beheer?.()||(!weer&&Date.now()-KW.t<120000)) return; KW.laadt=true; KW.t=Date.now();
+    Promise.resolve(o.wrappedLees()).then(d=>{ KW.d=d; KW.fout=""; },e=>{ KW.fout=e?.message||"Niet op te halen."; }).finally(()=>{ KW.laadt=false; if(dlgV?.open&&dlgV.querySelector(".kw")) kijkNu(); else o.teken?.(); }); };
+  const kwNaam=w=>w==="helft"?"Eerste helft":`GW${w}`;
+  const kwTijd=t=>new Date(t).toLocaleString("nl-NL",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"});
+  const kwTel=w=>{ const l=KW.d?.bekeken?.[w]||[], n=(KW.d?.leden||[]).length; return {l,n,open:l.length,uit:l.filter(x=>x.uit).length}; };
+  const kijkStrook=g=>{ if(!o.beheer?.()) return ""; kijkLaad(); const H=helft(), w=H?.klaar&&g===H.L?"helft":String(g), t=kwTel(w);
+    return strookje("kijkers:"+w,(t.l.length?t.l.slice(-2).map(x=>x.e):[ik()].filter(Boolean)).map(mini).join(""),"Wie keek de Wrapped?",KW.d?`${kwNaam(w)}, ${t.uit} tot het eind`:KW.fout?"Nu niet op te halen":"Alleen jij ziet dit",KW.d?`${t.open}/${t.n}`:""); };
+  const kijkHtml=()=>{ const d=KW.d, ws=d?[...new Set([...Object.keys(d.bekeken||{}),...(helft()?.klaar?["helft"]:[]),...(R.laatste!=null?[String(R.laatste)]:[])])].sort((a,b)=>(b==="helft"?19.5:+b)-(a==="helft"?19.5:+a)):[], w=ws.includes(KW.kies)?KW.kies:ws[0];
+    const rij=()=>{ const t=kwTel(w), zag=new Map(t.l.map(x=>[x.e,x])), alle=[...(d.leden||[])].sort((a,b)=>{ const x=zag.get(a), y=zag.get(b); return (!!y?.uit-!!x?.uit)||(!!y-!!x)||(x&&y?Date.parse(x.eerst)-Date.parse(y.eerst):0)||N(a).localeCompare(N(b)); });
+      return alle.map(e=>{ const x=zag.get(e); return `<li class="${x?"":"kw-niet"}">${mini(e)}<div>${man(e)}<small>${!x?"Nog niet geopend":x.uit?`Tot het eind, ${kwTijd(x.uit)}`:`Geopend ${kwTijd(x.eerst)}, niet uitgekeken`}${x&&x.keer>1?`. ${x.keer} keer geopend`:""}</small></div></li>`; }).join(""); };
+    return `<div class="vel kw"><header><h2>Wie keek?</h2>${knop("vel-dicht",svg(KRUIS),"x",'aria-label="Sluiten"')}<p>Wie de Wrapped opende en wie hem tot het laatste scherm bekeek. Alleen jij ziet dit.</p>
+      ${ws.length>1?`<div class="kw-sw" role="group" aria-label="Kies een Wrapped">${ws.map(x=>knop("kijkers:"+x,kwNaam(x),"",`aria-pressed="${x===w}"`)).join("")}</div>`:""}
+      <small>${d?`${kwNaam(w)}: ${kwTel(w).open} van ${kwTel(w).n} geopend, ${kwTel(w).uit} tot het eind. Telt sinds 2 januari, alleen wie ingelogd is.`:KW.laadt?"Ophalen…":esc(KW.fout||"Ophalen…")}</small></header>
+      <ol>${d&&w?rij():""}</ol></div>`; };
+  const kijkNu=()=>{ const y=dlgV.querySelector("ol")?.scrollTop||0; dlgV.innerHTML=kijkHtml(); veegVel(); const l=dlgV.querySelector("ol"); if(l) l.scrollTop=y; };
+  const openKijk=(w,van)=>{ maakDialogen(); KW.kies=w; dlgV.setAttribute("aria-label","Wie keek de Wrapped"); const al=dlgV.open; dlgV.innerHTML=kijkHtml(); if(!al) openDialoog(dlgV,van); veegVel(); dlgV.querySelector(".x").focus({preventScroll:true}); kijkLaad(!KW.d||Date.now()-KW.t>20000); };
   function week(g0){
     const moment=momentVan(g0), g=["live","deadline"].includes(moment)&&!eindig(g0)?R.gws.filter(x=>x<g0).sort((x,y)=>y-x)[0]??g0:g0;
     const s=R.prijzen(g).score.rij, r=s.find(x=>isIk(x.e)), plek=r&&1+s.filter(x=>x.v>r.v).length, klaar=eindig(g), t=rest(), n=klaar?schermen(g).length:0, bekeken=lees("awWrapped")[g], kop=[...orden(s.map(x=>x.e))].slice(0,5);
@@ -315,7 +333,7 @@ export function maakApp(o){
     const d=ik()&&(A.duels?.[g]||[]).find(q=>q.b&&q.gespeeld&&!q.voorlopig&&(isIk(q.a)||isIk(q.b))), tg=d&&String(isIk(d.a)?d.b:d.a), [x,y]=d?isIk(d.a)?[d.sa,d.sb]:[d.sb,d.sa]:[], uit=d&&(x>y?"Gewonnen van":x<y?"Verloren van":"Gelijk tegen");
     const duel=d?strookje(`duel:${ik()},${tg}|${g}`,mini(ik())+mini(tg),`${uit} ${N(tg)}`,`Je duel van GW${g}`,`${x}-${y}`):"";
     const plekTegel=r?knop("rang:score",`<b>${plek}e</b>van ${s.length}, met ${pt(r.v)}${klaar?"":" tot nu toe"}`):knop("rang:score",`<b>${s[0]?.v??"-"}</b>${wie} bovenaan`);
-    const klok=`<div>${t?`<b data-vsaftel>${t}</b>tot GW${D.gw} sluit`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div>`, blok=ik()?"":wieKaart("Dan zie je de week vanuit jouw kant."), onder=appKaart()||seinKaart();
+    const klok=`<div>${t?`<b data-vsaftel>${t}</b>tot GW${D.gw} sluit`:`<b>Op slot</b>de deadline van GW${D.gw} is geweest`}</div>`, blok=ik()?"":wieKaart("Dan zie je de week vanuit jouw kant."), onder=kijkStrook(g)+(appKaart()||seinKaart());
     const [links,rechts]=moment==="live"?[`<div id="nxweek">${weekHeld()}</div><div id="nxweeknu">${weekNu()}</div>`,`${L.wat(nuPaar().r.gw,true)}<div id="nxweeknet">${weekNet()}</div><div class="wk-rest">${blok}${hStrook}${wStrook}${stemkaart()}</div>`]
       :moment==="deadline"?[deadlineKaart(),`${blok}${klaarRijen()?"":stemkaart()}${hStrook}${wStrook}${duel}`]
       :moment==="terug"?[wrapped,`<div class="regel">${plekTegel}${knop("rang:score",`<b>${s[0]?.v??"-"}</b>was de hoogste score, van ${wie}`)}</div>${duel}${L.wat(g,false)}${blok}`]
@@ -504,8 +522,8 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(!dlgW.contains(document.activeElement)) dlgW.querySelector('[data-nx="wr-dicht"]').focus({preventScroll:true}); wr.querySelectorAll(".str i").forEach((e,j)=>e.classList.toggle("n-aan",j<=WR.n)); leef(sl,rustig.matches);
     /* De foto's van het volgende scherm alvast ophalen. */
     if(WR.S[WR.n+1]) (inhoud(WR.n+1).match(/img\/[\w/.-]+\.webp/g)||[]).forEach(u=>{ new Image().src=u; });
-    if(WR.n===WR.S.length-1){ const b=lees("awWrapped"); b[WR.g]=1; bewaar("awWrapped",b); } };
-  const openWrap=(g,van)=>{ maakDialogen(); const h=g==="helft"; dlgW.setAttribute("aria-label",h?"Wrapped van de eerste helft":"Gameweek Wrapped"); Object.assign(WR,{g,gok:null,S:h?helftSchermen():schermen(g)}); dlgW.querySelector(".str").innerHTML=WR.S.map(()=>"<i></i>").join(""); openDialoog(dlgW,van); toon(0); dlgW.querySelector('[data-nx="wr-dicht"]').focus({preventScroll:true}); };
+    if(WR.n===WR.S.length-1){ const b=lees("awWrapped"); b[WR.g]=1; bewaar("awWrapped",b); if(!WR.uit){ WR.uit=1; o.wrappedZag?.(WR.g,true); } } };
+  const openWrap=(g,van)=>{ maakDialogen(); const h=g==="helft"; dlgW.setAttribute("aria-label",h?"Wrapped van de eerste helft":"Gameweek Wrapped"); Object.assign(WR,{g,gok:null,uit:0,S:h?helftSchermen():schermen(g)}); o.wrappedZag?.(g,false); dlgW.querySelector(".str").innerHTML=WR.S.map(()=>"<i></i>").join(""); openDialoog(dlgW,van); toon(0); dlgW.querySelector('[data-nx="wr-dicht"]').focus({preventScroll:true}); };
   /* Tik links of rechts, veeg opzij, veeg omlaag om te sluiten. */
   function gebaren(){
     const W=dlgW.querySelector(".wr"); let g=null;
@@ -575,6 +593,7 @@ ${bl?kaart("blind","lief",`<h3>Blinde liefde</h3>${shirt(bl.n,bl.laag+"x",bl.t)}
     if(act==="blad"){ ST.oud=false; const [b,s]=arg.split("/"); o.naar(b,s||null); return; }
     if(act==="gw"){ if(arg){ const [x,m]=arg.split("|"), r=el.getAttribute("aria-label"); ST.oud=m==="nu"||!m&&+x===R.alle.at(-1)&&!eindig(+x)?false:m==="oud"||+x!==R.alle.at(-1)||ST.oud; o.zetGw(+x); terug(`#awdeel .wk [aria-label="${r}"]`); } return; }
     if(act==="kap"){ ST.kap=+arg; return terug(zelf(el)); }
+    if(act==="kijkers") return openKijk(arg,el);
     if(act==="rang") return openVel(arg,dlgW?.open?WR.g:o.gw(),el);
     if(act==="vel-dicht") return sluitVel();
     if(act==="app") return o.toestel.heeftVraag()?o.toestel.installeer().then(()=>o.teken()):openUitleg(el);

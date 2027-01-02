@@ -1291,3 +1291,9 @@ dialog.nx.nx-duel{background:#1b0620;user-select:none}
 .nx .wt-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:52px}.nx .wt-r .n-ik{background:#fff}.nx .wt-r .n-ik>b{color:#12061a}.nx .wt-r .n-ik .tl-k{box-shadow:0 0 0 2px #fff}
 .nx .wt-o{display:flex;align-items:center;gap:9px;min-height:26px;margin:10px 0 0;font-size:14.500px;color:var(--w2)}.nx .wt-o .tl-k{width:24px;height:24px}
 @media(hover:hover){.nx .wt-k button:hover{background:#ffffff24}.nx .wt-v:hover{color:#fff}}
+/* Wie keek de Wrapped (alleen de beheerder) */
+.vel .kw-sw{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.vel .kw-sw button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#3a0d44;color:var(--w2);font:700 15px/1 Barlow,sans-serif;cursor:pointer}
+.vel .kw-sw button[aria-pressed=true]{background:#fff;color:#240429}
+.vel .kw-niet img{filter:grayscale(1);opacity:.55}
+.vel .kw-niet div{color:var(--w2)}
