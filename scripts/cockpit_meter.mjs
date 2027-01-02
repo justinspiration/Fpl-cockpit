@@ -132,7 +132,16 @@ export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null,ijk=null){
   const plek=riv.map(t=>M.teams.findIndex(x=>x.entry===t.entry));
   /* De rest van het seizoen komt hier uit een benadering met gemiddelden. Die schuiven we zo dat de kans bij het plan
      precies die uit de volledige naspeling is (M.een), anders staan er op twee pagina's twee antwoorden. */
-  let schuif=ijk??0;
+  let schuif=ijk?.ik??0;
+  /* Hoe het seizoen voor iedereen kan aflopen: per naspeling de eindstand van alle teams. mijn: de score van jouw team. */
+  const eind=(mijn,f)=>{ const t=new Float64Array(m), s=nr.map(j=>j===ik?mijn:riv[plek.indexOf(j)].score); for(let k=0;k<n;k++) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m; for(const j of nr) t[j]=rest[o+j]+s[j][k]; f(t); } };
+  /* Dezelfde schuif voor de rivalen: zo staat er bij elk team de kans uit de volledige naspeling. */
+  let rivSchuif=ijk?.riv??null;
+  const doel=M.teams.map(t=>t.een??0), pas=s=>{ for(let k=0;k<n*REST;k++) for(const j of nr) rest[k*m+j]+=s[j]; };
+  if(rest&&rivSchuif) pas(rivSchuif);
+  else if(rest&&ijk==null&&!stand&&M.teams[ik].een!=null){ rivSchuif=new Float64Array(m); const mijn=teamscore(M,S,M.teams[ik]), lo=p=>Math.log(p/(1-p));
+    for(let i=0;i<14;i++){ const tel=new Float64Array(m); let q=0; eind(mijn,t=>{ let b=0; for(const j of nr) if(t[j]>t[b]) b=j; tel[b]++; q++; });
+      const s=nr.map(j=>doel[j]<.003||doel[j]>.997?0:Math.max(-20,Math.min(20,22*(lo(doel[j])-lo((tel[j]+.5)/(q+1)))))); pas(s); s.forEach((x,j)=>{ rivSchuif[j]+=x; }); } }
   const reken=(rij,{als=null,later=0}={})=>{ later+=schuif;
     const mijn=teamscore(M,S,rij); let q=0, win=0, laatst=0, som=0, een=0, onder=0, beter=0, qr=0;
     for(let k=0;k<n;k++){ if(als&&!als(S,k)) continue; q++; som+=mijn[k];
@@ -140,16 +149,23 @@ export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null,ijk=null){
       if(!h) win+=1/(1+hg); if(!l) laatst+=1/(1+lg); beter+=h+hg/2;
       if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].score[k]>ikT) hoger++; else lager++; } qr++; if(!hoger) een++; if(!lager) onder++; } }
     return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,onder:qr?onder/qr:null}; };
+    /* Alle teams in één keer: {entry, win, laatst, een, onder, gem}. Elke kolom telt op tot 1. */
+  const alle=(rij,{later=0}={})=>{ later+=schuif;
+    const mijn=teamscore(M,S,rij), s=nr.map(j=>j===ik?mijn:riv[plek.indexOf(j)].score), u=M.teams.map(t=>({entry:t.entry,ik:!!t.ik,win:0,laatst:0,een:rest?0:null,onder:rest?0:null,gem:0}));
+    for(let k=0;k<n;k++){ let h=-1e9, l=1e9, nh=0, nl=0; for(const j of nr){ const x=s[j][k]; u[j].gem+=x/n; if(x>h){ h=x; nh=1; } else if(x===h) nh++; if(x<l){ l=x; nl=1; } else if(x===l) nl++; }
+      for(const j of nr){ if(s[j][k]===h) u[j].win+=1/nh/n; if(s[j][k]===l) u[j].laatst+=1/nl/n; } }
+    if(rest){ const d=1/(n*REST); eind(mijn,t=>{ t[ik]-=later; let b=0, o=0; for(const j of nr){ if(t[j]>t[b]) b=j; if(t[j]<t[o]) o=j; } u[b].een+=d; u[o].onder+=d; }); }
+    return u; };
   if(ijk==null&&!stand&&rest&&M.een>0&&M.een<1){ let a=-60, b=60; for(let i=0;i<9;i++){ schuif=(a+b)/2; if(reken(M.teams[ik]).een>M.een) a=schuif; else b=schuif; } schuif=(a+b)/2; }
-  return {S,riv,bereken:reken,ijk:schuif};
+  return {S,riv,bereken:reken,alle,ijk:{ik:schuif,riv:rivSchuif}};
 }
 /* De meter tijdens de gameweek: echte teams en echte punten. */
-export function liveMeter(M,feed,n=8000,ijk=0){
+export function liveMeter(M,feed,n=8000,ijk={}){
   const CH={bboost:1,"3xc":1}, onbekend=new Map();
   const teams=M.teams.map(t=>{ const p=feed.ploegen.find(x=>String(x.e)===String(t.entry)); if(!p) return null;
     p.p.forEach(([id])=>{ if(!M.spelers[id]&&feed.spelers[id]) onbekend.set(id,feed.spelers[id]); });
     return {...t,elf:p.p.slice(0,11).map(q=>q[0]),bank:p.p.slice(11).map(q=>q[0]),cap:p.p.find(q=>q[2])?.[0],vice:p.p.find(q=>q[3])?.[0],chip:p.chip in CH?p.chip:null,hits:(p.straf||0)/4}; });
   if(teams.some(t=>!t)) return null;
   const spelers={...M.spelers}; onbekend.forEach((s,id)=>{ spelers[id]=[s.t,s.p,[0,0,0,0,0],84,0,0,[]]; });
-  const L={...M,teams,spelers}, ik=teams.find(t=>t.ik); return maakMeter(L,[],n,7,standVan(feed),ijk).bereken(ik);
+  const L={...M,teams,spelers}, ik=teams.find(t=>t.ik); const m=maakMeter(L,[],n,7,standVan(feed),ijk); return {...m.bereken(ik),alle:m.alle(ik),teams};
 }

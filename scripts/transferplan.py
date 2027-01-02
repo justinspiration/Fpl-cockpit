@@ -494,7 +494,7 @@ def chip_nu(spelers, ik, plan, plannen):
 
 
 # ── de meter ────────────────────────────────────────────────────────────────
-def meter_data(d, sim, spelers, teams, plan, rest, een=None):
+def meter_data(d, sim, spelers, teams, plan, rest, kans=None):
     """Alles waarmee de pagina zelf deze gameweek kan naspelen (cockpit_meter.mjs), zodat de kansen meteen
     meebewegen met de aanvoerder, opstelling of chip die je kiest.
 
@@ -506,7 +506,7 @@ def meter_data(d, sim, spelers, teams, plan, rest, een=None):
     wie = [i for i, s in spelers.items() if s["p90"] and (i in teamleden or s["gw"].get(gw, 0) >= 1)]
     r = lambda x, n=3: round(float(x), n)
     fx = {c: [[x[0], int(x[1]), r(x[2]), r(x[3])] for x in per.get(str(gw)) or []] for c, per in sim["fx"].items()}
-    uit = {"gw": gw, "fx": fx, "rest": rest, "een": een, "spelers": {}, "teams": []}
+    uit = {"gw": gw, "fx": fx, "rest": rest, "een": kans and r(kans[next(m["entry"] for m in teams if m["ik"])]["een"], 4), "spelers": {}, "teams": []}
     for i in wie:
         s = spelers[i]
         uit["spelers"][str(i)] = [s["t"], s["p"], [r(s["p90"][k], 4) for k in ("xg", "xa", "dc", "bo", "sv")], r(s["vol"], 1),
@@ -515,7 +515,10 @@ def meter_data(d, sim, spelers, teams, plan, rest, een=None):
     for m in teams:
         o = plan[0] if m["ik"] else P.opstelling(spelers, xp, m["squad"], gw)
         uit["teams"].append({"entry": m["entry"], "ik": m["ik"], "team": m["team"], "elf": o["elf"], "bank": o["bank_ids"],
-                             "cap": o["cap"], "vice": o["vice"]})
+                             "cap": o["cap"], "vice": o["vice"], "chips": sorted(m["chips"]), "vrij": m["vrij"], "geld": r(m["bank"], 1)})
+        if kans:                                 # de volledige naspeling: kans op de titel, de eerste drie, en waar hij uitkomt
+            k = kans[m["entry"]]
+            uit["teams"][-1].update(een=r(k["een"], 4), drie=r(k["drie"]), punten=round(k["punten"]))
         if m["ik"]:                              # waar de kansen van het plan bij horen
             uit["teams"][-1].update(chip=plan[0]["chip"], hits=plan[0]["hits"])
     return uit
@@ -861,7 +864,7 @@ def main():
            "pos": {str(i): spelers[i]["p"] for i in r0["elf"] + r0["bank_ids"]},
            "nu": teksten, "chips": chips, "strategie": naam, "toets": TOETS,
            "curve": voor_de_curve(d, spelers, teams, plan[:HORIZON], lees(os.path.join(_STATE, "minuten_invoer.json"), {})),
-           "meter": meter_data(d, sim, spelers, teams, plan, ijk2.get("rest"), round(float(hier[ik["entry"]]["een"]), 4)),
+           "meter": meter_data(d, sim, spelers, teams, plan, ijk2.get("rest"), hier),
            "kans": {"een": pct(hier[ik["entry"]]["een"]), "drie": pct(hier[ik["entry"]]["drie"]),
                     "plek": round(hier[ik["entry"]]["plek"], 1), "niets": pct(kans2["niets"][ik["entry"]]["een"]),
                     "punten": round(hier[ik["entry"]]["punten"]), "punten_niets": round(kans2["niets"][ik["entry"]]["punten"]),

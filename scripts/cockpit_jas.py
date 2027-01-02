@@ -13,6 +13,8 @@ verandert het hier mee. Dit bestand legt er alleen een jas overheen:
                     rekenwerk staat in cockpit_reken.mjs
   cockpit_meter.mjs de meter bij Aanvoerder: speelt de gameweek na op de pagina
   cockpit_plan.js   Transfers, Plan: het ene advies uit transferplan.py
+  cockpit_balk.js   de balk met je kansen bij Mijn team en Transfers
+  cockpit_kansen.js Data, Kansen: dezelfde kansen voor elk team in de league
 
 Gebruik:  jas(render_web(data)) geeft de complete pagina terug.
 """
@@ -111,5 +113,5 @@ def jas(html):
     html = html.replace("klik hem aan", "tik hem aan").replace("Hover over een", "Tik op een").replace("Zweef erover om", "Tik erop om")
     html = html.replace('>Gameweek ${g}${extra?", "+extra:""}', ">GW${g}").replace("⇆</button>", '${ik("wissel",19)}</button>')
     k = html.rindex("\n})();\n</script>")
-    html = html[:k] + "\n" + lees("cockpit_jas.js") + rekenwerk(lees) + lees("cockpit_team.js") + lees("cockpit_plan.js") + lees("cockpit_balk.js") + html[k:]
+    html = html[:k] + "\n" + lees("cockpit_jas.js") + rekenwerk(lees) + lees("cockpit_team.js") + lees("cockpit_plan.js") + lees("cockpit_balk.js") + lees("cockpit_kansen.js") + html[k:]
     return "<!doctype html>\n" + KOP + html

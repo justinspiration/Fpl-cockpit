@@ -72,3 +72,13 @@ test('wie niets verwacht speelt niet en wordt vervangen',()=>{
   const S={n:1,P:{},K:{}}, t=M.teams[0]; [...t.elf,...t.bank].forEach(i=>{ S.P[i]=[i]; S.K[i]=[1]; }); delete S.P[10]; delete S.K[10];
   assert.equal(teamscore(M,S,t)[0],t.elf.reduce((a,b)=>a+b,0)+8-10+7);
 });
+
+/* Alle teams naast elkaar, voor de pagina Data. */
+test('kansen van iedereen: elke kolom telt op tot 100%, jij gelijk aan de balk, rivalen zoals de volledige naspeling',()=>{
+  const T=M.teams.map((t,i)=>({...t,een:[.2,.5,.3][i]})), m=maakMeter({...M,teams:T,een:.2},[],5000), a=m.alle(T[0]), b=m.bereken(T[0]);
+  for(const k of ['win','laatst','een','onder']) assert.ok(Math.abs(a.reduce((s,u)=>s+u[k],0)-1)<1e-6,k);
+  for(const k of ['win','laatst','een','onder','gem']) assert.ok(Math.abs(a[0][k]-b[k])<.002*(k==='gem'?10:1),k);
+  a.forEach((u,i)=>assert.ok(Math.abs(u.een-T[i].een)<.012,`${i}: ${u.een}`));
+  const l=m.alle(T[0],{later:30}); assert.ok(l[0].een<a[0].een&&l[1].een>a[1].een&&l[1].win===a[1].win);
+  const r=liveMeter({...M,teams:T,een:.2},feed(2,90,0,0,{8:30}),500,m.ijk); assert.ok(Math.abs(r.alle[0].win-1)<1e-9); assert.equal(r.alle.length,3); assert.ok(Math.abs(r.alle[0].een-r.een)<.002);
+});
