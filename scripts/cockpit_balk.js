@@ -1,7 +1,7 @@
 /* ══ DE BALK: wat elke wijziging met je kansen doet ══════════════════════════
    Staat op Mijn team en Transfers. Vergelijkt het team dat nu klaarstaat met je team in FPL,
    over dezelfde 10.000 naspelingen (cockpit_meter.mjs). */
-const WKVAK=[["win","GW winnen",1],["laatst","laatste in GW",-1],["een","league winnen",1,1],["onder","onderaan eindigen",-1,1]];
+const WKVAK=[["win","GW winnen",1],["laatst","laatste in GW",-1],["drie","top 3 halen",1],["een","league winnen",1,1]];
 const wkAan=()=>mtData()&&Date.now()<new Date(D.deadline_utc);
 const wkNaam=id=>esc(D.db.find(p=>p.id===id)?.n||"");
 { const maak=()=>Object.assign(document.createElement("section"),{className:"wkb",hidden:true});
@@ -11,7 +11,7 @@ const wkNaam=id=>esc(D.db.find(p=>p.id===id)?.n||"");
 /* Het team zoals het nu in FPL staat, en het team dat hier klaarstaat. */
 function wkStand(lijst,geld,chip){ const b=bandVan(PLANGW,lijst); return mtRij(lijst,b.cap?.id,b.vice?.id,geld,chip); }
 function wkBasis(){ const l=herordenBank(D.squad.map(p=>({...p}))); return mtRij(l,l.find(p=>p.cap)?.id,l.find(p=>p.vice)?.id,D.budget_info?.bank_nu??D.entry?.bank??0,null); }
-const wkReken=(m,s)=>{ const r=m.bereken(s.rij,{later:s.later||0}); if(s.later==null) r.een=r.onder=null; return r; };
+const wkReken=(m,s)=>{ const r=m.bereken(s.rij,{later:s.later||0}); if(s.later==null) r.een=r.drie=r.onder=null; return r; };
 /* Verschil in procentpunt. Onder deze grens kan het toeval zijn. */
 function wkVerschil(nu,was,k,goed,fijn){
   if(nu[k]==null||was[k]==null) return null;
@@ -38,7 +38,7 @@ function tekenBalk(){
   if(!wkAan()){ vak.hidden=true; return; }
   const M=mtData(), m=mtKlaar(M), lijst=squadInGW(PLANGW), was=wkBasis(), nu=wkStand(lijst), rw=m&&wkReken(m,was), rn=m&&wkReken(m,nu), z=wkTekst(was,lijst,nu);
   vak.hidden=p==="transfers"&&SUBKEUS.transfers==="plan"&&!z.length&&!LEEG.length; if(vak.hidden) return;      // dan staat je kans al in het plan
-  vak.innerHTML=`<div>${WKVAK.map(([k,t,goed,fijn])=>{ const d=m&&z.length?wkVerschil(rn,rw,k,goed,fijn):null; return `<span><b>${m?mtPct(rn[k],fijn):"…"}${d&&d.k?`<i class="${d.k}">${d.t}</i>`:""}</b>${t.replace("GW","GW"+M.gw)}</span>`; }).join("")}</div>
+  vak.innerHTML=`<div>${WKVAK.map(([k,t,goed,fijn])=>{ const d=m&&z.length?wkVerschil(rn,rw,k,goed,fijn||k==="drie"):null; return `<span><b>${m?mtPct(rn[k],fijn):"…"}${d&&d.k?`<i class="${d.k}">${d.t}</i>`:""}</b>${t.replace("GW","GW"+M.gw)}</span>`; }).join("")}</div>
     <p>${LEEG.length?`Kies nog een vervanger voor ${LEEG.map(x=>esc(x.n)).join(" en ")}. Tot dan reken ik met je oude team.`:z.length?`Je wijziging: ${z.join(". ")}.${rn?.een===null?" Wat deze chip voor de league doet, staat bij Plan.":""}`:"Je team in FPL. Wijzig iets en zie wat het doet."}</p>`;
   if(m) wkLijst(m);
 }
@@ -59,7 +59,7 @@ function wkLijst(m){
     while(rij.length&&performance.now()-t<24){ const v=rij.shift(), [u,i]=v.dataset.in?[+v.dataset.uit,+v.dataset.in]:(v.querySelector("[data-lnplan]")?.dataset.lnplan||"").split(":").map(Number);
       const inn=D.db.find(p=>p.id===i), uit=lijst.find(p=>p.id===u); if(!inn||!uit) continue;
       const l=wkMet(lijst.map(p=>({...p})),u,inn); if(!l) continue;
-      const s=wkStand(l,geld+verkoopPrijsVan(uit)-inn.c), straf=4*(s.rij.hits-was.rij.hits), r=wkReken(m,s), d=[["win",`GW${M.gw} winnen`],["een","league winnen",1]].map(([k,t,f])=>[t,wkVerschil(r,nu,k,1,f)]).filter(x=>x[1]);
+      const s=wkStand(l,geld+verkoopPrijsVan(uit)-inn.c), straf=4*(s.rij.hits-was.rij.hits), r=wkReken(m,s), d=[["win",`GW${M.gw} winnen`],["drie","top 3 halen",1]].map(([k,t,f])=>[t,wkVerschil(r,nu,k,1,f)]).filter(x=>x[1]);
       let b=v.querySelector(".wkk"); if(!b){ b=document.createElement("div"); b.className="wkk"; v.dataset.in?v.append(b):v.querySelector(".ln-voet").before(b); }
       b.innerHTML=d.map(([t,x])=>`<span>${t} <b class="${x.k}">${x.t}${x.k?"%":""}</b></span>`).join("")+(straf>0?`<span>kost ${straf} strafpunten</span>`:""); }
     if(rij.length) setTimeout(stap,0); };

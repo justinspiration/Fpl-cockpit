@@ -95,3 +95,55 @@ button.knr{cursor:pointer}button.knr:active{opacity:.75}
 @media(max-width:359px){.knr{grid-template-columns:minmax(0,1fr) repeat(4,49px)}.knr .c{font-size:17px}.knr.kop button{font-size:12px}}
 @media(min-width:900px){.kn{padding:22px 20px 18px}.knr{grid-template-columns:minmax(0,1fr) repeat(var(--k),104px);gap:5px;padding-left:12px}.knr .w{display:grid}.knr.kop .w{display:block}.knr .c{font-size:22px}.knr.kop button{font-size:14px}.knelf{grid-template-columns:repeat(4,minmax(0,1fr))}.knd{padding:6px 12px 18px}}
 @media(min-width:900px){.knd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}.knd>:is(h4,p){grid-column:1/-1}}
+
+/* ── Nog te doen in FPL ── */
+.tkn{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;margin:0 0 12px;color:var(--fg)}
+.jas .tkn h2{font:italic 900 22px/1.05 var(--kop);margin:0;padding:0;border:0;display:flex;align-items:center;gap:8px;color:var(--fg)}
+.tkn p{margin:5px 0 6px;font-size:14px;line-height:1.4;color:var(--fg-2)}
+.tkn p.tkv{margin:8px 0 0;font-size:13px}
+.tkr{display:flex;align-items:center;gap:12px;min-height:56px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.tkr input{position:absolute;opacity:0;width:1px;height:1px}
+.tkr>i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--fg-3);display:grid;place-items:center}
+.tkr input:checked+i{background:#7a1287;border-color:#7a1287}
+.tkr input:checked+i::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+.tkr input:focus-visible+i{outline:3px solid #b04fc0;outline-offset:2px}
+.tkr span{flex:1;min-width:0}.tkr small{display:block;font-size:13px;line-height:1.3;color:var(--fg-2);font-weight:500}
+.tkr b{display:block;font-size:16px;line-height:1.25;font-weight:700}
+.tkr strong{flex:none;text-align:right;font:italic 900 24px/1 var(--kop)}.tkr strong small{font:500 12.5px/1.3 Barlow,sans-serif}.tkr strong.nul{font:600 13px/1.3 Barlow,sans-serif;color:var(--fg-2)}
+.tkr input:checked~span b{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--fg-2)}
+.tkr input:checked~strong{opacity:.45}
+.tkn summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--fg-2);cursor:pointer}.tkn.klaar{padding-bottom:4px}
+@media(min-width:900px){.tkn{padding:18px 24px 14px}.tkl{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
+/* Dezelfde twee regels staan al bij Nog te doen. */
+body:has(#tkbox:not([hidden])) .ptvoet .impact{display:none}
+
+/* ── Data: tweede rij en Rivalen ── */
+.subrij{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:4px 0 10px;padding:3px;border-radius:23px;background:var(--spoor)}.subrij::-webkit-scrollbar{display:none}.subrij[hidden]{display:none}
+.subrij button{flex:1 0 auto;min-height:40px;padding:0 12px;border:0;border-radius:20px;background:none;color:var(--fg-2);font:600 14px/1 Barlow,sans-serif;cursor:pointer}.subrij button b{font-weight:600}.subrij button span{display:none}
+.subrij button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 24%,var(--card));color:var(--fg)}
+#rvbox{margin-top:10px}
+.rvh p{max-width:46ch}
+.rvr{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:56px;padding:4px 8px;border:0;border-top:1px solid var(--line-2);background:none;color:inherit;font:inherit;text-align:left}
+button.rvr{cursor:pointer}button.rvr:active{opacity:.75}.rvr[aria-expanded="true"]{border-radius:12px;background:var(--ink-3)}
+.rvr>i{font:italic 900 20px/1 var(--kop);color:var(--fg-2)}.rvr b{display:block;font-size:16px;font-weight:600}.rvr small{font-size:13.5px;color:var(--fg-2)}
+.rvr strong{font:italic 900 25px/1 var(--kop);font-variant-numeric:tabular-nums}.rvr.ik{background:var(--accent-dim);border-radius:12px;border-color:transparent}
+.rvs{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;min-height:56px;padding:4px 0;border:0;border-bottom:1px solid var(--line-2);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rvs b{display:block;font-size:15.5px;font-weight:600}.rvs small{font-size:13.5px;color:var(--fg-2)}.rvs strong{font:italic 900 21px/1 var(--kop);font-variant-numeric:tabular-nums}
+.rvs .lvf{width:38px;height:46px;overflow:hidden}.rvs .lvf img{height:46px}
+.knd>.rvd{display:block;border:0;padding:0;min-height:0}
+#rvbox{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:900px){#rvbox{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.rvh{grid-template-columns:minmax(0,1fr)}.rvh .plgr>b{font-size:72px}}
+/* Voorspellingen: wat op Plan en Rivalen staat, hoort hier niet nog eens. */
+[data-sub="hud"] :is(.hud-kpi,.hud-kpis,[data-hud="besluit"],[data-hud="rivalen"],[data-hud="elo"],[data-hud="bronnen"]){display:none}
+[data-sub="hud"] [data-hud="punten"]{order:-1}
+@media(max-width:899px){[data-sub="hud"] table{min-width:0!important}[data-sub="hud"] table :is(th,td){padding-inline:5px}}
+/* Dichte kaarten */
+.jas [data-vouw]>:is(h2,h3,h4){cursor:pointer;min-height:44px;display:flex;align-items:center;margin:0}
+.jas :is(.ins,.pfblok)[data-vouw]>h4::after,.jas [data-vouw]>:is(h2,h3,h4)::after{content:"";display:block;flex:none;width:9px;height:9px;margin:4px 4px 0 auto;align-self:center;border:solid var(--fg-2);border-width:0 2px 2px 0;transform:rotate(225deg)}
+.jas :is(.ins,.pfblok)[data-vouw].dicht>h4::after,.jas [data-vouw].dicht>:is(h2,h3,h4)::after{transform:rotate(45deg);margin-top:-4px}
+.jas [data-vouw].dicht>:not(h2,h3,h4){display:none!important}.jas :is(.ins,.pfblok)[data-vouw]:not(.dicht)>h4+p{display:block}
+.jas .card[data-vouw]>h2{flex-wrap:nowrap}.jas .card[data-vouw].dicht{padding-block:10px;display:block}.jas .card[data-vouw].dicht>h2 .tag,.jas .dicht>h4 .pfseiz{display:none}
+@media(max-width:899px){.pfblok table :is(th,td){padding-inline:5px;white-space:normal}.pfblok table{min-width:0!important}.jas .pfvoor table :is(th,td){padding:8px 3px;font-size:13px}.jas .pfvoor .pfmarkt,.jas .pfvoor table tr>:is(:nth-child(3),:nth-child(4)){display:none}}
+@media(min-width:900px){#profielbox>.pfblok[data-vouw]{grid-column:span 6;align-self:start}#profielbox>.pfblok[data-vouw]:not(.dicht,.pfvoor){grid-column:1/-1}}
+/* Terugblik: de kans op de top 3 staat al bij Rivalen. */
+[data-sub="terug"] .doel2 .dk:first-child{display:none}[data-sub="terug"] .doel2{grid-template-columns:minmax(0,1fr)}

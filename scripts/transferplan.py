@@ -44,7 +44,11 @@ DREMPEL = 1.0             # zoveel moet wisselen minstens opleveren tegenover wa
 NASPELEN = 32000          # aantal keer dat we de rest van het seizoen naspelen
 RONDES = 8                # verdeeld over zoveel rondes, elk met andere keuzes van de rivalen
 KENNIS = 3.3              # een Wildcard met kennis van drie weken oud scoort 3,3 per week minder (GW7-18, 34 teams)
-WINST_MIN = 0.005         # zoveel moet de kans op plek 1 minstens stijgen voor een riskanter plan
+WINST_MIN = 0.01          # zoveel moet de kans op de top 3 minstens stijgen voor een riskanter plan
+TITEL_MAX = 0.01          # zoveel mag de kans op plek 1 daarbij hoogstens dalen
+PUNT_MAX = 1.0            # en zoveel punten over het seizoen: in GW7-18 leverde afwijken zelf geen punten op
+GELIJK = 0.3              # minder verschil in verwachte punten tussen twee aanvoerders is geen verschil
+LICHT = 0.08              # zoveel zwaarder telt een speler die geen enkele rivaal boven Justin heeft (de helft ervan)
 KIJK = 4                  # verschillende manieren waarop elke rivaal het seizoen kan uitspelen
 RUIS = 0.08               # zo ver wijken rivalen van onze verwachting af; dan scoren ze in GW7-18 wat ze echt scoorden
 RUIS_MANAGER = 1.0        # punten per week die een manager structureel beter of slechter kan zijn
@@ -239,11 +243,14 @@ def maak_plannen(spelers, ik, gws, later, rivalen, workers=4, tijd=45):
         args = (mee, xp, set(ik["squad"]), ik["bank"], ik["vrij"], gws)
         import rivalen as R
         basis = dict(niet_weg={i: R.VERS for i in ik.get("vers") or []}, chips=ik["chips"], vrijteams=vrij, later={k: v[0] for k, v in later.items()}, tijd=tijd, gat=0.001)
+        licht = nadruk_op(mee, rivalen, ik, LICHT)
         taken = [("punten", args, basis), ("wachten", args, dict(basis, rollen=True)),
                  ("afwijken", args, dict(basis, nadruk=nadruk_op(mee, rivalen, ik, 0.15))),
+                 ("licht", args, dict(basis, nadruk=licht)),
                  ("dekken", args, dict(basis, nadruk=nadruk_op(mee, rivalen, ik, -0.15)))]
         if "wildcard" in ik["chips"]:
             taken += [("wildcard%d" % g, args, dict(basis, vast={"wildcard": g})) for g in gws[:6]]
+            taken += [("licht_wildcard%d" % g, args, dict(basis, nadruk=licht, vast={"wildcard": g})) for g in gws[2:6]]
             taken.append(("geen_wildcard", args, dict(basis, vast={"wildcard": 99})))
         uit = {}
         for naam, r, t in pool.imap_unordered(_los, taken, chunksize=1):
@@ -400,8 +407,7 @@ def _ronde(args):
                 + chippunten(chips, plan, later, n, np.random.default_rng(geluk[ik["entry"]])))
         alle = {**tot, ik["entry"]: mijn}
         uit[naam] = N.plekken(alle)
-        beste = np.max([v for e, v in tot.items()], axis=0)
-        eerste[naam] = float((mijn > beste).mean())
+        eerste[naam] = tuple(uit[naam][ik["entry"]][k] for k in ("een", "drie", "punten"))
         if naam == "plan":                           # alles behalve deze gameweek, voor de meter
             nu_gw[ik["entry"]] = weken[:, 0]
             rest = np.stack([alle[m["entry"]] - nu_gw[m["entry"]] for m in teams], axis=1)
@@ -409,8 +415,8 @@ def _ronde(args):
 
 
 def reken_kansen(d, sim, spelers, teams, plannen, later, prog, nu, n=NASPELEN, zaad=20, rondes=RONDES, workers=4):
-    """Kans op plek 1 per plan. Wat rivalen kiezen weegt zwaarder dan het toeval binnen één ronde,
-    daarom meerdere rondes met andere keuzes. `eerste` geeft per plan de kans in elke ronde."""
+    """Kans op plek 1 en op de top 3 per plan. Wat rivalen kiezen weegt zwaarder dan het toeval binnen één ronde,
+    daarom meerdere rondes met andere keuzes. `eerste` geeft per plan (plek 1, top 3, punten) in elke ronde."""
     import numpy as np
     with Pool(workers) as pool:
         r = pool.map(_ronde, [(d, sim, spelers, teams, plannen, later, prog, nu, n // rondes, zaad + 100 * k)
@@ -426,16 +432,17 @@ def reken_kansen(d, sim, spelers, teams, plannen, later, prog, nu, n=NASPELEN, z
 
 
 def kies(plannen, eerste, basis="punten"):
-    """Het plan met de grootste kans op plek 1. Van het plan met de meeste punten wijken we alleen af als de
-    winst minstens een half procentpunt is en over de rondes heen duidelijk groter dan het toeval."""
+    """Het plan met de grootste kans op de top 3. Van de basis wijken we alleen af als de winst minstens een
+    procentpunt is, over de rondes heen duidelijk groter dan het toeval, en het plan hoogstens een punt
+    kans op de titel en een punt in de stand kost."""
     import numpy as np
     best, winst = basis, 0.0
     for naam in plannen:
         if naam in (basis, "niets"):
             continue
-        v = eerste[naam] - eerste[basis]
+        titel, v, punten = (eerste[naam] - eerste[basis]).T
         fout = float(v.std(ddof=1)) / np.sqrt(len(v))
-        if v.mean() >= max(WINST_MIN, 2.5 * fout) and v.mean() > winst:
+        if v.mean() >= max(WINST_MIN, 2.5 * fout) and v.mean() > winst and titel.mean() >= -TITEL_MAX and punten.mean() >= -PUNT_MAX:
             best, winst = naam, float(v.mean())
     return best, winst
 
@@ -627,7 +634,7 @@ def bewaar_advies(state, d, uit, nu):
             "in": [m["in"]["id"] for m in uit["zetten"]],
             "hits": eerste["hits"], "aanvoerder": eerste["aanvoerder_id"]}
         for k, v in (("chip", eerste.get("chip")), ("vice", eerste.get("vice_id")), ("elf", eerste.get("elf")),
-                     ("bank", eerste.get("bank_ids")), ("pos", uit.get("pos")), ("kans", (uit.get("kans") or {}).get("een"))):
+                     ("bank", eerste.get("bank_ids")), ("pos", uit.get("pos")), ("kans", (uit.get("kans") or {}).get("een")), ("top3", (uit.get("kans") or {}).get("drie"))):
             if v is not None:
                 state[str(d["gw"])][k] = v
     return state
@@ -715,7 +722,7 @@ def chipweken(chips, plan, later, gw):
 def nu_tekst(spelers, ik, plan, later, verschil, chips, kansen=None):
     """De drie regels bovenaan: transfer, chip en aanvoerder, elk met de reden erbij.
 
-    kansen: (zonder, met) kans op plek 1 in hele procenten, als het plan om die kans gekozen is."""
+    kansen: (zonder, met) kans op de top 3 in hele procenten, als het plan om die kans gekozen is."""
     r, g = plan[0], plan[0]["gw"]
     e = lambda i: spelers[i]["gw"].get(g, 0.0)
     pt = lambda x: ("%.1f" % x).replace(".", ",")
@@ -728,7 +735,7 @@ def nu_tekst(spelers, ik, plan, later, verschil, chips, kansen=None):
                   HORIZON, pt(verschil), ", na aftrek van %d strafpunten" % (4 * r["hits"]) if r["hits"] else "")}
         if kansen and verschil < DREMPEL:
             tr["tekst"] = ("In punten maakt het weinig uit, maar je wijkt hiermee af van je rivalen." if kansen[0] == kansen[1] else
-                           "In punten maakt het weinig uit, maar met dit plan gaat je kans op plek 1 van %d%% naar %d%%." % kansen)
+                           "In punten maakt het weinig uit, maar met dit plan gaat je kans op de top 3 van %d%% naar %d%%." % kansen)
     else:
         eerst = next((x for x in plan[1:HORIZON] if x["in_id"]), None)
         tr = {"titel": "Bewaar je transfer",
@@ -745,9 +752,9 @@ def nu_tekst(spelers, ik, plan, later, verschil, chips, kansen=None):
     v = e(r["cap"]) - e(tweede)
     ca = {"titel": spelers[r["cap"]]["n"], "id": r["cap"], "vice": r["vice"],
           "tekst": "Verwacht %s punten, %s. Reserve: %s." % (
-              pt(e(r["cap"])), "%s meer dan %s" % (pt(v), spelers[tweede]["n"]) if v > 0.05 else
-              "bijna gelijk aan %s, maar hij geeft je meer kans op plek 1" % spelers[tweede]["n"] if v < -0.05 else
-              "gelijk aan %s" % spelers[tweede]["n"], spelers[r["vice"]]["n"])}
+              pt(e(r["cap"])), "%s meer dan %s" % (pt(v), spelers[tweede]["n"]) if v >= GELIJK else
+              "minder dan %s, maar hij geeft je meer kans op de top 3" % spelers[tweede]["n"] if v <= -GELIJK else
+              "vrijwel gelijk aan %s met %s" % (spelers[tweede]["n"], pt(e(tweede))), spelers[r["vice"]]["n"])}
     return {"transfer": tr, "chip": ch, "aanvoerder": ca}
 
 
@@ -822,7 +829,7 @@ def main():
     if oud and naam not in ("vorig", basis) and kies({"vorig": 1}, eerste, basis)[0] == "vorig" \
             and kies({naam: 1}, eerste, "vorig")[0] == "vorig":
         naam = "vorig"                                # het nieuwe plan is niet duidelijk beter: blijf erbij
-    for k in sorted(kans, key=lambda k: -kans[k][ik["entry"]]["een"]):
+    for k in sorted(kans, key=lambda k: -kans[k][ik["entry"]]["drie"]):
         x = kans[k][ik["entry"]]
         print("  %-14s plek 1 %4.1f%%  top 3 %4.1f%%  punten %.0f%s" % (k, 100 * x["een"], 100 * x["drie"], x["punten"], "  <" if k == naam else ""))
     # Uit elf plannen wint er altijd wel een door geluk. Een riskanter plan moet het daarom nog eens waarmaken
@@ -838,7 +845,7 @@ def main():
         kans2, eerste2, ijk2 = reken(keus, 10020)
         if naam == basis or kies({"plan": 1}, eerste2, "basis")[0] == "plan":
             break
-        print("  %s hield geen stand in nieuwe rondes: %.1f%% tegen %.1f%%" % (naam, 100 * eerste2["plan"].mean(), 100 * eerste2["basis"].mean()))
+        print("  %s hield geen stand in nieuwe rondes: %.1f%% tegen %.1f%%" % (naam, 100 * eerste2["plan"][:, 1].mean(), 100 * eerste2["basis"][:, 1].mean()))
     band, _w = kies({k: v for k, v in keus.items() if k[0] == "c"}, eerste2, "plan")
     plan = keus[band]
     fouten = klopt(spelers, ik, plan)
@@ -850,13 +857,14 @@ def main():
         x = kans2.get("nu_" + c["chip"])
         if x:
             basis_, x = kans2["plan"][ik["entry"]], x[ik["entry"]]
-            c["nu"] = {"een": round(100 * x["een"], 1), "plan": round(100 * basis_["een"], 1), "punten": round(x["punten"] - basis_["punten"], 1)}
+            c["nu"] = {"een": round(100 * x["een"], 1), "plan": round(100 * basis_["een"], 1),
+                       "drie": round(100 * x["drie"], 1), "plan_drie": round(100 * basis_["drie"], 1), "punten": round(x["punten"] - basis_["punten"], 1)}
         c["rivalen"] = sum(c["chip"] in m["chips"] for m in rivalen)
     if naam != "wachten" and r0["in_id"]:
-        verschil = round(ruw[naam]["waarde"] - ruw["wachten"]["waarde"], 2) if naam in ruw and not naam.startswith(("afwijken", "dekken")) else \
+        verschil = round(ruw[naam]["waarde"] - ruw["wachten"]["waarde"], 2) if naam in ruw and not naam.startswith(("afwijken", "licht", "dekken")) else \
             round(acht(plan) - acht(plannen["wachten"]), 2)
     teksten = nu_tekst(spelers, ik, plan, later, verschil, chips,
-                      None if naam == basis else tuple(round(100 * kans2[k][ik["entry"]]["een"]) for k in ("basis", band)))
+                      None if naam == basis else tuple(round(100 * kans2[k][ik["entry"]]["drie"]) for k in ("basis", band)))
     besluit = "wissel" if r0["in_id"] else "rol"
     if r0["chip"] == "wildcard":
         advies = "Speel je Wildcard: %d wissels." % len(r0["in_id"])
@@ -879,13 +887,13 @@ def main():
            "curve": voor_de_curve(d, spelers, teams, plan[:HORIZON], lees(os.path.join(_STATE, "minuten_invoer.json"), {})),
            "meter": meter_data(d, sim, spelers, teams, plan, ijk2.get("rest"), hier, later),
            "kans": {"een": pct(hier[ik["entry"]]["een"]), "drie": pct(hier[ik["entry"]]["drie"]),
-                    "plek": round(hier[ik["entry"]]["plek"], 1), "niets": pct(kans2["niets"][ik["entry"]]["een"]),
+                    "plek": round(hier[ik["entry"]]["plek"], 1), "niets": pct(kans2["niets"][ik["entry"]]["een"]), "niets_drie": pct(kans2["niets"][ik["entry"]]["drie"]),
                     "punten": round(hier[ik["entry"]]["punten"]), "punten_niets": round(kans2["niets"][ik["entry"]]["punten"]),
                     "alle": alle, "keren": NASPELEN, "ijk": ijk},
            "aanvoerders": sorted(({"id": x[0]["cap"], "n": spelers[x[0]["cap"]]["n"], "xp": round(e0(x[0]["cap"]), 1),
-                                   "een": round(100 * kans2[k][ik["entry"]]["een"], 1)}
+                                   "een": round(100 * kans2[k][ik["entry"]]["een"], 1), "drie": round(100 * kans2[k][ik["entry"]]["drie"], 1)}
                                   for k, x in keus.items() if k == "plan" or k[0] == "c"), key=lambda x: -x["xp"]),
-           "varianten": [{"naam": k, "een": round(100 * v[ik["entry"]]["een"], 1), "punten": round(v[ik["entry"]]["punten"])}
+           "varianten": [{"naam": k, "een": round(100 * v[ik["entry"]]["een"], 1), "drie": round(100 * v[ik["entry"]]["drie"], 1), "punten": round(v[ik["entry"]]["punten"])}
                          for k, v in kans.items()],
            "dubbel": dict({k: verwacht.get(k) for k in ("dubbel", "leeg", "bevestigd", "gezien_op", "bronnen", "finale_gw")},
                           finale={c: pct(k) for c, k in B.finale(verwacht, sterkte).items()}),
@@ -899,7 +907,7 @@ def main():
     uit["opgeleverd"] = terugblik(state, lees(HISTORIE, {}), archief)
     with open(UIT, "w", encoding="utf-8") as f:
         json.dump(uit, f, ensure_ascii=False, indent=1)
-    print("  [%3.0fs] %s Kans op plek 1: %d%% (niets doen %d%%)" % (time.time() - t0, advies, uit["kans"]["een"], uit["kans"]["niets"]))
+    print("  [%3.0fs] %s Kans op de top 3: %d%% (niets doen %d%%), op plek 1: %d%%" % (time.time() - t0, advies, uit["kans"]["drie"], uit["kans"]["niets_drie"], uit["kans"]["een"]))
     for r in uit["beste"]["plan"][:HORIZON]:
         print("  GW%d: uit %s | in %s | %s | C %s | hits %d | bank %.1f | vrij %d" % (
             r["gw"], r["uit"] or "-", r["in"] or "-", r["chip"] or "geen chip", r["aanvoerder"], r["hits"], r["bank"], r["vrij"]))

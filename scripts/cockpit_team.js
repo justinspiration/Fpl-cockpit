@@ -52,7 +52,7 @@ function lmKaart(F,f){
   const T=D.transferplan||{}, M=[T.meter,T.meter_live].find(m=>m?.rest&&m.gw===F.gw); if(!M||f==="klaar") return "";
   if(LM.tijd!==F.tijd&&!LM.loopt){ LM.loopt=true; setTimeout(()=>{ try{ const ijk=M.een?LM.ijk??=MTR.maakMeter(M,[],8000).ijk:{}; LM.uit=MTR.liveMeter(M,F,8000,ijk); }catch(e){ LM.uit=null; } LM.tijd=F.tijd; LM.loopt=false; if(teamSub()==="live") tekenLive(); if(typeof tekenKansen==="function") tekenKansen(); },60); }
   const r=LM.uit; if(LM.tijd===F.tijd&&!r) return "";
-  return `<section class="lvmt" aria-live="polite"><h3>Je kansen nu</h3><div>${[[`GW${F.gw} winnen`,"win"],[`laatste in GW${F.gw}`,"laatst"],["league winnen","een",1],["onderaan eindigen","onder",1]].map(([t,k,x])=>`<span><b>${r?mtPct(r[k],x):"…"}</b>${t}</span>`).join("")}</div></section>`;
+  return `<section class="lvmt" aria-live="polite"><h3>Je kansen nu</h3><div>${[[`GW${F.gw} winnen`,"win"],[`laatste in GW${F.gw}`,"laatst"],["top 3 halen","drie"],["league winnen","een",1]].map(([t,k,x])=>`<span><b>${r?mtPct(r[k],x):"…"}</b>${t}</span>`).join("")}</div></section>`;
 }
 function tekenLive(){
   const box=document.getElementById("lvbox"), F=LV.feed;
@@ -121,13 +121,13 @@ function mtKlaar(M){
 function mtKansen(M,lijst,K,nu){
   const m=mtKlaar(M); if(!m) return null;
   const vice=c=>c===nu.cap?.id?nu.vice?.id:nu.cap?.id??nu.vice?.id, uit=new Map();
-  K.forEach(x=>{ const {rij,later}=mtRij(lijst,x.p.id,vice(x.p.id)), r=m.bereken(rij,{later:later||0}); if(later==null) r.een=r.onder=null; uit.set(x.p.id,r); });
+  K.forEach(x=>{ const {rij,later}=mtRij(lijst,x.p.id,vice(x.p.id)), r=m.bereken(rij,{later:later||0}); if(later==null) r.een=r.drie=r.onder=null; uit.set(x.p.id,r); });
   return {m,uit,rij:c=>mtRij(lijst,c,vice(c)).rij};
 }
 function mtKaart(M,K,Q,nu){
   if(!K.some(x=>x.p.id===MT.kies)) MT.kies=K.some(x=>x.p.id===nu.cap?.id)?nu.cap.id:K[0].p.id;
   const x=K.find(y=>y.p.id===MT.kies), r=Q?.uit.get(MT.kies), eigen=MT.kies!==nu.cap?.id&&Q?.uit.get(nu.cap?.id);
-  const vak=(t,k,goed,fijn)=>{ const d=eigen&&wkVerschil(r,eigen,k,goed?1:-1,fijn);
+  const vak=(t,k,goed,fijn)=>{ const d=eigen&&wkVerschil(r,eigen,k,goed?1:-1,fijn||k==="drie");
     return `<div><b>${r?mtPct(r[k],fijn):"…"}</b><span>${t}</span>${d?`<small class="${d.k}">${d.t}</small>`:""}</div>`; };
   // De speler die je week maakt of breekt: wie de meeste rivalen waarschijnlijk de band geven, behalve je eigen keuze.
   const druk=new Map(); M.teams.filter(t=>!t.ik).forEach(t=>MTR.bandkans(M,t).forEach((p,i)=>druk.set(i,(druk.get(i)||0)+p)));
@@ -135,7 +135,7 @@ function mtKaart(M,K,Q,nu){
   const als=(t,f)=>{ const q=Q.m.bereken(Q.rij(MT.kies),{als:f}); return `<div class="mtals"><span>${t}<small>gebeurt in ${mtPct(q.deel)} van de gevallen</small></span><b>${mtPct(q.win)}</b><b>${mtPct(q.laatst)}</b></div>`; };
   return `<section class="mt" aria-live="polite"><h3>Je kansen met ${esc(x.p.n)}</h3>
     <div class="mtkies">${K.slice(0,8).map(y=>`<button type="button" data-mt="${y.p.id}" aria-pressed="${y.p.id===MT.kies}">${esc(y.p.n)}</button>`).join("")}</div>
-    <div class="mtvier">${vak(`GW${M.gw} winnen`,"win",true)}${vak(`laatste in GW${M.gw}`,"laatst",false)}${vak("league winnen","een",true,true)}${vak("onderaan eindigen","onder",false,true)}</div>
+    <div class="mtvier">${vak(`GW${M.gw} winnen`,"win",true)}${vak(`laatste in GW${M.gw}`,"laatst",false)}${vak("top 3 halen","drie",true)}${vak("league winnen","een",true,true)}</div>
     ${eigen?`<p class="mtn">Het verschil is met ${esc(nu.cap.n)}, je aanvoerder van nu.</p>`:""}
     ${Q&&gn?`<div class="mtals kop"><span></span><span>Beste</span><span>Laatste</span></div>${als(`${esc(gn)} haalt 10 of meer`,(S,k)=>S.P[gev][k]>=9.5)}${als(`${esc(gn)} haalt 2 of minder`,(S,k)=>S.P[gev][k]<2.5)}`:""}
     ${nu.cap?.id===MT.kies?"":`<button type="button" class="bkzet" data-bk="c" data-pid="${MT.kies}">Maak ${esc(x.p.n)} aanvoerder</button>`}</section>`;
