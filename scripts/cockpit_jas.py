@@ -88,7 +88,7 @@ def rekenwerk(lees):
     return ("const CR=(()=>{\n" + re.sub(r"(?m)^export ", "", bron)
             + "\nreturn {leagueNu,invloed,fase,kandidaten,bandkeuze};\n})();\n"
             + "const MTR=(()=>{\n" + re.sub(r"(?m)^export ", "", lees("cockpit_meter.mjs"))
-            + "\nreturn {maakMeter,bandkans,liveMeter};\n})();\n")
+            + "\nreturn {maakMeter,bandkans,liveMeter,waardeLater};\n})();\n")
 
 
 def jas(html):
@@ -111,5 +111,5 @@ def jas(html):
     html = html.replace("klik hem aan", "tik hem aan").replace("Hover over een", "Tik op een").replace("Zweef erover om", "Tik erop om")
     html = html.replace('>Gameweek ${g}${extra?", "+extra:""}', ">GW${g}").replace("⇆</button>", '${ik("wissel",19)}</button>')
     k = html.rindex("\n})();\n</script>")
-    html = html[:k] + "\n" + lees("cockpit_jas.js") + rekenwerk(lees) + lees("cockpit_team.js") + lees("cockpit_plan.js") + html[k:]
+    html = html[:k] + "\n" + lees("cockpit_jas.js") + rekenwerk(lees) + lees("cockpit_team.js") + lees("cockpit_plan.js") + lees("cockpit_balk.js") + html[k:]
     return "<!doctype html>\n" + KOP + html

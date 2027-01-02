@@ -88,7 +88,23 @@ Tijdens de gameweek staat dezelfde meter bij Live. Dan rekent hij met de echte t
 punten die er al zijn. Alleen wat nog gespeeld moet worden, wordt nagespeeld. Gebruikt een rivaal in die week
 een chip, dan telt de meter de waarde die hij later mist nog niet mee.
 
-Ter controle: in de grote berekening is de kans op plek 1 met hetzelfde plan 1,7%, in de meter 1,8%.
+De rest van het seizoen is in de meter een benadering. Hij wordt zo verschoven dat de kans op plek 1 bij het plan precies
+die van de grote berekening is (`meter.een`). Zo geven Plan, de balk en Live hetzelfde antwoord.
+
+### De balk: wat een wijziging doet
+
+`cockpit_balk.js` vergelijkt het team dat klaarstaat met je team in FPL, over dezelfde naspelingen. Een verschil onder
+0,3 procentpunt voor de gameweek of 0,1 voor het seizoen heet 'gelijk': dat kan toeval zijn.
+
+Een transfer telt deze week mee via de naspeling en daarna via `waardeLater()`. De volledige berekening (`planner.py`, acht
+weken vooruit met alle transfers) duurt ongeveer negen seconden per team, dus de pagina gebruikt een vuistregel: 0,73 keer de
+beste elf van elke komende week, waarbij elke week verder 26% minder telt, plus 0,72 punt per miljoen op de bank en
+1,31 punt per bewaarde transfer (boven de drie nog 0,72). Die getallen komen uit 130 willekeurige teams die wel helemaal zijn
+doorgerekend. Op 40 andere teams (nul tot twee wissels, `tests/gegevens_later.json`) is de samenhang 0,88 en zit hij
+gemiddeld 0,8 punt over het hele seizoen ernaast. Dat is ongeveer 0,1 procentpunt kans op de league.
+
+Wat de balk niet weet: transfers en chips die rivalen nog doen, en wat een Wildcard voor de league oplevert. Bij een
+Wildcard staat daar daarom een streepje.
 
 ## Het ene plan
 
@@ -157,3 +173,10 @@ daardoor eerder te hoog dan te laag.
 
 `scripts/state/adviezen.json` bewaart het advies van elke deadline. Zodra de punten definitief zijn, staat
 op de pagina Plan wat het advies had gescoord naast wat er echt gescoord is.
+
+## Bookmakers
+
+football-data.co.uk geeft zonder sleutel de gemiddelde quoteringen van de eerstvolgende duels. the-odds-api.com (met sleutel,
+`odds_api_ophalen.py`) is verser en kent ook de gameweek erna; `odds_verwerk.py` legt die eroverheen. Per speler bewaart
+`scripts/state/odds_spelers.json` wat bookmakers betalen voor een goal of assist. Dat telt nog niet mee: eerst vier
+gameweeks ernaast, daarna alleen als de voorspelling er beter van wordt.

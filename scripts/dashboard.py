@@ -1626,7 +1626,7 @@ WEB_SCRIPTS = [
     "voetbaldata_ophalen.py", "odds_api_ophalen.py", "onside_ophalen.py", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "chips.py", "vorm.py",
     "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_stijl.css", "cockpit_jas.js", "cockpit_laden.js",
-    "cockpit_team.js", "cockpit_team.css", "cockpit_reken.mjs", "cockpit_meter.mjs", "cockpit_plan.js", "cockpit_plan.css",
+    "cockpit_team.js", "cockpit_team.css", "cockpit_reken.mjs", "cockpit_meter.mjs", "cockpit_plan.js", "cockpit_plan.css", "cockpit_balk.js",
     "transferplan.py", "planner.py", "rivalen.py", "naspelen.py", "controle_cijfers.py",
 ]
 # Gegevens die de scripts nodig hebben maar niet zelf ophalen: jouw id's, de

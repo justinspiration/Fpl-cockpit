@@ -79,8 +79,9 @@ export function speel(M,ids,n,zaad=7,stand=null){
 export function teamscore(M,S,{elf,bank,cap,vice,chip=null,hits=0},capVan=null){
   const {P,K,n}=S, uit=new Float32Array(n), pos=i=>M.spelers[i]?.[1], keer=chip==="3xc"?2:1, LAAG={GKP:1,DEF:3,MID:2,FWD:1};
   const E=elf.filter(i=>P[i]), B=bank.filter(i=>P[i]), vast={GKP:0,DEF:0,MID:0,FWD:0}; elf.forEach(i=>{ const p=pos(i); if(p) vast[p]++; });
+  const nooit=elf.filter(i=>!P[i]&&pos(i)).map(pos);          // wie deze week niets verwacht, speelt niet
   for(let k=0;k<n;k++){
-    let t=0, weg=null; for(const i of E){ if(K[i][k]) t+=P[i][k]; else (weg||={GKP:0,DEF:0,MID:0,FWD:0})[pos(i)]++; }
+    let t=0, weg=null; for(const p of nooit) (weg||={GKP:0,DEF:0,MID:0,FWD:0})[p]++; for(const i of E){ if(K[i][k]) t+=P[i][k]; else (weg||={GKP:0,DEF:0,MID:0,FWD:0})[pos(i)]++; }
     if(chip==="bboost") for(const i of B) t+=P[i][k];
     else if(weg){ const heeft={...vast};
       for(const i of B){ if(!K[i][k]) continue; const p=pos(i);
@@ -91,13 +92,34 @@ export function teamscore(M,S,{elf,bank,cap,vice,chip=null,hits=0},capVan=null){
   }
   return uit;
 }
+/* ── Wat een selectie na deze gameweek nog waard is ──
+   De volledige berekening (planner.py, acht weken vooruit met alle transfers) duurt seconden per team. Dit is een
+   vuistregel die hem benadert: de beste elf van elke komende week, waarbij een week verder steeds minder telt omdat je
+   dan al hebt kunnen wisselen, plus het geld op de bank en de vrije transfers. De getallen komen uit 130 teams die wel
+   helemaal zijn doorgerekend; zie docs/REKENMODEL.md voor hoe ver hij ernaast zit. */
+export const LATER={weken:8,verval:.74,elf:.73,geld:.72,vrij:1.31,extra:.72};
+const PLEK={GKP:[1,1],DEF:[3,5],MID:[2,5],FWD:[1,3]}, INVAL={GKP:.03,DEF:.12,MID:.12,FWD:.12};
+/* lijst: [{p,x}] met positie en verwachte punten. Beste elf, band en wat de bank meestal nog oplevert. */
+export function weekwaarde(lijst){
+  let som=0, band=0, bank=[], n=0;
+  for(const p in PLEK){ const l=lijst.filter(s=>s.p===p).sort((a,b)=>b.x-a.x), [min,max]=PLEK[p];
+    l.forEach((s,i)=>{ if(i<min){ som+=s.x; n++; if(p!=="GKP") band=Math.max(band,s.x); } else bank.push([s,i<max]); }); }
+  bank.sort((a,b)=>b[0].x-a[0].x); for(const [s,mag] of bank){ if(mag&&n<11){ som+=s.x; n++; if(s.p!=="GKP") band=Math.max(band,s.x); } else som+=INVAL[s.p]*s.x; }
+  return som+band;
+}
+/* ploeg: [{p,gw:{week:punten}}], weken: de gameweeks na deze, geld in miljoenen, vrij: vrije transfers voor de volgende. */
+export function waardeLater(ploeg,weken,geld,vrij){
+  const rest=Math.min(1,weken.length/LATER.weken); let w=0;
+  weken.forEach((g,n)=>{ w+=LATER.verval**n*weekwaarde(ploeg.map(s=>({p:s.p,x:+(s.gw?.[g]??0)||0}))); });
+  return LATER.elf*w+rest*(LATER.geld*geld+LATER.vrij*(Math.min(vrij,3)-1)+LATER.extra*Math.max(0,vrij-3));
+}
 const wortel=c=>{ const n=c.length, L=c.map(()=>new Float64Array(n)); for(let i=0;i<n;i++) for(let j=0;j<=i;j++){ let s=c[i][j]; for(let k=0;k<j;k++) s-=L[i][k]*L[j][k]; L[i][j]=i===j?Math.sqrt(Math.max(s,1e-6)):s/L[j][j]; } return L; };
 /* Kans per speler dat deze rivaal hem de band geeft. */
 export function bandkans(M,t){ const w=t.elf.map(i=>Math.exp(BAND*(M.spelers[i]?.[5]||0))), som=w.reduce((a,b)=>a+b,0); return new Map(t.elf.map((i,j)=>[i,w[j]/som])); }
 /* Klaarzetten: rivalen één keer uitrekenen. extra: spelers die jij erbij kunt hebben.
    bereken(rij,{als,later}): als = alleen de naspelingen waarin dit waar is; later = punten die je aan het eind van het
    seizoen mist, omdat je een chip nu al gebruikt. */
-export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null){
+export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null,ijk=null){
   const ids=[...M.teams.flatMap(t=>[...t.elf,...t.bank]),...extra], S=speel(M,ids,n,zaad,stand), D=dobbel(zaad+1);
   const riv=M.teams.filter(t=>!t.ik).map(t=>{
     if(stand) return {...t,score:teamscore(M,S,t)};        // na de deadline weten we wie de band heeft
@@ -108,21 +130,26 @@ export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null){
   if(M.rest){ const L=wortel(M.rest.c); rest=new Float32Array(n*REST*m); const z=new Float64Array(m);
     for(let k=0;k<n*REST;k++){ for(const i of nr) z[i]=D.normaal(); for(const i of nr){ let s=M.rest.m[i]; for(let j=0;j<=i;j++) s+=L[i][j]*z[j]; rest[k*m+i]=s; } } }
   const plek=riv.map(t=>M.teams.findIndex(x=>x.entry===t.entry));
-  return {S,riv,bereken(rij,{als=null,later=0}={}){
+  /* De rest van het seizoen komt hier uit een benadering met gemiddelden. Die schuiven we zo dat de kans bij het plan
+     precies die uit de volledige naspeling is (M.een), anders staan er op twee pagina's twee antwoorden. */
+  let schuif=ijk??0;
+  const reken=(rij,{als=null,later=0}={})=>{ later+=schuif;
     const mijn=teamscore(M,S,rij); let q=0, win=0, laatst=0, som=0, een=0, onder=0, beter=0, qr=0;
     for(let k=0;k<n;k++){ if(als&&!als(S,k)) continue; q++; som+=mijn[k];
       let h=0, hg=0, l=0, lg=0; for(const t of riv){ const s=t.score[k]; if(s>mijn[k]) h++; else if(s===mijn[k]){ hg++; lg++; } else l++; }
       if(!h) win+=1/(1+hg); if(!l) laatst+=1/(1+lg); beter+=h+hg/2;
       if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].score[k]>ikT) hoger++; else lager++; } qr++; if(!hoger) een++; if(!lager) onder++; } }
-    return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,onder:qr?onder/qr:null}; }};
+    return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,onder:qr?onder/qr:null}; };
+  if(ijk==null&&!stand&&rest&&M.een>0&&M.een<1){ let a=-60, b=60; for(let i=0;i<9;i++){ schuif=(a+b)/2; if(reken(M.teams[ik]).een>M.een) a=schuif; else b=schuif; } schuif=(a+b)/2; }
+  return {S,riv,bereken:reken,ijk:schuif};
 }
 /* De meter tijdens de gameweek: echte teams en echte punten. */
-export function liveMeter(M,feed,n=8000){
+export function liveMeter(M,feed,n=8000,ijk=0){
   const CH={bboost:1,"3xc":1}, onbekend=new Map();
   const teams=M.teams.map(t=>{ const p=feed.ploegen.find(x=>String(x.e)===String(t.entry)); if(!p) return null;
     p.p.forEach(([id])=>{ if(!M.spelers[id]&&feed.spelers[id]) onbekend.set(id,feed.spelers[id]); });
     return {...t,elf:p.p.slice(0,11).map(q=>q[0]),bank:p.p.slice(11).map(q=>q[0]),cap:p.p.find(q=>q[2])?.[0],vice:p.p.find(q=>q[3])?.[0],chip:p.chip in CH?p.chip:null,hits:(p.straf||0)/4}; });
   if(teams.some(t=>!t)) return null;
   const spelers={...M.spelers}; onbekend.forEach((s,id)=>{ spelers[id]=[s.t,s.p,[0,0,0,0,0],84,0,0,[]]; });
-  const L={...M,teams,spelers}, ik=teams.find(t=>t.ik); return maakMeter(L,[],n,7,standVan(feed)).bereken(ik);
+  const L={...M,teams,spelers}, ik=teams.find(t=>t.ik); return maakMeter(L,[],n,7,standVan(feed),ijk).bereken(ik);
 }
