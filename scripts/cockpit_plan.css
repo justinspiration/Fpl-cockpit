@@ -161,3 +161,13 @@ button.rvr{cursor:pointer}button.rvr:active{opacity:.75}.rvr[aria-expanded="true
 .kww{display:flex;gap:12px;align-items:baseline;margin:8px 0 6px;min-height:42px}.kww b{font:italic 900 18px/1.2 var(--kop)}.kww span{font-size:16px;font-weight:600;line-height:1.3}.kww small{display:block;font-size:14px;font-weight:500;color:var(--fg-2)}
 .kwl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0;font-size:13px;color:var(--fg-2)}.kwl span{display:inline-flex;align-items:center;gap:6px}.kwl i{position:relative;width:8px;height:10px;display:inline-block}
 .kwn{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--good) 16%,var(--card));font-size:15px;line-height:1.4}
+
+/* Brede tabellen: op de telefoon eerst de kolommen die passen */
+.kolkn{display:none}
+@media(max-width:899px){
+  .kolkn{display:block;min-height:44px;margin:4px 0;padding:0;border:0;background:none;color:var(--accent);font:600 15px/1 Barlow,sans-serif;text-align:left;cursor:pointer}
+  .jas .kort #db tr>*:not(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(12)){display:none}
+  .jas .kort #db :is(th,td){padding-inline:5px!important;font-size:13px}@media(max-width:359px){.jas .kort #db :is(th,td):nth-child(2){max-width:92px}}.jas .kort #db{min-width:0;width:100%}
+  .jas .kort #prijzen tr>:is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(8)){display:none}
+  .kolkn:has(+#prijzen){margin-left:16px}.jas .kort #prijzen table{min-width:0;width:100%}.jas .kort #prijzen :is(th,td){padding-inline:5px;white-space:normal;min-width:0!important}.jas .kort #prijzen .pmc{display:block;margin:4px 0 0}
+}
