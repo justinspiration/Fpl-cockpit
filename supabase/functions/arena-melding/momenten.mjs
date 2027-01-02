@@ -17,9 +17,14 @@ const paarVan=(r,e)=>Object.entries(r?.duels||{}).find(([,d])=>d.slice(0,2).incl
 function deadline(c,uit){
   for(const r of c.rondes){
     const dl=Date.parse(r.deadline), rest=dl-c.nu;
+    /* Twee keer herinneren: 3 uur ervoor, en 2 uur ervoor als er dan nog steeds duels open staan.
+       Begint de klok pas binnen de 2 uur, dan gaat alleen de tweede: nooit twee tegelijk. */
     if(rest>0&&rest<=3*UUR) for(const e of c.leden){
-      const open=Object.entries(r.duels).filter(([k,d])=>!d.slice(0,2).includes(e)&&!r.stemmen.some(s=>s[0]===e&&s[1]===k)).length;
-      if(open) uit.push({e,soort:"stem",sleutel:`stem:${r.gw}:${e}`,titel:open===1?"Nog 1 duel te voorspellen":`Nog ${open} duels te voorspellen`,tekst:`Stemmen kan tot ${klok(dl)}. Vergeet je joker niet.`,naar:"arena/ronde"});
+      const duels=Object.entries(r.duels).filter(([,d])=>!d.slice(0,2).includes(e)), open=duels.filter(([k])=>!r.stemmen.some(s=>s[0]===e&&s[1]===k)).length;
+      if(!open) continue;
+      if(rest>2*UUR) uit.push({e,soort:"stem",sleutel:`stem:${r.gw}:${e}`,titel:open===1?"Nog 1 duel te voorspellen":`Nog ${open} duels te voorspellen`,tekst:`Stemmen kan tot ${klok(dl)}. Vergeet je joker niet.`,naar:"arena/ronde"});
+      else uit.push({e,soort:"stem",sleutel:`stem2:${r.gw}:${e}`,titel:open===duels.length?"Je hebt nog niet gestemd":open===1?"Nog 1 duel open":`Nog ${open} duels open`,
+        tekst:`Over ${rest>=105*MIN?"2 uur":`${Math.max(1,Math.round(rest/MIN))} minuten`} gaat de stembus dicht, om ${klok(dl)}. ${open===duels.length?"Wie wint er deze week?":"Maak je voorspelling af."}`,naar:"arena/ronde"});
     }
     if(rest>0&&rest<=UUR) for(const e of c.leden){
       const b=c.week?.beker?.gw===r.gw?c.week.beker.paren.find(p=>p.includes(e)):null;
