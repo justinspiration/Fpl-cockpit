@@ -77,6 +77,9 @@ opstelling, band en chip tegen de beste elf van je negen rivalen. De stappen zij
 rest van het seizoen komt als gemiddelde en spreiding per team uit `transferplan.py`. Zo verandert elke kans
 meteen mee met je keuze: beste of laatste van de gameweek, de league winnen of onderaan eindigen.
 
+Het gemiddelde per speler wordt gelijkgetrokken met het rekenmodel, in hele punten. Op de pagina Aanvoerder komt
+'kans op 10 of meer' ook uit deze meter, zodat daar maar één getal staat.
+
 Wie een rivaal de band geeft, weten we pas na de deadline. De kans op een speler is evenredig met
 exp(2 x zijn verwachte punten). Dat past het best op 130 keuzes uit GW6 tot en met GW18: de topkeuze krijgt
 gemiddeld 71%, in het echt was dat 72%. Transfers die rivalen nog doen, kent de meter niet.
