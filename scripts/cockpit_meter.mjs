@@ -76,11 +76,11 @@ export function speel(M,ids,n,zaad=7,stand=null){
   return {P,K,n};
 }
 /* Punten van één team, met automatische wissels, reserve-aanvoerder en chip. capVan: per naspeling een aanvoerder. */
-export function teamscore(M,S,{elf,bank,cap,vice,chip=null,hits=0},capVan=null){
-  const {P,K,n}=S, uit=new Float32Array(n), pos=i=>M.spelers[i]?.[1], keer=chip==="3xc"?2:1, LAAG={GKP:1,DEF:3,MID:2,FWD:1};
+export function teamscore(M,S,{elf,bank,cap,vice,chip=null,hits=0},capVan=null,van=0,tot=S.n,uit=new Float32Array(S.n)){
+  const {P,K}=S, pos=i=>M.spelers[i]?.[1], keer=chip==="3xc"?2:1, LAAG={GKP:1,DEF:3,MID:2,FWD:1};
   const E=elf.filter(i=>P[i]), B=bank.filter(i=>P[i]), vast={GKP:0,DEF:0,MID:0,FWD:0}; elf.forEach(i=>{ const p=pos(i); if(p) vast[p]++; });
   const nooit=elf.filter(i=>!P[i]&&pos(i)).map(pos);          // wie deze week niets verwacht, speelt niet
-  for(let k=0;k<n;k++){
+  for(let k=van;k<tot;k++){
     let t=0, weg=null; for(const p of nooit) (weg||={GKP:0,DEF:0,MID:0,FWD:0})[p]++; for(const i of E){ if(K[i][k]) t+=P[i][k]; else (weg||={GKP:0,DEF:0,MID:0,FWD:0})[pos(i)]++; }
     if(chip==="bboost") for(const i of B) t+=P[i][k];
     else if(weg){ const heeft={...vast};
@@ -120,12 +120,16 @@ export function bandkans(M,t){ const w=t.elf.map(i=>Math.exp(BAND*(M.spelers[i]?
    bereken(rij,{als,later}): als = alleen de naspelingen waarin dit waar is; later = punten die je aan het eind van het
    seizoen mist, omdat je een chip nu al gebruikt. */
 export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null,ijk=null){
-  const ids=[...M.teams.flatMap(t=>[...t.elf,...t.bank]),...extra], S=speel(M,ids,n,zaad,stand), D=dobbel(zaad+1);
+  const ids=[...M.teams.flatMap(t=>[...t.elf,...t.bank,...(stand?[]:t.scen||[]).flatMap(s=>[...s.elf,...s.bank])]),...extra], S=speel(M,ids,n,zaad,stand), D=dobbel(zaad+1);
   const riv=M.teams.filter(t=>!t.ik).map(t=>{
-    if(stand) return {...t,score:teamscore(M,S,t)};        // na de deadline weten we wie de band heeft
-    const w=[...bandkans(M,t).values()], capVan=new Int32Array(n);
-    for(let k=0;k<n;k++){ let u=D.r(), j=0; while(j<w.length-1&&(u-=w[j])>0) j++; capVan[k]=t.elf[j]; }
-    return {...t,score:teamscore(M,S,t,capVan)}; });
+    if(stand){ const score=teamscore(M,S,t); return {...t,score,eind:score}; }        // na de deadline weten we wie de band heeft
+    /* Voor de deadline kan hij nog wisselen of een chip spelen: elk scenario krijgt een even groot deel van de naspelingen. */
+    const capVan=new Int32Array(n), score=new Float32Array(n), eind=new Float32Array(n), sc=t.scen?.length?t.scen:[t];
+    sc.forEach((s,i)=>{ const van=Math.floor(i*n/sc.length), tot=Math.floor((i+1)*n/sc.length), w=[...bandkans(M,s).values()];
+      for(let k=van;k<tot;k++){ let u=D.r(), j=0; while(j<w.length-1&&(u-=w[j])>0) j++; capVan[k]=s.elf[j]; }
+      teamscore(M,S,{elf:s.elf,bank:s.bank,vice:s.vice??t.vice,chip:s.chip},capVan,van,tot,score);
+      for(let k=van;k<tot;k++) eind[k]=score[k]-(s.kost||0); });
+    return {...t,score,eind}; });
   const m=M.teams.length, nr=[...M.teams.keys()], ik=M.teams.findIndex(t=>t.ik); let rest=null;
   if(M.rest){ const L=wortel(M.rest.c); rest=new Float32Array(n*REST*m); const z=new Float64Array(m);
     for(let k=0;k<n*REST;k++){ for(const i of nr) z[i]=D.normaal(); for(const i of nr){ let s=M.rest.m[i]; for(let j=0;j<=i;j++) s+=L[i][j]*z[j]; rest[k*m+i]=s; } } }
@@ -134,7 +138,7 @@ export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null,ijk=null){
      precies die uit de volledige naspeling is (M.een), anders staan er op twee pagina's twee antwoorden. */
   let schuif=ijk?.ik??0;
   /* Hoe het seizoen voor iedereen kan aflopen: per naspeling de eindstand van alle teams. mijn: de score van jouw team. */
-  const eind=(mijn,f)=>{ const t=new Float64Array(m), s=nr.map(j=>j===ik?mijn:riv[plek.indexOf(j)].score); for(let k=0;k<n;k++) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m; for(const j of nr) t[j]=rest[o+j]+s[j][k]; f(t); } };
+  const eind=(mijn,f)=>{ const t=new Float64Array(m), s=nr.map(j=>j===ik?mijn:riv[plek.indexOf(j)].eind); for(let k=0;k<n;k++) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m; for(const j of nr) t[j]=rest[o+j]+s[j][k]; f(t); } };
   /* Dezelfde schuif voor de rivalen: zo staat er bij elk team de kans uit de volledige naspeling. */
   let rivSchuif=ijk?.riv??null;
   const doel=M.teams.map(t=>t.een??0), pas=s=>{ for(let k=0;k<n*REST;k++) for(const j of nr) rest[k*m+j]+=s[j]; };
@@ -147,7 +151,7 @@ export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null,ijk=null){
     for(let k=0;k<n;k++){ if(als&&!als(S,k)) continue; q++; som+=mijn[k];
       let h=0, hg=0, l=0, lg=0; for(const t of riv){ const s=t.score[k]; if(s>mijn[k]) h++; else if(s===mijn[k]){ hg++; lg++; } else l++; }
       if(!h) win+=1/(1+hg); if(!l) laatst+=1/(1+lg); beter+=h+hg/2;
-      if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].score[k]>ikT) hoger++; else lager++; } qr++; if(!hoger) een++; if(!lager) onder++; } }
+      if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].eind[k]>ikT) hoger++; else lager++; } qr++; if(!hoger) een++; if(!lager) onder++; } }
     return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,onder:qr?onder/qr:null}; };
     /* Alle teams in één keer: {entry, win, laatst, een, onder, gem}. Elke kolom telt op tot 1. */
   const alle=(rij,{later=0}={})=>{ later+=schuif;

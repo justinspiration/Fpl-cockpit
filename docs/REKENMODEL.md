@@ -89,7 +89,26 @@ Het gemiddelde per speler wordt gelijkgetrokken met het rekenmodel, in hele punt
 
 Wie een rivaal de band geeft, weten we pas na de deadline. De kans op een speler is evenredig met
 exp(2 x zijn verwachte punten). Dat past het best op 130 keuzes uit GW6 tot en met GW18: de topkeuze krijgt
-gemiddeld 71%, in het echt was dat 72%. Transfers die rivalen nog doen, kent de meter niet.
+gemiddeld 71%, in het echt was dat 72%.
+
+### Transfers en chips van rivalen
+
+Die zien we pas na de deadline. `rivaal_transfers.py` loot daarom per rivaal 24 teams waarmee hij kan starten, plus vier met een
+chip als hij er nog een heeft. De naspelingen worden gelijk over die teams verdeeld. Na de deadline telt het echte team.
+
+De kansen komen uit GW7 tot en met GW18 (115 weken van een manager zonder Wildcard of Free Hit). Het aantal transfers was 0, 1, 2
+of meer in 29, 47 en 24% van de weken. Wie erin komt hangt af van de verwachte punten, het bezit en vooral hoe hard dat bezit
+stijgt. Wie eruit gaat is meestal een speler die iedereen verkoopt. Chips: tien keer in ongeveer 70 weken, dus 14%.
+
+| Nagespeeld over GW7 tot en met GW18 | Echte speler in de top 1 | top 5 | top 10 |
+|---|---|---|---|
+| Wie komt erin | 13% | 46% | 63% |
+| Wie gaat eruit | 25% | 82% | 92% |
+
+Als de loting 38% zegt gebeurde het in 33% van de gevallen, bij 17% in 18% en bij 8% in 8%. In de meter zelf maakt het weinig uit (120
+teamweken, log loss per week): de winnaar 2,175 zonder en 2,189 met, de laatste 2,387 zonder en 2,332 met. Gokken geeft 2,303. De
+verwachte punten van een rivaal kwamen dichter bij het echte gemiddelde van 58,8: van 56,9 naar 57,6. De gewichten zijn op
+dezelfde weken bepaald, dus reken buiten die weken op iets minder.
 
 Tijdens de gameweek staat dezelfde meter bij Live. Dan rekent hij met de echte teams en aanvoerders en met de
 punten die er al zijn. Alleen wat nog gespeeld moet worden, wordt nagespeeld. Gebruikt een rivaal in die week
@@ -110,7 +129,7 @@ beste elf van elke komende week, waarbij elke week verder 26% minder telt, plus 
 doorgerekend. Op 40 andere teams (nul tot twee wissels, `tests/gegevens_later.json`) is de samenhang 0,88 en zit hij
 gemiddeld 0,8 punt over het hele seizoen ernaast. Dat is ongeveer 0,1 procentpunt kans op de league.
 
-Wat de balk niet weet: transfers en chips die rivalen nog doen, en wat een Wildcard voor de league oplevert. Bij een
+Wat de balk niet weet: wat een Wildcard voor de league oplevert. Bij een
 Wildcard staat daar daarom een streepje.
 
 ### Data, Kansen: iedereen naast elkaar

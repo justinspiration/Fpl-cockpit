@@ -36,6 +36,14 @@ test('kansen: tellen op, een hogere achterstand en een verbruikte chip kosten ka
   assert.deepEqual(maakMeter(M,[],5000).bereken(M.teams[0]),r);          // zelfde vraag, zelfde antwoord
 });
 
+test('rivalen: elk mogelijk team telt even zwaar en een verbruikte chip kost later punten',()=>{
+  const t=M.teams[1], zelf={elf:t.elf,bank:t.bank,vice:t.vice,chip:null,kost:0}, zet=scen=>maakMeter({...M,teams:[M.teams[0],{...t,scen},M.teams[2]]},[],6000);
+  const een=zet([zelf]), gewoon=maakMeter(M,[],6000), bb=zet([zelf,{...zelf,chip:'bboost',kost:10}]), a=een.riv[0], b=bb.riv[0], d=b.score.map((v,k)=>v-a.score[k]);
+  assert.deepEqual(een.bereken(M.teams[0]),gewoon.bereken(M.teams[0]));    // een scenario met zijn eigen team verandert niets
+  assert.ok(Math.abs(gem([...d.slice(0,3000)]))<.6); assert.ok(gem([...d.slice(3000)])>8);
+  assert.equal(b.score[10]-b.eind[10],0); assert.equal(b.score[5000]-b.eind[5000],10);
+});
+
 /* Tijdens de gameweek. */
 const feed=(st,min,sh=0,sa=0,pt={})=>({gw:20,wedstrijden:[{h:'A',a:'B',st,min,sh,sa}],ploegen:M.teams.map(t=>({e:String(t.entry),chip:null,straf:0,w:[],p:[...t.elf,...t.bank].map((id,i)=>[id,i<11?1:0,id===t.cap?1:0,id===t.vice?1:0])})),
   spelers:Object.fromEntries(Object.entries(M.spelers).map(([id,s])=>[id,{n:'S'+id,t:s[0],p:s[1],pt:pt[id]??(st?1:0),min:st?min:0,op:[],vb:[]}]))});

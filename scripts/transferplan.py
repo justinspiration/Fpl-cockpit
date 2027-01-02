@@ -26,6 +26,7 @@ from multiprocessing import Pool
 import bekers as B
 import opta
 import planner as P
+import rivaal_transfers as V
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HIER, "..", "data", "dashboard.json")
@@ -494,15 +495,23 @@ def chip_nu(spelers, ik, plan, plannen):
 
 
 # ── de meter ────────────────────────────────────────────────────────────────
-def meter_data(d, sim, spelers, teams, plan, rest, kans=None):
+def meter_data(d, sim, spelers, teams, plan, rest, kans=None, later=None):
     """Alles waarmee de pagina zelf deze gameweek kan naspelen (cockpit_meter.mjs), zodat de kansen meteen
     meebewegen met de aanvoerder, opstelling of chip die je kiest.
 
     Wie een rivaal de band geeft is een gok. De kans op een speler is evenredig met exp(2 x zijn verwachte
     punten). Dat past het best op 130 keuzes uit GW6 tot en met GW18: de topkeuze krijgt gemiddeld 71
     procent, in het echt kreeg die in 72 procent van de gevallen de band."""
+    import numpy as np
     gw, xp = d["gw"], {i: s["gw"] for i, s in spelers.items()}
+    # Wat rivalen deze week nog doen weten we niet; dat loten we (rivaal_transfers.py).
+    vorige = ((lees(os.path.join(_STATE, "minuten_invoer.json"), {}) or {}).get("per_gw") or {}).get(str(gw - 1)) or {}
+    K = V.kenmerken(spelers, gw, {p["id"]: p.get("own") for p in d["db"]}, {int(i): v[2] for i, v in vorige.items()})
+    rng, gws = np.random.default_rng(gw), [g for g in d["alle_gws"] if g >= gw]
+    riv = [m for m in teams if not m["ik"]] if later is not None else []
+    gok = {m["entry"]: {"kans": V.kansen(rng, m, spelers, K), "scen": V.scenarios(rng, m, spelers, K, gws, later)} for m in riv}
     teamleden = {i for m in teams for i in m["squad"]} | set(plan[0]["elf"] + plan[0]["bank_ids"])
+    teamleden |= {i for x in gok.values() for s in x["scen"] for i in s["elf"] + s["bank"]}
     wie = [i for i, s in spelers.items() if s["p90"] and (i in teamleden or s["gw"].get(gw, 0) >= 1)]
     r = lambda x, n=3: round(float(x), n)
     fx = {c: [[x[0], int(x[1]), r(x[2]), r(x[3])] for x in per.get(str(gw)) or []] for c, per in sim["fx"].items()}
@@ -516,6 +525,10 @@ def meter_data(d, sim, spelers, teams, plan, rest, kans=None):
         o = plan[0] if m["ik"] else P.opstelling(spelers, xp, m["squad"], gw)
         uit["teams"].append({"entry": m["entry"], "ik": m["ik"], "team": m["team"], "elf": o["elf"], "bank": o["bank_ids"],
                              "cap": o["cap"], "vice": o["vice"], "chips": sorted(m["chips"]), "vrij": m["vrij"], "geld": r(m["bank"], 1)})
+        if m["entry"] in gok:
+            inn, weg = gok[m["entry"]]["kans"]
+            top = lambda x: [[i, r(k, 2)] for i, k in list(x.items())[:4] if k >= 0.05]
+            uit["teams"][-1].update(erin=top(inn), eruit=top(weg), scen=gok[m["entry"]]["scen"])
         if kans:                                 # de volledige naspeling: kans op de titel, de eerste drie, en waar hij uitkomt
             k = kans[m["entry"]]
             uit["teams"][-1].update(een=r(k["een"], 4), drie=r(k["drie"]), punten=round(k["punten"]))
@@ -864,7 +877,7 @@ def main():
            "pos": {str(i): spelers[i]["p"] for i in r0["elf"] + r0["bank_ids"]},
            "nu": teksten, "chips": chips, "strategie": naam, "toets": TOETS,
            "curve": voor_de_curve(d, spelers, teams, plan[:HORIZON], lees(os.path.join(_STATE, "minuten_invoer.json"), {})),
-           "meter": meter_data(d, sim, spelers, teams, plan, ijk2.get("rest"), hier),
+           "meter": meter_data(d, sim, spelers, teams, plan, ijk2.get("rest"), hier, later),
            "kans": {"een": pct(hier[ik["entry"]]["een"]), "drie": pct(hier[ik["entry"]]["drie"]),
                     "plek": round(hier[ik["entry"]]["plek"], 1), "niets": pct(kans2["niets"][ik["entry"]]["een"]),
                     "punten": round(hier[ik["entry"]]["punten"]), "punten_niets": round(kans2["niets"][ik["entry"]]["punten"]),

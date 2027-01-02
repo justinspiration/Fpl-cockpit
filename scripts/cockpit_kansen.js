@@ -21,12 +21,14 @@ function knBron(){
   const hier=PLANGW===D.gw, s=hier?wkStand(squadInGW(PLANGW)):wkBasis(), z=hier?wkTekst(wkBasis(),squadInGW(PLANGW),s):[];
   return {gw:V.gw,M:V,alle:m.alle(s.rij,{later:s.later||0}),teams:V.teams.map(t=>t.ik?{...t,...s.rij}:t),zelf:z};
 }
+const knGok=(l,naam,B)=>!B.live&&l?.length?l.slice(0,3).map(([i,k])=>`<i>${naam(i)} ${Math.round(100*k)}%</i>`).join(", "):null;
 function knDetail(B,t,u){
   const S=B.M.spelers, naam=i=>esc(D.db.find(p=>p.id===i)?.n||"?"), nu=B.live&&LV.feed.spelers, loopt=i=>LV.feed.wedstrijden.some(w=>w.st&&(w.h===nu[i]?.t||w.a===nu[i]?.t)), pt=i=>nu?loopt(i)?String(nu[i].pt):"moet nog":kom(S[i]?.[5]||0), cap=B.live||t.ik?[[t.cap,1]]:[...MTR.bandkans(B.M,t)].sort((a,b)=>b[1]-a[1]).filter(([,k],i)=>i<1||k>=.1).slice(0,3);
   const feit=[["Kans op de top 3",u.drie==null?null:mtPct(u.drie)],[B.live?"Verwachte eindscore":`Verwachte punten in GW${B.gw}`,Math.round(u.gem)],["Eindigt gemiddeld op",u.punten?u.punten+" punten":null],
     [B.live||t.ik?"Aanvoerder":"Waarschijnlijke aanvoerder",cap[0][0]?cap.map(([i,k])=>naam(i)+(B.live||t.ik?"":` ${Math.round(100*k)}%`)).join(", "):null],
     ["Chips over",t.chips?(t.chips.length===4&&!t.chip?"alle vier":t.chips.filter(c=>c!==t.chip).map(c=>KNCHIP[c]).join(", ")||"geen"):null],["Chip deze week",t.chip?KNCHIP[t.chip]:null],
-    ["Voor transfers",!B.live&&t.vrij!=null?`${t.vrij} vrij, £${kom(t.geld)}m op de bank`:null]];
+    ["Voor transfers",!B.live&&t.vrij!=null?`${t.vrij} vrij, £${kom(t.geld)}m op de bank`:null],
+    ["Komt er misschien in",knGok(t.erin,naam,B)],["Gaat er misschien uit",knGok(t.eruit,naam,B)]];
   const rij=l=>l.map(i=>`<span>${naam(i)}<b>${pt(i)}</b></span>`).join("");
   return `<div class="knd">${feit.filter(x=>x[1]!=null).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}<h4>Opstelling ${nu?"en punten tot nu toe":"met verwachte punten"}</h4><p class="knelf">${rij(t.elf)}</p><h4>Bank</h4><p class="knelf bk">${rij(t.bank)}</p></div>`;
 }
@@ -39,7 +41,7 @@ function tekenKansen(){
   box.innerHTML=`<section class="kn"><h2>De kansen van iedereen</h2><p class="plt">${B.live||`Voor GW${B.gw}, met de teams die nu in FPL staan${B.zelf.length?" en jouw wijzigingen":""}.`} Tik op een team voor de details.</p>
     <div class="knr kop" style="--k:${kol.length}"><span></span>${kol.map(([k,t,,w])=>`<button type="button" data-kn="${k}" aria-pressed="${k===op}"${w?' class="w"':""}>${t.replace("GW","GW"+B.gw)}</button>`).join("")}</div>
     ${R.map(u=>{ const open=KN.open===u.entry; return `<button type="button" class="knr${u.ik?" ik":""}" style="--k:${kol.length}" data-knopen="${u.entry}" aria-expanded="${open}"><span class="wie"><b>${esc(u.wie)}</b><small>${esc(u.team)}</small></span>${kol.map(([k,,pct,w])=>`<span class="c${w?" w":""}" style="--s:${pct&&top[k]>0?Math.round(46*u[k]/top[k]):0}%">${toon(k,pct,u[k])}</span>`).join("")}</button>${open?knDetail(B,u.t,u):""}`; }).join("")}
-    <details class="bkuit"><summary>Hoe komen deze kansen tot stand?</summary><p>De cockpit speelt GW${B.gw} 10.000 keer na, met voor iedereen dezelfde wedstrijden. Daarna volgt de rest van het seizoen, met transfers en chips zoals in je plan. Elke kolom telt op tot 100%, op afronding na.</p>${B.live?"":"<p>Van rivalen zien we het team van vlak na de vorige deadline. Hun transfers en hun aanvoerder voor deze week zijn pas na de deadline bekend. Voor de aanvoerder rekenen we met de kans per speler. We gaan ervan uit dat deze week geen rivaal een chip speelt.</p>"}</details></section>`;
+    <details class="bkuit"><summary>Hoe komen deze kansen tot stand?</summary><p>De cockpit speelt GW${B.gw} 10.000 keer na, met voor iedereen dezelfde wedstrijden. Daarna volgt de rest van het seizoen, met transfers en chips zoals in je plan. Elke kolom telt op tot 100%, op afronding na.</p>${B.live?"":"<p>Van rivalen zien we het team van vlak na de vorige deadline. Hun transfers, chip en aanvoerder zijn pas na de deadline bekend, dus die loten we. De kansen komen uit wat zij in GW7 tot en met GW18 deden: vooral spelers kopen die iedereen koopt. De kans dat iemand met chips er deze week een speelt is 14%.</p>"}</details></section>`;
 }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-kn],[data-knopen]"); if(!t) return;
   if(t.dataset.kn) KN.op=t.dataset.kn; else KN.open=String(KN.open)===t.dataset.knopen?null:B2(t.dataset.knopen);

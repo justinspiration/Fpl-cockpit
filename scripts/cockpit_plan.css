@@ -87,7 +87,7 @@ button.knr{cursor:pointer}button.knr:active{opacity:.75}
 .knr .w{display:none}
 .knr.ik{background:var(--accent-dim)}.knr.ik .wie{color:var(--fg)}
 .knd{padding:4px 8px 14px}.knd>div{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:40px;border-bottom:1px solid var(--line-2);font-size:15px}
-.knd>div>span{color:var(--fg-2)}.knd>div>b{font-weight:600;text-align:right}
+.knd>div>span{color:var(--fg-2)}.knd>div>b{font-weight:600;text-align:right}.knd>div{padding:6px 0;box-sizing:border-box}.knd b i{font-style:normal;white-space:nowrap}
 .knd h4{font:italic 900 18px/1.1 var(--kop);margin:16px 0 6px;color:var(--fg)}
 .knelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin:0;font-size:15px}
 .knelf span{display:flex;justify-content:space-between;gap:8px;min-height:28px;align-items:center}.knelf b{font-weight:600;font-variant-numeric:tabular-nums}.knelf.bk{color:var(--fg-2)}
