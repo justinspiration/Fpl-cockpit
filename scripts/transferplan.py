@@ -23,6 +23,8 @@ import sys
 import time
 from multiprocessing import Pool
 
+import bekers as B
+import opta
 import planner as P
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -137,12 +139,14 @@ def _bank(d):
 
 
 # ── wat een chip later waard is ─────────────────────────────────────────────
-def latere_waarde(spelers, squad, bank, gws, verwacht, rng, keer=40):
+def latere_waarde(spelers, squad, bank, gws, loting, rng, keer=60, zeker=0.9):
     """Wat elke chip oplevert als je hem bewaart: {chip: (punten, gameweek)}.
 
-    FPL heeft de dubbele en lege gameweeks nog niet bevestigd. Daarom loten we telkens welke clubs
-    het treft en rekenen we uit wat de chip dan doet. Zolang er niets vaststaat telt dat voor 80
-    procent, en voor 20 procent wat de chip in een gewone week waard is."""
+    loting(rng) geeft één manier waarop de bekers kunnen lopen: [(club, van, naar)]. Per loting zoeken we voor
+    elke chip de beste week, want tegen die tijd weet je welke clubs het trof. De week die we noemen is de week
+    die het vaakst de beste was. Hoe de rest loopt weten we niet, daarom telt het voor 90 procent; de andere
+    10 procent is wat de chip in een gewone week waard is."""
+    import collections
     import numpy as np
     import rivalen as R
     gws = [g for g in gws if g <= LAATSTE]
@@ -151,40 +155,47 @@ def latere_waarde(spelers, squad, bank, gws, verwacht, rng, keer=40):
     xp = {i: s["gw"] for i, s in spelers.items()}
     t = R.tabel(spelers, xp, gws, [set(squad)])
     E, pos, team = t["E"], t["pos"], [t["nr"][i] for i in squad if i in t["nr"]]
-    clubs = np.unique(t["club"])
+    nr_club = {s["t"]: t["club"][t["nr"][i]] for i, s in spelers.items() if i in t["nr"]}
     bank_van = lambda e: sum(sorted((e[i] for i in team if i not in R.beste_elf(e, pos, team)[1] and pos[i] > 0), reverse=True))
-    gewoon = {"3xc": (0, None), "bboost": (0, None), "freehit": (0, None)}
-    for w, g in enumerate(gws):
-        e = E[:, w]
-        for k, v in (("3xc", float(e[pos > 0].max())), ("bboost", float(bank_van(e)))):
-            if v > gewoon[k][0]:
-                gewoon[k] = (v, g)
-    uit = {k: (round(v, 1), g) for k, (v, g) in gewoon.items()}
-    zeker = 1.0 if verwacht.get("bevestigd") else 0.8
-    dub, leeg = ([g for g in verwacht.get(k) or [] if g in gws] for k in ("dubbel", "leeg"))
-    if dub:
-        w = gws.index(dub[-1])
-        e, tc, bb = E[:, w], [], []
-        for _ in range(keer):
-            twee = np.isin(t["club"], rng.choice(clubs, verwacht.get("clubs_dubbel", 6), replace=False))
-            e2 = e * np.where(twee, 1.9, 1.0)                      # het tweede duel telt iets minder: rust
-            tc.append(e2[pos > 0].max())
+    zelf = [float(bank_van(E[:, w])) for w in range(len(gws))]
+    punten, weken = collections.defaultdict(list), collections.defaultdict(list)
+
+    def onthoud(k, v, w):
+        punten[k].append(float(v[w]))
+        weken[k].append(gws[w])
+    for n in range(keer):
+        e, twee = E.copy(), {}
+        lot = loting(rng)
+        for club, van, naar in lot:
+            if van in gws and club in nr_club:
+                c = t["club"] == nr_club[club]
+                w, x = gws.index(van), E[:, gws.index(van)]
+                e[c, w] -= x[c]
+                if naar in gws:
+                    e[c, gws.index(naar)] += B.TWEEDE * x[c]
+                    twee.setdefault(gws.index(naar), np.zeros(len(pos), bool))[c] = True
+        e = np.maximum(e, 0)
+        bb = list(zelf)
+        for w, c in twee.items():
             # op de bank wat zijn team nu heeft, met twee spelers die hij op de dubbele week koopt
-            per = sorted((float(x) for x in e2[twee & (pos > 0) & (t["koop"] <= 6.0)]), reverse=True)
-            bb.append(sum(per[4:6]) + bank_van(e) * 0.5)
-        for k, v in (("3xc", np.mean(tc)), ("bboost", np.mean(bb))):
-            uit[k] = (round(zeker * float(v) + (1 - zeker) * gewoon[k][0], 1), dub[0] if k == "3xc" else dub[-1])
-    if leeg:
-        w = gws.index(leeg[-1])
-        e, fh = E[:, w], []
-        geld = bank + sum(t["verk"][i] for i in team)
-        for _ in range(8):
-            weg = np.isin(t["club"], rng.choice(clubs, verwacht.get("clubs_leeg", 8), replace=False))
-            t2 = dict(t, E=(e * ~weg)[:, None], gws=[gws[w]])
-            nieuw, _b = R._bouw(t2, team, bank, 0, 1)
-            fh.append(_elf(t2["E"][:, 0], pos, nieuw) - _elf(t2["E"][:, 0], pos, team))
-        uit["freehit"] = (round(zeker * float(np.mean(fh)), 1), leeg[-1])
-    return uit
+            per = sorted((float(x) for x in e[c & (pos > 0) & (t["koop"] <= 6.0), w]), reverse=True)
+            bb[w] = max(bb[w], sum(per[4:6]) + zelf[w] * 0.5)
+        tc = e[pos > 0].max(axis=0)
+        samen = tc[:, None] + np.array(bb)[None, :]                # één chip per week: zoek het beste tweetal weken
+        if len(gws) > 1:
+            np.fill_diagonal(samen, -1)
+        a, b = np.unravel_index(int(samen.argmax()), samen.shape)
+        onthoud("3xc", tc, a)
+        onthoud("bboost", bb, b)
+        if n < 8:
+            fh = [0.0] * len(gws)
+            for w in {gws.index(x[1]) for x in lot if x[1] in gws}:
+                nieuw, _b = R._bouw(dict(t, E=e[:, w][:, None], gws=[gws[w]]), team, bank, 0, 1)
+                fh[w] = _elf(e[:, w], pos, nieuw) - _elf(e[:, w], pos, team)
+            onthoud("freehit", fh, int(np.argmax(fh)))
+    gewoon = {"3xc": float(E[pos > 0].max()), "bboost": max(zelf), "freehit": 0.0}
+    return {k: (round(zeker * float(np.mean(punten[k])) + (1 - zeker) * gewoon[k], 1),
+                collections.Counter(weken[k]).most_common(1)[0][0] if max(punten[k]) > 0 else None) for k in ("3xc", "bboost", "freehit")}
 
 
 def _elf(e, pos, team):
@@ -734,11 +745,15 @@ def main():
     nu, gw = dt.datetime.now(dt.timezone.utc), d["gw"]
     gws = [g for g in d["alle_gws"] if g >= gw]
     kort, lang = gws[:HORIZON], gws[HORIZON:]
-    spelers = spelers_van(d, sim)
+    sterkte = opta.laad_teams()
+    spelers = B.verwacht(spelers_van(d, sim), verwacht, sim["fx"], sterkte)
     teams = managers(d, archief, spelers)
     ik = next(m for m in teams if m["ik"])
     rivalen = [m for m in teams if not m["ik"]]
-    later = latere_waarde(spelers, ik["squad"], ik["bank"], lang, verwacht, np.random.default_rng(gw))
+    # Voor een bewaarde chip tellen alle weken na deze: pas later weten we welke clubs dubbel spelen. De loting
+    # begint bij het programma zelf, niet bij de verwachting waar de kans al in zit.
+    later = latere_waarde(spelers_van(d, sim), ik["squad"], ik["bank"], gws[1:],
+                          lambda rng: B.loot(rng, verwacht, sim["fx"], sterkte, gws[1:]), np.random.default_rng(gw))
     bezet = {later[k][1] for k in later}
     wcs = [g for g in lang if g not in bezet and g <= LAATSTE - 3]
     door = lambda plan, wc: doorspelen(spelers, plan, ik, gws, wildcard=wc)
@@ -856,7 +871,8 @@ def main():
                                   for k, x in keus.items() if k == "plan" or k[0] == "c"), key=lambda x: -x["xp"]),
            "varianten": [{"naam": k, "een": round(100 * v[ik["entry"]]["een"], 1), "punten": round(v[ik["entry"]]["punten"])}
                          for k, v in kans.items()],
-           "dubbel": {k: verwacht.get(k) for k in ("dubbel", "leeg", "bevestigd", "gezien_op", "bronnen")},
+           "dubbel": dict({k: verwacht.get(k) for k in ("dubbel", "leeg", "bevestigd", "gezien_op", "bronnen", "finale_gw")},
+                          finale={c: pct(k) for c, k in B.finale(verwacht, sterkte).items()}),
            "beste": {"waarde": ruw.get(naam, ruw["punten"])["waarde"], "plan": rijen(spelers, plan)},
            "wachten": {"waarde": ruw["wachten"]["waarde"], "plan": rijen(spelers, plan if besluit == "rol" else plannen["wachten"])}}
     uit["meter_live"] = lopende_meter(d, lees(UIT, {}) or {})

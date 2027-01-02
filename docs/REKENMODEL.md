@@ -129,8 +129,12 @@ datzelfde plan en `controle_cijfers.py` houdt de publicatie tegen als iets elkaa
 Vaste regels: geen keeperstransfer buiten Wildcard of Free Hit, hoogstens twee keepers of verdedigers per
 club, en wie net gekocht is blijft vier weken, tenzij hij uitvalt of de winst duidelijk is.
 
-Lege en dubbele weken staan met bron in `state/dubbele_weken.json`. Ze zijn een verwachting tot FPL ze
-bevestigt; de aanname is zes clubs dubbel en acht clubs leeg.
+Lege en dubbele weken zijn een kans, geen feit (`scripts/bekers.py`). Een club in de finale van de EFL Cup
+(GW30) speelt zijn competitieduel op een ander moment. De kans op die finale volgt uit de ploegsterktes. De
+week van het inhaalduel is een eigen schatting op basis van de bronnen in `state/dubbele_weken.json`. In het
+plan gaat dat deel van de punten van GW30 naar de inhaalweek, voor 90 procent omdat een tweede duel rust
+kost. De waarde van een bewaarde chip komt uit 60 lotingen van beide bekers: per loting de beste week.
+Staat een verplaatst duel in het programma van FPL, dan telt alleen dat nog.
 
 ### Voor de curve
 
