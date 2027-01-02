@@ -81,6 +81,45 @@ function lvRivaal(e){
   toonVenster(m.team,`<div class="lvuit">${m.xi.map(rij).join("")}<h4>Bank</h4>${m.bank.map(rij).join("")}${m.straf?`<div><span>Strafpunten</span><b>−${m.straf}</b></div>`:""}<div class="tot"><span>Deze gameweek</span><b>${m.nu}</b></div></div>`);
 }
 
+/* ── De meter: je kansen met deze aanvoerder ── */
+const MT={sleutel:"",m:null,kies:null,loopt:false}, MTCHIP={"Triple Captain":"3xc","Bench Boost":"bboost","Free Hit":"freehit","Wildcard":"wildcard"};
+const mtData=()=>{ const M=D.transferplan?.meter; return M?.rest&&M.gw===PLANGW&&M.gw===D.gw?M:null; };
+const mtPct=(v,fijn)=>v==null?"–":v<.001?"<0,1%":fijn&&v<.0995?kom(100*v)+"%":v<.005?"<1%":Math.round(100*v)+"%";
+function mtRij(lijst,cap,vice){
+  const T=D.transferplan, chip=MTCHIP[PLAN.chips[PLANGW]]||null, vrij=T.beste.plan[0].vrij, n=geplandeTransfers(PLANGW).length, op=lijst.slice().sort((a,b)=>a.slot-b.slot);
+  return {rij:{elf:op.filter(p=>p.slot<=11).map(p=>p.id),bank:op.filter(p=>p.slot>11).map(p=>p.id),cap,vice,chip,hits:chip==="wildcard"||chip==="freehit"?0:Math.max(0,n-vrij)},
+    later:chip?T.chips.find(c=>c.chip===chip)?.waarde??null:0};
+}
+/* Eerst de pagina, dan het rekenwerk: het naspelen duurt op een telefoon soms een tel. */
+function mtKlaar(M,lijst){
+  const extra=lijst.map(p=>p.id).filter(i=>M.spelers[i]), sleutel=D.transferplan.gemaakt+":"+extra.slice().sort().join();
+  if(MT.sleutel===sleutel) return MT.m;
+  if(!MT.loopt){ MT.loopt=true; setTimeout(()=>{ MT.m=MTR.maakMeter(M,extra,10000); MT.sleutel=sleutel; MT.loopt=false; if(teamSub()==="cap") captain(); },40); }
+  return null;
+}
+function mtKansen(M,lijst,K,nu){
+  const m=mtKlaar(M,lijst); if(!m) return null;
+  const vice=c=>c===nu.cap?.id?nu.vice?.id:nu.cap?.id??nu.vice?.id, uit=new Map();
+  K.forEach(x=>{ const {rij,later}=mtRij(lijst,x.p.id,vice(x.p.id)), r=m.bereken(rij,{later:later||0}); if(later==null) r.een=r.onder=null; uit.set(x.p.id,r); });
+  return {m,uit,rij:c=>mtRij(lijst,c,vice(c)).rij};
+}
+function mtKaart(M,K,Q,nu){
+  if(!K.some(x=>x.p.id===MT.kies)) MT.kies=K.some(x=>x.p.id===nu.cap?.id)?nu.cap.id:K[0].p.id;
+  const x=K.find(y=>y.p.id===MT.kies), r=Q?.uit.get(MT.kies), eigen=MT.kies!==nu.cap?.id&&Q?.uit.get(nu.cap?.id);
+  const vak=(t,k,goed,fijn)=>{ const d=eigen&&r[k]!=null?100*(r[k]-eigen[k]):0, g=fijn?.1:1, toon=Math.abs(d)>=g*.95;
+    return `<div><b>${r?mtPct(r[k],fijn):"…"}</b><span>${t}</span>${eigen?`<small class="${toon?(d>0)===goed?"plus":"min":""}">${toon?`${d>0?"+":"−"}${fijn?kom(Math.abs(d)):Math.round(Math.abs(d))}`:"gelijk"}</small>`:""}</div>`; };
+  // De speler die je week maakt of breekt: wie de meeste rivalen waarschijnlijk de band geven, behalve je eigen keuze.
+  const druk=new Map(); M.teams.filter(t=>!t.ik).forEach(t=>MTR.bandkans(M,t).forEach((p,i)=>druk.set(i,(druk.get(i)||0)+p)));
+  const gev=[...druk].filter(([i])=>i!==MT.kies).sort((a,b)=>b[1]-a[1])[0]?.[0], gn=D.db.find(p=>p.id===gev)?.n;
+  const als=(t,f)=>{ const q=Q.m.bereken(Q.rij(MT.kies),{als:f}); return `<div class="mtals"><span>${t}<small>gebeurt in ${mtPct(q.deel)} van de gevallen</small></span><b>${mtPct(q.win)}</b><b>${mtPct(q.laatst)}</b></div>`; };
+  return `<section class="mt" aria-live="polite"><h3>Je kansen met ${esc(x.p.n)}</h3>
+    <div class="mtkies">${K.slice(0,8).map(y=>`<button type="button" data-mt="${y.p.id}" aria-pressed="${y.p.id===MT.kies}">${esc(y.p.n)}</button>`).join("")}</div>
+    <div class="mtvier">${vak(`beste van GW${M.gw}`,"win",true)}${vak(`laatste van GW${M.gw}`,"laatst",false)}${vak("league winnen","een",true,true)}${vak("onderaan eindigen","onder",false,true)}</div>
+    ${eigen?`<p class="mtn">Het verschil is met ${esc(nu.cap.n)}, je aanvoerder van nu.</p>`:""}
+    ${Q&&gn?`<div class="mtals kop"><span></span><span>Beste</span><span>Laatste</span></div>${als(`${esc(gn)} haalt 10 of meer`,(S,k)=>S.P[gev][k]>=9.5)}${als(`${esc(gn)} haalt 2 of minder`,(S,k)=>S.P[gev][k]<2.5)}`:""}
+    ${nu.cap?.id===MT.kies?"":`<button type="button" class="bkzet" data-bk="c" data-pid="${MT.kies}">Maak ${esc(x.p.n)} aanvoerder</button>`}</section>`;
+}
+
 /* ── Aanvoerder ── */
 let BKOPEN=null;
 captain=function(){
@@ -89,27 +128,27 @@ captain=function(){
   // Voor de komende deadline is de beste keuze altijd die van het plan: één advies op elke pagina.
   const plan=D.transferplan?.gw===g&&g===D.gw&&K.find(x=>x.p.id===D.transferplan.nu?.aanvoerder.id);
   if(B&&plan) B.beste=plan;
+  const M=mtData(); if(M&&B) K.forEach(x=>{ x.band=Math.round(M.teams.filter(t=>!t.ik).reduce((n,t)=>n+(MTR.bandkans(M,t).get(x.p.id)||0),0)); });
+  const Q=M&&B?mtKansen(M,lijst,K,nu):null;
   if(!B){ box.innerHTML='<div class="empty">Geen kandidaten in deze gameweek.</div>'; return; }
   const cel=p=>((D.ticker.find(t=>t.team===p.t)||{}).cellen||{})[g]||[], duel=p=>cel(p).map(c=>`${esc(clubNaam(c.opp))} ${c.h?"thuis":"uit"}`).join(" en ")||"geen wedstrijd";
-  const riv=x=>x.van?`${x.band} van je ${x.van} rivalen geven hem waarschijnlijk de band`:"", pct=v=>v==null?"–":v+"%";
+  const riv=x=>x.van?x.band?`Naar verwachting ${x.band===1?"geeft 1":"geven er "+x.band} van je ${x.van} rivalen hem de band`:"Waarschijnlijk geeft geen enkele rivaal hem de band":"", pct=v=>v==null?"–":v+"%";
   const knop=(x,t)=>nu.cap?.id===x.p.id?'<span class="bkis">Jouw aanvoerder</span>':`<button type="button" class="bkzet" data-bk="c" data-pid="${x.p.id}">${t}</button>`;
   const b=B.beste, top=K[0].xp, min=x=>top-x.xp;
-  const keus=(t,x,z)=>`<div class="bkk"><h3>${t}</h3><div class="bkw"><span class="lvf">${pfoto(x.p)}</span><div><b>${esc(x.p.n)}</b><small>${duel(x.p)}</small></div></div><p>${z}</p>${knop(x,"Kies "+esc(x.p.n))}</div>`;
-  const veilig=B.veilig===b?"":keus("Veilig",B.veilig,`${B.veilig.heeft} van je ${B.veilig.van} rivalen hebben hem en ${B.veilig.band} ${B.veilig.band===1?"geeft":"geven"} hem waarschijnlijk de band. Scoort hij veel, dan loopt bijna niemand op je uit. Dat kost je ${kom(min(B.veilig))} verwachte punten.`);
-  const durf=!B.inlopen||B.inlopen===b?"":keus("Om in te lopen",B.inlopen,`Kans op tien punten of meer: ${pct(B.inlopen.k.tien)}. ${B.inlopen.band?riv(B.inlopen):"Waarschijnlijk geeft geen enkele rivaal hem de band"}. ${min(B.inlopen)>.05?`Dat kost je ${kom(min(B.inlopen))} verwachte punten.`:""}`);
-  const bij=[B.veilig===b?"Hij is ook de veiligste keuze.":"",B.inlopen===b?"Hij is ook de beste keuze om in te lopen.":""].filter(Boolean).join(" ");
+  const T6=K.slice(0,6), kol=Q?[["Beste",y=>Q.uit.get(y.p.id).win,1],["Laatste",y=>Q.uit.get(y.p.id).laatst,-1]]:[["Goal",y=>y.k?.goal,1],["10+",y=>y.k?.tien,1]];
+  const top6=(f,z)=>{ const v=T6.map(f).filter(w=>w!=null); return z>0?Math.max(...v):Math.min(...v); };
   box.innerHTML=`<section class="bkheld"><div><h2>Beste keuze voor GW${g}</h2><b class="nm">${esc(b.p.n)}</b><span class="dl">${duel(b.p)}</span>
       <div class="bkc"><span><b>${kom(b.xp*2)}</b>punten met de band</span><span><b>${pct(b.k?.goal)}</b>kans op een goal</span><span><b>${pct(b.k?.tien)}</b>kans op 10 of meer</span></div>
-      <p>${[riv(b)?riv(b)+".":"",bij].filter(Boolean).join(" ")}</p>${knop(b,"Maak aanvoerder")}</div>${b.p.code?`<img alt="" draggable="false" src="${spelerFoto(b.p,"500x500")}" data-alt="${fotoAlt(b.p,spelerFoto(b.p,"500x500"))}" onerror="fotoFout(this)">`:""}</section>
+      <p>${riv(b)?riv(b)+".":""}</p>${knop(b,"Maak aanvoerder")}</div>${b.p.code?`<img alt="" draggable="false" src="${spelerFoto(b.p,"500x500")}" data-alt="${fotoAlt(b.p,spelerFoto(b.p,"500x500"))}" onerror="fotoFout(this)">`:""}</section>
     ${document.getElementById("saveBtn").disabled?"":`<div class="bkbewaar"><span>Je keuze staat klaar. In de FPL-app zet je de band zelf nog om.</span><button type="button" data-bksave>Opslaan</button></div>`}
-    ${veilig||durf?`<div class="bkkeus">${veilig}${durf}</div>`:""}
-    <section class="bktab"><h3>Je kandidaten naast elkaar</h3><div class="bkr kop"><span></span><span>Punten</span><span>Goal</span><span>10+</span><span>Rivalen</span></div>
-    ${K.slice(0,6).map(x=>{ const open=BKOPEN===x.p.id, hoog=(f)=>f(x)!=null&&f(x)===Math.max(...K.slice(0,6).map(y=>f(y)??-1))?' class="top"':"";
-      const feit=[["Verwachte goals",x.k?kom(x.k.xg,2):"–"],["Verwachte assists",x.k?kom(x.k.xa,2):"–"],["Kans op goal of assist",pct(x.k?.ga)],["Penalty's",x.p.pen===1?"eerste nemer":x.p.pen===2?"tweede nemer":"nee"],
+    ${M?mtKaart(M,K,Q,nu):""}
+    <section class="bktab"><h3>Je kandidaten naast elkaar</h3><div class="bkr kop"><span></span><span>Punten</span><span>${kol[0][0]}</span><span>${kol[1][0]}</span><span>Rivalen</span></div>
+    ${T6.map(x=>{ const open=BKOPEN===x.p.id, hoog=(f,z=1)=>f(x)!=null&&f(x)===top6(f,z)?' class="top"':"", toon=f=>Q?mtPct(f(x)):pct(f(x));
+      const feit=[["Verwachte goals",x.k?kom(x.k.xg,2):"–"],["Verwachte assists",x.k?kom(x.k.xa,2):"–"],["Kans op een goal",pct(x.k?.goal)],["Kans op goal of assist",pct(x.k?.ga)],["Kans op 10 punten of meer",pct(x.k?.tien)],["Penalty's",x.p.pen===1?"eerste nemer":x.p.pen===2?"tweede nemer":"nee"],
         ["Goals van zijn club",cel(x.p).length?kom(cel(x.p).reduce((n,c)=>n+c.xg,0)):"–"],["Rivalen die hem hebben",`${x.heeft} van ${x.van}`],...(g===D.gw?[["FPL zelf verwacht",x.p.epn?kom(x.p.epn):"–"]]:[])];
-      return `<button type="button" class="bkr${nu.cap?.id===x.p.id?" c":nu.vice?.id===x.p.id?" v":""}" data-bkopen="${x.p.id}" aria-expanded="${open}"><span class="wie"><b>${esc(x.p.n)}</b>${nu.cap?.id===x.p.id?"<i>C</i>":nu.vice?.id===x.p.id?'<i class="v">V</i>':""}<small>${duel(x.p)}</small></span><span${hoog(y=>y.xp)}>${kom(x.xp)}</span><span${hoog(y=>y.k?.goal)}>${pct(x.k?.goal)}</span><span${hoog(y=>y.k?.tien)}>${pct(x.k?.tien)}</span><span>${x.band}</span></button>
+      return `<button type="button" class="bkr${nu.cap?.id===x.p.id?" c":nu.vice?.id===x.p.id?" v":""}" data-bkopen="${x.p.id}" aria-expanded="${open}"><span class="wie"><b>${esc(x.p.n)}</b>${nu.cap?.id===x.p.id?"<i>C</i>":nu.vice?.id===x.p.id?'<i class="v">V</i>':""}<small>${duel(x.p)}</small></span><span${hoog(y=>y.xp)}>${kom(x.xp)}</span><span${hoog(kol[0][1])}>${toon(kol[0][1])}</span><span${hoog(kol[1][1],kol[1][2])}>${toon(kol[1][1])}</span><span>${x.band}</span></button>
       ${open?`<div class="bkf">${feit.map(([t,w])=>`<div><span>${t}</span><b>${w}</b></div>`).join("")}<div class="bkd">${nu.cap?.id===x.p.id?"":`<button type="button" class="bkzet" data-bk="c" data-pid="${x.p.id}">Aanvoerder</button>`}${nu.vice?.id===x.p.id?"":`<button type="button" class="bkzet stil" data-bk="v" data-pid="${x.p.id}">Vice</button>`}<button type="button" class="bkzet stil" data-lvpf="${x.p.id}">Spelerpagina</button></div></div>`:""}`; }).join("")}
-    <details class="bkuit"><summary>Hoe komen deze kansen tot stand?</summary><p>Uit ons eigen rekenmodel: zijn kansen per 90 minuten, hoe lang hij speelt en hoe zwak de tegenstander is. Nagerekend over GW7 tot en met 18: van de spelers met de hoogste kans op een goal (gemiddeld 31%) scoorde 33%.</p><p>Bij de rivalen nemen we aan dat iemand de speler kiest met de meeste verwachte punten in zijn team. Dat klopte in 72% van de keuzes tussen GW5 en GW18. Zeker weten doe je het pas na de deadline.</p></details></section>`;
+    <details class="bkuit"><summary>Hoe komen deze kansen tot stand?</summary><p>Uit ons eigen rekenmodel: zijn kansen per 90 minuten, hoe lang hij speelt en hoe zwak de tegenstander is. Nagerekend over GW7 tot en met 18: van de spelers met de hoogste kans op een goal (gemiddeld 31%) scoorde 33%.</p>${M?`<p>De meter speelt GW${M.gw} 10.000 keer na, met jouw opstelling tegen de beste elf van je rivalen. Daarna telt hij de rest van het seizoen erbij op zoals in het plan. Transfers die rivalen nog doen, kent hij niet.</p>`:""}<p>Wie een rivaal de band geeft, weten we pas na de deadline. We nemen aan dat iemand meestal de speler kiest met de meeste verwachte punten in zijn team. Dat klopte in 72% van 130 keuzes.</p></details></section>`;
   document.getElementById("src-captain").innerHTML="";
 };
 
@@ -120,11 +159,12 @@ const _ganTeam=gaNaar; gaNaar=function(t){ _ganTeam(t); if(t==="team") tekenSub(
 const _subNaar=gaNaarSub; gaNaarSub=function(p,s){ return p==="assistent"&&s==="cap"?_subNaar("team","cap"):_subNaar(p,s); };
 const _alles=tekenAlles; tekenAlles=function(){ _alles(); if(teamSub()==="cap") captain(); };
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-lvs],[data-lvm],[data-lvpf],[data-lvopnieuw],[data-bk],[data-bkopen],[data-bksave]"); if(!t) return; const d=t.dataset;
+  const t=e.target.closest("[data-lvs],[data-lvm],[data-lvpf],[data-lvopnieuw],[data-bk],[data-mt],[data-bkopen],[data-bksave]"); if(!t) return; const d=t.dataset;
   if(d.lvs) lvSpeler(d.lvs);
   else if(d.lvm) lvRivaal(d.lvm);
   else if(d.lvpf){ document.querySelector("#venster")?.remove(); openProfiel(+d.lvpf); }
   else if("lvopnieuw" in d){ LV.fout=false; tekenLive(); haalLive(); }
+  else if(d.mt){ MT.kies=+d.mt; captain(); document.querySelector(`[data-mt="${d.mt}"]`)?.focus({preventScroll:true}); }
   else if(d.bk) zetBand(PLANGW,+d.pid,d.bk);
   else if(d.bkopen){ BKOPEN=BKOPEN===+d.bkopen?null:+d.bkopen; captain(); document.querySelector(`[data-bkopen="${d.bkopen}"]`)?.focus({preventScroll:true}); }
   else if("bksave" in d){ document.getElementById("saveBtn").click(); setTimeout(captain,60); }

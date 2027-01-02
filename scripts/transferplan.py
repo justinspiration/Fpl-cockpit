@@ -371,23 +371,29 @@ def _ronde(args):
     rng = np.random.default_rng(zaad + 1)
     extra = rest_gw(d, teams, spelers, prog, n, rng, nu)
     vorm = {m["entry"]: rng.normal(0, RUIS_MANAGER, n) * len(gws) for m in teams}      # ook Justin: het plan is geen zekerheid
+    nu_gw = {m["entry"]: np.zeros(n) for m in teams}
     tot, geluk = {}, {m["entry"]: rng.integers(1 << 30) for m in teams}
     for m in rivalen:
         T = np.zeros(n)
         for deel, pad in zip(tussen(None, n, KIJK), paden[m["entry"]]):
-            T[deel] = N.weekscores(s, spelers, pad)[deel].sum(axis=1) + verse_kennis(pad)
+            weken = N.weekscores(s, spelers, pad)[deel]
+            T[deel], nu_gw[m["entry"]][deel] = weken.sum(axis=1) + verse_kennis(pad), weken[:, 0]
         T += chippunten(m["chips"], paden[m["entry"]][0], later, n, np.random.default_rng(geluk[m["entry"]]))
         tot[m["entry"]] = T + m["totaal"] + extra[m["entry"]] + vorm[m["entry"]]
-    uit, eerste = {}, {}
+    uit, eerste, rest = {}, {}, None
     for naam, plan in plannen.items():
         chips = [] if naam == "niets" else ik["chips"]
-        mijn = (N.weekscores(s, spelers, plan).sum(axis=1) + verse_kennis(plan) + ik["totaal"] + extra[ik["entry"]] + vorm[ik["entry"]]
+        weken = N.weekscores(s, spelers, plan)
+        mijn = (weken.sum(axis=1) + verse_kennis(plan) + ik["totaal"] + extra[ik["entry"]] + vorm[ik["entry"]]
                 + chippunten(chips, plan, later, n, np.random.default_rng(geluk[ik["entry"]])))
         alle = {**tot, ik["entry"]: mijn}
         uit[naam] = N.plekken(alle)
         beste = np.max([v for e, v in tot.items()], axis=0)
         eerste[naam] = float((mijn > beste).mean())
-    return uit, eerste, s["controle"]
+        if naam == "plan":                           # alles behalve deze gameweek, voor de meter
+            nu_gw[ik["entry"]] = weken[:, 0]
+            rest = np.stack([alle[m["entry"]] - nu_gw[m["entry"]] for m in teams], axis=1)
+    return uit, eerste, s["controle"], rest
 
 
 def reken_kansen(d, sim, spelers, teams, plannen, later, prog, nu, n=NASPELEN, zaad=20, rondes=RONDES, workers=4):
@@ -399,7 +405,12 @@ def reken_kansen(d, sim, spelers, teams, plannen, later, prog, nu, n=NASPELEN, z
                               for k in range(rondes)], chunksize=1)
     uit = {naam: {e: {v: float(np.mean([x[0][naam][e][v] for x in r])) for v in r[0][0][naam][e]}
                   for e in r[0][0][naam]} for naam in plannen}
-    return uit, {naam: np.array([x[1][naam] for x in r]) for naam in plannen}, r[0][2]
+    controle = dict(r[0][2])
+    if r[0][3] is not None:
+        R = np.concatenate([x[3] for x in r])
+        controle["rest"] = {"m": [round(float(v), 1) for v in R.mean(axis=0)],
+                            "c": [[round(float(v), 1) for v in rij] for rij in np.cov(R.T)]}
+    return uit, {naam: np.array([x[1][naam] for x in r]) for naam in plannen}, controle
 
 
 def kies(plannen, eerste, basis="punten"):
@@ -415,6 +426,86 @@ def kies(plannen, eerste, basis="punten"):
         if v.mean() >= max(WINST_MIN, 2.5 * fout) and v.mean() > winst:
             best, winst = naam, float(v.mean())
     return best, winst
+
+
+# ── voor de curve ───────────────────────────────────────────────────────────
+def voor_de_curve(d, spelers, teams, plan, invoer, aantal=5):
+    """Spelers die jij en bijna alle rivalen nog niet hebben, maar die voor hun prijs het meest opleveren.
+
+    Nagerekend op GW7 tot en met GW14, veertig keuzes: de vijf beste van elke week scoorden daarna vier weken
+    lang 4,5 punt per week, tegen 3,1 voor alle spelers met een vaste plek. Binnen vier weken had gemiddeld
+    1,3 manager uit de league erbij de speler ook gekocht en was hij 0,2 miljoen duurder."""
+    import numpy as np
+    gw, ik = d["gw"], next(m for m in teams if m["ik"])
+    weken = [g for g in d["alle_gws"] if gw <= g < gw + 4]
+    vorig = (invoer.get("per_gw") or {}).get(str(gw - 1)) or {}
+    bezit = {p["id"]: p.get("own") or 0.0 for p in d["db"]}
+    rij = []
+    for i, s in spelers.items():
+        x = sum(s["gw"].get(g, 0.0) for g in weken) / max(1, len(weken))
+        if s["p"] != "GKP" and s["status"] == "a" and x >= 2.5:
+            rij.append((i, x))
+    if len(rij) < 20:
+        return []
+    lijn = np.polyfit([spelers[i]["c"] for i, _x in rij], [x for _i, x in rij], 1)
+    uit = []
+    for i, x in rij:
+        heeft = sum(i in m["squad"] for m in teams if not m["ik"])
+        groei = bezit.get(i, 0) - (vorig.get(str(i)) or [0, 0, bezit.get(i, 0)])[2]
+        if i in ik["squad"] or heeft > 2 or x < 3.5 or groei < 0:
+            continue
+        erin = next((r["gw"] for r in plan if i in r["in_id"] and r["chip"] not in ("wildcard", "freehit")), None)
+        uit.append({"id": i, "xp": round(x, 1), "boven": round(x - float(np.polyval(lijn, spelers[i]["c"])), 2), "heeft": heeft,
+                    "bezit": round(bezit.get(i, 0), 1), "groei": round(groei, 1), "erin": erin})
+    return sorted(uit, key=lambda r: -r["boven"])[:aantal]
+
+
+def chip_nu(spelers, ik, plan, plannen):
+    """Hetzelfde plan, maar met een van je chips al in deze gameweek: {chip: plan}."""
+    gw, uit = plan[0]["gw"], {}
+    if plan[0]["chip"]:
+        return uit
+    zonder = lambda k: plan[1:] if not any(r["chip"] == k for r in plan[1:]) else None
+    for k in ("3xc", "bboost"):
+        if k in ik["chips"] and zonder(k) is not None:
+            uit[k] = [dict(plan[0], chip=k)] + plan[1:]
+    if "freehit" in ik["chips"] and zonder("freehit") is not None and not plan[0]["in_id"]:
+        xp = {i: s["gw"] for i, s in spelers.items()}
+        mee = {i: s for i, s in spelers.items() if s["status"] not in ("u", "n") and s["p90"]}
+        geld = round(ik["bank"] + sum(spelers[i].get("verkoop", spelers[i]["c"]) for i in ik["squad"]), 1)
+        v = P.vrij_team(mee, xp, gw, geld)
+        if v:
+            o = P.opstelling(spelers, xp, v[1], gw)
+            uit["freehit"] = [dict(plan[0], chip="freehit", elf=o["elf"], bank_ids=o["bank_ids"], cap=o["cap"], vice=o["vice"])] + plan[1:]
+    if "wildcard" in ik["chips"] and "wildcard%d" % gw in plannen:
+        uit["wildcard"] = plannen["wildcard%d" % gw]
+    return uit
+
+
+# ── de meter ────────────────────────────────────────────────────────────────
+def meter_data(d, sim, spelers, teams, plan, rest):
+    """Alles waarmee de pagina zelf deze gameweek kan naspelen (cockpit_meter.mjs), zodat de kansen meteen
+    meebewegen met de aanvoerder, opstelling of chip die je kiest.
+
+    Wie een rivaal de band geeft is een gok. De kans op een speler is evenredig met exp(2 x zijn verwachte
+    punten). Dat past het best op 130 keuzes uit GW6 tot en met GW18: de topkeuze krijgt gemiddeld 71
+    procent, in het echt kreeg die in 72 procent van de gevallen de band."""
+    gw, xp = d["gw"], {i: s["gw"] for i, s in spelers.items()}
+    teamleden = {i for m in teams for i in m["squad"]} | set(plan[0]["team"] if "team" in plan[0] else [])
+    wie = [i for i, s in spelers.items() if s["p90"] and (i in teamleden or s["gw"].get(gw, 0) >= 2)]
+    r = lambda x, n=3: round(float(x), n)
+    fx = {c: [[x[0], int(x[1]), r(x[2]), r(x[3])] for x in per.get(str(gw)) or []] for c, per in sim["fx"].items()}
+    uit = {"gw": gw, "fx": fx, "rest": rest, "spelers": {}, "teams": []}
+    for i in wie:
+        s = spelers[i]
+        uit["spelers"][str(i)] = [s["t"], s["p"], [r(s["p90"][k], 4) for k in ("xg", "xa", "dc", "bo", "sv")], r(s["vol"], 1),
+                                  r(s["basis"] or 0), r(s["gw"].get(gw, 0), 2),
+                                  [[x[0], int(x[1]), r(x[2]), r(x[3])] for x in s["duels"].get(gw) or s["duels"].get(str(gw)) or []]]
+    for m in teams:
+        o = P.opstelling(spelers, xp, m["squad"], gw)
+        uit["teams"].append({"entry": m["entry"], "ik": m["ik"], "team": m["team"], "elf": o["elf"], "bank": o["bank_ids"],
+                             "cap": o["cap"], "vice": o["vice"]})
+    return uit
 
 
 # ── het advies ──────────────────────────────────────────────────────────────
@@ -700,7 +791,8 @@ def main():
         for i in plan[0]["elf"]:
             if i != plan[0]["cap"] and spelers[i]["p"] != "GKP" and e0(i) >= 0.8 * e0(plan[0]["cap"]):
                 keus["c%d" % i] = [dict(plan[0], cap=i, vice=plan[0]["cap"], punten=plan[0]["punten"] - e0(plan[0]["cap"]) + e0(i))] + plan[1:]
-        kans2, eerste2, _ = reken(keus, 10020)
+        keus.update({"nu_" + k: v for k, v in chip_nu(spelers, ik, plan, plannen).items()})
+        kans2, eerste2, ijk2 = reken(keus, 10020)
         if naam == basis or kies({"plan": 1}, eerste2, "basis")[0] == "plan":
             break
         print("  %s hield geen stand in nieuwe rondes: %.1f%% tegen %.1f%%" % (naam, 100 * eerste2["plan"].mean(), 100 * eerste2["basis"].mean()))
@@ -711,6 +803,12 @@ def main():
         sys.exit("[transferplan] het plan klopt niet: " + "; ".join(fouten))
     hier, r0 = kans2[band], plan[0]
     chips = chipweken(ik["chips"], plan, later, gw)
+    for c in chips:                                  # wat als je hem nu al speelt?
+        x = kans2.get("nu_" + c["chip"])
+        if x:
+            basis_, x = kans2["plan"][ik["entry"]], x[ik["entry"]]
+            c["nu"] = {"een": round(100 * x["een"], 1), "plan": round(100 * basis_["een"], 1), "punten": round(x["punten"] - basis_["punten"], 1)}
+        c["rivalen"] = sum(c["chip"] in m["chips"] for m in rivalen)
     if naam != "wachten" and r0["in_id"]:
         verschil = round(ruw[naam]["waarde"] - ruw["wachten"]["waarde"], 2) if naam in ruw and not naam.startswith(("afwijken", "dekken")) else \
             round(acht(plan) - acht(plannen["wachten"]), 2)
@@ -735,6 +833,8 @@ def main():
            "zetten": zet(spelers, r0, kort[:6]), "advies": advies, "verschil_vs_wachten": verschil if besluit == "wissel" else 0.0,
            "pos": {str(i): spelers[i]["p"] for i in r0["elf"] + r0["bank_ids"]},
            "nu": teksten, "chips": chips, "strategie": naam, "toets": TOETS,
+           "curve": voor_de_curve(d, spelers, teams, plan[:HORIZON], lees(os.path.join(_STATE, "minuten_invoer.json"), {})),
+           "meter": meter_data(d, sim, spelers, teams, plan, ijk2.get("rest")),
            "kans": {"een": pct(hier[ik["entry"]]["een"]), "drie": pct(hier[ik["entry"]]["drie"]),
                     "plek": round(hier[ik["entry"]]["plek"], 1), "niets": pct(kans2["niets"][ik["entry"]]["een"]),
                     "punten": round(hier[ik["entry"]]["punten"]), "punten_niets": round(kans2["niets"][ik["entry"]]["punten"]),

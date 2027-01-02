@@ -181,6 +181,26 @@ class Advies(unittest.TestCase):
         plan = lambda g: [{"gw": w, "chip": "wildcard" if w == g else None} for w in range(20, 32)]
         self.assertEqual([round(T.verse_kennis(plan(g)), 1) for g in (20, 21, 23, 29, 99)], [0, 3.3, 9.9, 9.9, 0])
 
+    def test_voor_de_curve(self):
+        sp, team = wereld()
+        sp[23]["gw"], sp[24]["gw"] = {g: 6.0 for g in GWS}, {g: 6.5 for g in GWS}
+        d = {"gw": 20, "alle_gws": GWS, "db": [{"id": i, "own": 10.0} for i in sp]}
+        teams = [{"ik": True, "squad": team}] + [{"ik": False, "squad": [24]} for _ in range(3)]
+        plan = [{"gw": 21, "in_id": [23], "chip": None}]
+        r = T.voor_de_curve(d, sp, teams, plan, {"per_gw": {"19": {str(i): ["MID", 5, 9.0] for i in sp}}})
+        self.assertEqual((r[0]["id"], r[0]["erin"], r[0]["heeft"], r[0]["groei"]), (23, 21, 0, 1.0))
+        self.assertFalse({x["id"] for x in r} & ({24} | set(team)))             # drie rivalen hebben 24 al
+        self.assertEqual(T.voor_de_curve(d, sp, teams, plan, {"per_gw": {"19": {str(i): ["MID", 5, 12.0] for i in sp}}}), [])
+
+    def test_chip_nu(self):
+        sp, team = wereld()
+        ik = {"squad": team, "bank": 2.0, "chips": ["3xc", "bboost", "wildcard"]}
+        plan = T.doorspelen(sp, [], dict(ik, vrij=1, chips=[]), GWS)
+        uit = T.chip_nu(sp, ik, plan, {"wildcard20": plan})
+        self.assertEqual(set(uit), {"3xc", "bboost", "wildcard"})
+        self.assertEqual((uit["3xc"][0]["chip"], plan[0]["chip"], uit["3xc"][1:]), ("3xc", None, plan[1:]))
+        self.assertEqual(T.chip_nu(sp, ik, [dict(plan[0], chip="bboost")] + plan[1:], {}), {})
+
     def test_terugblik(self):
         pos = {str(i): p for i, p in enumerate(["GKP"] * 2 + ["DEF"] * 5 + ["MID"] * 5 + ["FWD"] * 3, 1)}
         elf, bank = [1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14], [7, 12, 15, 2]
