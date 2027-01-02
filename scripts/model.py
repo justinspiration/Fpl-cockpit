@@ -147,6 +147,8 @@ def per90(duels, pos, prijs, vorig=None):
             basis = (basis * 300 + float(vorig[lang]) / vm * 90 * g) / (300 + g)
         som = sum(a * (d.get(k) or 0) for a, d in zip(w, duels))
         uit[k] = (som * 90 + basis * KRIMP) / (minuten + KRIMP)
+    if pos == "FWD":
+        uit["xa"] += SPITS_ASSIST / ASSIST * uit["xg"]
     return uit
 
 
@@ -163,6 +165,8 @@ def drempelkans(gem, drempel, r=6.0):
 # ---- punten ---------------------------------------------------------------
 # FPL geeft vaker een assist dan xA telt (ook bij een rebound of verdiende penalty).
 ASSIST = 1.25
+# Een spits krijgt veel assists uit zijn eigen schoten: een rebound of een verdiende penalty. Zijn xA ziet dat niet.
+SPITS_ASSIST = 0.12
 
 
 def speelduur(duels):
