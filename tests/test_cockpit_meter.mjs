@@ -31,7 +31,7 @@ test('wissels, aanvoerder, reserve, chips en strafpunten',()=>{
 test('kansen: tellen op, een hogere achterstand en een verbruikte chip kosten kans',()=>{
   for(const t of M.teams) assert.ok(Math.abs([...bandkans(M,t).values()].reduce((a,b)=>a+b,0)-1)<1e-9);
   const m=maakMeter(M,[],5000), r=m.bereken(M.teams[0]), l=m.bereken(M.teams[0],{later:30}), als=m.bereken(M.teams[0],{als:(S,k)=>S.P[8][k]>=8});
-  for(const k of ['win','laatst','een','onder']) assert.ok(r[k]>=0&&r[k]<=1);
+  for(const k of ['win','laatst','een','drie','onder']) assert.ok(r[k]>=0&&r[k]<=1);
   assert.ok(r.een<.34&&r.een>.05); assert.ok(l.een<r.een&&l.onder>r.onder); assert.equal(l.win,r.win); assert.ok(als.win>r.win&&als.deel<1);
   assert.deepEqual(maakMeter(M,[],5000).bereken(M.teams[0]),r);          // zelfde vraag, zelfde antwoord
 });
@@ -89,4 +89,12 @@ test('kansen van iedereen: elke kolom telt op tot 100%, jij gelijk aan de balk, 
   a.forEach((u,i)=>assert.ok(Math.abs(u.een-T[i].een)<.012,`${i}: ${u.een}`));
   const l=m.alle(T[0],{later:30}); assert.ok(l[0].een<a[0].een&&l[1].een>a[1].een&&l[1].win===a[1].win);
   const r=liveMeter({...M,teams:T,een:.2},feed(2,90,0,0,{8:30}),500,m.ijk); assert.ok(Math.abs(r.alle[0].win-1)<1e-9); assert.equal(r.alle.length,3); assert.ok(Math.abs(r.alle[0].een-r.een)<.002);
+});
+
+test('top 3: telt op tot drie plekken en is gelijk aan de volledige naspeling',()=>{
+  const drie=[.35,.8,.75,.6,.5], T=[M.teams[0],...[1,2,1,2].map((j,i)=>({...M.teams[j],entry:10+i}))].map((t,i)=>({...t,een:[.08,.35,.3,.15,.12][i],drie:drie[i]}));
+  const V={...M,teams:T,een:.08,rest:{m:[1000,1030,1025,1015,1010],c:T.map((_,i)=>T.map((_,j)=>i===j?900:0))}}, m=maakMeter(V,[],5000), a=m.alle(T[0]), b=m.bereken(T[0]);
+  a.forEach((u,i)=>assert.ok(Math.abs(u.drie-drie[i])<.001,`${i}: ${u.drie}`)); assert.ok(Math.abs(b.drie-.35)<.001&&b.drie>b.een);
+  const v=b.voor; assert.equal(Object.keys(v).length,4); assert.ok(v[10]<v[12]&&v[12]<v[13]&&Object.values(v).every(x=>x>b.een&&x<1));       // van een sterkere rivaal win je minder vaak
+  assert.ok(m.bereken(T[0],{later:20}).drie<b.drie-.03); assert.ok(Math.abs(maakMeter({...V,een:null,teams:T.map(({drie,een,...t})=>t)},[],3000).alle(T[0]).reduce((s,u)=>s+u.drie,0)-3)<1e-6);
 });

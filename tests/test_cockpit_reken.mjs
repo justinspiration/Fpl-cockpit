@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {basisVan,archiefSom,leagueNu,invloed,fase,kandidaten,bandkeuze} from '../scripts/cockpit_reken.mjs';
+import {basisVan,archiefSom,leagueNu,invloed,fase,kandidaten,bandkeuze,taken} from '../scripts/cockpit_reken.mjs';
 
 const P=['GKP','DEF','DEF','DEF','MID','MID','MID','MID','FWD','FWD','FWD','GKP','DEF','DEF','FWD'];
 const ploeg=(e,cap,straf=0,van=0)=>({e:String(e),chip:null,straf,w:[],p:P.map((_,i)=>[i+1+(i===10?van:0),i>10?0:i===cap?2:1,i===cap?1:0,i===9?1:0])});
@@ -37,4 +37,15 @@ test('aanvoerder: beste, veilige en durfkeuze',()=>{
   assert.deepEqual(k.map(x=>x.p.n),['Gibbs','Haaland','Groß']); assert.equal(k[1].band,3); assert.equal(k[2].heeft,0);
   assert.equal(b.beste.p.n,'Gibbs'); assert.equal(b.veilig.p.n,'Haaland'); assert.equal(b.inlopen.p.n,'Groß');
   assert.equal(bandkeuze([]),null);
+});
+
+test('nog te doen: alleen wat echt anders staat, met de punten erbij',()=>{
+  const nu={elf:[1,2,3,4,5,6,7,8,9,10,11],bank:[12,13,14,15],cap:8,vice:11}, xp=i=>({8:4,9:6,13:5,4:3}[i]??2);
+  const plan={uit_id:[],in_id:[],chip:null,elf:nu.elf,bank_ids:nu.bank,aanvoerder_id:8,vice_id:11};
+  assert.deepEqual(taken(nu,plan,xp),[]);
+  assert.deepEqual(taken(nu,{...plan,elf:[1,2,3,13,5,6,7,8,9,10,11],bank_ids:[12,4,14,15],aanvoerder_id:9},xp),[{soort:'basis',in:[13],uit:[4],punten:2},{soort:'band',van:8,naar:9,punten:2}]);
+  assert.deepEqual(taken(nu,{...plan,bank_ids:[12,14,13,15],vice_id:9},xp).map(x=>x.soort),['reserve','bank']);
+  // wie je koopt neemt de plek over van wie je verkoopt, ook de band
+  assert.deepEqual(taken(nu,{...plan,uit_id:[8],in_id:[20],elf:nu.elf.map(i=>i===8?20:i),aanvoerder_id:20},xp),[{soort:'transfer',uit:[8],in:[20]}]);
+  assert.deepEqual(taken(nu,{...plan,chip:'wildcard',uit_id:[1,2,3],in_id:[21,22,23],elf:[21,22,23,4,5,6,7,8,9,10,14],bank_ids:[12,13,11,15]},xp).map(x=>x.soort),['chip','transfer']);
 });

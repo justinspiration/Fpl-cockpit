@@ -169,12 +169,17 @@ class Naspelen(unittest.TestCase):
 
 class Advies(unittest.TestCase):
     def test_afwijken_alleen_als_het_echt_helpt(self):
-        basis = np.full(8, .015)
-        wisselend = basis + np.array([.04, -.02, .03, -.02, .04, -.02, .01, 0])     # gemiddeld beter, maar toeval
-        klein, echt = basis + .003, basis + .012 + np.linspace(-.004, .004, 8)
-        e = {"punten": basis, "a": wisselend, "b": klein}
+        rij = lambda drie, een=.03, punten=2400: np.stack([np.full(8, een), drie, np.full(8, punten)], axis=1)
+        basis = np.full(8, .20)
+        wisselend = basis + np.array([.14, -.10, .12, -.10, .14, -.10, .06, 0])     # gemiddeld beter, maar toeval
+        klein, echt = basis + .007, basis + .024 + np.linspace(-.008, .008, 8)
+        e = {"punten": rij(basis), "a": rij(wisselend), "b": rij(klein)}
         self.assertEqual(T.kies(e, e)[0], "punten")
-        e["c"] = echt
+        e["d"] = rij(echt + .05, .015)                                              # kost te veel kans op de titel
+        self.assertEqual(T.kies(e, e)[0], "punten")
+        e["f"] = rij(echt + .05, punten=2397)                                       # kost te veel punten
+        self.assertEqual(T.kies(e, e)[0], "punten")
+        e["c"] = rij(echt, .025)
         self.assertEqual(T.kies(e, e)[0], "c")
 
     def test_bewaarde_wildcard_krijgt_verse_kennis(self):

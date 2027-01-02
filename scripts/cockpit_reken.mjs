@@ -56,3 +56,19 @@ export function bandkeuze(l){
   const durf=l.filter(x=>x.k&&x!==veilig&&x.xp>=beste.xp*.75);
   return {beste,veilig,inlopen:durf.length?kies(durf,x=>x.k.tien*(1-(x.van?x.band/x.van:0)-(x.van?x.heeft/x.van:0)*.25)):null};
 }
+/* Wat er in de FPL-app nog anders staat dan in het plan. nu: {elf,bank,cap,vice} zoals FPL het heeft, plan: de eerste week
+   van het plan, xp: verwachte punten per speler. Per regel staat erbij wat hij deze week oplevert, als dat in punten te zeggen is. */
+export function taken(nu,plan,xp){
+  const uit=[], ruil=new Map(plan.uit_id.map((u,i)=>[u,plan.in_id[i]])), na=l=>l.map(i=>ruil.get(i)??i), som=l=>l.reduce((a,i)=>a+xp(i),0);
+  if(plan.chip) uit.push({soort:"chip",chip:plan.chip});
+  if(plan.uit_id.length) uit.push({soort:"transfer",uit:plan.uit_id,in:plan.in_id});
+  const nieuw=plan.chip==="wildcard"||plan.chip==="freehit", elf=na(nu.elf), bank=na(nu.bank), cap=ruil.get(nu.cap)??nu.cap, vice=ruil.get(nu.vice)??nu.vice;
+  if(!nieuw){
+    const erin=plan.elf.filter(i=>!elf.includes(i)), eruit=elf.filter(i=>!plan.elf.includes(i));
+    if(erin.length){ uit.push({soort:"basis",in:erin,uit:eruit,punten:som(erin)-som(eruit)}); eruit.forEach((u,k)=>{ bank[bank.indexOf(erin[k])]=u; }); }
+  }
+  if(cap!==plan.aanvoerder_id) uit.push({soort:"band",van:cap,naar:plan.aanvoerder_id,punten:(xp(plan.aanvoerder_id)-xp(cap))*(plan.chip==="3xc"?2:1)});
+  if(vice!==plan.vice_id) uit.push({soort:"reserve",naar:plan.vice_id});
+  if(!nieuw&&plan.chip!=="bboost"&&bank.join()!==plan.bank_ids.join()) uit.push({soort:"bank",rij:plan.bank_ids.slice(1)});
+  return uit;
+}

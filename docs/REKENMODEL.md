@@ -116,6 +116,7 @@ een chip, dan telt de meter de waarde die hij later mist nog niet mee.
 
 De rest van het seizoen is in de meter een benadering. Hij wordt zo verschoven dat de kans op plek 1 bij het plan precies
 die van de grote berekening is (`meter.een`). Zo geven Plan, de balk en Live hetzelfde antwoord.
+De kans op de top 3 zit daarna nog hooguit een half procentpunt naast de volledige naspeling. Dat verschil trekken we recht.
 
 ### De balk: wat een wijziging doet
 
@@ -145,13 +146,19 @@ datzelfde plan en `controle_cijfers.py` houdt de publicatie tegen als iets elkaa
 
 1. `planner.py` zoekt met een exacte optimalisatie het beste plan voor de komende acht weken, met een
    spaarwaarde voor vrije transfers en chips. Een paar varianten komen erbij: wachten, afwijken van de
-   rivalen, juist dekken, en de Wildcard in verschillende weken.
+   rivalen, een klein beetje afwijken, juist dekken, en de Wildcard in verschillende weken. Bij een klein beetje
+   afwijken telt een speler die geen rivaal boven je heeft 4% zwaarder, en een speler die ze allemaal hebben 4%
+   lichter. Op 2 januari 2027 gaf dat vier keer de hoogste kans op de top 3 (20 tot 23% tegen 18 tot 20%).
 2. `rivalen.py` speelt jouw team en de negen echte rivalenteams door tot GW38, ook met hun chips.
 3. `naspelen.py` speelt de rest van het seizoen 32.000 keer na: goals, clean sheets, speelminuten,
    automatische wissels en aanvoerders. Spelers in hetzelfde duel hangen samen. Dat gebeurt in acht rondes
    met telkens andere keuzes van de rivalen, want die wegen zwaarder dan het toeval binnen één ronde.
-4. Een riskanter plan wint alleen als de kans op plek 1 minstens een half procentpunt stijgt en dat over de
-   rondes heen duidelijk meer is dan toeval (2,5 keer de standaardfout). Daarna moet het dat in acht nieuwe
+4. Het doel is minimaal de top 3. Een riskanter plan wint alleen als de kans op de top 3 minstens een procentpunt
+   stijgt, dat over de rondes heen duidelijk meer is dan toeval (2,5 keer de standaardfout), de kans op plek 1
+   hoogstens een procentpunt daalt en het plan over het hele seizoen hoogstens een punt kost. Die laatste eis
+   komt uit een toets op GW7 tot en met GW18 met alle tien de teams: elke week blind een beetje afwijken gaf 0,1
+   punt per week minder (zonder geluk 0,6 minder, plus of min 0,5). Afwijken levert dus zelf geen punten op, en
+   mag alleen als het niets kost. Daarna moet het dat in acht nieuwe
    rondes nog eens laten zien. Is een week wachten net zo goed, dan wachten we. Een bestaand plan blijft
    staan, tenzij het nieuwe duidelijk beter is.
 5. Een bewaarde Wildcard krijgt tot 9,9 punten extra, omdat je hem later met vers nieuws invult. Gemeten op

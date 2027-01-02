@@ -146,22 +146,26 @@ export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null,ijk=null){
   else if(rest&&ijk==null&&!stand&&M.teams[ik].een!=null){ rivSchuif=new Float64Array(m); const mijn=teamscore(M,S,M.teams[ik]), lo=p=>Math.log(p/(1-p));
     for(let i=0;i<14;i++){ const tel=new Float64Array(m); let q=0; eind(mijn,t=>{ let b=0; for(const j of nr) if(t[j]>t[b]) b=j; tel[b]++; q++; });
       const s=nr.map(j=>doel[j]<.003||doel[j]>.997?0:Math.max(-20,Math.min(20,22*(lo(doel[j])-lo((tel[j]+.5)/(q+1)))))); pas(s); s.forEach((x,j)=>{ rivSchuif[j]+=x; }); } }
+  /* Voor de top 3 zit er na die schuif nog hooguit een procentpunt tussen. Dat trekken we recht op de plek van het team. */
+  let driePas=ijk?.drie??null; const kant=p=>Math.log(p/(1-p)), recht=(p,j)=>driePas&&p>0&&p<1?1/(1+Math.exp(-kant(p)-driePas[j])):p;
   const reken=(rij,{als=null,later=0}={})=>{ later+=schuif;
-    const mijn=teamscore(M,S,rij); let q=0, win=0, laatst=0, som=0, een=0, onder=0, beter=0, qr=0;
+    const mijn=teamscore(M,S,rij); let q=0, win=0, laatst=0, som=0, een=0, drie=0, onder=0, beter=0, qr=0; const voor=new Float64Array(riv.length);
     for(let k=0;k<n;k++){ if(als&&!als(S,k)) continue; q++; som+=mijn[k];
       let h=0, hg=0, l=0, lg=0; for(const t of riv){ const s=t.score[k]; if(s>mijn[k]) h++; else if(s===mijn[k]){ hg++; lg++; } else l++; }
       if(!h) win+=1/(1+hg); if(!l) laatst+=1/(1+lg); beter+=h+hg/2;
-      if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].eind[k]>ikT) hoger++; else lager++; } qr++; if(!hoger) een++; if(!lager) onder++; } }
-    return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,onder:qr?onder/qr:null}; };
-    /* Alle teams in één keer: {entry, win, laatst, een, onder, gem}. Elke kolom telt op tot 1. */
+      if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].eind[k]>ikT) hoger++; else { lager++; voor[j]++; } } qr++; if(!hoger) een++; if(hoger<3) drie++; if(!lager) onder++; } }
+    return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,drie:qr?recht(drie/qr,ik):null,onder:qr?onder/qr:null,voor:qr?Object.fromEntries(riv.map((t,j)=>[t.entry,voor[j]/qr])):null}; };
+  /* Alle teams in één keer: {entry, win, laatst, een, drie, onder, gem}. Elke kolom telt op tot 1, en drie tot 3. */
   const alle=(rij,{later=0}={})=>{ later+=schuif;
-    const mijn=teamscore(M,S,rij), s=nr.map(j=>j===ik?mijn:riv[plek.indexOf(j)].score), u=M.teams.map(t=>({entry:t.entry,ik:!!t.ik,win:0,laatst:0,een:rest?0:null,onder:rest?0:null,gem:0}));
+    const mijn=teamscore(M,S,rij), s=nr.map(j=>j===ik?mijn:riv[plek.indexOf(j)].score), u=M.teams.map(t=>({entry:t.entry,ik:!!t.ik,win:0,laatst:0,een:rest?0:null,drie:rest?0:null,onder:rest?0:null,gem:0}));
     for(let k=0;k<n;k++){ let h=-1e9, l=1e9, nh=0, nl=0; for(const j of nr){ const x=s[j][k]; u[j].gem+=x/n; if(x>h){ h=x; nh=1; } else if(x===h) nh++; if(x<l){ l=x; nl=1; } else if(x===l) nl++; }
       for(const j of nr){ if(s[j][k]===h) u[j].win+=1/nh/n; if(s[j][k]===l) u[j].laatst+=1/nl/n; } }
-    if(rest){ const d=1/(n*REST); eind(mijn,t=>{ t[ik]-=later; let b=0, o=0; for(const j of nr){ if(t[j]>t[b]) b=j; if(t[j]<t[o]) o=j; } u[b].een+=d; u[o].onder+=d; }); }
+    if(rest){ const d=1/(n*REST); eind(mijn,t=>{ t[ik]-=later; let b=-1, c=-1, e=-1, o=0; for(const j of nr){ if(t[j]<t[o]) o=j; if(b<0||t[j]>t[b]){ e=c; c=b; b=j; } else if(c<0||t[j]>t[c]){ e=c; c=j; } else if(e<0||t[j]>t[e]) e=j; }
+      u[b].een+=d; u[o].onder+=d; for(const j of [b,c,e]) if(j>=0) u[j].drie+=d; }); u.forEach((x,j)=>{ x.drie=recht(x.drie,j); }); }
     return u; };
   if(ijk==null&&!stand&&rest&&M.een>0&&M.een<1){ let a=-60, b=60; for(let i=0;i<9;i++){ schuif=(a+b)/2; if(reken(M.teams[ik]).een>M.een) a=schuif; else b=schuif; } schuif=(a+b)/2; }
-  return {S,riv,bereken:reken,alle,ijk:{ik:schuif,riv:rivSchuif}};
+  if(ijk==null&&!stand&&rest&&M.teams[ik].drie!=null) driePas=alle(M.teams[ik]).map((x,j)=>{ const p=M.teams[j].drie; return p>0&&p<1&&x.drie>0&&x.drie<1?kant(p)-kant(x.drie):0; });
+  return {S,riv,bereken:reken,alle,ijk:{ik:schuif,riv:rivSchuif,drie:driePas}};
 }
 /* De meter tijdens de gameweek: echte teams en echte punten. */
 export function liveMeter(M,feed,n=8000,ijk={}){
