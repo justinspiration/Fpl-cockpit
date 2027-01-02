@@ -16,8 +16,16 @@ export function drempelkans(gem,drempel,r=6){
   if(gem<=0) return 0; const p=r/(r+gem); let som=0, t=p**r;
   for(let k=0;k<drempel;k++){ som+=t; t*=(k+r)/(k+1)*(1-p); } return 1-som;
 }
-/* Speelt de gameweek n keer na voor de spelers in ids. P: punten, K: speelde hij. */
-export function speel(M,ids,n,zaad=7){
+/* Zoals de gameweek er nu voor staat, uit het antwoord van arena-live: per duel de stand, per speler wat hij al heeft. */
+export function standVan(feed){
+  const duels={}, spelers={};
+  for(const f of feed.wedstrijden) duels[f.h+">"+f.a]={st:f.st,rest:f.st===2?0:f.st===1?Math.max(0,90-(f.min||0))/90:1,min:f.min||0,sh:f.sh||0,sa:f.sa||0};
+  for(const [id,s] of Object.entries(feed.spelers)){ const op=(s.op||[]).flatMap(([,l])=>l); spelers[id]={pt:s.pt+(s.vb||[]).reduce((t,b)=>t+b[1],0),min:s.min||0,dc:op.some(x=>x[0]==="defensive_contribution"&&x[2]>0)}; }
+  return {duels,spelers};
+}
+/* Speelt de gameweek n keer na voor de spelers in ids. P: punten, K: speelde hij. Met stand: alleen wat nog moet komen,
+   bovenop de punten die er al zijn. */
+export function speel(M,ids,n,zaad=7,stand=null){
   const D=dobbel(zaad), clubs=Object.keys(M.fx).sort(), ruis=s=>{ const x=new Float32Array(n); for(let i=0;i<n;i++) x[i]=Math.exp(s*D.normaal()-s*s/2); return x; };
   const aanval={}, achter={}; clubs.forEach(c=>{ aanval[c]=ruis(RUIS_CLUB); }); clubs.forEach(c=>{ achter[c]=ruis(RUIS_CLUB); });
   const lijst=[...new Set(ids)].filter(i=>M.spelers[i]).sort((a,b)=>a-b), P={}, K={}, vorm={}, per={};
@@ -25,12 +33,27 @@ export function speel(M,ids,n,zaad=7){
   const gh=new Uint8Array(n), ga=new Uint8Array(n), over=new Uint8Array(n), overA=new Uint8Array(n), kg0=new Float32Array(n), ka0=new Float32Array(n);
   for(const thuis of clubs) for(const [uit,h,lt,lu] of M.fx[thuis]){
     if(!h) continue;
-    for(let k=0;k<n;k++){ gh[k]=D.poisson(lt*aanval[thuis][k]*(achter[uit]?.[k]??1)); ga[k]=D.poisson(lu*(aanval[uit]?.[k]??1)*achter[thuis][k]); }
+    const w=stand?.duels[thuis+">"+uit], deelDuel=w?w.rest:1, bezig=w?.st===1; if(!deelDuel) continue;
+    for(let k=0;k<n;k++){ gh[k]=D.poisson(deelDuel*lt*aanval[thuis][k]*(achter[uit]?.[k]??1)); ga[k]=D.poisson(deelDuel*lu*(aanval[uit]?.[k]??1)*achter[thuis][k]); }
     for(const [club,opp,isThuis,voor,tegen,lam,ltegen] of [[thuis,uit,1,gh,ga,lt,lu],[uit,thuis,0,ga,gh,lu,lt]]){
       over.set(voor); overA.set(voor); kg0.fill(1); ka0.fill(1);
       for(const i of per[club]||[]){
         const [,pos,[xg,xa,dc,bo,sv],vol,basis,,duels]=M.spelers[i], d=duels.find(x=>x[0]===opp&&x[1]===isThuis); if(!d||d[2]<=0) continue;
         const f=basis?Math.max(.4,Math.min(2,lam/basis)):1, dcKans=pos==="GKP"?0:drempelkans(dc*vol/90,DREMPEL[pos]), Pi=P[i], Ki=K[i], V=vorm[i];
+        if(bezig){
+          /* Staat hij in het veld, dan speelt hij door tot zijn gewone speelduur. Zit hij op de bank, dan kan hij nog invallen. */
+          const nu=stand.spelers[i]||{min:0}, erin=nu.min>0&&nu.min>=w.min-4, kans=erin?1:nu.min?0:Math.max(0,d[2]-d[3])*deelDuel; if(!kans) continue;
+          const dl=Math.min(deelDuel,erin?Math.max(.05,(Math.max(vol,nu.min+5)-nu.min)/90):22/90), al=isThuis?w.sa:w.sh, lamR=lam*deelDuel;
+          for(let k=0;k<n;k++){ if(kans<1&&D.r()>=kans) continue;
+            const g=voor[k]?D.binoom(voor[k],Math.min(1,xg*f*dl*V[k]/lamR)):0, a=voor[k]?D.binoom(voor[k],Math.min(1,xa*ASSIST*f*dl*V[k]/lamR)):0, t=tegen[k];
+            let pt=(erin?nu.min<60&&nu.min+dl*90>=60?1:0:1)+g*GOAL[pos]+a*3;
+            if(erin&&!al) pt+=nu.min>=60?(t?-NUL[pos]:0):(!t&&nu.min+dl*90>=60?NUL[pos]:0);
+            if(erin&&(pos==="GKP"||pos==="DEF")) pt-=((al+t)>>1)-(al>>1);
+            if(erin&&!nu.dc&&D.r()<dcKans*deelDuel) pt+=2;
+            if(g+a) pt+=Math.min(3,Math.round(1.1*(g+a)+D.r()*1.2));
+            Pi[k]+=pt; Ki[k]=1; }
+          continue;
+        }
         for(let k=0;k<n;k++){
           const u=D.r(); if(u>=d[2]) continue;
           const uur=u<d[3], deel=(uur?vol:22)/90, kg=Math.min(.95,xg*f*deel*V[k]/lam), ka=Math.min(.95,xa*ASSIST*f*deel*V[k]/lam);
@@ -46,7 +69,9 @@ export function speel(M,ids,n,zaad=7){
     }
   }
   /* Gemiddeld gelijk aan het rekenmodel, zodat de meter en de verwachte punten hetzelfde zeggen. */
-  for(const i of lijst){ let s=0, m=0; for(let k=0;k<n;k++){ s+=P[i][k]; m+=K[i][k]; } if(m){ const v=(M.spelers[i][5]*n-s)/m; for(let k=0;k<n;k++) if(K[i][k]) P[i][k]+=v; } }
+  for(const i of lijst){ const nu=stand?.spelers[i], club=M.spelers[i][0];
+    if(stand&&Object.entries(stand.duels).some(([k,w])=>w.st&&k.split(">").includes(club))){ if(nu) for(let k=0;k<n;k++){ P[i][k]+=nu.pt; if(nu.min) K[i][k]=1; } continue; }
+    let s=0, m=0; for(let k=0;k<n;k++){ s+=P[i][k]; m+=K[i][k]; } if(m){ const v=(M.spelers[i][5]*n-s)/m; for(let k=0;k<n;k++) if(K[i][k]) P[i][k]+=v; } }
   return {P,K,n};
 }
 /* Punten van één team, met automatische wissels, reserve-aanvoerder en chip. capVan: per naspeling een aanvoerder. */
@@ -71,9 +96,10 @@ export function bandkans(M,t){ const w=t.elf.map(i=>Math.exp(BAND*(M.spelers[i]?
 /* Klaarzetten: rivalen één keer uitrekenen. extra: spelers die jij erbij kunt hebben.
    bereken(rij,{als,later}): als = alleen de naspelingen waarin dit waar is; later = punten die je aan het eind van het
    seizoen mist, omdat je een chip nu al gebruikt. */
-export function maakMeter(M,extra=[],n=8000,zaad=7){
-  const ids=[...M.teams.flatMap(t=>[...t.elf,...t.bank]),...extra], S=speel(M,ids,n,zaad), D=dobbel(zaad+1);
+export function maakMeter(M,extra=[],n=8000,zaad=7,stand=null){
+  const ids=[...M.teams.flatMap(t=>[...t.elf,...t.bank]),...extra], S=speel(M,ids,n,zaad,stand), D=dobbel(zaad+1);
   const riv=M.teams.filter(t=>!t.ik).map(t=>{
+    if(stand) return {...t,score:teamscore(M,S,t)};        // na de deadline weten we wie de band heeft
     const w=[...bandkans(M,t).values()], capVan=new Int32Array(n);
     for(let k=0;k<n;k++){ let u=D.r(), j=0; while(j<w.length-1&&(u-=w[j])>0) j++; capVan[k]=t.elf[j]; }
     return {...t,score:teamscore(M,S,t,capVan)}; });
@@ -88,4 +114,14 @@ export function maakMeter(M,extra=[],n=8000,zaad=7){
       if(!h) win+=1/(1+hg); if(!l) laatst+=1/(1+lg); beter+=h+hg/2;
       if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].score[k]>ikT) hoger++; else lager++; } qr++; if(!hoger) een++; if(!lager) onder++; } }
     return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,onder:qr?onder/qr:null}; }};
+}
+/* De meter tijdens de gameweek: echte teams en echte punten. */
+export function liveMeter(M,feed,n=8000){
+  const CH={bboost:1,"3xc":1}, onbekend=new Map();
+  const teams=M.teams.map(t=>{ const p=feed.ploegen.find(x=>String(x.e)===String(t.entry)); if(!p) return null;
+    p.p.forEach(([id])=>{ if(!M.spelers[id]&&feed.spelers[id]) onbekend.set(id,feed.spelers[id]); });
+    return {...t,elf:p.p.slice(0,11).map(q=>q[0]),bank:p.p.slice(11).map(q=>q[0]),cap:p.p.find(q=>q[2])?.[0],vice:p.p.find(q=>q[3])?.[0],chip:p.chip in CH?p.chip:null,hits:(p.straf||0)/4}; });
+  if(teams.some(t=>!t)) return null;
+  const spelers={...M.spelers}; onbekend.forEach((s,id)=>{ spelers[id]=[s.t,s.p,[0,0,0,0,0],84,0,0,[]]; });
+  const L={...M,teams,spelers}, ik=teams.find(t=>t.ik); return maakMeter(L,[],n,7,standVan(feed)).bereken(ik);
 }

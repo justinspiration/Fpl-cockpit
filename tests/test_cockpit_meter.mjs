@@ -1,7 +1,7 @@
 /* De meter op de pagina hoort dezelfde uitkomsten te geven als naspelen.py en de regels van FPL. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drempelkans,speel,teamscore,bandkans,maakMeter} from '../scripts/cockpit_meter.mjs';
+import {drempelkans,speel,teamscore,bandkans,maakMeter,liveMeter,standVan} from '../scripts/cockpit_meter.mjs';
 
 const POS=['GKP','GKP','DEF','DEF','DEF','DEF','DEF','MID','MID','MID','MID','MID','FWD','FWD','FWD'];
 const M={gw:20,fx:{A:[['B',1,1.6,1.1]],B:[['A',0,1.1,1.6]]},spelers:{},teams:[]};
@@ -30,4 +30,19 @@ test('kansen: tellen op, een hogere achterstand en een verbruikte chip kosten ka
   for(const k of ['win','laatst','een','onder']) assert.ok(r[k]>=0&&r[k]<=1);
   assert.ok(r.een<.34&&r.een>.05); assert.ok(l.een<r.een&&l.onder>r.onder); assert.equal(l.win,r.win); assert.ok(als.win>r.win&&als.deel<1);
   assert.deepEqual(maakMeter(M,[],5000).bereken(M.teams[0]),r);          // zelfde vraag, zelfde antwoord
+});
+
+/* Tijdens de gameweek. */
+const feed=(st,min,sh=0,sa=0,pt={})=>({gw:20,wedstrijden:[{h:'A',a:'B',st,min,sh,sa}],ploegen:M.teams.map(t=>({e:String(t.entry),chip:null,straf:0,w:[],p:[...t.elf,...t.bank].map((id,i)=>[id,i<11?1:0,id===t.cap?1:0,id===t.vice?1:0])})),
+  spelers:Object.fromEntries(Object.entries(M.spelers).map(([id,s])=>[id,{n:'S'+id,t:s[0],p:s[1],pt:pt[id]??(st?1:0),min:st?min:0,op:[],vb:[]}]))});
+test('live: voor de aftrap gelijk aan vooraf, na afloop ligt alles vast, daartussen loopt het mee',()=>{
+  const ids=[1,3,8,13,20], a=speel(M,ids,4000,7), b=speel(M,ids,4000,7,standVan(feed(0,0))); ids.forEach(i=>assert.ok(Math.abs(gem(a.P[i])-gem(b.P[i]))<.05));
+  const k=speel(M,ids,500,7,standVan(feed(2,90,1,0,{8:9}))); assert.ok(k.P[8].every(x=>x===9)); assert.ok(k.P[3].every(x=>x===1)); assert.ok(k.K[3].every(x=>x===1));
+  const r=liveMeter(M,feed(2,90,0,0,{8:30}),500); assert.equal(r.win,1); assert.equal(r.laatst,0);
+  const m=[10,45,80].map(min=>gem(speel(M,[8],4000,7,standVan(feed(1,min,0,0,{8:1}))).P[8])); assert.ok(m[0]>m[1]&&m[1]>m[2]&&m[2]>.7);
+});
+test('live: clean sheet kan nog weg, en wie gewisseld is scoort niets meer',()=>{
+  const f=feed(1,70,0,0,{3:6}), S=speel(M,[3],6000,7,standVan(f)); assert.ok(S.P[3].some(x=>x===2||x===1)&&gem(S.P[3])<6.6);
+  f.spelers[3].min=50; f.spelers[3].pt=1; assert.ok(speel(M,[3],500,7,standVan(f)).P[3].every(x=>x===1));
+  const g=feed(1,70); g.ploegen.pop(); assert.equal(liveMeter(M,g,100),null);
 });

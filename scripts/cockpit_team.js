@@ -46,6 +46,14 @@ function lvKaart(p){
     <span class="lvf">${pfoto(p)||clubTegel(p.t)}${p.cap||p.vice?`<i class="lvb${p.cap?"":" v"}">${p.cap?(p.x===3?"TC":"C"):"V"}</i>`:""}${p.erin?'<i class="lvw in">in</i>':p.eruit?'<i class="lvw uit">uit</i>':""}</span>
     <b>${esc(p.n)}</b><span class="lvpt">${straks?esc(fx?.k?nlTijd(fx.k):"nog"):pt}${p.bonus?`<small>+${p.bonus}</small>`:""}</span><small class="lvt">${esc(tegen)}</small></button>`;
 }
+/* De meter tijdens de gameweek: dezelfde naspeling als bij Aanvoerder, maar met de echte teams en de stand van nu. */
+const LM={tijd:"",uit:null,loopt:false};
+function lmKaart(F,f){
+  const T=D.transferplan||{}, M=[T.meter,T.meter_live].find(m=>m?.rest&&m.gw===F.gw); if(!M||f==="klaar") return "";
+  if(LM.tijd!==F.tijd&&!LM.loopt){ LM.loopt=true; setTimeout(()=>{ try{ LM.uit=MTR.liveMeter(M,F,8000); }catch(e){ LM.uit=null; } LM.tijd=F.tijd; LM.loopt=false; if(teamSub()==="live") tekenLive(); },60); }
+  const r=LM.uit; if(LM.tijd===F.tijd&&!r) return "";
+  return `<section class="lvmt" aria-live="polite"><h3>Je kansen nu</h3><div>${[["beste van de week","win"],["laatste van de week","laatst"],["league winnen","een",1],["onderaan eindigen","onder",1]].map(([t,k,x])=>`<span><b>${r?mtPct(r[k],x):"…"}</b>${t}</span>`).join("")}</div></section>`;
+}
 function tekenLive(){
   const box=document.getElementById("lvbox"), F=LV.feed;
   if(!F){ box.innerHTML=LV.fout?`<div class="lvleeg"><b>De livestand is nu niet te bereiken</b><p>FPL of de server geeft geen antwoord. Ik probeer het vanzelf opnieuw.</p><button type="button" class="knop" data-lvopnieuw>Nu proberen</button></div>`:`<div class="lvleeg"><b>Livestand ophalen</b><i class="lvlaad"></i></div>`; return; }
@@ -61,6 +69,7 @@ function tekenLive(){
       <div><b>${ik.plek}<small>e</small></b><span>${ik.plek<ik.was?`was ${ik.was}e, omhoog`:ik.plek>ik.was?`was ${ik.was}e, omlaag`:"in je league"}</span></div>
       <div><b>${kop===ik?"+":""}${gat}</b><span>${kop===ik?"voorsprong":`achter ${esc(kop.manager.split(" ")[0])}`}</span></div></div>
       ${f==="voor"||ik.eind==null?"":`<p>${f==="klaar"?`Vooraf verwacht: ${Math.round(ik.verwacht)}.`:`Op koers voor ${Math.round(ik.eind)}. Vooraf verwacht: ${Math.round(ik.verwacht)}.`}${ik.straf?` Strafpunten (${ik.straf}) zijn er al af.`:""}</p>`}</section>
+    ${lmKaart(F,f)}
     <section class="lvveld" aria-label="Jouw elf">${["GKP","DEF","MID","FWD"].map(k=>`<div>${linie(k)}</div>`).join("")}</section>
     <section class="lvbk" aria-label="Je bank">${ik.bank.map(lvKaart).join("")}</section>
     ${op.length||neer.length?`<section class="lvinv"><div><h3>Hier loop je in</h3><ul>${op.map(inv).join("")||"<li class=\"leeg\">Nog niemand</li>"}</ul></div><div><h3>Dit kost je punten</h3><ul>${neer.map(inv).join("")||"<li class=\"leeg\">Nog niemand</li>"}</ul></div><p>Vergeleken met het gemiddelde van je rivalen.</p></section>`:""}
