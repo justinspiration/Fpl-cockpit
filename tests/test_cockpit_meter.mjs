@@ -1,7 +1,8 @@
 /* De meter op de pagina hoort dezelfde uitkomsten te geven als naspelen.py en de regels van FPL. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drempelkans,speel,teamscore,bandkans,maakMeter,liveMeter,standVan} from '../scripts/cockpit_meter.mjs';
+import {readFileSync} from 'node:fs';
+import {drempelkans,speel,teamscore,bandkans,maakMeter,liveMeter,standVan,weekwaarde,waardeLater} from '../scripts/cockpit_meter.mjs';
 
 const POS=['GKP','GKP','DEF','DEF','DEF','DEF','DEF','MID','MID','MID','MID','MID','FWD','FWD','FWD'];
 const M={gw:20,fx:{A:[['B',1,1.6,1.1]],B:[['A',0,1.1,1.6]]},spelers:{},teams:[]};
@@ -48,4 +49,26 @@ test('live: clean sheet kan nog weg, en wie gewisseld is scoort niets meer',()=>
   const f=feed(1,70,0,0,{3:6}), S=speel(M,[3],6000,7,standVan(f)); assert.ok(S.P[3].some(x=>x===2||x===1)&&gem(S.P[3])<6.6);
   f.spelers[3].min=50; f.spelers[3].pt=1; assert.ok(speel(M,[3],500,7,standVan(f)).P[3].every(x=>x===1));
   const g=feed(1,70); g.ploegen.pop(); assert.equal(liveMeter(M,g,100),null);
+});
+
+/* Wat een wissel op de lange termijn doet. */
+test('weekwaarde: beste elf binnen de regels, band en bank',()=>{
+  const r=(p,...x)=>x.map(v=>({p,x:v})), ploeg=[...r('GKP',4,3),...r('DEF',5,4,3,2,1),...r('MID',8,7,6,5,1),...r('FWD',6,2,1)];
+  // 4 | 5 4 3 | 8 7 6 5 | 6 en dan de beste twee van 2, 2, 1, 1; band 8; rest van de bank
+  assert.ok(Math.abs(weekwaarde(ploeg)-(4+12+26+6+2+2+8+.03*3+.12*3))<1e-9);
+});
+test('de vuistregel volgt de volledige berekening van planner.py',()=>{
+  const G=JSON.parse(readFileSync(new URL('./gegevens_later.json',import.meta.url))), ploeg=ids=>ids.map(i=>({p:G.spelers[i][0],gw:Object.fromEntries(G.weken.map((g,n)=>[g,G.spelers[i][1][n]]))}));
+  const a=G.teams.map(([ids,geld,vrij])=>waardeLater(ploeg(ids),G.weken,geld,vrij)), b=G.teams.map(t=>t[3]), ga=gem(a), gb=gem(b);
+  const s=(x,gx,y,gy)=>x.reduce((t,v,i)=>t+(v-gx)*(y[i]-gy),0), r=s(a,ga,b,gb)/Math.sqrt(s(a,ga,a,ga)*s(b,gb,b,gb)), fout=gem(a.map((v,i)=>Math.abs(v-ga-b[i]+gb)));
+  assert.ok(r>.8,`samenhang ${r}`); assert.ok(fout<1.2,`gemiddeld ${fout} punt ernaast`);
+  const [ids,geld,vrij]=G.teams[0], w=(g,v,k=G.weken)=>waardeLater(ploeg(ids),k,g,v);
+  assert.ok(w(geld+1,vrij)>w(geld,vrij)); assert.ok(w(geld,4)>w(geld,3)&&w(geld,2)>w(geld,1)); assert.equal(w(geld,2,[]),0);
+});
+test('de kans bij het plan is die van de volledige naspeling',()=>{
+  const m=maakMeter({...M,een:.1},[],5000); assert.ok(Math.abs(m.bereken(M.teams[0]).een-.1)<.006); assert.equal(m.bereken(M.teams[0]).win,maakMeter(M,[],5000).bereken(M.teams[0]).win);
+});
+test('wie niets verwacht speelt niet en wordt vervangen',()=>{
+  const S={n:1,P:{},K:{}}, t=M.teams[0]; [...t.elf,...t.bank].forEach(i=>{ S.P[i]=[i]; S.K[i]=[1]; }); delete S.P[10]; delete S.K[10];
+  assert.equal(teamscore(M,S,t)[0],t.elf.reduce((a,b)=>a+b,0)+8-10+7);
 });

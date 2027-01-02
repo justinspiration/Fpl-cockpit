@@ -58,3 +58,16 @@
   .plv{padding:20px}.pldoe{grid-template-columns:1fr 1fr}.plok{align-self:center}
   .plkol{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}.plkol>.plv{order:0}.plcur{grid-template-columns:72px minmax(0,1fr) auto}
 }
+/* De balk met je kansen, op Mijn team en Transfers. */
+.wkb{background:linear-gradient(100deg,#7a1287,#4a0a5c);color:#fff;border-radius:18px;padding:14px 16px 12px;margin:0 0 12px}
+.wkb>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wkb span{font-size:13px;line-height:1.25;color:#f0dcf7}
+.wkb b{display:block;font:italic 900 30px/1 var(--kop);color:#fff;margin-bottom:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wkb i{font:700 14px/1 Barlow,sans-serif;margin-left:5px;vertical-align:8px}.wkb .plus{color:#4dff9a}.wkb .min{color:#ffb0b6}
+.wkb p{margin:11px 0 0;padding-top:10px;border-top:1px solid #ffffff2e;font-size:14px;line-height:1.4;color:#fff}.wkb p.los{margin:0;padding:0;border:0}
+.wkk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:1.3;color:var(--fg-2)}.wkk b{font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}.wkk .plus{color:var(--good)}.wkk .min{color:var(--bad)}
+.kandidaat>.wkk{grid-column:1/-1;flex-basis:100%}.ln-kand>.wkk{margin:8px 0 2px}
+@media(min-width:900px){.wkb{padding:18px 24px 14px}.wkb b{font-size:42px}.wkb span{font-size:14px}.wkb i{font-size:16px;vertical-align:14px}}
+@media(max-width:420px){.wkb{padding:13px 12px 11px}.wkb>div{gap:8px}.wkb b{font-size:25px}.wkb i{display:block;margin:4px 0 0;min-height:14px}.wkb span{font-size:12.5px}}
+@media(max-width:620px){.jas .kandidaat{grid-template-columns:minmax(0,1fr) auto auto auto}.jas #teamkaart .pt-kop:has(.stat~.stat~.stat~.stat):not(:has(.stat~.stat~.stat~.stat~.stat)){grid-template-columns:repeat(4,minmax(0,1fr))}.jas .kfilter{grid-template-columns:minmax(0,1fr)}.jas .kf-sort .seg{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.jas .kf-sort .seg button{flex:none;white-space:nowrap}}
+@media(max-width:420px){.jas #teamkaart .stat b{font-size:25px}.jas #teamkaart .stat span{font-size:13px}}
