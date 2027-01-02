@@ -9785,14 +9785,15 @@ function doel(){
   VLAK="team";
   const box=$("#doelbox"); if(!box) return;
   const T=D.doel||{}, E=D.entry;
-  const gespeeld=Math.max(0,D.gw-1);
-  const punten=E&&E.punten||0, rang=E&&E.rang||null;
+  // Een gameweek die nog loopt telt niet als hele week: anders komt je tempo te laag uit.
+  const loopt=(D.lopend||{}).gw===D.gw-1, gespeeld=Math.max(0,D.gw-1-(loopt?1:0));
+  const punten=(E&&E.punten||0)-(loopt?E&&E.gw_punten||0:0), rang=E&&E.rang||null;
   const opKoers=gespeeld?Math.round(punten/gespeeld*38):null;
 
   // waar sta je in je eigen league
   const rijen=(D.league&&D.league.rijen)||[];
   const ik=rijen.findIndex(r=>r.ik);
-  const leider=rijen[0];
+  const leider=rijen[0], K=D.transferplan?.gw===D.gw?D.transferplan.kans:null, top3=K?K.drie:null;
 
   const balk=(waarde,doelw,kleur,omgekeerd)=>{
     const v=omgekeerd?Math.max(0,Math.min(1,doelw/Math.max(1,waarde))):Math.max(0,Math.min(1,waarde/doelw));
@@ -9800,13 +9801,13 @@ function doel(){
 
   let h=`<div class="doel2">
     <div class="dk">
-      <h5>Titel verdedigen</h5>
-      <div class="dgr">${ik>=0?`${ik+1}<span>e van ${T.league_deelnemers||10}</span>`
-        :`—<span>na de deadline</span>`}</div>
+      <h5>Minimaal top 3</h5>
+      <div class="dgr">${ik<0?`—<span>na de deadline</span>`:top3!=null?`${top3<1?"&lt;1":top3}%<span>kans</span>`:`${ik+1}<span>e van ${T.league_deelnemers||10}</span>`}</div>
       <div class="dond">${esc(T.league_naam||"je mini-league")} · pot van &euro;${T.pot_euro||250}</div>
-      ${ik>=0&&leider?`<div class="drij"><span>Koploper</span><b>${esc(leider.team)}</b></div>
-        <div class="drij"><span>Achterstand</span><b>${rijen[ik].totaal-leider.totaal===0?"jij staat bovenaan"
-          :(leider.totaal-rijen[ik].totaal)+" punten"}</b></div>`
+      ${ik>=0&&leider?`<div class="drij"><span>Je plek nu</span><b>${ik+1}e van ${rijen.length}</b></div>
+        ${ik>2?`<div class="drij"><span>Achter plek 3, ${esc(rijen[2].manager.split(" ")[0])}</span><b>${rijen[2].totaal-rijen[ik].totaal} punten</b></div>`
+          :rijen[3]?`<div class="drij"><span>Voor op plek 4, ${esc(rijen[3].manager.split(" ")[0])}</span><b>${rijen[ik].totaal-rijen[3].totaal} punten</b></div>`:""}
+        ${ik>0?`<div class="drij"><span>Achter de koploper, ${esc(leider.manager.split(" ")[0])}</span><b>${leider.totaal-rijen[ik].totaal} punten</b></div>`:""}`
         :`<div class="dleeg">FPL toont de stand van je league pas nadat de eerste gameweek gespeeld is.
           Zodra dat zo is, staat hier live je positie en je achterstand op de koploper.</div>`}
     </div>
@@ -10139,13 +10140,13 @@ function researchHud(){
     <p class="hud-noot" style="padding-bottom:0">Verwachte punten GW${G[0]}–${G[G.length-1]}, uit ons rekenmodel. Vet = in jouw team.</p>`;
 
   box.innerHTML=`<div class="hud">${kpis}<div class="hud-grid">
-    <section class="card breed"><h2><span class="dot"></span>Transferbesluit<span class="tag">transferplan.py · ${esc(tp.gemaakt?new Date(tp.gemaakt).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"}):"—")}</span></h2><div class="body">${plan}</div></section>
-    <section class="card"><h2><span class="dot"></span>Hoe goed voorspellen de bronnen<span class="tag">afgerekend tegen echte punten</span></h2><div class="body">${score}</div></section>
-    <section class="card"><h2><span class="dot"></span>Bronnen nu<span class="tag">keuring van deze bouw</span></h2><div class="body"><div class="hud-st">${keur||leeg("Geen keuring beschikbaar.")}</div>
+    <section data-hud="besluit" class="card breed"><h2><span class="dot"></span>Transferbesluit<span class="tag">transferplan.py · ${esc(tp.gemaakt?new Date(tp.gemaakt).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"}):"—")}</span></h2><div class="body">${plan}</div></section>
+    <section data-hud="fout" class="card"><h2><span class="dot"></span>Hoe goed voorspellen de bronnen<span class="tag">afgerekend tegen echte punten</span></h2><div class="body">${score}</div></section>
+    <section data-hud="bronnen" class="card"><h2><span class="dot"></span>Bronnen nu<span class="tag">keuring van deze bouw</span></h2><div class="body"><div class="hud-st">${keur||leeg("Geen keuring beschikbaar.")}</div>
       <p class="hud-noot" style="padding-bottom:0">Een geweigerde bron telt niet mee. Onside is altijd alleen controle.</p></div></section>
-    <section class="card"><h2><span class="dot"></span>Rivalen<span class="tag">${esc(D.league?D.league.naam:"")}</span></h2><div class="body">${rivalen}</div></section>
-    <section class="card"><h2><span class="dot"></span>Programma op teamsterkte<span class="tag">ClubElo</span></h2><div class="body">${elo}</div></section>
-    <section class="card breed"><h2><span class="dot"></span>Waar zitten de punten<span class="tag">top 8 per positie</span></h2><div class="body">${top}</div></section>
+    <section data-hud="rivalen" class="card"><h2><span class="dot"></span>Rivalen<span class="tag">${esc(D.league?D.league.naam:"")}</span></h2><div class="body">${rivalen}</div></section>
+    <section data-hud="elo" class="card"><h2><span class="dot"></span>Programma op teamsterkte<span class="tag">ClubElo</span></h2><div class="body">${elo}</div></section>
+    <section data-hud="punten" class="card breed"><h2><span class="dot"></span>Waar zitten de punten<span class="tag">top 8 per positie</span></h2><div class="body">${top}</div></section>
   </div></div>`;
   const grafrol=box.querySelector(".grafrol");
   if(grafrol){
@@ -12378,7 +12379,7 @@ const BLOKKEN=[
   {id:"watch",     naam:"Volglijst",        hint:"spelers die je volgt", breed:1, bron:"#watchbox"},
   {id:"radar",     naam:"Risicoradar",      hint:"tegenover het veld",   breed:2, bron:"#radar"},
   {id:"ideaal",    naam:"Haalbaar maximum", hint:"jouw 15 vs het beste", breed:1, bron:"#ideaalbox"},
-  {id:"doel",      naam:"Seizoensdoel",     hint:"titel & wereldrang",   breed:1, bron:"#doelbox"},
+  {id:"doel",      naam:"Seizoensdoel",     hint:"top 3 en wereldrang",   breed:1, bron:"#doelbox"},
   {id:"rotatie",   naam:"Rotatiedruk",      hint:"Europees programma",   breed:2, bron:"#rotbox"},
   {id:"prijzen",   naam:"Prijzen",          hint:"stijgers & dalers",    breed:1, bron:"#prijzen"},
   {id:"markt",     naam:"Transfermarkt",    hint:"meest gekocht",        breed:1, bron:"#marktbox"},
@@ -13017,12 +13018,12 @@ function profielIn(box,p){
   const komt=`<section class="pfblok">
     <h4>Wat er aankomt</h4>
     ${rot&&rot.zwaarte!=="ruim"?`<div class="pfrot">
-      <b>${esc(rot.toernooi)}</b> vlak voor gameweek ${G} — ${rot.rustdagen!=null
+      <b>${esc(rot.toernooi)}</b> vlak voor gameweek ${G}, ${rot.rustdagen!=null
         ?`${rot.rustdagen}${rot.rustdagen_max&&rot.rustdagen_max!==rot.rustdagen?"–"+rot.rustdagen_max:""} dagen rust`
         :`en ${rot.europa_erna} dag${rot.europa_erna>1?"en":""} erna weer`}.
       Vaste krachten spelen meestal door; twijfel je toch, kijk dan naar het nieuws hieronder.</div>`:""}
     <div class="scroll"><table class="pftab"><thead><tr>
-      <th>GW</th><th>Tegenstander</th><th>FDR</th><th>Verwachte goals</th>
+      <th>GW</th><th>Tegenstander</th><th>Zwaarte</th><th>Verwachte goals</th>
       <th>Clean sheet</th><th>Minuten</th><th>Punten</th></tr></thead><tbody>
       ${gws.map(g=>{const cs=cel[g]||[];
         if(!cs.length) return `<tr><td class="n">${g}</td><td colspan="6" class="pfgeen">geen duel</td></tr>`;
@@ -14182,7 +14183,7 @@ function kpis(){
 const SYNC = Object.assign({url:"", anon:""}, window.FPL_SYNC||{});
 const SYNCSLEUTELS = ["fplcockpit_plan_v1","fplcockpit_watch_v1","fplcockpit_notities_v1","fplcockpit_uitsluit_v1",
   "fplcockpit_versies_v1","fplcockpit_mijnpagina_v1","fplcockpit_nav_v1","fplcockpit_sub_v1",
-  "fplcockpit_inst_v1","fplcockpit_modus","fplcockpit_eigensquad_v1"];
+  "fplcockpit_inst_v1","fplcockpit_modus","fplcockpit_eigensquad_v1","fplcockpit_taken_v1"];
 const SESSIE="fplcockpit_sessie_v1", TIJDEN="fplcockpit_tijden_v1";
 let SES=null, SYNCBEZIG=false, SYNCWACHT=null, SYNCSTAND="uit";
 
@@ -15768,8 +15769,8 @@ ${combi?`<div class="combi">
         · waarde £${kosten.toFixed(1)}m
         ${band.cap?`· <b style="color:var(--fg)">${esc(band.cap.n)}</b> is je captainkeuze`:""}</span>
       ${ENKEL?`<span class="impact ${verlies>0.15?"min":""}" title="Verschil tussen jouw elftal en het best mogelijke uit deze 15">
-          ${verlies>0.15?`opstelling: ${verlies.toFixed(1)} ptn te winnen`:"opstelling optimaal"}</span>
-        ${capVerlies>0.15?`<span class="impact min" title="Een andere aanvoerder zou meer opleveren">band: ${(capVerlies*2).toFixed(1)} ptn te winnen</span>`:""}`
+          ${verlies>0.15?`opstelling: ${verlies.toFixed(1).replace(".",",")} punten te winnen`:"opstelling optimaal"}</span>
+        ${capVerlies>0.15?`<span class="impact min" title="Een andere aanvoerder zou meer opleveren">band: ${capVerlies.toFixed(1).replace(".",",")} punten te winnen</span>`:""}`
         :`<span class="impact" title="Zet op 'alleen GW${g}' om te zien of je optimaal staat">cijfers over ${HZ} gameweeks</span>`}
       <span class="periodekies">
         <label class="lbl" for="veldper">Toon</label>
@@ -15979,7 +15980,8 @@ function terugblikPaneel(){
   const bank=rijen.reduce((a,r)=>a+(r.bank_punten||0),0);
   const straf=rijen.reduce((a,r)=>a+(r.straf||0),0);
   const beste=rijen.reduce((a,r)=>r.punten>(a?a.punten:-1)?r:a,null);
-  const gem=totaal/rijen.length;
+  // Het gemiddelde gaat over hele weken: wat in de lopende gameweek nog moet spelen zou het omlaag trekken.
+  const heel=rijen.filter(r=>r.gw!==(D.lopend||{}).gw), gem=heel.length?heel.reduce((a,r)=>a+(r.punten||0),0)/heel.length:totaal/rijen.length;
 
   /* De league als maatstaf. Alles hier komt uit het archief van de
      mini-league (picks en punten per manager per gameweek); niets wordt
@@ -16042,7 +16044,7 @@ function terugblikPaneel(){
   const kopvak=`<div class="tbkop">
     <div class="tbtegels">
       <span class="tbtegel"><b>${totaal}</b><i>punten in ${rijen.length} GW${rijen.length>1?"s":""}</i></span>
-      <span class="tbtegel"><b>${gem.toFixed(1)}</b><i>gemiddeld per GW</i></span>
+      <span class="tbtegel"><b>${gem.toFixed(1).replace(".",",")}</b><i>gemiddeld per GW${heel.length&&heel.length<rijen.length?", zonder GW"+D.lopend.gw:""}</i></span>
       <span class="tbtegel goed"><b>${beste?beste.punten:"—"}</b><i>beste week${beste?" · GW"+beste.gw:""}</i></span>
       <span class="tbtegel${bank>0?" warn":""}"><b>${bank}</b><i>op de bank gebleven</i></span>
       <span class="tbtegel${straf?" slecht":""}"><b>${straf?"−"+straf:"0"}</b><i>strafpunten</i></span>
