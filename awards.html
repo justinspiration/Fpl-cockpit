@@ -1809,7 +1809,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
 <link rel="stylesheet" href="scripts/arena_stemmen.css">
 <link rel="stylesheet" href="scripts/awards_trofeeen.css">
 <link rel="stylesheet" href="scripts/awards_seizoen.css">
-<link rel="stylesheet" href="scripts/next.css?v=7a8abfa4b7">
+<link rel="stylesheet" href="scripts/next.css?v=8719b561a7">
 </head>
 <body data-vlak="leagues">
 <div id="awalleen">
@@ -1852,7 +1852,7 @@ html:not([data-sk]) :is(.sk-doos,.sk-nav){visibility:hidden}
   const seizoenLaden=import("./scripts/awards_seizoen.js").catch(()=>null);
   const kastLaden=import("./scripts/awards_trofeeen.js").catch(()=>null);
   /* ?v= krijgt bij het bouwen een vingerafdruk: pagina en app lopen dan nooit uit elkaar door een oude cache. */
-  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=0f905f38fe"),import("./scripts/next_regels.mjs?v=94b1d433f1"),import("./scripts/next_toestel.mjs?v=9d042ed79f"),import("./scripts/next_geluid.mjs?v=63bd9d856d"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=b98b559dd6"),import("./scripts/next_tijdlijn.mjs?v=7855417966"),import("./scripts/next_ploeg.mjs?v=83ca149a92"),import("./scripts/next_live.mjs?v=b6655a4f57"),import("./scripts/next_duel.mjs?v=d6bc771538"),import("./scripts/next_helft.mjs?v=cc6dbc8ee2"),import("./scripts/next_stand.mjs?v=9f343c9aa2")]).then(([a,r,t,g,i,s,l,p,v,d,h,st])=>{ window.AWSTAND=st; window.AWHELFT=h; window.AWLIVE=v; window.AWDUEL=d; window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
+  const appLaden=Promise.all([import("./scripts/next_app.mjs?v=28d180440b"),import("./scripts/next_regels.mjs?v=94b1d433f1"),import("./scripts/next_toestel.mjs?v=9d042ed79f"),import("./scripts/next_geluid.mjs?v=63bd9d856d"),import("./scripts/next_inlog.mjs?v=41e2a42a39"),import("./scripts/next_teams.mjs?v=b98b559dd6"),import("./scripts/next_tijdlijn.mjs?v=7855417966"),import("./scripts/next_ploeg.mjs?v=83ca149a92"),import("./scripts/next_live.mjs?v=b6655a4f57"),import("./scripts/next_duel.mjs?v=d6bc771538"),import("./scripts/next_helft.mjs?v=cc6dbc8ee2"),import("./scripts/next_stand.mjs?v=9f343c9aa2")]).then(([a,r,t,g,i,s,l,p,v,d,h,st])=>{ window.AWSTAND=st; window.AWHELFT=h; window.AWLIVE=v; window.AWDUEL=d; window.AWPLOEG=p; window.AWTIJDLIJN=l; window.AWTEAMS=s; window.AWINLOGGEN=i; window.AWNEXT=a; window.AWREGELS=r; window.AWTOESTEL=t; window.AWGELUID=g; })
     .catch(e=>{ fouten.push("app: "+e.message); });
   const BRONNEN = ["data/awards.json", "https://raw.githubusercontent.com/justinspiration/Fpl-cockpit/main/data/awards.json"];
   let D = null, gebruikt = null;
@@ -2145,7 +2145,7 @@ let STEMAPI=null, STEMLADEN=false, STEMMIS=false;
 const stemRonde=g=>STEMAPI?.stemRonde(g);
 const stemEigen=k=>k.split("-").includes(STEMAPI?.entry()||AWWIE);
 const stemKeuzes=()=>STEMAPI?.stemKeuzes()||vsLees();
-const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=427e9b3793");
+const stemMod=()=>import("./scripts/arena_stemmen.mjs?v=23cf986bd6");
 let STEMBELOFTE=null;
 function naOpkomst(doe){
 const l=$("#mdhero")?.getAnimations?.({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)&&a.playState==="running")||[];
@@ -2183,6 +2183,7 @@ const awApp=()=>AWAPP||(AWAPP=window.AWNEXT.maakApp({D,toestel:window.AWTOESTEL,
 gw:()=>AWGW, ik:()=>AWWIE||null, plek:()=>({blad:AWBLAD,sub:AWSUB[AWBLAD]}), teken:()=>awardsPaneel(), naar:awNaar, zetGw:g=>{ AWGW=g; }, kast:e=>{ ARKAST=e; TKWEER="galerij"; awNaar("seizoen","kast"); requestAnimationFrame(()=>$(".tk-plank[aria-current]")?.scrollIntoView({behavior:arRustig()?"instant":"smooth",block:"center"})); },
 posterKlasse:id=>MDGEZIEN.has(id)?"":" wacht", deelPoster:()=>awDeel(AWGW,"#mdhero","matchday"),
 inlog:window.AWINLOGGEN, teams:window.AWTEAMS, ploeg:window.AWPLOEG, live:window.AWLIVE, duel:window.AWDUEL, helft:window.AWHELFT, stand:window.AWSTAND, spelerFoto:id=>{ const p=(D.db||[]).find(x=>x.id===id); return p?.code?spelerFoto(p,"110x140"):""; }, tijdlijn:window.AWTIJDLIJN, stemMod, binnen:awBinnen, uitgelogd:awUitgelogd, entry:()=>STEMAPI?.entry()||null,
+beheer:()=>!!STEMAPI?.beheer(), wrappedZag:(w,k)=>stemMod().then(m=>m.wrappedZag(w,k)).catch(()=>null), wrappedLees:()=>stemMod().then(m=>m.wrappedLees()),
 stemWacht:g=>STEMAPI?STEMAPI.wacht(g):!STEMMIS&&!!localStorage.getItem("fplcockpit_sessie_v1"), stemLaadt:()=>STEMAPI?STEMAPI.laadt():!STEMMIS, stemBezig:()=>STEMLADEN||!!STEMAPI?.bezig(),
 stemJoker:g=>STEMAPI?.stemJoker(g)??null, jokerNaarServer:(g,duel)=>STEMAPI.stemVraag({actie:"joker",ronde:g,duel}), meld:()=>STEMAPI?.meld()||null, meldZet:a=>STEMAPI?.meldZet(a), meldSoort:k=>STEMAPI?.meldSoort(k), meldTest:()=>STEMAPI?.meldTest(), geluid:window.AWGELUID,
 stem:(g,duel,keuze)=>stemRonde(g)?STEMAPI.stemVraag({actie:"stem",ronde:g,duel,stem:keuze}):vsBewaar(g,duel,keuze)}));
