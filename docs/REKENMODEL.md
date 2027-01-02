@@ -41,6 +41,11 @@ als opbouw, niet als verloren basisplek. Over 65 zulke gevallen speelde 72% weer
 eerste versie zei 54%, nu 58%. Waar de trainer meer vertelt, staat dat met bron en datum in
 `state/starters.json`.
 
+Op de dag van elke deadline loopt `nieuwsronde.py` alle twintig clubs langs. Elke club heeft een bron van
+hoogstens vijf dagen oud; anders wordt de ronde geweigerd. Rust telt alleen voor die gameweek. De opstellingen
+die Onside voorspelt gebruiken we niet: ze komen uit dezelfde gespeelde minuten en FPL-meldingen als de onze, en
+ze vallen niet onder hun open licentie.
+
 Speeltijd, getoetst op 7.444 regels: vaste krachten 94% voorspeld en 95% echt, twijfelgevallen
 39% voorspeld en 42% echt. De bovengrens wordt in 9% van de gevallen overschreden (bedoeld 10%).
 

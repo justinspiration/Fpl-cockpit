@@ -297,7 +297,7 @@ def alle_spelers(leer, bs, historie, fx, gws, teamdata, vorig, vandaag, met_hand
             "eigendom": float(e.get("selected_by_percent") or 0), "status": e.get("status") or "a",
             "kans": None if kans_ is None else float(kans_), "nieuws": e.get("news") or "",
             "duels": duels, "vorig": (vorig or {}).get(e["id"]), "basis": teamdata[club]["xgf"] / 38.0,
-            "club": club, "factor": (met_hand or {}).get("%s|%s" % (e["web_name"], club))}
+            "club": club, **dict(zip(("factor", "factor_gw"), (met_hand or {}).get("%s|%s" % (e["web_name"], club)) or (None, None)))}
     # Wie net binnen is heeft geen duels. Neem dan fitte spelers van zijn positie en prijs.
     bekend = [(s["pos"], s["prijs"], speeltijd(leer, kenmerken(s["duels"], s["pos"], s["prijs"],
                s["eigendom"], "a", 100), 0)) for s in invoer.values() if s["status"] == "a" and s["duels"]]
@@ -310,7 +310,7 @@ def alle_spelers(leer, bs, historie, fx, gws, teamdata, vorig, vandaag, met_hand
 
 def voorspel(leer, sp, fx, gws, vandaag):
     """Alles over een speler. sp: {pos, prijs, eigendom, status, kans, nieuws, duels, vorig,
-    basis, nieuw, factor}; fx: {gameweek: [duel]} met xg, xga, cs en kick."""
+    basis, nieuw, factor, factor_gw (telt alleen die week)}; fx: {gameweek: [duel]} met xg, xga, cs en kick."""
     pos, duels = sp["pos"], sp["duels"]
     p9, vol = per90(duels, pos, sp["prijs"], sp.get("vorig")), speelduur(duels)
     uit = {"gw": {}, "p90": p9, "minuten": 0.0, "speelt": 0.0, "zestig": 0.0,
@@ -325,7 +325,7 @@ def voorspel(leer, sp, fx, gws, vandaag):
                                sp["kans"], sp["nieuws"], vandaag, i, dag)
             if sp.get("nieuw") and s > 0:            # net binnen: geen eigen duels om van te leren
                 s, z = sp["nieuw"]
-            if sp.get("factor") is not None and s > 0:   # met de hand gezet, uit teamnieuws
+            if sp.get("factor") is not None and sp.get("factor_gw") in (None, g) and s > 0:   # met de hand gezet, uit teamnieuws
                 z = sp["factor"]
                 if i == 0 and sp["status"] == "d" and sp["kans"]:
                     z *= sp["kans"] / 100.0
