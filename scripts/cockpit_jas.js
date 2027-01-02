@@ -7,10 +7,10 @@ IK.speler5='<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>
 IK.meer5='<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>';
 IK.stel5='<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>';
 SUBTABS.research=[["speler","Zoeken",""],["vgl","Vergelijken",""],["db","Alle spelers",""],
-  ["fixtures","Programma",""],["clubs","Clubs",""],["inzicht","Inzichten",""],["hud","Overzicht",""],["stand","Stand",""],["herkomst","Bronnen",""],["zoek","Notities",""]];
+  ["kansen","Kansen",""],["fixtures","Programma",""],["clubs","Clubs",""],["inzicht","Inzichten",""],["hud","Overzicht",""],["stand","Stand",""],["herkomst","Bronnen",""],["zoek","Notities",""]];
 const RESGROEP={speler:"spelers",vgl:"spelers",db:"spelers"};
 const resGroep=()=>RESGROEP[SUBKEUS.research]||"data";
-const GROEPSUB={spelers:"speler",data:"fixtures"};
+const GROEPSUB={spelers:"speler",data:"kansen"};
 const KNOPPEN=[["team","Team","shirt5"],["transfers","Transfers","wissel"],["spelers","Spelers","speler5"],["data","Data","data5"],["meer","Meer","meer5"]];
 const KOPNAAM={team:"Mijn team",transfers:"Transfers",spelers:"Spelers",data:"Data",assistent:"Assistent",overzicht:"Nieuws",leagues:"Leagues",mijnpagina:"Mijn pagina"};
 const plek=()=>{ const v=actiefVlak(); return v==="research"?resGroep():v; };

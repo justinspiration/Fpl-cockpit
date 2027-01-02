@@ -111,6 +111,12 @@ gemiddeld 0,8 punt over het hele seizoen ernaast. Dat is ongeveer 0,1 procentpun
 Wat de balk niet weet: transfers en chips die rivalen nog doen, en wat een Wildcard voor de league oplevert. Bij een
 Wildcard staat daar daarom een streepje.
 
+### Data, Kansen: iedereen naast elkaar
+
+Dezelfde naspelingen, maar dan voor alle tien de teams (`alle()` in `cockpit_meter.mjs`): de gameweek winnen of als laatste
+eindigen, de league winnen of onderaan eindigen. De kans op de league van elk team schuiven we naar die uit de volledige
+naspeling, zodat Plan en Data hetzelfde zeggen. Tijdens de gameweek loopt de tabel live mee met de echte teams.
+
 ## Het ene plan
 
 `transferplan.py` maakt na elke verversing één plan: transfers, chip en aanvoerder. Elke pagina toont

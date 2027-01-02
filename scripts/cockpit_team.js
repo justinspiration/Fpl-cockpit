@@ -34,7 +34,7 @@ async function haalLive(){
     const x=await r.json(); if(!Number.isInteger(x.gw)||!Array.isArray(x.ploegen)||!Array.isArray(x.wedstrijden)) throw Error("onvolledig");
     LV.feed=x; LV.fout=false; LV.op=Date.now(); try{ localStorage.ckLive=JSON.stringify({op:LV.op,feed:x}); }catch(e){}
   }catch(e){ LV.fout=true; }
-  LV.haalt=false; if(teamSub()==="live") tekenLive();
+  LV.haalt=false; if(teamSub()==="live") tekenLive(); if(typeof tekenKansen==="function") tekenKansen();
 }
 setInterval(()=>{ if(teamSub()==="live"&&Date.now()-LV.op>(LV.feed?.actief?6e4:3e5)) haalLive(); },15000);
 document.addEventListener("visibilitychange",()=>{ if(teamSub()==="live"&&Date.now()-LV.op>45000) haalLive(); });
@@ -50,7 +50,7 @@ function lvKaart(p){
 const LM={tijd:"",uit:null,loopt:false};
 function lmKaart(F,f){
   const T=D.transferplan||{}, M=[T.meter,T.meter_live].find(m=>m?.rest&&m.gw===F.gw); if(!M||f==="klaar") return "";
-  if(LM.tijd!==F.tijd&&!LM.loopt){ LM.loopt=true; setTimeout(()=>{ try{ const ijk=M.een?LM.ijk??=MTR.maakMeter(M,[],8000).ijk:0; LM.uit=MTR.liveMeter(M,F,8000,ijk); }catch(e){ LM.uit=null; } LM.tijd=F.tijd; LM.loopt=false; if(teamSub()==="live") tekenLive(); },60); }
+  if(LM.tijd!==F.tijd&&!LM.loopt){ LM.loopt=true; setTimeout(()=>{ try{ const ijk=M.een?LM.ijk??=MTR.maakMeter(M,[],8000).ijk:{}; LM.uit=MTR.liveMeter(M,F,8000,ijk); }catch(e){ LM.uit=null; } LM.tijd=F.tijd; LM.loopt=false; if(teamSub()==="live") tekenLive(); if(typeof tekenKansen==="function") tekenKansen(); },60); }
   const r=LM.uit; if(LM.tijd===F.tijd&&!r) return "";
   return `<section class="lvmt" aria-live="polite"><h3>Je kansen nu</h3><div>${[[`GW${F.gw} winnen`,"win"],[`laatste in GW${F.gw}`,"laatst"],["league winnen","een",1],["onderaan eindigen","onder",1]].map(([t,k,x])=>`<span><b>${r?mtPct(r[k],x):"…"}</b>${t}</span>`).join("")}</div></section>`;
 }
@@ -115,7 +115,7 @@ function mtRij(lijst,cap,vice,geld=mtGeld(),kaart=MTCHIP[PLAN.chips[PLANGW]]||nu
 function mtKlaar(M){
   const sleutel=D.transferplan.gemaakt+":"+M.gw;
   if(MT.sleutel===sleutel) return MT.m;
-  if(!MT.loopt){ MT.loopt=true; setTimeout(()=>{ MT.m=MTR.maakMeter(M,Object.keys(M.spelers).map(Number),10000); MT.sleutel=sleutel; MT.loopt=false; if(teamSub()==="cap") captain(); if(typeof tekenBalk==="function") tekenBalk(); },40); }
+  if(!MT.loopt){ MT.loopt=true; setTimeout(()=>{ MT.m=MTR.maakMeter(M,Object.keys(M.spelers).map(Number),10000); MT.sleutel=sleutel; MT.loopt=false; if(teamSub()==="cap") captain(); if(typeof tekenBalk==="function") tekenBalk(); if(typeof tekenKansen==="function") tekenKansen(); },40); }
   return null;
 }
 function mtKansen(M,lijst,K,nu){

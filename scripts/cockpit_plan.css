@@ -71,3 +71,27 @@
 @media(max-width:420px){.wkb{padding:13px 12px 11px}.wkb>div{gap:8px}.wkb b{font-size:25px}.wkb i{display:block;margin:4px 0 0;min-height:14px}.wkb span{font-size:12.5px}}
 @media(max-width:620px){.jas .kandidaat{grid-template-columns:minmax(0,1fr) auto auto auto}.jas #teamkaart .pt-kop:has(.stat~.stat~.stat~.stat):not(:has(.stat~.stat~.stat~.stat~.stat)){grid-template-columns:repeat(4,minmax(0,1fr))}.jas .kfilter{grid-template-columns:minmax(0,1fr)}.jas .kf-sort .seg{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.jas .kf-sort .seg button{flex:none;white-space:nowrap}}
 @media(max-width:420px){.jas #teamkaart .stat b{font-size:25px}.jas #teamkaart .stat span{font-size:13px}}
+/* Data, Kansen: alle teams naast elkaar. */
+#knbox{margin-top:10px}
+.kn{background:var(--ink-2);border-radius:18px;padding:16px 10px 12px}
+.jas .kn h2{font:italic 900 22px/1.05 var(--kop);margin:0;padding:0 4px;border:0;display:block;color:var(--fg)}
+.kn>.plt{margin:4px 0 10px;padding:0 4px}
+.knr{width:100%;display:grid;grid-template-columns:minmax(0,1fr) repeat(4,58px);gap:3px;align-items:stretch;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:3px 0 3px 6px;border-radius:12px;min-height:54px}
+button.knr{cursor:pointer}button.knr:active{opacity:.75}
+.knr.kop{min-height:48px;align-items:end;padding-bottom:0}
+.knr.kop button{border:0;background:none;color:var(--fg-2);font:600 12.5px/1.15 Barlow,sans-serif;text-align:center;min-height:46px;padding:4px 2px;border-radius:10px;cursor:pointer}
+.knr.kop button[aria-pressed="true"]{color:var(--fg);background:var(--ink-3)}
+.knr .wie{align-self:center;min-width:0}.knr .wie :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.knr .wie b{font-size:16px;font-weight:600;line-height:1.25}.knr .wie small{font-size:13px;color:var(--fg-2)}
+.knr .c{display:grid;place-items:center;border-radius:9px;background:color-mix(in srgb,#c04be0 var(--s),var(--ink-3));font:italic 900 19px/1 var(--kop);font-variant-numeric:tabular-nums}
+.knr .w{display:none}
+.knr.ik{background:var(--accent-dim)}.knr.ik .wie{color:var(--fg)}
+.knd{padding:4px 8px 14px}.knd>div{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:40px;border-bottom:1px solid var(--line-2);font-size:15px}
+.knd>div>span{color:var(--fg-2)}.knd>div>b{font-weight:600;text-align:right}
+.knd h4{font:italic 900 18px/1.1 var(--kop);margin:16px 0 6px;color:var(--fg)}
+.knelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin:0;font-size:15px}
+.knelf span{display:flex;justify-content:space-between;gap:8px;min-height:28px;align-items:center}.knelf b{font-weight:600;font-variant-numeric:tabular-nums}.knelf.bk{color:var(--fg-2)}
+.kn .bkuit{margin:10px 4px 0}
+@media(max-width:359px){.knr{grid-template-columns:minmax(0,1fr) repeat(4,49px)}.knr .c{font-size:17px}.knr.kop button{font-size:12px}}
+@media(min-width:900px){.kn{padding:22px 20px 18px}.knr{grid-template-columns:minmax(0,1fr) repeat(var(--k),104px);gap:5px;padding-left:12px}.knr .w{display:grid}.knr.kop .w{display:block}.knr .c{font-size:22px}.knr.kop button{font-size:14px}.knelf{grid-template-columns:repeat(4,minmax(0,1fr))}.knd{padding:6px 12px 18px}}
+@media(min-width:900px){.knd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}.knd>:is(h4,p){grid-column:1/-1}}
