@@ -1,138 +1,221 @@
 {
- "_bron": "football-data.co.uk",
- "_url": "https://www.football-data.co.uk/matches.php",
- "_markt": "1X2 en meer/minder dan 2,5 goals, gemiddelde van de bookmakers",
- "_opgehaald": "2027-01-02T10:18:57Z",
+ "_bron": "the-odds-api.com — soccer_epl, markt h2h, regio uk",
+ "_markt": "h2h (1X2), gemiddelde over alle bookmakers",
+ "_opgehaald": "2027-01-02 10:50:06",
+ "_methode": "Decimale odds per bookmaker, gemiddeld per uitkomst. Een enkele bookmaker is een mening; het gemiddelde van meerdere benadert de marktprijs.",
+ "_credits_over": "499",
+ "_credits_gebruikt": "1",
+ "_duels": 19,
+ "_onbekend": [],
  "duels": [
-  {
-   "thuis": "LEE",
-   "uit": "EVE",
-   "datum": "01/01/2027",
-   "tijd": "20:00",
-   "odds": {
-    "thuis": 1.79,
-    "gelijk": 3.5,
-    "uit": 4.5,
-    "over": 2.01,
-    "onder": 1.75
-   }
-  },
   {
    "thuis": "BHA",
    "uit": "MUN",
-   "datum": "02/01/2027",
    "tijd": "12:30",
    "odds": {
-    "thuis": 1.8,
-    "gelijk": 3.97,
-    "uit": 3.87,
-    "over": 1.5,
-    "onder": 2.49
-   }
+    "thuis": 1.784,
+    "gelijk": 4.093,
+    "uit": 3.902
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "ARS",
    "uit": "IPS",
-   "datum": "02/01/2027",
    "tijd": "15:00",
    "odds": {
-    "thuis": 1.16,
-    "gelijk": 7.61,
-    "uit": 14.19,
-    "over": 1.41,
-    "onder": 2.79
-   }
+    "thuis": 1.149,
+    "gelijk": 7.905,
+    "uit": 18.619
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "BRE",
    "uit": "CRY",
-   "datum": "02/01/2027",
    "tijd": "15:00",
    "odds": {
-    "thuis": 1.58,
-    "gelijk": 4.29,
-    "uit": 5.06,
-    "over": 1.54,
-    "onder": 2.36
-   }
+    "thuis": 1.543,
+    "gelijk": 4.258,
+    "uit": 5.602
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "LIV",
    "uit": "COV",
-   "datum": "02/01/2027",
    "tijd": "15:00",
    "odds": {
-    "thuis": 1.22,
-    "gelijk": 6.6,
-    "uit": 10.23,
-    "over": 1.33,
-    "onder": 3.21
-   }
+    "thuis": 1.223,
+    "gelijk": 6.914,
+    "uit": 10.905
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "NFO",
    "uit": "FUL",
-   "datum": "02/01/2027",
    "tijd": "15:00",
    "odds": {
-    "thuis": 1.88,
-    "gelijk": 3.49,
-    "uit": 4.06,
-    "over": 1.95,
-    "onder": 1.79
-   }
+    "thuis": 1.862,
+    "gelijk": 3.462,
+    "uit": 4.289
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "SUN",
    "uit": "HUL",
-   "datum": "02/01/2027",
    "tijd": "15:00",
    "odds": {
-    "thuis": 1.99,
-    "gelijk": 3.28,
-    "uit": 3.84,
-    "over": 2.18,
-    "onder": 1.64
-   }
+    "thuis": 2.019,
+    "gelijk": 3.126,
+    "uit": 4.033
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "BOU",
    "uit": "AVL",
-   "datum": "02/01/2027",
    "tijd": "17:30",
    "odds": {
-    "thuis": 2.26,
-    "gelijk": 3.63,
-    "uit": 2.88,
-    "over": 1.58,
-    "onder": 2.3
-   }
+    "thuis": 2.106,
+    "gelijk": 3.61,
+    "uit": 3.231
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "CHE",
    "uit": "NEW",
-   "datum": "03/01/2027",
    "tijd": "14:00",
    "odds": {
-    "thuis": 1.76,
-    "gelijk": 3.96,
-    "uit": 4.11,
-    "over": 1.54,
-    "onder": 2.38
-   }
+    "thuis": 1.759,
+    "gelijk": 3.986,
+    "uit": 4.069
+   },
+   "bookmakers": 21
   },
   {
    "thuis": "MCI",
    "uit": "TOT",
-   "datum": "03/01/2027",
    "tijd": "16:30",
    "odds": {
-    "thuis": 1.65,
-    "gelijk": 4.14,
-    "uit": 4.59,
-    "over": 1.55,
-    "onder": 2.36
-   }
+    "thuis": 1.665,
+    "gelijk": 4.069,
+    "uit": 4.573
+   },
+   "bookmakers": 21
+  },
+  {
+   "thuis": "ARS",
+   "uit": "BRE",
+   "tijd": "19:30",
+   "odds": {
+    "thuis": 1.528,
+    "gelijk": 4.387,
+    "uit": 5.405
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "EVE",
+   "uit": "AVL",
+   "tijd": "19:30",
+   "odds": {
+    "thuis": 3.02,
+    "gelijk": 3.515,
+    "uit": 2.214
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "BHA",
+   "uit": "BOU",
+   "tijd": "19:30",
+   "odds": {
+    "thuis": 1.696,
+    "gelijk": 4.018,
+    "uit": 4.34
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "NFO",
+   "uit": "HUL",
+   "tijd": "19:30",
+   "odds": {
+    "thuis": 1.571,
+    "gelijk": 3.973,
+    "uit": 5.6
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "SUN",
+   "uit": "LIV",
+   "tijd": "20:15",
+   "odds": {
+    "thuis": 4.732,
+    "gelijk": 3.995,
+    "uit": 1.645
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "CRY",
+   "uit": "CHE",
+   "tijd": "19:30",
+   "odds": {
+    "thuis": 4.077,
+    "gelijk": 3.835,
+    "uit": 1.773
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "IPS",
+   "uit": "COV",
+   "tijd": "19:30",
+   "odds": {
+    "thuis": 2.177,
+    "gelijk": 3.475,
+    "uit": 3.065
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "FUL",
+   "uit": "TOT",
+   "tijd": "19:30",
+   "odds": {
+    "thuis": 3.342,
+    "gelijk": 3.517,
+    "uit": 2.055
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "LEE",
+   "uit": "MCI",
+   "tijd": "20:15",
+   "odds": {
+    "thuis": 3.007,
+    "gelijk": 3.567,
+    "uit": 2.184
+   },
+   "bookmakers": 20
+  },
+  {
+   "thuis": "MUN",
+   "uit": "NEW",
+   "tijd": "20:00",
+   "odds": {
+    "thuis": 1.978,
+    "gelijk": 3.805,
+    "uit": 3.277
+   },
+   "bookmakers": 20
   }
  ]
 }
