@@ -18,6 +18,16 @@ test("stemherinnering: alleen wie nog moet, vanaf 3 uur ervoor, nooit over je ei
   assert.equal(soort(l,"stem").length,0); assert.equal(soort(l,"stem",R)[0].titel,"Nog 1 duel te voorspellen"); assert.match(soort(l,"stem",R)[0].tekst,/tot 12:00/);
   assert.equal(soort(l,"deadline").length,0);
 });
+test("tweede stemherinnering 2 uur ervoor, alleen als er nog duels open staan",()=>{
+  const l=momenten(ctx("2026-12-26T09:02:00Z",{stemmen:[[J,"b",true],[W,"a",false]]}));
+  assert.equal(soort(l,"stem").length,0); assert.equal(soort(l,"stem",W).length,0);
+  const r=soort(l,"stem",R); assert.equal(r.length,1); assert.equal(r[0].sleutel,"stem2:17:"+R); assert.equal(r[0].titel,"Je hebt nog niet gestemd"); assert.match(r[0].tekst,/^Over 2 uur gaat de stembus dicht, om 12:00/);
+  assert.equal(soort(momenten(ctx("2026-12-26T09:20:00Z",{stemmen:[]})),"stem",R)[0].tekst.slice(0,16),"Over 100 minuten");
+  /* Tussen 3 en 2 uur ervoor alleen de eerste, daarna alleen de tweede: nooit allebei in één ronde van de klok. */
+  assert.deepEqual(soort(momenten(ctx("2026-12-26T08:30:00Z")),"stem",R).map(b=>b.sleutel),["stem:17:"+R]);
+  assert.deepEqual(soort(momenten(ctx("2026-12-26T10:50:00Z")),"stem",R).map(b=>b.sleutel),["stem2:17:"+R]);
+  assert.equal(soort(momenten(ctx("2026-12-26T11:01:00Z")),"stem",R).length,0);
+});
 test("deadline een uur ervoor, met de bekerweek erbij",()=>{
   const l=momenten(ctx("2026-12-26T10:15:00Z",{week:{gw:16,per:{},beker:{gw:17,ronde:"Kwartfinale",paren:[[J,W]]}}}));
   assert.match(soort(l,"deadline")[0].tekst,/45 minuten/); assert.equal(soort(l,"beker")[0].titel,"Kwartfinale tegen Wessel"); assert.equal(soort(l,"beker",R).length,0);
