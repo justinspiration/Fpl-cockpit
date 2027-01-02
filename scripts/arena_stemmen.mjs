@@ -49,6 +49,9 @@ export async function logUit(){
   await alsIk("/auth/v1/logout?scope=local",{}).catch(()=>{}); localStorage.removeItem(sleutel);
 }
 export const stemmen=data=>rpc("arena_stemmen",data);
+/* Wie welke Wrapped bekeek: tellen doet de server alleen voor gekoppelde managers, lezen alleen de beheerder. */
+export const wrappedZag=(wrapped,klaar)=>!sessie()?.access_token?Promise.resolve(null):rpc("arena_wrapped",{actie:"zag",wrapped:String(wrapped),klaar:!!klaar});
+export const wrappedLees=()=>rpc("arena_wrapped",{actie:"lees"});
 const rpc=(naam,data)=>alsIk("/rest/v1/rpc/"+naam,data);
 export async function alsIk(pad,data){
   let s=sessie();
@@ -337,6 +340,6 @@ function stemBind(k){
   });
 }
 
-  return {stemJoker,meld:()=>MELD&&{aan:MELD.aan,uit:MELD.uit,kan:!geblokkeerd(),bezig:!!MELD.bezig,fout:MELD.fout||""},meldZet,meldSoort,meldTest,opnieuw,entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
+  return {beheer:()=>!!STEMDATA?.beheer,stemJoker,meld:()=>MELD&&{aan:MELD.aan,uit:MELD.uit,kan:!geblokkeerd(),bezig:!!MELD.bezig,fout:MELD.fout||""},meldZet,meldSoort,meldTest,opnieuw,entry:()=>STEMDATA?.entry,stemRonde,stemKeuzes,stemBind,stemPaneel,stemVraag,
     wacht:g=>!!sessie()?.access_token&&!stemRonde(g),naam:()=>stemNaam(STEMDATA?.entry),bezig:()=>STEMBEZIG,laadt:()=>!!sessie()?.access_token&&!STEMDATA&&!STEMFOUT};
 }
