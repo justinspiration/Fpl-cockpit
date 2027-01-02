@@ -70,9 +70,18 @@ die als aanvoerder in aanmerking kwamen, voor de beste vijfde groep:
 De kans op een goal klopt dus goed. De andere twee zijn aan de voorzichtige kant; gebruik ze om
 spelers te vergelijken, niet als exacte kans.
 
-Wie een rivaal de band geeft, weten we pas na de deadline. De cockpit neemt de speler met de meeste
-verwachte punten in zijn team. Dat klopte in 72% van 126 keuzes (GW5 tot en met GW18); de aanvoerder
-van de vorige week herhalen klopte in 44%.
+## De meter
+
+`cockpit_meter.mjs` speelt op de pagina Aanvoerder de eerstvolgende gameweek 10.000 keer na, met jouw
+opstelling, band en chip tegen de beste elf van je negen rivalen. De stappen zijn die van `naspelen.py`. De
+rest van het seizoen komt als gemiddelde en spreiding per team uit `transferplan.py`. Zo verandert elke kans
+meteen mee met je keuze: beste of laatste van de gameweek, de league winnen of onderaan eindigen.
+
+Wie een rivaal de band geeft, weten we pas na de deadline. De kans op een speler is evenredig met
+exp(2 x zijn verwachte punten). Dat past het best op 130 keuzes uit GW6 tot en met GW18: de topkeuze krijgt
+gemiddeld 71%, in het echt was dat 72%. Transfers die rivalen nog doen, kent de meter niet.
+
+Ter controle: in de grote berekening is de kans op plek 1 met hetzelfde plan 1,7%, in de meter 1,8%.
 
 ## Het ene plan
 
@@ -99,6 +108,19 @@ club, en wie net gekocht is blijft vier weken, tenzij hij uitvalt of de winst du
 
 Lege en dubbele weken staan met bron in `state/dubbele_weken.json`. Ze zijn een verwachting tot FPL ze
 bevestigt; de aanname is zes clubs dubbel en acht clubs leeg.
+
+### Voor de curve
+
+Vijf spelers die hoogstens twee rivalen hebben, waarvan het bezit niet daalt, met minstens 3,5 verwachte punten
+per week en de meeste punten boven wat hun prijs doet verwachten. Nagerekend op GW7 tot en met GW14, veertig
+keuzes, telkens de vier weken daarna: 4,5 punt per week tegen 3,1 voor alle spelers met een vaste plek (verschil
+1,4, standaardfout 0,3). Gemiddeld 1,3 manager uit de league stapte binnen vier weken in, en de prijs steeg 0,2
+miljoen. We vergeleken twaalf van zulke regels, dus een deel van de winst kan geluk zijn.
+
+### Bewust niet gedaan
+
+Blessures die weken duren zitten niet apart in het naspelen. Ze zouden de verschillen tussen teams groter maken,
+en die zijn over twaalf weken al iets te groot.
 
 ### Toets van het plan
 

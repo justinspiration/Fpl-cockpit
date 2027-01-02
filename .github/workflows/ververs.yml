@@ -172,7 +172,7 @@ jobs:
             exit 1
           fi
           # Voor de tweede bouw, zodat de pagina het verse advies draagt.
-          T 8m "transferplan" python3 transferplan.py || echo "::warning::transferplan mislukt - vorig plan blijft staan"
+          T 10m "transferplan" python3 transferplan.py || echo "::warning::transferplan mislukt - vorig plan blijft staan"
           echo "8/9  nieuws"
           T 5m "nieuws" python3 nieuws_ophalen.py || echo "::warning::nieuws mislukt of over tijd"
           echo "9/9  opnieuw bouwen met het nieuws erin"
@@ -183,7 +183,7 @@ jobs:
           # Schoof FPL tijdens deze ronde door naar de volgende gameweek? Dan is het plan
           # nog voor de vorige: opnieuw rekenen, anders spreekt de pagina zichzelf tegen.
           if ! python3 -c "import json;g=lambda p:json.load(open('../data/'+p))['gw'];raise SystemExit(g('dashboard.json')!=g('transferplan.json'))"; then
-            T 8m "transferplan nieuwe gameweek" python3 transferplan.py || echo "::warning::transferplan mislukt - vorig plan blijft staan"
+            T 10m "transferplan nieuwe gameweek" python3 transferplan.py || echo "::warning::transferplan mislukt - vorig plan blijft staan"
             T 6m "dashboard bouwen" python3 dashboard.py --web .. || { echo "::error::Herbouw voor de nieuwe gameweek mislukte."; exit 1; }
           fi
           # Staat er iets onmogelijks in het cockpit, dan blijft het vorige online.

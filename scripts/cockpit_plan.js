@@ -33,16 +33,24 @@ function tekenPlan(){
     const wis=r.chip==="wildcard"?`Nieuw team, ${r.in_id.length} wissels`:r.in_id.length?r.uit_id.map((u,k)=>`${esc(plSp(u)?.n||"")} eruit, ${esc(plSp(r.in_id[k])?.n||"")} erin`).join("<br>"):"Transfer bewaren";
     return `<div class="plweg${i<3?"":" l"}"><b>GW${r.gw}</b><div><span${r.in_id.length?"":' class="rust"'}>${wis}</span>${r.chip?`<em>${PLCHIP[r.chip]}</em>`:""}<small>Aanvoerder ${esc(plSp(r.aanvoerder_id)?.n||"")}</small></div>${plPoppetje(r.in_id[0]||r.aanvoerder_id)}</div>`; }).join("");
   const grens=T.gw+T.horizon, dub=T.dubbel||{}, waarom=c=>(dub.dubbel||[]).includes(c.gw)?"Dubbele gameweek verwacht":(dub.leeg||[]).includes(c.gw)?"Veel clubs spelen dan waarschijnlijk niet":"Om je team klaar te zetten voor de slotfase";
-  const laat=T.chips.filter(c=>c.gw>=grens).map(c=>`<div class="plweg l"><b>GW${c.gw}</b><div><span>${waarom(c)}</span><em>${esc(c.naam)}</em></div></div>`).join("");
+  const een=v=>v.toFixed(1).replace(".",",")+"%", chips=T.chips.map(c=>{ const n=c.nu, d=n?Math.round(Math.abs(n.punten)):0;
+    const nu=!n?"":`Nu spelen ${d?`${n.punten<0?"kost je":"levert je"} over het seizoen ${d} ${d===1?"punt":"punten"} ${n.punten<0?"":"op"}`:"maakt in punten niets uit"}. Je kans op de league is dan ${een(n.een)} in plaats van ${een(n.plan)}.`.replace(" .",".");
+    return `<div class="plweg${c.vast?"":" l"}"><b>${c.gw?"GW"+c.gw:"–"}</b><div><em>${esc(c.naam)}</em><span>${c.gw>=grens?waarom(c):c.gw?"Staat in je plan":"Nog geen goede week"}${c.waarde&&c.chip!=="wildcard"?`, ${Math.round(c.waarde)} punten`:""}</span>${nu?`<small>${nu}</small>`:""}</div></div>`; }).join("");
+  const rc=T.chips.filter(c=>c.rivalen!=null), zelfde=rc.length&&rc.every(c=>c.rivalen===rivalen.length);
+  const curve=(T.curve||[]).map(c=>{ const p=plSp(c.id); return p?`<button type="button" class="plcur" data-lvpf="${p.id}">${plPoppetje(p.id)}<span><b>${esc(p.n)}</b><small>${c.heeft?`${c.heeft} van je ${rivalen.length} rivalen`:"Geen rivaal heeft hem"}, bezit ${Math.round(c.bezit)}%${c.groei>=.1?` en stijgt`:""}</small>${c.erin?`<small class="in">In je plan voor GW${c.erin}</small>`:""}</span><strong>${c.xp.toFixed(1).replace(".",",")}<small>£${p.c.toFixed(1).replace(".",",")}m</small></strong></button>`:""; }).join("");
   const op=T.opgeleverd||[];
   box.innerHTML=`<section class="plheld"><h2>Kans dat jij de league wint</h2><div class="plgr"><b>${plPct(ik.een)}</b><p>${esc(wie(kop))} is favoriet met ${plPct(kop.een)}. Je kans op een plek in de top drie is ${plPct(ik.drie)}.</p></div>
       <div class="plbalken">${[...K.alle].slice(0,4).concat(K.alle.slice(0,4).includes(ik)?[]:[ik]).map(x=>`<div class="${x.ik?"ik":""}"><span>${x.ik?"Jij":esc(wie(x))}</span><i><u style="width:${Math.max(1.5,x.een/max*100).toFixed(1)}%"></u></i><b>${plPct(x.een)}</b></div>`).join("")}</div>
       <p class="plz">Zonder transfers en chips is jouw kans ${K.niets<1?"kleiner dan 1%":K.niets+"%"}.</p></section>
-    <section class="plv"><h2>Nu doen voor GW${T.gw}</h2>
+    <div class="plkol">
+    <section class="plv o1"><h2>Nu doen voor GW${T.gw}</h2>
       ${rij("Transfer",T.nu.transfer,r0.in_id[0]?plPoppetje(r0.in_id[0]):"")}${rij("Chip",T.nu.chip)}${rij("Aanvoerder",T.nu.aanvoerder,plPoppetje(T.nu.aanvoerder.id))}
       <div class="pldoe">${doen.length?`<button type="button" data-pl="zet">Zet in mijn team</button>`:`<p class="plok">${ik_vink()}Dit staat al goed in je team${open.anders?", naast je eigen wijzigingen":""}.</p>`}<button type="button" class="stil" data-pl="waarom">Waarom dit plan?</button></div></section>
-    <section class="plv"><h2>De weg naar GW38</h2>${weg}${laat}<p class="plt">Gestippeld is een verwachting die nog kan veranderen. FPL heeft nog geen dubbele gameweeks bevestigd. Na elke deadline rekent de cockpit alles opnieuw uit.</p></section>
-    <section class="plv"><h2>Wat het advies opleverde</h2>${op.length?op.slice().reverse().map(x=>`<div class="plnu op"><span>GW${x.gw}</span><div><b>Jij ${x.jij}, advies ${x.advies}</b><small>${x.door?`Grootste verschil: ${esc(plSp(x.door)?.n||"")} (${x.waardoor})`:"Precies gelijk"}</small></div><strong class="${x.verschil>0?"plus":x.verschil<0?"min":""}">${x.verschil>0?"+":x.verschil<0?"−":""}${Math.abs(x.verschil)}</strong></div>`).join(""):`<p class="plt">Na GW${T.gw} zie je hier wat het advies had gescoord naast wat jij scoorde, en welke speler het verschil maakte.</p>`}</section>`;
+    ${chips?`<section class="plv o3"><h2>Je chips</h2>${chips}<p class="plt">${zelfde?`Al je ${rivalen.length} rivalen hebben deze chips ook nog. `:""}${dub.bevestigd?"":"FPL heeft nog geen dubbele gameweeks bevestigd, dus de weken kunnen schuiven."}</p></section>`:""}
+    <section class="plv o5"><h2>Wat het advies opleverde</h2>${op.length?op.slice().reverse().map(x=>`<div class="plnu op"><span>GW${x.gw}</span><div><b>Jij ${x.jij}, advies ${x.advies}</b><small>${x.door?`Grootste verschil: ${esc(plSp(x.door)?.n||"")} (${x.waardoor})`:"Precies gelijk"}</small></div><strong class="${x.verschil>0?"plus":x.verschil<0?"min":""}">${x.verschil>0?"+":x.verschil<0?"−":""}${Math.abs(x.verschil)}</strong></div>`).join(""):`<p class="plt">Na GW${T.gw} zie je hier wat het advies had gescoord naast wat jij scoorde, en welke speler het verschil maakte.</p>`}</section></div>
+    <div class="plkol">
+    <section class="plv o2"><h2>De weg naar GW38</h2>${weg}<p class="plt">Gestippeld is een verwachting die nog kan veranderen. Na elke deadline rekent de cockpit alles opnieuw uit.</p></section>
+    ${curve?`<section class="plv o4"><h2>Voor de curve</h2><p class="plt">Bijna geen rivaal heeft ze, en voor hun prijs leveren ze het meest op. Rechts staan de punten per week, de komende vier weken.</p>${curve}</section>`:""}</div>`;
 }
 const ik_vink=()=>ik("vink",18);
 function plWaarom(){
@@ -53,6 +61,7 @@ function plWaarom(){
     <p>Kleine verschillen zijn vaak toeval. Een riskanter plan wint daarom alleen als het twee keer, in acht rondes met steeds andere keuzes van je rivalen, duidelijk vaker plek 1 haalt. Anders telt het plan met de meeste punten.</p>
     ${(T.aanvoerders||[]).length>1?`<h4>Verwachte punten zonder band, GW${T.gw}</h4>${T.aanvoerders.map(a=>`<div class="${a.id===T.nu.aanvoerder.id?"ik":""}"><span>${esc(a.n)}</span><b>${a.xp.toFixed(1).replace(".",",")}</b></div>`).join("")}`:""}
     <h4>De hele league</h4>${K.alle.map(x=>`<div class="${x.ik?"ik":""}"><span>${esc(x.team)}<small>eindigt gemiddeld op ${x.punten} punten</small></span><b>${plPct(x.een)}</b></div>`).join("")}
+    <h4>Voor de curve</h4><p>Elke week de vijf spelers die hoogstens twee rivalen hebben, waarvan het bezit niet daalt en die voor hun prijs het meest opleveren. In GW7 tot en met GW14 scoorden zulke spelers daarna 4,5 punt per week, tegen 3,1 gemiddeld. Vier weken later hadden 1,3 managers uit je league erbij hem ook.</p>
     <h4>Hoe betrouwbaar is dit?</h4><p>${esc(T.toets||"")}</p></div>`);
 }
 document.addEventListener("click",e=>{

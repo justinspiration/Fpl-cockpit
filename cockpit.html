@@ -7865,7 +7865,7 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
 .lvbk .lvs:is(.st,.nee) .lvpt{background:var(--ink-3);color:var(--fg)}
 .lvt{font-size:12px;line-height:1.3;color:#eafff2;white-space:nowrap}
 .lvbk .lvt{color:var(--fg-2)}
-.jas :is(.lvinv,.lvlg) h3,.jas :is(.bkk,.bktab) h3{font:italic 900 21px/1.05 var(--kop);margin:0 0 6px}
+.jas :is(.lvinv,.lvlg) h3,.jas .bktab h3{font:italic 900 21px/1.05 var(--kop);margin:0 0 6px}
 .lvinv{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:var(--ink-2);border-radius:18px;padding:14px}
 .lvinv ul{list-style:none;margin:0;padding:0}
 .lvinv button{width:100%;min-height:48px;border:0;background:none;color:inherit;font:inherit;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;cursor:pointer}
@@ -7904,13 +7904,21 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
 .bkheld .bkis{background:#ffffff24}
 .bkbewaar{display:flex;align-items:center;gap:12px;background:var(--ink-2);border-radius:14px;padding:10px 10px 10px 16px;font-size:14px}
 .bkbewaar span{flex:1}.bkbewaar button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--accent-vlak);color:var(--op-accent);font:700 15px/1 Barlow,sans-serif;cursor:pointer}
-.bkkeus{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.bkk{background:var(--ink-2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.bkw{display:flex;align-items:center;gap:8px;min-width:0}.bkw>div{min-width:0}.bkw b{display:block;font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkw small{font-size:13px;color:var(--fg-2)}
-.bkk p{margin:0;font-size:14px;line-height:1.4;color:var(--fg-2);flex:1}
-.bkk .bkzet{padding:0 8px;background:var(--ink-3);color:var(--fg)}
+.mt{background:var(--ink-2);border-radius:18px;padding:14px;min-width:0}.jas .mt h3{font:italic 900 21px/1.05 var(--kop);margin:0 0 10px}
+.mtkies{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.mtkies::-webkit-scrollbar{display:none}
+.mtkies button{flex:none;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--ink-3);color:var(--fg);font:600 15px/1 Barlow,sans-serif;cursor:pointer}
+.mtkies button[aria-pressed="true"]{background:var(--accent-vlak);color:var(--op-accent)}
+.mtvier{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mtvier>div{position:relative;background:var(--ink-3);border-radius:14px;padding:12px}
+.mtvier b{display:block;font:italic 900 34px/1 var(--kop);font-variant-numeric:tabular-nums}.mtvier span{font-size:14px;color:var(--fg-2)}
+.mtvier small{position:absolute;right:12px;top:14px;font:700 14px/1 Barlow,sans-serif;color:var(--fg-2)}.mtvier .plus{color:var(--good)}.mtvier .min{color:var(--bad)}
+.mtn{margin:10px 0 0;font-size:14px;color:var(--fg-2)}
+.mtals{display:grid;grid-template-columns:minmax(0,1fr) 54px 58px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:15px}
+.mtals:last-of-type{border:0}.mtals b{text-align:right;font-size:16px;font-variant-numeric:tabular-nums}.mtals small{display:block;font-size:13px;color:var(--fg-2)}
+.mtals.kop{padding:14px 0 2px;border:0;font-size:13px;color:var(--fg-2);text-align:right}
+.mt>.bkzet{width:100%;margin-top:10px}
 .bktab{background:var(--ink-2);border-radius:18px;padding:14px 8px 8px}.bktab h3{padding:0 6px}
-.bkr{width:100%;border:0;background:none;color:inherit;font:inherit;display:grid;grid-template-columns:minmax(0,1fr) 46px 46px 42px 54px;gap:4px;align-items:center;min-height:56px;padding:4px 6px;border-radius:12px;text-align:right;cursor:pointer}
+.bkr{width:100%;border:0;background:none;color:inherit;font:inherit;display:grid;grid-template-columns:minmax(0,1fr) 46px 46px 52px 54px;gap:4px;align-items:center;min-height:56px;padding:4px 6px;border-radius:12px;text-align:right;cursor:pointer}
 .bkr.kop{min-height:28px;font-size:13px;color:var(--fg-2);cursor:default}
 .bkr>span:not(.wie){font-variant-numeric:tabular-nums;font-weight:600}.bkr.kop>span{font-weight:500!important}
 .bkr .top{font-weight:800!important;color:var(--good)}
@@ -7927,6 +7935,7 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
   .lvveld>div{gap:14px}.lvs{width:96px;flex-basis:96px}.lvf{width:66px;height:62px}.lvf img{height:68px}.lvs>b{font-size:15px}.lvpt{font-size:21px;min-height:27px}
   .lvdrie{grid-template-columns:repeat(3,auto);justify-content:start;gap:56px}.lvdrie .groot b{font-size:72px}.lvdrie b{font-size:42px}
   .lvinv{grid-column:1/-1}
+  .jas .bkkaart>.body:has(.mt){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.bkkaart .body>:not(.mt,.bktab){grid-column:1/-1}.mt,.bktab{padding:20px}.mtkies{margin:0 -20px;padding:0 20px}
   .bkheld{padding:24px 28px;min-height:280px}.bkheld .nm{font-size:60px}.bkheld>img{height:270px;right:30px;top:10px}.bkc{max-width:560px;margin-top:22px}.bkheld p{max-width:56ch}.bkheld :is(.bkzet,.bkis){width:260px}
 }
 @media(max-width:359px){.jas .apkop{font-size:23px}.lvveld>div{gap:0}.lvs>b{font-size:12px}.lvtop{font-size:13px}.lvlg button{grid-template-columns:22px minmax(0,1fr) 30px 46px;gap:6px}}
@@ -7945,6 +7954,7 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
 .plbalken u{display:block;height:100%;border-radius:4px;background:#e6c9ff}
 .plbalken b{font:italic 900 18px/1 var(--kop);text-align:right;color:#fff}
 .plbalken .ik{color:#fff;font-weight:700}.plbalken .ik u{background:#ffd60a}
+.plkol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}
 .jas .plz{margin-top:14px;font-size:14px}
 .plv{background:var(--ink-2);border-radius:18px;padding:16px 14px 14px}
 .jas .plv h2{margin-bottom:6px;color:var(--fg)}
@@ -7967,6 +7977,11 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
 .plweg.l{border-bottom-style:dashed}
 .plweg.l>b,.plweg.l span{color:var(--fg-2)}
 .plweg.l em{background:none;box-shadow:none;border:1.5px dashed var(--warn);color:var(--fg);padding:3px 8px}
+.plweg em+span{margin-top:6px}
+.plcur{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:66px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.plcur:last-child{border:0}.plcur:active{opacity:.75}.plcur b{display:block;font-size:16px;font-weight:600}
+.plcur small{display:block;font-size:14px;line-height:1.35;color:var(--fg-2)}.plcur .in{color:var(--good);font-weight:600}
+.plcur strong{font:italic 900 24px/1 var(--kop);text-align:right}.plcur strong small{font:500 13px/1.3 Barlow,sans-serif}
 .plt{margin:12px 0 0;font-size:14px;line-height:1.4;color:var(--fg-2)}
 .plv h2+.plt{margin-top:4px}
 .plwaar p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--fg-2)}
@@ -7978,11 +7993,11 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
 .plwaar .ik{font-weight:700}
 @media(max-width:359px){.plgr>b{font-size:58px}.plgr{gap:12px}.plnu{grid-template-columns:76px minmax(0,1fr) auto}}
 @media(min-width:900px){
-  #plbox{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:14px;align-items:start}
+  #plbox{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
   .plheld{grid-column:1/-1;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 40px;align-items:center}
   .plheld .plbalken{grid-column:2;grid-row:1/4}.plgr>b{font-size:96px}
   .plv{padding:20px}.pldoe{grid-template-columns:1fr 1fr}.plok{align-self:center}
-  .plv:nth-child(3){grid-row:2/4;grid-column:2}
+  .plkol{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}.plkol>.plv{order:0}.plcur{grid-template-columns:72px minmax(0,1fr) auto}
 }
 </style>
 
@@ -20386,6 +20401,101 @@ function bandkeuze(l){
 
 return {leagueNu,invloed,fase,kandidaten,bandkeuze};
 })();
+const MTR=(()=>{
+/* De meter: speelt deze gameweek na voor jouw team en dat van je rivalen, in de pagina zelf. Kies je een andere
+   aanvoerder, opstelling of chip, dan rekent hij met precies dezelfde wedstrijden opnieuw. Dezelfde stappen als
+   scripts/naspelen.py; tests/test_cockpit_meter.mjs legt ze naast elkaar. Puur, zonder pagina. */
+const GOAL={GKP:10,DEF:6,MID:5,FWD:4}, NUL={GKP:4,DEF:4,MID:1,FWD:0}, DREMPEL={DEF:10,MID:12,FWD:12}, ASSIST=1.25;
+const RUIS_CLUB=.12, RUIS_SPELER=.18, BAND=2, REST=4;
+
+function dobbel(zaad){
+  let a=zaad>>>0, reserve=null;
+  const r=()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const normaal=()=>{ if(reserve!=null){ const x=reserve; reserve=null; return x; } const u=Math.sqrt(-2*Math.log(1-r())), v=2*Math.PI*r(); reserve=u*Math.sin(v); return u*Math.cos(v); };
+  const poisson=l=>{ const g=Math.exp(-l); let k=0, p=r(); while(p>g&&k<30){ k++; p*=r(); } return k; };
+  const binoom=(n,p)=>{ let k=0; for(let i=0;i<n;i++) if(r()<p) k++; return k; };
+  return {r,normaal,poisson,binoom};
+}
+function drempelkans(gem,drempel,r=6){
+  if(gem<=0) return 0; const p=r/(r+gem); let som=0, t=p**r;
+  for(let k=0;k<drempel;k++){ som+=t; t*=(k+r)/(k+1)*(1-p); } return 1-som;
+}
+/* Speelt de gameweek n keer na voor de spelers in ids. P: punten, K: speelde hij. */
+function speel(M,ids,n,zaad=7){
+  const D=dobbel(zaad), clubs=Object.keys(M.fx).sort(), ruis=s=>{ const x=new Float32Array(n); for(let i=0;i<n;i++) x[i]=Math.exp(s*D.normaal()-s*s/2); return x; };
+  const aanval={}, achter={}; clubs.forEach(c=>{ aanval[c]=ruis(RUIS_CLUB); }); clubs.forEach(c=>{ achter[c]=ruis(RUIS_CLUB); });
+  const lijst=[...new Set(ids)].filter(i=>M.spelers[i]).sort((a,b)=>a-b), P={}, K={}, vorm={}, per={};
+  lijst.forEach(i=>{ P[i]=new Float32Array(n); K[i]=new Uint8Array(n); vorm[i]=ruis(RUIS_SPELER); (per[M.spelers[i][0]]||=[]).push(i); });
+  const gh=new Uint8Array(n), ga=new Uint8Array(n), over=new Uint8Array(n), overA=new Uint8Array(n), kg0=new Float32Array(n), ka0=new Float32Array(n);
+  for(const thuis of clubs) for(const [uit,h,lt,lu] of M.fx[thuis]){
+    if(!h) continue;
+    for(let k=0;k<n;k++){ gh[k]=D.poisson(lt*aanval[thuis][k]*(achter[uit]?.[k]??1)); ga[k]=D.poisson(lu*(aanval[uit]?.[k]??1)*achter[thuis][k]); }
+    for(const [club,opp,isThuis,voor,tegen,lam,ltegen] of [[thuis,uit,1,gh,ga,lt,lu],[uit,thuis,0,ga,gh,lu,lt]]){
+      over.set(voor); overA.set(voor); kg0.fill(1); ka0.fill(1);
+      for(const i of per[club]||[]){
+        const [,pos,[xg,xa,dc,bo,sv],vol,basis,,duels]=M.spelers[i], d=duels.find(x=>x[0]===opp&&x[1]===isThuis); if(!d||d[2]<=0) continue;
+        const f=basis?Math.max(.4,Math.min(2,lam/basis)):1, dcKans=pos==="GKP"?0:drempelkans(dc*vol/90,DREMPEL[pos]), Pi=P[i], Ki=K[i], V=vorm[i];
+        for(let k=0;k<n;k++){
+          const u=D.r(); if(u>=d[2]) continue;
+          const uur=u<d[3], deel=(uur?vol:22)/90, kg=Math.min(.95,xg*f*deel*V[k]/lam), ka=Math.min(.95,xa*ASSIST*f*deel*V[k]/lam);
+          const g=over[k]?D.binoom(over[k],Math.min(1,kg/Math.max(kg0[k],.05))):0, a=overA[k]?D.binoom(overA[k],Math.min(1,ka/Math.max(ka0[k],.05))):0;
+          over[k]-=g; kg0[k]-=kg; overA[k]-=a; ka0[k]-=ka;
+          let pt=1+(uur?1:0)+g*GOAL[pos]+a*3-(D.r()<.12*deel?1:0)+(uur&&!tegen[k]?NUL[pos]:0);
+          if(pos==="GKP"||pos==="DEF") pt-=D.binoom(tegen[k],Math.min(1,deel))>>1;
+          if(pos==="GKP") pt+=Math.floor(D.poisson(sv*ltegen/1.4*deel)/3); else if(uur&&D.r()<dcKans) pt+=2;
+          const raak=g+a; pt+=raak?Math.min(3,Math.round(1.1*raak+D.r()*1.2)):D.r()<bo*.3*deel?1+Math.floor(D.r()*3):0;
+          Pi[k]+=pt; Ki[k]=1;
+        }
+      }
+    }
+  }
+  /* Gemiddeld gelijk aan het rekenmodel, zodat de meter en de verwachte punten hetzelfde zeggen. */
+  for(const i of lijst){ let s=0, m=0; for(let k=0;k<n;k++){ s+=P[i][k]; m+=K[i][k]; } if(m){ const v=(M.spelers[i][5]*n-s)/m; for(let k=0;k<n;k++) if(K[i][k]) P[i][k]+=v; } }
+  return {P,K,n};
+}
+/* Punten van één team, met automatische wissels, reserve-aanvoerder en chip. capVan: per naspeling een aanvoerder. */
+function teamscore(M,S,{elf,bank,cap,vice,chip=null,hits=0},capVan=null){
+  const {P,K,n}=S, uit=new Float32Array(n), pos=i=>M.spelers[i]?.[1], keer=chip==="3xc"?2:1, LAAG={GKP:1,DEF:3,MID:2,FWD:1};
+  const E=elf.filter(i=>P[i]), B=bank.filter(i=>P[i]), vast={GKP:0,DEF:0,MID:0,FWD:0}; elf.forEach(i=>{ const p=pos(i); if(p) vast[p]++; });
+  for(let k=0;k<n;k++){
+    let t=0, weg=null; for(const i of E){ if(K[i][k]) t+=P[i][k]; else (weg||={GKP:0,DEF:0,MID:0,FWD:0})[pos(i)]++; }
+    if(chip==="bboost") for(const i of B) t+=P[i][k];
+    else if(weg){ const heeft={...vast};
+      for(const i of B){ if(!K[i][k]) continue; const p=pos(i);
+        if(p==="GKP"){ if(weg.GKP){ weg.GKP--; t+=P[i][k]; } continue; }
+        for(const q of [p,"DEF","MID","FWD"]) if(weg[q]&&(q===p||heeft[q]>LAAG[q])){ weg[q]--; heeft[q]--; heeft[p]++; t+=P[i][k]; break; } } }
+    const c=capVan?capVan[k]:cap, v=c===vice?cap:vice; t+=keer*(K[c]?.[k]?P[c][k]:P[v]?.[k]||0);
+    uit[k]=Math.round(t-4*hits);
+  }
+  return uit;
+}
+const wortel=c=>{ const n=c.length, L=c.map(()=>new Float64Array(n)); for(let i=0;i<n;i++) for(let j=0;j<=i;j++){ let s=c[i][j]; for(let k=0;k<j;k++) s-=L[i][k]*L[j][k]; L[i][j]=i===j?Math.sqrt(Math.max(s,1e-6)):s/L[j][j]; } return L; };
+/* Kans per speler dat deze rivaal hem de band geeft. */
+function bandkans(M,t){ const w=t.elf.map(i=>Math.exp(BAND*(M.spelers[i]?.[5]||0))), som=w.reduce((a,b)=>a+b,0); return new Map(t.elf.map((i,j)=>[i,w[j]/som])); }
+/* Klaarzetten: rivalen één keer uitrekenen. extra: spelers die jij erbij kunt hebben.
+   bereken(rij,{als,later}): als = alleen de naspelingen waarin dit waar is; later = punten die je aan het eind van het
+   seizoen mist, omdat je een chip nu al gebruikt. */
+function maakMeter(M,extra=[],n=8000,zaad=7){
+  const ids=[...M.teams.flatMap(t=>[...t.elf,...t.bank]),...extra], S=speel(M,ids,n,zaad), D=dobbel(zaad+1);
+  const riv=M.teams.filter(t=>!t.ik).map(t=>{
+    const w=[...bandkans(M,t).values()], capVan=new Int32Array(n);
+    for(let k=0;k<n;k++){ let u=D.r(), j=0; while(j<w.length-1&&(u-=w[j])>0) j++; capVan[k]=t.elf[j]; }
+    return {...t,score:teamscore(M,S,t,capVan)}; });
+  const m=M.teams.length, nr=[...M.teams.keys()], ik=M.teams.findIndex(t=>t.ik); let rest=null;
+  if(M.rest){ const L=wortel(M.rest.c); rest=new Float32Array(n*REST*m); const z=new Float64Array(m);
+    for(let k=0;k<n*REST;k++){ for(const i of nr) z[i]=D.normaal(); for(const i of nr){ let s=M.rest.m[i]; for(let j=0;j<=i;j++) s+=L[i][j]*z[j]; rest[k*m+i]=s; } } }
+  const plek=riv.map(t=>M.teams.findIndex(x=>x.entry===t.entry));
+  return {S,riv,bereken(rij,{als=null,later=0}={}){
+    const mijn=teamscore(M,S,rij); let q=0, win=0, laatst=0, som=0, een=0, onder=0, beter=0, qr=0;
+    for(let k=0;k<n;k++){ if(als&&!als(S,k)) continue; q++; som+=mijn[k];
+      let h=0, hg=0, l=0, lg=0; for(const t of riv){ const s=t.score[k]; if(s>mijn[k]) h++; else if(s===mijn[k]){ hg++; lg++; } else l++; }
+      if(!h) win+=1/(1+hg); if(!l) laatst+=1/(1+lg); beter+=h+hg/2;
+      if(rest) for(let r=0;r<REST;r++){ const o=(k*REST+r)*m, ikT=rest[o+ik]+mijn[k]-later; let hoger=0, lager=0; for(let j=0;j<riv.length;j++){ if(rest[o+plek[j]]+riv[j].score[k]>ikT) hoger++; else lager++; } qr++; if(!hoger) een++; if(!lager) onder++; } }
+    return {deel:q/n,gem:som/q,win:win/q,laatst:laatst/q,plek:1+beter/q,een:qr?een/qr:null,onder:qr?onder/qr:null}; }};
+}
+
+return {maakMeter,bandkans};
+})();
 /* ══ MIJN TEAM: Opstelling, Live en Aanvoerder ═════════════════════════════
    Live komt van dezelfde server als de awards-app (arena-live) en is dus zo vers als
    FPL zelf. Is de gameweek bezig, dan opent Mijn team daarop. */
@@ -20469,6 +20579,45 @@ function lvRivaal(e){
   toonVenster(m.team,`<div class="lvuit">${m.xi.map(rij).join("")}<h4>Bank</h4>${m.bank.map(rij).join("")}${m.straf?`<div><span>Strafpunten</span><b>−${m.straf}</b></div>`:""}<div class="tot"><span>Deze gameweek</span><b>${m.nu}</b></div></div>`);
 }
 
+/* ── De meter: je kansen met deze aanvoerder ── */
+const MT={sleutel:"",m:null,kies:null,loopt:false}, MTCHIP={"Triple Captain":"3xc","Bench Boost":"bboost","Free Hit":"freehit","Wildcard":"wildcard"};
+const mtData=()=>{ const M=D.transferplan?.meter; return M?.rest&&M.gw===PLANGW&&M.gw===D.gw?M:null; };
+const mtPct=(v,fijn)=>v==null?"–":v<.001?"<0,1%":fijn&&v<.0995?kom(100*v)+"%":v<.005?"<1%":Math.round(100*v)+"%";
+function mtRij(lijst,cap,vice){
+  const T=D.transferplan, chip=MTCHIP[PLAN.chips[PLANGW]]||null, vrij=T.beste.plan[0].vrij, n=geplandeTransfers(PLANGW).length, op=lijst.slice().sort((a,b)=>a.slot-b.slot);
+  return {rij:{elf:op.filter(p=>p.slot<=11).map(p=>p.id),bank:op.filter(p=>p.slot>11).map(p=>p.id),cap,vice,chip,hits:chip==="wildcard"||chip==="freehit"?0:Math.max(0,n-vrij)},
+    later:chip?T.chips.find(c=>c.chip===chip)?.waarde??null:0};
+}
+/* Eerst de pagina, dan het rekenwerk: het naspelen duurt op een telefoon soms een tel. */
+function mtKlaar(M,lijst){
+  const extra=lijst.map(p=>p.id).filter(i=>M.spelers[i]), sleutel=D.transferplan.gemaakt+":"+extra.slice().sort().join();
+  if(MT.sleutel===sleutel) return MT.m;
+  if(!MT.loopt){ MT.loopt=true; setTimeout(()=>{ MT.m=MTR.maakMeter(M,extra,10000); MT.sleutel=sleutel; MT.loopt=false; if(teamSub()==="cap") captain(); },40); }
+  return null;
+}
+function mtKansen(M,lijst,K,nu){
+  const m=mtKlaar(M,lijst); if(!m) return null;
+  const vice=c=>c===nu.cap?.id?nu.vice?.id:nu.cap?.id??nu.vice?.id, uit=new Map();
+  K.forEach(x=>{ const {rij,later}=mtRij(lijst,x.p.id,vice(x.p.id)), r=m.bereken(rij,{later:later||0}); if(later==null) r.een=r.onder=null; uit.set(x.p.id,r); });
+  return {m,uit,rij:c=>mtRij(lijst,c,vice(c)).rij};
+}
+function mtKaart(M,K,Q,nu){
+  if(!K.some(x=>x.p.id===MT.kies)) MT.kies=K.some(x=>x.p.id===nu.cap?.id)?nu.cap.id:K[0].p.id;
+  const x=K.find(y=>y.p.id===MT.kies), r=Q?.uit.get(MT.kies), eigen=MT.kies!==nu.cap?.id&&Q?.uit.get(nu.cap?.id);
+  const vak=(t,k,goed,fijn)=>{ const d=eigen&&r[k]!=null?100*(r[k]-eigen[k]):0, g=fijn?.1:1, toon=Math.abs(d)>=g*.95;
+    return `<div><b>${r?mtPct(r[k],fijn):"…"}</b><span>${t}</span>${eigen?`<small class="${toon?(d>0)===goed?"plus":"min":""}">${toon?`${d>0?"+":"−"}${fijn?kom(Math.abs(d)):Math.round(Math.abs(d))}`:"gelijk"}</small>`:""}</div>`; };
+  // De speler die je week maakt of breekt: wie de meeste rivalen waarschijnlijk de band geven, behalve je eigen keuze.
+  const druk=new Map(); M.teams.filter(t=>!t.ik).forEach(t=>MTR.bandkans(M,t).forEach((p,i)=>druk.set(i,(druk.get(i)||0)+p)));
+  const gev=[...druk].filter(([i])=>i!==MT.kies).sort((a,b)=>b[1]-a[1])[0]?.[0], gn=D.db.find(p=>p.id===gev)?.n;
+  const als=(t,f)=>{ const q=Q.m.bereken(Q.rij(MT.kies),{als:f}); return `<div class="mtals"><span>${t}<small>gebeurt in ${mtPct(q.deel)} van de gevallen</small></span><b>${mtPct(q.win)}</b><b>${mtPct(q.laatst)}</b></div>`; };
+  return `<section class="mt" aria-live="polite"><h3>Je kansen met ${esc(x.p.n)}</h3>
+    <div class="mtkies">${K.slice(0,8).map(y=>`<button type="button" data-mt="${y.p.id}" aria-pressed="${y.p.id===MT.kies}">${esc(y.p.n)}</button>`).join("")}</div>
+    <div class="mtvier">${vak(`beste van GW${M.gw}`,"win",true)}${vak(`laatste van GW${M.gw}`,"laatst",false)}${vak("league winnen","een",true,true)}${vak("onderaan eindigen","onder",false,true)}</div>
+    ${eigen?`<p class="mtn">Het verschil is met ${esc(nu.cap.n)}, je aanvoerder van nu.</p>`:""}
+    ${Q&&gn?`<div class="mtals kop"><span></span><span>Beste</span><span>Laatste</span></div>${als(`${esc(gn)} haalt 10 of meer`,(S,k)=>S.P[gev][k]>=9.5)}${als(`${esc(gn)} haalt 2 of minder`,(S,k)=>S.P[gev][k]<2.5)}`:""}
+    ${nu.cap?.id===MT.kies?"":`<button type="button" class="bkzet" data-bk="c" data-pid="${MT.kies}">Maak ${esc(x.p.n)} aanvoerder</button>`}</section>`;
+}
+
 /* ── Aanvoerder ── */
 let BKOPEN=null;
 captain=function(){
@@ -20477,27 +20626,27 @@ captain=function(){
   // Voor de komende deadline is de beste keuze altijd die van het plan: één advies op elke pagina.
   const plan=D.transferplan?.gw===g&&g===D.gw&&K.find(x=>x.p.id===D.transferplan.nu?.aanvoerder.id);
   if(B&&plan) B.beste=plan;
+  const M=mtData(); if(M&&B) K.forEach(x=>{ x.band=Math.round(M.teams.filter(t=>!t.ik).reduce((n,t)=>n+(MTR.bandkans(M,t).get(x.p.id)||0),0)); });
+  const Q=M&&B?mtKansen(M,lijst,K,nu):null;
   if(!B){ box.innerHTML='<div class="empty">Geen kandidaten in deze gameweek.</div>'; return; }
   const cel=p=>((D.ticker.find(t=>t.team===p.t)||{}).cellen||{})[g]||[], duel=p=>cel(p).map(c=>`${esc(clubNaam(c.opp))} ${c.h?"thuis":"uit"}`).join(" en ")||"geen wedstrijd";
-  const riv=x=>x.van?`${x.band} van je ${x.van} rivalen geven hem waarschijnlijk de band`:"", pct=v=>v==null?"–":v+"%";
+  const riv=x=>x.van?x.band?`Naar verwachting ${x.band===1?"geeft 1":"geven er "+x.band} van je ${x.van} rivalen hem de band`:"Waarschijnlijk geeft geen enkele rivaal hem de band":"", pct=v=>v==null?"–":v+"%";
   const knop=(x,t)=>nu.cap?.id===x.p.id?'<span class="bkis">Jouw aanvoerder</span>':`<button type="button" class="bkzet" data-bk="c" data-pid="${x.p.id}">${t}</button>`;
   const b=B.beste, top=K[0].xp, min=x=>top-x.xp;
-  const keus=(t,x,z)=>`<div class="bkk"><h3>${t}</h3><div class="bkw"><span class="lvf">${pfoto(x.p)}</span><div><b>${esc(x.p.n)}</b><small>${duel(x.p)}</small></div></div><p>${z}</p>${knop(x,"Kies "+esc(x.p.n))}</div>`;
-  const veilig=B.veilig===b?"":keus("Veilig",B.veilig,`${B.veilig.heeft} van je ${B.veilig.van} rivalen hebben hem en ${B.veilig.band} ${B.veilig.band===1?"geeft":"geven"} hem waarschijnlijk de band. Scoort hij veel, dan loopt bijna niemand op je uit. Dat kost je ${kom(min(B.veilig))} verwachte punten.`);
-  const durf=!B.inlopen||B.inlopen===b?"":keus("Om in te lopen",B.inlopen,`Kans op tien punten of meer: ${pct(B.inlopen.k.tien)}. ${B.inlopen.band?riv(B.inlopen):"Waarschijnlijk geeft geen enkele rivaal hem de band"}. ${min(B.inlopen)>.05?`Dat kost je ${kom(min(B.inlopen))} verwachte punten.`:""}`);
-  const bij=[B.veilig===b?"Hij is ook de veiligste keuze.":"",B.inlopen===b?"Hij is ook de beste keuze om in te lopen.":""].filter(Boolean).join(" ");
+  const T6=K.slice(0,6), kol=Q?[["Beste",y=>Q.uit.get(y.p.id).win,1],["Laatste",y=>Q.uit.get(y.p.id).laatst,-1]]:[["Goal",y=>y.k?.goal,1],["10+",y=>y.k?.tien,1]];
+  const top6=(f,z)=>{ const v=T6.map(f).filter(w=>w!=null); return z>0?Math.max(...v):Math.min(...v); };
   box.innerHTML=`<section class="bkheld"><div><h2>Beste keuze voor GW${g}</h2><b class="nm">${esc(b.p.n)}</b><span class="dl">${duel(b.p)}</span>
       <div class="bkc"><span><b>${kom(b.xp*2)}</b>punten met de band</span><span><b>${pct(b.k?.goal)}</b>kans op een goal</span><span><b>${pct(b.k?.tien)}</b>kans op 10 of meer</span></div>
-      <p>${[riv(b)?riv(b)+".":"",bij].filter(Boolean).join(" ")}</p>${knop(b,"Maak aanvoerder")}</div>${b.p.code?`<img alt="" draggable="false" src="${spelerFoto(b.p,"500x500")}" data-alt="${fotoAlt(b.p,spelerFoto(b.p,"500x500"))}" onerror="fotoFout(this)">`:""}</section>
+      <p>${riv(b)?riv(b)+".":""}</p>${knop(b,"Maak aanvoerder")}</div>${b.p.code?`<img alt="" draggable="false" src="${spelerFoto(b.p,"500x500")}" data-alt="${fotoAlt(b.p,spelerFoto(b.p,"500x500"))}" onerror="fotoFout(this)">`:""}</section>
     ${document.getElementById("saveBtn").disabled?"":`<div class="bkbewaar"><span>Je keuze staat klaar. In de FPL-app zet je de band zelf nog om.</span><button type="button" data-bksave>Opslaan</button></div>`}
-    ${veilig||durf?`<div class="bkkeus">${veilig}${durf}</div>`:""}
-    <section class="bktab"><h3>Je kandidaten naast elkaar</h3><div class="bkr kop"><span></span><span>Punten</span><span>Goal</span><span>10+</span><span>Rivalen</span></div>
-    ${K.slice(0,6).map(x=>{ const open=BKOPEN===x.p.id, hoog=(f)=>f(x)!=null&&f(x)===Math.max(...K.slice(0,6).map(y=>f(y)??-1))?' class="top"':"";
-      const feit=[["Verwachte goals",x.k?kom(x.k.xg,2):"–"],["Verwachte assists",x.k?kom(x.k.xa,2):"–"],["Kans op goal of assist",pct(x.k?.ga)],["Penalty's",x.p.pen===1?"eerste nemer":x.p.pen===2?"tweede nemer":"nee"],
+    ${M?mtKaart(M,K,Q,nu):""}
+    <section class="bktab"><h3>Je kandidaten naast elkaar</h3><div class="bkr kop"><span></span><span>Punten</span><span>${kol[0][0]}</span><span>${kol[1][0]}</span><span>Rivalen</span></div>
+    ${T6.map(x=>{ const open=BKOPEN===x.p.id, hoog=(f,z=1)=>f(x)!=null&&f(x)===top6(f,z)?' class="top"':"", toon=f=>Q?mtPct(f(x)):pct(f(x));
+      const feit=[["Verwachte goals",x.k?kom(x.k.xg,2):"–"],["Verwachte assists",x.k?kom(x.k.xa,2):"–"],["Kans op een goal",pct(x.k?.goal)],["Kans op goal of assist",pct(x.k?.ga)],["Kans op 10 punten of meer",pct(x.k?.tien)],["Penalty's",x.p.pen===1?"eerste nemer":x.p.pen===2?"tweede nemer":"nee"],
         ["Goals van zijn club",cel(x.p).length?kom(cel(x.p).reduce((n,c)=>n+c.xg,0)):"–"],["Rivalen die hem hebben",`${x.heeft} van ${x.van}`],...(g===D.gw?[["FPL zelf verwacht",x.p.epn?kom(x.p.epn):"–"]]:[])];
-      return `<button type="button" class="bkr${nu.cap?.id===x.p.id?" c":nu.vice?.id===x.p.id?" v":""}" data-bkopen="${x.p.id}" aria-expanded="${open}"><span class="wie"><b>${esc(x.p.n)}</b>${nu.cap?.id===x.p.id?"<i>C</i>":nu.vice?.id===x.p.id?'<i class="v">V</i>':""}<small>${duel(x.p)}</small></span><span${hoog(y=>y.xp)}>${kom(x.xp)}</span><span${hoog(y=>y.k?.goal)}>${pct(x.k?.goal)}</span><span${hoog(y=>y.k?.tien)}>${pct(x.k?.tien)}</span><span>${x.band}</span></button>
+      return `<button type="button" class="bkr${nu.cap?.id===x.p.id?" c":nu.vice?.id===x.p.id?" v":""}" data-bkopen="${x.p.id}" aria-expanded="${open}"><span class="wie"><b>${esc(x.p.n)}</b>${nu.cap?.id===x.p.id?"<i>C</i>":nu.vice?.id===x.p.id?'<i class="v">V</i>':""}<small>${duel(x.p)}</small></span><span${hoog(y=>y.xp)}>${kom(x.xp)}</span><span${hoog(kol[0][1])}>${toon(kol[0][1])}</span><span${hoog(kol[1][1],kol[1][2])}>${toon(kol[1][1])}</span><span>${x.band}</span></button>
       ${open?`<div class="bkf">${feit.map(([t,w])=>`<div><span>${t}</span><b>${w}</b></div>`).join("")}<div class="bkd">${nu.cap?.id===x.p.id?"":`<button type="button" class="bkzet" data-bk="c" data-pid="${x.p.id}">Aanvoerder</button>`}${nu.vice?.id===x.p.id?"":`<button type="button" class="bkzet stil" data-bk="v" data-pid="${x.p.id}">Vice</button>`}<button type="button" class="bkzet stil" data-lvpf="${x.p.id}">Spelerpagina</button></div></div>`:""}`; }).join("")}
-    <details class="bkuit"><summary>Hoe komen deze kansen tot stand?</summary><p>Uit ons eigen rekenmodel: zijn kansen per 90 minuten, hoe lang hij speelt en hoe zwak de tegenstander is. Nagerekend over GW7 tot en met 18: van de spelers met de hoogste kans op een goal (gemiddeld 31%) scoorde 33%.</p><p>Bij de rivalen nemen we aan dat iemand de speler kiest met de meeste verwachte punten in zijn team. Dat klopte in 72% van de keuzes tussen GW5 en GW18. Zeker weten doe je het pas na de deadline.</p></details></section>`;
+    <details class="bkuit"><summary>Hoe komen deze kansen tot stand?</summary><p>Uit ons eigen rekenmodel: zijn kansen per 90 minuten, hoe lang hij speelt en hoe zwak de tegenstander is. Nagerekend over GW7 tot en met 18: van de spelers met de hoogste kans op een goal (gemiddeld 31%) scoorde 33%.</p>${M?`<p>De meter speelt GW${M.gw} 10.000 keer na, met jouw opstelling tegen de beste elf van je rivalen. Daarna telt hij de rest van het seizoen erbij op zoals in het plan. Transfers die rivalen nog doen, kent hij niet.</p>`:""}<p>Wie een rivaal de band geeft, weten we pas na de deadline. We nemen aan dat iemand meestal de speler kiest met de meeste verwachte punten in zijn team. Dat klopte in 72% van 130 keuzes.</p></details></section>`;
   document.getElementById("src-captain").innerHTML="";
 };
 
@@ -20508,11 +20657,12 @@ const _ganTeam=gaNaar; gaNaar=function(t){ _ganTeam(t); if(t==="team") tekenSub(
 const _subNaar=gaNaarSub; gaNaarSub=function(p,s){ return p==="assistent"&&s==="cap"?_subNaar("team","cap"):_subNaar(p,s); };
 const _alles=tekenAlles; tekenAlles=function(){ _alles(); if(teamSub()==="cap") captain(); };
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-lvs],[data-lvm],[data-lvpf],[data-lvopnieuw],[data-bk],[data-bkopen],[data-bksave]"); if(!t) return; const d=t.dataset;
+  const t=e.target.closest("[data-lvs],[data-lvm],[data-lvpf],[data-lvopnieuw],[data-bk],[data-mt],[data-bkopen],[data-bksave]"); if(!t) return; const d=t.dataset;
   if(d.lvs) lvSpeler(d.lvs);
   else if(d.lvm) lvRivaal(d.lvm);
   else if(d.lvpf){ document.querySelector("#venster")?.remove(); openProfiel(+d.lvpf); }
   else if("lvopnieuw" in d){ LV.fout=false; tekenLive(); haalLive(); }
+  else if(d.mt){ MT.kies=+d.mt; captain(); document.querySelector(`[data-mt="${d.mt}"]`)?.focus({preventScroll:true}); }
   else if(d.bk) zetBand(PLANGW,+d.pid,d.bk);
   else if(d.bkopen){ BKOPEN=BKOPEN===+d.bkopen?null:+d.bkopen; captain(); document.querySelector(`[data-bkopen="${d.bkopen}"]`)?.focus({preventScroll:true}); }
   else if("bksave" in d){ document.getElementById("saveBtn").click(); setTimeout(captain,60); }
@@ -20555,16 +20705,24 @@ function tekenPlan(){
     const wis=r.chip==="wildcard"?`Nieuw team, ${r.in_id.length} wissels`:r.in_id.length?r.uit_id.map((u,k)=>`${esc(plSp(u)?.n||"")} eruit, ${esc(plSp(r.in_id[k])?.n||"")} erin`).join("<br>"):"Transfer bewaren";
     return `<div class="plweg${i<3?"":" l"}"><b>GW${r.gw}</b><div><span${r.in_id.length?"":' class="rust"'}>${wis}</span>${r.chip?`<em>${PLCHIP[r.chip]}</em>`:""}<small>Aanvoerder ${esc(plSp(r.aanvoerder_id)?.n||"")}</small></div>${plPoppetje(r.in_id[0]||r.aanvoerder_id)}</div>`; }).join("");
   const grens=T.gw+T.horizon, dub=T.dubbel||{}, waarom=c=>(dub.dubbel||[]).includes(c.gw)?"Dubbele gameweek verwacht":(dub.leeg||[]).includes(c.gw)?"Veel clubs spelen dan waarschijnlijk niet":"Om je team klaar te zetten voor de slotfase";
-  const laat=T.chips.filter(c=>c.gw>=grens).map(c=>`<div class="plweg l"><b>GW${c.gw}</b><div><span>${waarom(c)}</span><em>${esc(c.naam)}</em></div></div>`).join("");
+  const een=v=>v.toFixed(1).replace(".",",")+"%", chips=T.chips.map(c=>{ const n=c.nu, d=n?Math.round(Math.abs(n.punten)):0;
+    const nu=!n?"":`Nu spelen ${d?`${n.punten<0?"kost je":"levert je"} over het seizoen ${d} ${d===1?"punt":"punten"} ${n.punten<0?"":"op"}`:"maakt in punten niets uit"}. Je kans op de league is dan ${een(n.een)} in plaats van ${een(n.plan)}.`.replace(" .",".");
+    return `<div class="plweg${c.vast?"":" l"}"><b>${c.gw?"GW"+c.gw:"–"}</b><div><em>${esc(c.naam)}</em><span>${c.gw>=grens?waarom(c):c.gw?"Staat in je plan":"Nog geen goede week"}${c.waarde&&c.chip!=="wildcard"?`, ${Math.round(c.waarde)} punten`:""}</span>${nu?`<small>${nu}</small>`:""}</div></div>`; }).join("");
+  const rc=T.chips.filter(c=>c.rivalen!=null), zelfde=rc.length&&rc.every(c=>c.rivalen===rivalen.length);
+  const curve=(T.curve||[]).map(c=>{ const p=plSp(c.id); return p?`<button type="button" class="plcur" data-lvpf="${p.id}">${plPoppetje(p.id)}<span><b>${esc(p.n)}</b><small>${c.heeft?`${c.heeft} van je ${rivalen.length} rivalen`:"Geen rivaal heeft hem"}, bezit ${Math.round(c.bezit)}%${c.groei>=.1?` en stijgt`:""}</small>${c.erin?`<small class="in">In je plan voor GW${c.erin}</small>`:""}</span><strong>${c.xp.toFixed(1).replace(".",",")}<small>£${p.c.toFixed(1).replace(".",",")}m</small></strong></button>`:""; }).join("");
   const op=T.opgeleverd||[];
   box.innerHTML=`<section class="plheld"><h2>Kans dat jij de league wint</h2><div class="plgr"><b>${plPct(ik.een)}</b><p>${esc(wie(kop))} is favoriet met ${plPct(kop.een)}. Je kans op een plek in de top drie is ${plPct(ik.drie)}.</p></div>
       <div class="plbalken">${[...K.alle].slice(0,4).concat(K.alle.slice(0,4).includes(ik)?[]:[ik]).map(x=>`<div class="${x.ik?"ik":""}"><span>${x.ik?"Jij":esc(wie(x))}</span><i><u style="width:${Math.max(1.5,x.een/max*100).toFixed(1)}%"></u></i><b>${plPct(x.een)}</b></div>`).join("")}</div>
       <p class="plz">Zonder transfers en chips is jouw kans ${K.niets<1?"kleiner dan 1%":K.niets+"%"}.</p></section>
-    <section class="plv"><h2>Nu doen voor GW${T.gw}</h2>
+    <div class="plkol">
+    <section class="plv o1"><h2>Nu doen voor GW${T.gw}</h2>
       ${rij("Transfer",T.nu.transfer,r0.in_id[0]?plPoppetje(r0.in_id[0]):"")}${rij("Chip",T.nu.chip)}${rij("Aanvoerder",T.nu.aanvoerder,plPoppetje(T.nu.aanvoerder.id))}
       <div class="pldoe">${doen.length?`<button type="button" data-pl="zet">Zet in mijn team</button>`:`<p class="plok">${ik_vink()}Dit staat al goed in je team${open.anders?", naast je eigen wijzigingen":""}.</p>`}<button type="button" class="stil" data-pl="waarom">Waarom dit plan?</button></div></section>
-    <section class="plv"><h2>De weg naar GW38</h2>${weg}${laat}<p class="plt">Gestippeld is een verwachting die nog kan veranderen. FPL heeft nog geen dubbele gameweeks bevestigd. Na elke deadline rekent de cockpit alles opnieuw uit.</p></section>
-    <section class="plv"><h2>Wat het advies opleverde</h2>${op.length?op.slice().reverse().map(x=>`<div class="plnu op"><span>GW${x.gw}</span><div><b>Jij ${x.jij}, advies ${x.advies}</b><small>${x.door?`Grootste verschil: ${esc(plSp(x.door)?.n||"")} (${x.waardoor})`:"Precies gelijk"}</small></div><strong class="${x.verschil>0?"plus":x.verschil<0?"min":""}">${x.verschil>0?"+":x.verschil<0?"−":""}${Math.abs(x.verschil)}</strong></div>`).join(""):`<p class="plt">Na GW${T.gw} zie je hier wat het advies had gescoord naast wat jij scoorde, en welke speler het verschil maakte.</p>`}</section>`;
+    ${chips?`<section class="plv o3"><h2>Je chips</h2>${chips}<p class="plt">${zelfde?`Al je ${rivalen.length} rivalen hebben deze chips ook nog. `:""}${dub.bevestigd?"":"FPL heeft nog geen dubbele gameweeks bevestigd, dus de weken kunnen schuiven."}</p></section>`:""}
+    <section class="plv o5"><h2>Wat het advies opleverde</h2>${op.length?op.slice().reverse().map(x=>`<div class="plnu op"><span>GW${x.gw}</span><div><b>Jij ${x.jij}, advies ${x.advies}</b><small>${x.door?`Grootste verschil: ${esc(plSp(x.door)?.n||"")} (${x.waardoor})`:"Precies gelijk"}</small></div><strong class="${x.verschil>0?"plus":x.verschil<0?"min":""}">${x.verschil>0?"+":x.verschil<0?"−":""}${Math.abs(x.verschil)}</strong></div>`).join(""):`<p class="plt">Na GW${T.gw} zie je hier wat het advies had gescoord naast wat jij scoorde, en welke speler het verschil maakte.</p>`}</section></div>
+    <div class="plkol">
+    <section class="plv o2"><h2>De weg naar GW38</h2>${weg}<p class="plt">Gestippeld is een verwachting die nog kan veranderen. Na elke deadline rekent de cockpit alles opnieuw uit.</p></section>
+    ${curve?`<section class="plv o4"><h2>Voor de curve</h2><p class="plt">Bijna geen rivaal heeft ze, en voor hun prijs leveren ze het meest op. Rechts staan de punten per week, de komende vier weken.</p>${curve}</section>`:""}</div>`;
 }
 const ik_vink=()=>ik("vink",18);
 function plWaarom(){
@@ -20575,6 +20733,7 @@ function plWaarom(){
     <p>Kleine verschillen zijn vaak toeval. Een riskanter plan wint daarom alleen als het twee keer, in acht rondes met steeds andere keuzes van je rivalen, duidelijk vaker plek 1 haalt. Anders telt het plan met de meeste punten.</p>
     ${(T.aanvoerders||[]).length>1?`<h4>Verwachte punten zonder band, GW${T.gw}</h4>${T.aanvoerders.map(a=>`<div class="${a.id===T.nu.aanvoerder.id?"ik":""}"><span>${esc(a.n)}</span><b>${a.xp.toFixed(1).replace(".",",")}</b></div>`).join("")}`:""}
     <h4>De hele league</h4>${K.alle.map(x=>`<div class="${x.ik?"ik":""}"><span>${esc(x.team)}<small>eindigt gemiddeld op ${x.punten} punten</small></span><b>${plPct(x.een)}</b></div>`).join("")}
+    <h4>Voor de curve</h4><p>Elke week de vijf spelers die hoogstens twee rivalen hebben, waarvan het bezit niet daalt en die voor hun prijs het meest opleveren. In GW7 tot en met GW14 scoorden zulke spelers daarna 4,5 punt per week, tegen 3,1 gemiddeld. Vier weken later hadden 1,3 managers uit je league erbij hem ook.</p>
     <h4>Hoe betrouwbaar is dit?</h4><p>${esc(T.toets||"")}</p></div>`);
 }
 document.addEventListener("click",e=>{

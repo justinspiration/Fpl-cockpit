@@ -11,6 +11,7 @@ verandert het hier mee. Dit bestand legt er alleen een jas overheen:
   cockpit_jas.js    de vijf knoppen onderin, zoeken, 'Meer' en zelf verversen
   cockpit_team.js   Live en Aanvoerder bij Mijn team (cockpit_team.css); het
                     rekenwerk staat in cockpit_reken.mjs
+  cockpit_meter.mjs de meter bij Aanvoerder: speelt de gameweek na op de pagina
   cockpit_plan.js   Transfers, Plan: het ene advies uit transferplan.py
 
 Gebruik:  jas(render_web(data)) geeft de complete pagina terug.
@@ -85,7 +86,9 @@ def rekenwerk(lees):
     i = teams.index("export function reken(")
     bron = teams[i:teams.index("export const formatie", i)] + re.sub(r"(?m)^import .*\n", "", lees("cockpit_reken.mjs"))
     return ("const CR=(()=>{\n" + re.sub(r"(?m)^export ", "", bron)
-            + "\nreturn {leagueNu,invloed,fase,kandidaten,bandkeuze};\n})();\n")
+            + "\nreturn {leagueNu,invloed,fase,kandidaten,bandkeuze};\n})();\n"
+            + "const MTR=(()=>{\n" + re.sub(r"(?m)^export ", "", lees("cockpit_meter.mjs"))
+            + "\nreturn {maakMeter,bandkans};\n})();\n")
 
 
 def jas(html):
