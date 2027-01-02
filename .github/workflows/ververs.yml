@@ -99,7 +99,6 @@ jobs:
           # Sleutel staat in Settings > Secrets and variables > Actions.
           # Nooit in de repository: die is publiek.
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          HANDMATIG: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: |
           set -e
           # Elke stap krijgt zijn eigen tijdslimiet.
@@ -142,15 +141,10 @@ jobs:
           T 2m "minutenmodel" python3 minuten_leren.py || echo "::warning::minutenmodel leren mislukt - het vorige blijft staan"
           echo "2/9  bookmakersodds"
           # Gratis en zonder sleutel: de gemiddelde quoteringen van alle bookmakers en de
-          # xG van alle gespeelde duels, in twee bestanden van football-data.co.uk. Staat
-          # er een sleutel voor the-odds-api.com, dan is die verser: twee keer per dag,
-          # want elke aanroep kost een credit. OddsPortal geeft sinds augustus 2026 niets
-          # meer en is hier weggehaald.
-          UUR=$(date -u +%H)
+          # xG van alle gespeelde duels, van football-data.co.uk. Daarnaast the-odds-api.com
+          # met sleutel: verser en met spelers. Het script bewaakt zelf hoeveel credits het kost.
           T 2m "bookmakers en xG" python3 voetbaldata_ophalen.py || echo "::warning::football-data mislukt - vorige cijfers blijven staan"
-          if [ -n "$ODDS_API_KEY" ] && { [ "$UUR" = "06" ] || [ "$UUR" = "16" ] || [ -n "$HANDMATIG" ]; }; then
-            T 2m "odds via API" python3 odds_api_ophalen.py || echo "::warning::odds-API mislukt - football-data blijft staan"
-          fi
+          T 2m "odds via API" python3 odds_api_ophalen.py || echo "::warning::odds-API mislukt - football-data blijft staan"
           T 2m "Onside" python3 onside_ophalen.py || echo "::warning::Onside ophalen mislukt"
           T 2m "odds verwerken" python3 odds_verwerk.py || echo "::warning::odds verwerken mislukt"
           echo "3/9  Europees schema"

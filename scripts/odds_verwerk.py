@@ -42,6 +42,7 @@ aannames. Dat is een wezenlijk andere basis dan een schatting uit mijn eigen mod
 
 Gebruik:  python3 odds_verwerk.py
 """
+import datetime as dt
 import json
 import math
 import os
@@ -129,11 +130,37 @@ def los_op_totaal(ph, pa, over):
     return (a + b) / 2, t - (a + b) / 2
 
 
+def samen(ruw, api, nu):
+    """Legt de verse quoteringen van the-odds-api over die van football-data. Ontbreekt daar de markt voor
+    meer of minder dan 2,5 goals, dan blijft die van football-data staan: zonder het totaal is het cijfer slechter."""
+    try:
+        uur = (nu - dt.datetime.fromisoformat(api["_opgehaald"].replace("Z", "+00:00"))).total_seconds() / 3600
+    except (KeyError, ValueError, AttributeError):
+        return ruw
+    if not 0 <= uur <= 36 or not api.get("duels"):
+        return ruw
+    per = {(d["thuis"], d["uit"]): dict(d) for d in ruw.get("duels") or []}
+    for v in api["duels"]:
+        k, t = (v["thuis"], v["uit"]), dt.datetime.fromisoformat(v["aftrap"].replace("Z", "+00:00"))
+        o, was = dict(v["odds"]), (per.get(k) or {}).get("odds") or {}
+        if "over" not in o and was.get("over") and was.get("onder"):
+            o.update(over=was["over"], onder=was["onder"])
+        per[k] = {"datum": t.strftime("%d/%m/%Y"), "tijd": t.strftime("%H:%M"), **(per.get(k) or {}), "thuis": k[0], "uit": k[1], "odds": o}
+    return dict(ruw, _bron="the-odds-api.com en football-data.co.uk", _url="https://the-odds-api.com",
+                _markt="1X2 en meer/minder dan 2,5 goals, gemiddelde van de bookmakers",
+                _opgehaald=max(api["_opgehaald"], ruw.get("_opgehaald") or ""), duels=list(per.values()))
+
+
 def main():
     pad = os.path.join(STATE, "odds_ruw.json")
     if not os.path.exists(pad):
         sys.exit("state/odds_ruw.json ontbreekt — draai eerst: node odds_ophalen.js")
-    ruw = json.load(open(pad))
+    with open(pad, encoding="utf-8") as f:
+        ruw = json.load(f)
+    api = os.path.join(STATE, "odds_api.json")
+    if os.path.exists(api):
+        with open(api, encoding="utf-8") as f:
+            ruw = samen(ruw, json.load(f), dt.datetime.now(dt.timezone.utc))
 
     uit = {}
     controle = []
