@@ -63,17 +63,19 @@ Blijft het model over GW20 tot en met GW23 achter bij Onside of FPL zelf, dan mo
 ## Kansen voor de aanvoerder
 
 Dezelfde verdeling die het bereik geeft, levert ook de kans op een goal, op een goal of assist en op
-tien punten of meer (`kansen()` in `scripts/model.py`). Nagerekend op GW7 tot en met GW18, 649 keuzes
-die als aanvoerder in aanmerking kwamen, voor de beste vijfde groep:
+tien punten of meer (`kansen()` in `scripts/model.py`). Nagerekend op de vijftien beste kandidaten van elke
+week, GW7 tot en met GW18 (180 keuzes):
 
 | | voorspeld | werkelijk |
 |---|---|---|
-| goal | 31,0% | 32,5% |
-| goal of assist | 39,4% | 48,5% |
-| tien punten of meer | 13,0% | 18,3% |
+| goal | 31,1% | 29,4% |
+| goal of assist | 44,0% | 42,2% |
+| assist, alleen spitsen | 14,0% | 15,7% |
 
-De kans op een goal klopt dus goed. De andere twee zijn aan de voorzichtige kant; gebruik ze om
-spelers te vergelijken, niet als exacte kans.
+Een eerdere toets op een groep van ongeveer 130 keuzes gaf 39% tegen 49% voor een goal of assist. In deze
+ruimere toets komt dat verschil niet terug. Wel echt: spitsen kregen dit seizoen 60 assists bij 22 xA, in elk deel van het seizoen meer dan de xA
+zegt. Ze krijgen daarom 0,12 assist per xG erbij. De fout in hun voorspelde punten bleef gelijk en het
+verschil met de echte punten ging van -0,14 naar -0,03 per duel.
 
 ## De meter
 
@@ -183,8 +185,9 @@ niet bewezen. Andere instellingen voor strafpunten, verval of bezit gaven niets.
 | 6 | 33,9 | 33,2 |
 | 12 | 49,4 | 42,5 |
 
-Over een lange periode rekent de cockpit dus met iets te veel toeval. De kans van een achtervolger is
-daardoor eerder te hoog dan te laag.
+Het verschil bij twaalf weken zegt weinig: het is één periode met tien teams, en zo'n meting kan zomaar 40 procent
+afwijken. Over alle reeksen van twaalf weken uit GW1 tot en met GW18 was het echte verschil 61 punten. Er is dus
+geen reden om de naspeling minder toeval te geven, en dat doen we ook niet.
 
 `scripts/state/adviezen.json` bewaart het advies van elke deadline. Zodra de punten definitief zijn, staat
 op de pagina Plan wat het advies had gescoord naast wat er echt gescoord is.

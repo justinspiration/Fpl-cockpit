@@ -190,6 +190,13 @@ class Deadline(unittest.TestCase):
         self.assertEqual(deadline.wacht(begin, lambda: [self.D], lambda: klok[0], slaap), "nu")
         self.assertAlmostEqual(self.D - klok[0], 3 * 3600, 0)
 
+    def test_spits_krijgt_assists_uit_eigen_schoten(self):
+        duels = [{"min": 90, "xg": 0.6, "xa": 0.0}] * 10
+        spits, midden = (M.per90(duels, p, 8.0) for p in ("FWD", "MID"))
+        zonder = spits["xa"] - M.SPITS_ASSIST / M.ASSIST * spits["xg"]
+        self.assertTrue(0 < zonder < spits["xa"])
+        self.assertLess(midden["xa"], spits["xa"])
+
 
 if __name__ == "__main__":
     unittest.main()
