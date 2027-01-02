@@ -8105,6 +8105,16 @@ button.rvr{cursor:pointer}button.rvr:active{opacity:.75}.rvr[aria-expanded="true
 .kww{display:flex;gap:12px;align-items:baseline;margin:8px 0 6px;min-height:42px}.kww b{font:italic 900 18px/1.2 var(--kop)}.kww span{font-size:16px;font-weight:600;line-height:1.3}.kww small{display:block;font-size:14px;font-weight:500;color:var(--fg-2)}
 .kwl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0;font-size:13px;color:var(--fg-2)}.kwl span{display:inline-flex;align-items:center;gap:6px}.kwl i{position:relative;width:8px;height:10px;display:inline-block}
 .kwn{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--good) 16%,var(--card));font-size:15px;line-height:1.4}
+
+/* Brede tabellen: op de telefoon eerst de kolommen die passen */
+.kolkn{display:none}
+@media(max-width:899px){
+  .kolkn{display:block;min-height:44px;margin:4px 0;padding:0;border:0;background:none;color:var(--accent);font:600 15px/1 Barlow,sans-serif;text-align:left;cursor:pointer}
+  .jas .kort #db tr>*:not(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(12)){display:none}
+  .jas .kort #db :is(th,td){padding-inline:5px!important;font-size:13px}@media(max-width:359px){.jas .kort #db :is(th,td):nth-child(2){max-width:92px}}.jas .kort #db{min-width:0;width:100%}
+  .jas .kort #prijzen tr>:is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(8)){display:none}
+  .kolkn:has(+#prijzen){margin-left:16px}.jas .kort #prijzen table{min-width:0;width:100%}.jas .kort #prijzen :is(th,td){padding-inline:5px;white-space:normal;min-width:0!important}.jas .kort #prijzen .pmc{display:block;margin:4px 0 0}
+}
 </style>
 
 
@@ -8370,9 +8380,9 @@ button.rvr{cursor:pointer}button.rvr:active{opacity:.75}.rvr[aria-expanded="true
     <div class="subvak" data-sub="fixtures" hidden>
   <div class="grid">
     <section class="card">
-      <h2><span class="dot"></span>Fixture ticker
+      <h2><span class="dot"></span>Programma per club
         <span class="seg" role="group" aria-label="Weergave" id="tkmode" style="margin-left:12px">
-          <button data-m="fdr" aria-pressed="true">FDR</button>
+          <button data-m="fdr" aria-pressed="true">Zwaarte</button>
           <button data-m="xg" aria-pressed="false">Verwachte goals</button>
           <button data-m="cs" aria-pressed="false">Clean sheet %</button>
         </span>
@@ -8439,8 +8449,8 @@ button.rvr{cursor:pointer}button.rvr:active{opacity:.75}.rvr[aria-expanded="true
           <span><b>xG, xA</b> verwachte goals en assists dit seizoen (FPL)</span>
           <span><b>G−xG</b> goals boven of onder verwachting</span>
           <span><b>CS</b> clean sheets · <b>xGC</b> verwachte tegengoals terwijl hij speelde</span>
-          <span><b>Verw.min</b> verwachte speelminuten in zijn eerstvolgende duel · oranje onder 65 = rotatierisico</span>
-          <span><b>Floor / Ceil</b> slechte en goede week (20e en 90e percentiel)</span>
+          <span><b>Speeltijd</b> verwachte speelminuten in zijn eerstvolgende duel · oranje onder 65 = rotatierisico</span>
+          <span><b>Bodem / Plafond</b> slechte en goede week (20e en 90e percentiel)</span>
           <span><b>DC/90</b> DefCon-acties per 90 min · groen = haalt de drempel</span>
           <span><b>CBI</b> clearances, blocks, interceptions · <b>Tkl</b> tackles · <b>Rec</b> recoveries</span>
           <span><b>Bon</b> bonuspunten · <b>BPS</b> bonuspuntensysteem-score</span>
@@ -9920,8 +9930,8 @@ function prijzen(){
   h+="</tbody></table></div>";
   h+=`<div class="legend">
     <span><b>Netto transfers</b> spelers erin min spelers eruit, deze gameweek</span>
-    <span><b>Druk</b> netto transfers als percentage van het aantal eigenaren, dat is wat de meter vooruit duwt</span>
-    <span><b>FPL-meter</b> de officiele voortgang richting de volgende wijziging (price_change_percent); op 100% valt hij</span>
+    <span><b>Druk</b> netto transfers als percentage van het aantal eigenaren, dat duwt de meter vooruit</span>
+    <span><b>FPL-meter</b> de officiële voortgang richting de volgende prijswijziging; op 100% gaat de prijs om</span>
     <span>Bij verkoop houd je de helft van de stijging, naar beneden afgerond op £0,1m</span></div>`;
   box.innerHTML=h;
   bron("#src-prijzen",[
@@ -18343,11 +18353,11 @@ function dbRows(){
 function dbDraw(){
   VLAK="database";
   const cols=[["ster","",0],["n","Speler",0],["t","Club",0],["p","Pos",0],["c","£",1],["proj",`Proj`,1],
-    ["floor","Floor",1],["ceiling","Ceil",1],
-    ["tp","Ptn",1],["p90","P/90",1],["own","Eig%",1],["cpmin","Verw.min",1],["st","Starts",1],["min","Min",1],
+    ["floor","Bodem",1],["ceiling","Plafond",1],
+    ["tp","Punten",1],["p90","P/90",1],["own","Eigendom",1],["cpmin","Speeltijd",1],["st","Starts",1],["min","Min",1],
     ["g","G",1],["a","A",1],["sxg","xG",1],["sxa","xA",1],["sgxg","G−xG",1],["sxg90","xG/90",1],["sxa90","xA/90",1],["scs","CS",1],["sxgc","xGC",1],["oshots","Sh 25/26",1],
     ["dc90","DC/90",1],["dc","DC",1],["cbi","CBI",1],["tkl","Tkl",1],["rec","Rec",1],
-    ["bonus","Bon",1],["bps","BPS",1],["set","Set",0]];
+    ["bonus","Bonus",1],["bps","BPS",1],["set","Set",0]];
   const r=dbRows();
   let h="<thead><tr>";
   cols.forEach(([k,l,n])=>{
@@ -21248,6 +21258,13 @@ function nlTekst(n){ const v=n.nodeValue; let w=v; if(/\d\.\d/.test(w)) w=w.repl
 function nlAlles(el){ if(el.nodeType===3) return nlTekst(el); if(el.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(el.tagName)) return; const w=document.createTreeWalker(el,4); while(w.nextNode()) if(!/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(w.currentNode.parentNode.tagName)) nlTekst(w.currentNode); }
 new MutationObserver(l=>{ let nieuw=false; for(const m of l) for(const n of m.addedNodes){ nlAlles(n); nieuw||=n.nodeType===1; } if(nieuw) vouwAlles(); }).observe(document.body,{childList:true,subtree:true});
 nlAlles(document.body); vouwAlles();
+
+/* ── Brede tabellen op de telefoon: eerst wat past, de andere kolommen na een tik ── */
+["db","prijzen"].forEach(id=>{
+  const t=document.getElementById(id), vak=t?.closest(".card"), voor=t?.closest(".scroll")||t; if(!vak) return;
+  const b=document.createElement("button"); b.type="button"; b.className="kolkn"; vak.classList.add("kort");
+  const zet=()=>{ const k=vak.classList.contains("kort"); b.textContent=k?"Toon alle kolommen":"Toon minder kolommen"; b.setAttribute("aria-expanded",!k); }; zet();
+  b.onclick=()=>{ vak.classList.toggle("kort"); zet(); }; voor.before(b); });
 /* ══ NOG TE DOEN IN FPL ══════════════════════════════════════════════════════
    Bovenaan Mijn team: wat er in de FPL-app nog anders staat dan in het plan (taken() in cockpit_reken.mjs).
    FPL laat je team van vóór de deadline niet zien, dus wat je gedaan hebt vink je zelf af. */

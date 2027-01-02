@@ -63,3 +63,10 @@ function nlTekst(n){ const v=n.nodeValue; let w=v; if(/\d\.\d/.test(w)) w=w.repl
 function nlAlles(el){ if(el.nodeType===3) return nlTekst(el); if(el.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(el.tagName)) return; const w=document.createTreeWalker(el,4); while(w.nextNode()) if(!/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(w.currentNode.parentNode.tagName)) nlTekst(w.currentNode); }
 new MutationObserver(l=>{ let nieuw=false; for(const m of l) for(const n of m.addedNodes){ nlAlles(n); nieuw||=n.nodeType===1; } if(nieuw) vouwAlles(); }).observe(document.body,{childList:true,subtree:true});
 nlAlles(document.body); vouwAlles();
+
+/* ── Brede tabellen op de telefoon: eerst wat past, de andere kolommen na een tik ── */
+["db","prijzen"].forEach(id=>{
+  const t=document.getElementById(id), vak=t?.closest(".card"), voor=t?.closest(".scroll")||t; if(!vak) return;
+  const b=document.createElement("button"); b.type="button"; b.className="kolkn"; vak.classList.add("kort");
+  const zet=()=>{ const k=vak.classList.contains("kort"); b.textContent=k?"Toon alle kolommen":"Toon minder kolommen"; b.setAttribute("aria-expanded",!k); }; zet();
+  b.onclick=()=>{ vak.classList.toggle("kort"); zet(); }; voor.before(b); });

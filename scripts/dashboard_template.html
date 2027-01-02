@@ -6029,9 +6029,9 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
     <div class="subvak" data-sub="fixtures" hidden>
   <div class="grid">
     <section class="card">
-      <h2><span class="dot"></span>Fixture ticker
+      <h2><span class="dot"></span>Programma per club
         <span class="seg" role="group" aria-label="Weergave" id="tkmode" style="margin-left:12px">
-          <button data-m="fdr" aria-pressed="true">FDR</button>
+          <button data-m="fdr" aria-pressed="true">Zwaarte</button>
           <button data-m="xg" aria-pressed="false">Verwachte goals</button>
           <button data-m="cs" aria-pressed="false">Clean sheet %</button>
         </span>
@@ -6098,8 +6098,8 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
           <span><b>xG, xA</b> verwachte goals en assists dit seizoen (FPL)</span>
           <span><b>G−xG</b> goals boven of onder verwachting</span>
           <span><b>CS</b> clean sheets · <b>xGC</b> verwachte tegengoals terwijl hij speelde</span>
-          <span><b>Verw.min</b> verwachte speelminuten in zijn eerstvolgende duel · oranje onder 65 = rotatierisico</span>
-          <span><b>Floor / Ceil</b> slechte en goede week (20e en 90e percentiel)</span>
+          <span><b>Speeltijd</b> verwachte speelminuten in zijn eerstvolgende duel · oranje onder 65 = rotatierisico</span>
+          <span><b>Bodem / Plafond</b> slechte en goede week (20e en 90e percentiel)</span>
           <span><b>DC/90</b> DefCon-acties per 90 min · groen = haalt de drempel</span>
           <span><b>CBI</b> clearances, blocks, interceptions · <b>Tkl</b> tackles · <b>Rec</b> recoveries</span>
           <span><b>Bon</b> bonuspunten · <b>BPS</b> bonuspuntensysteem-score</span>
@@ -7513,8 +7513,8 @@ function prijzen(){
   h+="</tbody></table></div>";
   h+=`<div class="legend">
     <span><b>Netto transfers</b> spelers erin min spelers eruit, deze gameweek</span>
-    <span><b>Druk</b> netto transfers als percentage van het aantal eigenaren — dat is wat de meter vooruit duwt</span>
-    <span><b>FPL-meter</b> de officiele voortgang richting de volgende wijziging (price_change_percent); op 100% valt hij</span>
+    <span><b>Druk</b> netto transfers als percentage van het aantal eigenaren, dat duwt de meter vooruit</span>
+    <span><b>FPL-meter</b> de officiële voortgang richting de volgende prijswijziging; op 100% gaat de prijs om</span>
     <span>Bij verkoop houd je de helft van de stijging, naar beneden afgerond op £0,1m</span></div>`;
   box.innerHTML=h;
   bron("#src-prijzen",[
@@ -14562,11 +14562,11 @@ function dbRows(){
 function dbDraw(){
   VLAK="database";
   const cols=[["ster","",0],["n","Speler",0],["t","Club",0],["p","Pos",0],["c","£",1],["proj",`Proj`,1],
-    ["floor","Floor",1],["ceiling","Ceil",1],
-    ["tp","Ptn",1],["p90","P/90",1],["own","Eig%",1],["cpmin","Verw.min",1],["st","Starts",1],["min","Min",1],
+    ["floor","Bodem",1],["ceiling","Plafond",1],
+    ["tp","Punten",1],["p90","P/90",1],["own","Eigendom",1],["cpmin","Speeltijd",1],["st","Starts",1],["min","Min",1],
     ["g","G",1],["a","A",1],["sxg","xG",1],["sxa","xA",1],["sgxg","G−xG",1],["sxg90","xG/90",1],["sxa90","xA/90",1],["scs","CS",1],["sxgc","xGC",1],["oshots","Sh 25/26",1],
     ["dc90","DC/90",1],["dc","DC",1],["cbi","CBI",1],["tkl","Tkl",1],["rec","Rec",1],
-    ["bonus","Bon",1],["bps","BPS",1],["set","Set",0]];
+    ["bonus","Bonus",1],["bps","BPS",1],["set","Set",0]];
   const r=dbRows();
   let h="<thead><tr>";
   cols.forEach(([k,l,n])=>{
