@@ -105,6 +105,25 @@ def controleer(d):
             ploeg = [p for p in na.values() if p["t"] == club]
             if len(ploeg) > 3:
                 fout.append("advies geeft meer dan 3 spelers van " + club)
+    # 7. het plan spreekt zichzelf nergens tegen: zelfde transfer, chip en aanvoerder op elke pagina
+    if squad and tp.get("gw") == d["gw"] and tp.get("nu"):
+        r, gekozen = tp["beste"]["plan"][0], tp[tp["gekozen"]]["plan"][0]
+        if (r["uit_id"], r["in_id"], r["aanvoerder_id"], r["chip"]) != \
+                (gekozen["uit_id"], gekozen["in_id"], gekozen["aanvoerder_id"], gekozen["chip"]):
+            fout.append("het plan en het advies van deze week verschillen")
+        if [(z["uit"]["id"], z["in"]["id"]) for z in tp["zetten"]] != list(zip(r["uit_id"], r["in_id"])):
+            fout.append("de transfers in het advies zijn niet die van het plan")
+        if tp["nu"]["aanvoerder"]["id"] != r["aanvoerder_id"]:
+            fout.append("twee verschillende aanvoerders in het advies")
+        if r["aanvoerder_id"] not in r["elf"] or (db.get(r["aanvoerder_id"]) or {}).get("status") in ("i", "s", "u", "n"):
+            fout.append("het plan kiest een aanvoerder die niet kan spelen")
+        gehad = {c["naam"] for c in d.get("chips_gebruikt") or [] if (c.get("gw") or 0) > 19}
+        chips = [x["chip"] for x in tp["beste"]["plan"] if x.get("chip")]
+        if len(chips) != len(set(chips)) or gehad & set(chips):
+            fout.append("het plan speelt een chip die er niet meer is")
+        kans = [x["een"] for x in tp["kans"]["alle"]]
+        if len(kans) != len((d.get("league") or {}).get("rijen") or []) or not 95 <= sum(kans) <= 105:
+            fout.append("de kansen op plek 1 tellen niet op tot 100%")
     return fout, let_op
 
 

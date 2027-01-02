@@ -1,0 +1,54 @@
+/* ══ HET PLAN (Transfers) ══════════════════════════════════════════════════ */
+#plbox{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.jas :is(.plheld,.plv) h2{font:italic 900 22px/1.05 var(--kop);margin:0;padding:0;border:0;display:block;color:inherit}
+.plheld{--fg:#fff;--fg-2:#f0e2f5;background:var(--held);color:#fff;border-radius:18px;padding:16px}
+.plheld p{margin:0;font-size:15px;line-height:1.4;color:var(--fg-2)}
+.plheld h2+p{margin-top:8px}
+.plgr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:8px 0 14px}
+.plgr>b{font:italic 900 72px/.85 var(--kop);padding-right:4px;font-variant-numeric:tabular-nums}
+.plbalken{display:grid;gap:7px}
+.plbalken>div{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;color:var(--fg-2)}
+.plbalken span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plbalken i{height:8px;border-radius:4px;background:#ffffff26;display:block;overflow:hidden}
+.plbalken u{display:block;height:100%;border-radius:4px;background:#e6c9ff}
+.plbalken b{font:italic 900 18px/1 var(--kop);text-align:right;color:#fff}
+.plbalken .ik{color:#fff;font-weight:700}.plbalken .ik u{background:#ffd60a}
+.jas .plz{margin-top:14px;font-size:14px}
+.plv{background:var(--ink-2);border-radius:18px;padding:16px 14px 14px}
+.jas .plv h2{margin-bottom:6px;color:var(--fg)}
+.plnu{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.plnu>span:first-child{color:var(--fg-2);font-size:14px}
+.plnu b,.plweg span{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.plnu small,.plweg small{display:block;font-size:14px;line-height:1.35;color:var(--fg-2);margin-top:2px}
+.plnu strong{font:italic 900 24px/1 var(--kop);padding-right:3px}.plnu .plus{color:var(--good)}.plnu .min{color:var(--bad)}
+.plnu.op{grid-template-columns:52px minmax(0,1fr) auto}
+.plnu:last-child{border:0}
+.pldoe{display:grid;gap:8px;margin-top:14px}
+.pldoe button{min-height:48px;border:0;border-radius:14px;background:var(--accent-vlak);color:var(--op-accent);font:700 16px/1.2 Barlow,sans-serif;cursor:pointer}
+.pldoe button.stil{background:var(--ink-3);color:var(--fg)}
+.pldoe button:active{opacity:.75}
+.plok{display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:var(--fg)}.plok svg{color:var(--good);flex:none}
+.plweg{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:62px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.plweg>b{font:italic 900 20px/1 var(--kop)}
+.plweg .rust{font-weight:500}
+.plweg em{display:inline-block;font-style:normal;font-weight:700;font-size:14px;line-height:1.2;background:#ffd60a;color:#1b0620;border-radius:8px;padding:4px 9px;margin-top:5px}
+.plweg.l{border-bottom-style:dashed}
+.plweg.l>b,.plweg.l span{color:var(--fg-2)}
+.plweg.l em{background:none;box-shadow:none;border:1.5px dashed var(--warn);color:var(--fg);padding:3px 8px}
+.plt{margin:12px 0 0;font-size:14px;line-height:1.4;color:var(--fg-2)}
+.plv h2+.plt{margin-top:4px}
+.plwaar p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--fg-2)}
+.plwaar h4{font:italic 900 19px/1.1 var(--kop);margin:18px 0 4px;color:var(--fg)}
+.plwaar>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:4px 0;border-bottom:1px solid var(--line-2);font-size:15px}
+.plwaar>div+p{margin-top:12px}
+.plwaar small{display:block;font-size:13px;color:var(--fg-2)}
+.plwaar b{font:italic 900 20px/1 var(--kop)}
+.plwaar .ik{font-weight:700}
+@media(max-width:359px){.plgr>b{font-size:58px}.plgr{gap:12px}.plnu{grid-template-columns:76px minmax(0,1fr) auto}}
+@media(min-width:900px){
+  #plbox{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:14px;align-items:start}
+  .plheld{grid-column:1/-1;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 40px;align-items:center}
+  .plheld .plbalken{grid-column:2;grid-row:1/4}.plgr>b{font-size:96px}
+  .plv{padding:20px}.pldoe{grid-template-columns:1fr 1fr}.plok{align-self:center}
+  .plv:nth-child(3){grid-row:2/4;grid-column:2}
+}

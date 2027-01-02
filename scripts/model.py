@@ -314,7 +314,8 @@ def voorspel(leer, sp, fx, gws, vandaag):
     pos, duels = sp["pos"], sp["duels"]
     p9, vol = per90(duels, pos, sp["prijs"], sp.get("vorig")), speelduur(duels)
     uit = {"gw": {}, "p90": p9, "minuten": 0.0, "speelt": 0.0, "zestig": 0.0,
-           "opbouw": None, "laag": 0, "hoog": 0, "kansen": {}}
+           "opbouw": None, "laag": 0, "hoog": 0, "kansen": {}, "vol": vol, "duels": {},
+           "basis": sp["basis"]}
     gezien = False
     for i, g in enumerate(gws):
         tot = 0.0
@@ -332,6 +333,8 @@ def voorspel(leer, sp, fx, gws, vandaag):
             duel = {"xg": c["xg"], "xga": c["xga"], "cs": c["cs"], "basis": sp["basis"]}
             pt, o = punten(pos, p9, s, z, duel, vol)
             tot += pt
+            uit["duels"].setdefault(g, []).append(      # om het duel na te kunnen spelen (naspelen.py)
+                [c.get("opp"), 1 if c.get("thuis") else 0, round(s, 3), round(z, 3)])
             # Alleen voor wie een serieuze aanvoerder kan zijn, zes weken vooruit.
             if i < 6 and pt >= 3 and pos != "GKP":
                 uit["kansen"][g] = samen(uit["kansen"].get(g), kansen(pos, p9, s, z, duel, vol))

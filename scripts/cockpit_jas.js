@@ -79,7 +79,6 @@ function apMeer(){
   const modus=huidigeModus()==="light"?"light":"dark";
   meerDlg.innerHTML=`<div class="apgreep"></div><h2>Meer</h2><div class="aplijst">
     ${rij("assistent/nu","vonk","Assistent","wat de cijfers deze week zeggen")}
-    ${rij("assistent/chips","beker","Chips","wanneer je ze het best inzet")}
     ${rij("overzicht","krant","Nieuws","blessures en opstellingen")}
     ${rij("leagues","beker","Leagues","je league en je rivalen")}
     ${rij("mijnpagina","raster","Mijn pagina","je eigen blokken")}
@@ -117,34 +116,6 @@ document.getElementById("apstel").onclick=()=>document.getElementById("stuurknop
   ["toonchips","resetBtn","saveBtn"].forEach(id=>menu.before(document.getElementById(id)));
   document.getElementById("toonchips").setAttribute("aria-label","Chips");
   document.querySelectorAll("#weergave button").forEach(b=>b.setAttribute("aria-label",b.textContent.trim())); }
-
-/* Transfers: het advies als blikvanger. Heb je het overgenomen, dan staat hier wat er klaarstaat. */
-adviesRegel=function(G){
-  if(G===D.gw&&Date.now()>=new Date(D.deadline_utc)) return `<section class="aheld"><h2>Gameweek ${G} is begonnen</h2><p class="ah-rust">Wisselen voor deze week kan niet meer. Zodra FPL de teams vrijgeeft, staat hier je advies voor GW${G+1}. Meestal duurt dat ongeveer een uur.</p></section>`;
-  const a=vastAdvies(G), gepland=geplandeTransfers(G), van=id=>D.db.find(p=>p.id===id);
-  const zetten=a?(a.besluit==="wissel"?a.zetten.map(z=>[z.uit.id,z.in.id,z.uit.xp,z.in.xp]):[]):gepland.map(t=>[t.uit,t.in]);
-  if(!a&&!zetten.length) return "";
-  if(!zetten.length) return `<section class="aheld"><h2>Bewaar je transfer</h2><p class="ah-rust">Geen enkele wissel levert in GW${G} genoeg op. Wachten is nu de beste keuze.</p></section>`;
-  const sp=(id,kl,xp)=>{ const p=van(id); if(!p) return ""; const f=spelerFoto(p,"500x500");
-    return `<button type="button" class="ah-sp ${kl}" data-ahsp="${id}" aria-label="${esc(p.n)}, ${kl==="uit"?"eruit":"erin"}">${p.code?`<img alt="" draggable="false" src="${f}" data-alt="${fotoAlt(p,f)}" onerror="fotoFout(this)">`:""}<b>${esc(p.n)}</b><span>${
-      xp!=null?xp.toFixed(1)+" punten":"£"+p.c.toFixed(1)+"m"}</span></button>`; };
-  const tot=a?G+a.horizon-1:0;
-  return `<section class="aheld"><h2>${a?`Advies voor GW${G}`:`Gepland voor GW${G}`}</h2>
-    <div class="ah-paren">${zetten.map(z=>`<div class="ah-paar">${sp(z[0],"uit",z[2])}<span class="ah-pijl">${ik("pijlr",22)}</span>${sp(z[1],"in",z[3])}</div>`).join("")}</div>
-    <div class="ah-voet">${a?`<strong>+${a.verschil_vs_wachten.toFixed(1)}</strong><span>punten meer dan wachten, tot en met GW${tot}</span>`
-      :`<span style="grid-column:1/-1">Zo staat het in je planning. In de FPL-app moet je de transfer zelf nog doen.</span>`}
-      <div class="ah-doe">${a?`<button type="button" data-ahdoe="plan">Zet in mijn team</button>`:`<button type="button" class="stil" data-ahdoe="terug">Terugdraaien</button><button type="button" data-ahdoe="team">Bekijk mijn team</button>`}</div></div></section>`;
-};
-IK.pijlr='<path d="M4 12h15M13 6l6 6-6 6"/>';
-document.addEventListener("click",e=>{
-  const s=e.target.closest("[data-ahsp]"); if(s) return openProfiel(+s.dataset.ahsp);
-  const k=e.target.closest("[data-ahdoe]")?.dataset.ahdoe; if(!k) return;
-  if(k==="team") return gaNaar("team");
-  const G=PLANGW, a=vastAdvies(G);
-  if(k==="plan"&&a) a.zetten.forEach(z=>planTransfer(G,z.uit.id,z.in.id,true));
-  if(k==="terug") geplandeTransfers(G).slice().forEach(t=>haalTransferWeg(G,t.uit));
-});
-if(document.getElementById("vastadvies").innerHTML) document.getElementById("vastadvies").innerHTML=adviesRegel(PLANGW);
 
 /* Clubvlakken effen in de clubkleur, met letters die je kunt lezen. */
 clubTegel=function(t,kl){ const k=shirtKleur(t); return `<i class="ctegel${kl?" "+kl:""}" style="background:${k.hoofd};color:${k.tekst}">${esc(t)}</i>`; };
