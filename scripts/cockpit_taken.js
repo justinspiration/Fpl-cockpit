@@ -24,9 +24,11 @@ function tekenTaken(){
   const R=plek()==="team"&&SUBKEUS.team==="ploeg"?tkRijen():null; box.hidden=!R; if(!R) return;
   const af=tkLees(), open=R.filter(t=>!af.includes(tkSleutel(t))), vers=(D.starters||{}).nieuwsronde?.gw===D.gw, dag=f=>new Intl.DateTimeFormat("nl-NL",{...f,timeZone:"Europe/Amsterdam"}).format(new Date(D.deadline_utc));
   const wanneer=`${dag({weekday:"long"})} ${dag({hour:"2-digit",minute:"2-digit"})}`;
+  const dub=(plVan().kompas?.weken||[]).filter(w=>w.dubbel.length);
   box.classList.toggle("klaar",!open.length);
   box.innerHTML=`<h2>${open.length?"Nog te doen in FPL":`${ik("vink",20)}Je team staat klaar voor GW${D.gw}`}</h2>
     <p>${open.length?`De deadline is ${wanneer}. ${vers?"Het teamnieuws is verwerkt.":"Wacht op het teamnieuws van die dag, want dit kan nog veranderen."}`:vers?"Het teamnieuws is verwerkt.":`Kijk ${dag({weekday:"long"})} nog even, na het teamnieuws.`}</p>
+    ${dub.map(w=>`<p class="kwn">${ik("vink",18)}<span><b>GW${w.gw} is bevestigd als dubbele gameweek.</b> Bij Transfers zie je in het Chipkompas wat dat voor je chips betekent.</span></p>`).join("")}
     ${R.length?(open.length?x=>x:x=>`<details><summary>Wat je gedaan hebt</summary>${x}</details>`)(`<div class="tkl">${R.map(t=>{ const k=tkSleutel(t), [wat,soort]=tkTekst(t), p=t.punten; return `<label class="tkr"><input type="checkbox" data-tk="${k}"${af.includes(k)?" checked":""}><i></i><span><small>${soort}</small><b>${wat}</b></span>${p==null?"":p>=.05?`<strong>+${kom(p)}<small>${t.weken?`in ${t.weken} weken`:"punten"}</small></strong>`:`<strong class="nul">gelijk</strong>`}</label>`; }).join("")}</div>`):""}
     ${open.length?`<p class="tkv">Vink af wat je gedaan hebt. FPL laat wijzigingen pas na de deadline zien.</p>`:""}`;
 }

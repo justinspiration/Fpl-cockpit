@@ -144,13 +144,15 @@ def _bank(d):
 
 
 # ── wat een chip later waard is ─────────────────────────────────────────────
-def latere_waarde(spelers, squad, bank, gws, loting, rng, keer=60, zeker=0.9):
+def latere_waarde(spelers, squad, bank, gws, loting, rng, keer=60, zeker=0.9, kompas=None):
     """Wat elke chip oplevert als je hem bewaart: {chip: (punten, gameweek)}.
 
     loting(rng) geeft één manier waarop de bekers kunnen lopen: [(club, van, naar)]. Per loting zoeken we voor
     elke chip de beste week, want tegen die tijd weet je welke clubs het trof. De week die we noemen is de week
     die het vaakst de beste was. Hoe de rest loopt weten we niet, daarom telt het voor 90 procent; de andere
-    10 procent is wat de chip in een gewone week waard is."""
+    10 procent is wat de chip in een gewone week waard is.
+
+    In kompas (een dict) komt op verzoek wat elke week gemiddeld oplevert en hoe vaak die week de beste was."""
     import collections
     import numpy as np
     import rivalen as R
@@ -163,10 +165,11 @@ def latere_waarde(spelers, squad, bank, gws, loting, rng, keer=60, zeker=0.9):
     nr_club = {s["t"]: t["club"][t["nr"][i]] for i, s in spelers.items() if i in t["nr"]}
     bank_van = lambda e: sum(sorted((e[i] for i in team if i not in R.beste_elf(e, pos, team)[1] and pos[i] > 0), reverse=True))
     zelf = [float(bank_van(E[:, w])) for w in range(len(gws))]
-    punten, weken = collections.defaultdict(list), collections.defaultdict(list)
+    punten, weken, alles = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
 
     def onthoud(k, v, w):
         punten[k].append(float(v[w]))
+        alles[k].append([float(x) for x in v])
         weken[k].append(gws[w])
     for n in range(keer):
         e, twee = E.copy(), {}
@@ -192,12 +195,16 @@ def latere_waarde(spelers, squad, bank, gws, loting, rng, keer=60, zeker=0.9):
         a, b = np.unravel_index(int(samen.argmax()), samen.shape)
         onthoud("3xc", tc, a)
         onthoud("bboost", bb, b)
-        if n < 8:
+        if n < 20:
             fh = [0.0] * len(gws)
-            for w in {gws.index(x[1]) for x in lot if x[1] in gws}:
+            for w in {gws.index(g) for x in lot for g in x[1:] if g in gws} - {int(a), int(b)}:
                 nieuw, _b = R._bouw(dict(t, E=e[:, w][:, None], gws=[gws[w]]), team, bank, 0, 1)
                 fh[w] = _elf(e[:, w], pos, nieuw) - _elf(e[:, w], pos, team)
             onthoud("freehit", fh, int(np.argmax(fh)))
+    if kompas is not None:
+        for k, v in alles.items():
+            kompas[k] = {"punten": [round(float(x), 1) for x in np.mean(v, axis=0)],
+                         "zeker": [round(100 * weken[k].count(g) / len(weken[k])) if max(punten[k]) > 0 else 0 for g in gws]}
     gewoon = {"3xc": float(E[pos > 0].max()), "bboost": max(zelf), "freehit": 0.0}
     return {k: (round(zeker * float(np.mean(punten[k])) + (1 - zeker) * gewoon[k], 1),
                 collections.Counter(weken[k]).most_common(1)[0][0] if max(punten[k]) > 0 else None) for k in ("3xc", "bboost", "freehit")}
@@ -282,6 +289,45 @@ def doorspelen(spelers, plan, ik, gws_alle, wildcard=None, ruis=None):
 
 
 # ── naspelen ────────────────────────────────────────────────────────────────
+def wildcardweken(spelers, ik, gws, plan, zaad=20, keer=5):
+    """Wat een Wildcard per week oplevert bovenop het gekozen plan, gemiddeld over een paar kijken op de spelers.
+
+    Eén keer doorspelen geeft grillige getallen: of een wissel net wel of net niet kan, scheelt al tien punten.
+    De eigen kijk stuurt alleen de keuzes; de punten tellen we met onze gewone verwachting."""
+    import numpy as np
+    rng, vast = np.random.default_rng(zaad), []
+    for r in plan[:HORIZON]:
+        if r["chip"] == "wildcard":
+            break
+        vast.append(r)
+    e = lambda i, g: spelers[i]["gw"].get(g, 0.0)
+    som = lambda p: sum(sum(e(i, r["gw"]) for i in r["elf"]) + e(r["cap"], r["gw"]) - HIT * r["hits"] for r in p) + verse_kennis(p)
+    per = []
+    for n in range(keer):
+        ruis = {i: float(f) for i, f in zip(sorted(spelers), np.exp(rng.normal(0, RUIS / 2, len(spelers))))} if n else None
+        zonder = som(doorspelen(spelers, vast, ik, gws, ruis=ruis))
+        per.append([som(doorspelen(spelers, [r for r in vast if r["gw"] < g], ik, gws, wildcard=g, ruis=ruis)) - zonder for g in gws[1:]])
+    return {"punten": [round(max(0.0, float(x)), 1) for x in np.mean(per, axis=0)], "zeker": None}
+
+
+def chipkompas(chips, per, gws, fx, beker, teams, keer=200, zaad=20):
+    """Per chip en per week wat hij oplevert, met de lege en dubbele weken erbij.
+
+    vast = al door FPL in het programma gezet, kans = hoe vaak die week bij ons dubbel of leeg uitvalt."""
+    import numpy as np
+    rng, n = np.random.default_rng(zaad), {g: [0, 0] for g in gws}
+    for _ in range(keer):
+        lot = B.loot(rng, beker, fx, teams, gws)
+        for soort, k in ((1, 2), (0, 1)):
+            for g in {x[k] for x in lot} & set(n):
+                n[g][1 - soort] += 1
+    aantal = lambda c, g: len((fx.get(c) or {}).get(str(g)) or [])
+    vast = lambda g, test: sorted(c for c in fx if test(aantal(c, g)))
+    return {"weken": [{"gw": g, "dubbel": vast(g, lambda x: x > 1), "leeg": vast(g, lambda x: x == 0),
+                       "kans_dubbel": round(100 * n[g][0] / keer), "kans_leeg": round(100 * n[g][1] / keer)} for g in gws],
+            "chips": {k: per[k] for k in P.CHIPS if k in chips and k in per}}
+
+
 def rest_gw(d, teams, spelers, prog, n, rng, nu):
     """Wat er in de lopende gameweek nog bij kan komen: alleen duels die nog moeten beginnen."""
     import numpy as np
@@ -775,8 +821,9 @@ def main():
     rivalen = [m for m in teams if not m["ik"]]
     # Voor een bewaarde chip tellen alle weken na deze: pas later weten we welke clubs dubbel spelen. De loting
     # begint bij het programma zelf, niet bij de verwachting waar de kans al in zit.
+    per_week = {}
     later = latere_waarde(spelers_van(d, sim), ik["squad"], ik["bank"], gws[1:],
-                          lambda rng: B.loot(rng, verwacht, sim["fx"], sterkte, gws[1:]), np.random.default_rng(gw))
+                          lambda rng: B.loot(rng, verwacht, sim["fx"], sterkte, gws[1:]), np.random.default_rng(gw), kompas=per_week)
     bezet = {later[k][1] for k in later}
     wcs = [g for g in lang if g not in bezet and g <= LAATSTE - 3]
     door = lambda plan, wc: doorspelen(spelers, plan, ik, gws, wildcard=wc)
@@ -852,6 +899,8 @@ def main():
     if fouten:
         sys.exit("[transferplan] het plan klopt niet: " + "; ".join(fouten))
     hier, r0 = kans2[band], plan[0]
+    if "wildcard" in ik["chips"]:
+        per_week["wildcard"] = wildcardweken(spelers, ik, gws, plan)
     chips = chipweken(ik["chips"], plan, later, gw)
     for c in chips:                                  # wat als je hem nu al speelt?
         x = kans2.get("nu_" + c["chip"])
@@ -884,6 +933,7 @@ def main():
            "zetten": zet(spelers, r0, kort[:6]), "advies": advies, "verschil_vs_wachten": verschil if besluit == "wissel" else 0.0,
            "pos": {str(i): spelers[i]["p"] for i in r0["elf"] + r0["bank_ids"]},
            "nu": teksten, "chips": chips, "strategie": naam, "toets": TOETS,
+           "kompas": chipkompas(ik["chips"], per_week, gws[1:], sim["fx"], verwacht, sterkte),
            "curve": voor_de_curve(d, spelers, teams, plan[:HORIZON], lees(os.path.join(_STATE, "minuten_invoer.json"), {})),
            "meter": meter_data(d, sim, spelers, teams, plan, ijk2.get("rest"), hier, later),
            "kans": {"een": pct(hier[ik["entry"]]["een"]), "drie": pct(hier[ik["entry"]]["drie"]),

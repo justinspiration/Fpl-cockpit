@@ -175,6 +175,15 @@ plan gaat dat deel van de punten van GW30 naar de inhaalweek, voor 90 procent om
 kost. De waarde van een bewaarde chip komt uit 60 lotingen van beide bekers: per loting de beste week.
 Staat een verplaatst duel in het programma van FPL, dan telt alleen dat nog.
 
+### Chipkompas
+
+Transfers, Plan laat per chip zien wat elke week oplevert (`chipkompas()` in transferplan.py). Triple Captain en
+Bench Boost komen uit 60 lotingen van hoe de bekers kunnen lopen, de Free Hit uit 20. Het percentage is hoe vaak die
+week in de lotingen de beste was. Twee chips kunnen niet in dezelfde week, dus een week met iets meer punten kan naar
+een andere chip gaan. De Wildcard is doorgespeeld bovenop het gekozen plan, gemiddeld over vijf kijken op de spelers,
+want één keer doorspelen scheelt al tien punten door toeval. Een week heet pas zeker dubbel als FPL het duel heeft
+verplaatst.
+
 ### Voor de curve
 
 Vijf spelers die hoogstens twee rivalen hebben, waarvan het bezit niet daalt, met minstens 3,5 verwachte punten

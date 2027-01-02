@@ -50,6 +50,26 @@ class Bekers(unittest.TestCase):
         self.assertEqual(dubbel["freehit"][1], 30)
         self.assertNotEqual(dubbel["3xc"][1], dubbel["bboost"][1])
 
+    def test_kompas(self):
+        pos = ["GKP"] * 2 + ["DEF"] * 5 + ["MID"] * 5 + ["FWD"] * 3
+        gws = list(range(21, 39))
+        S = {i: {"n": str(i), "t": CLUBS[i % 8], "p": pos[i % 15], "c": 5.0, "gw": {g: 2 + (i % 7) * .5 for g in gws}} for i in range(60)}
+        per = {}
+        T.latere_waarde(S, list(range(15)), 2.0, gws, lambda r: [(c, 30, 26) for c in CLUBS[:4]], np.random.default_rng(0), keer=8, kompas=per)
+        for k in ("3xc", "bboost", "freehit"):
+            self.assertEqual(len(per[k]["punten"]), 18)
+            self.assertEqual(sum(per[k]["zeker"]), 100)
+        self.assertEqual(per["3xc"]["punten"].index(max(per["3xc"]["punten"])), gws.index(26))
+        c = sorted(FX)[0]
+        fx = {x: {str(g): [["AAA", 1, 1]] for g in gws} for x in FX}
+        fx[c]["26"] = [["AAA", 1, 1]] * 2
+        fx[c]["30"] = []
+        uit = T.chipkompas(["3xc"], per, gws, fx, BEKER, TEAMS, keer=40)
+        self.assertEqual(list(uit["chips"]), ["3xc"])
+        w = {x["gw"]: x for x in uit["weken"]}
+        self.assertEqual((w[26]["dubbel"], w[30]["leeg"], w[27]["dubbel"]), ([c], [c], []))
+        self.assertEqual((w[30]["kans_leeg"], w[24]["kans_dubbel"]), (100, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

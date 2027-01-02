@@ -147,3 +147,17 @@ button.rvr{cursor:pointer}button.rvr:active{opacity:.75}.rvr[aria-expanded="true
 @media(min-width:900px){#profielbox>.pfblok[data-vouw]{grid-column:span 6;align-self:start}#profielbox>.pfblok[data-vouw]:not(.dicht,.pfvoor){grid-column:1/-1}}
 /* Terugblik: de kans op de top 3 staat al bij Rivalen. */
 [data-sub="terug"] .doel2 .dk:first-child{display:none}[data-sub="terug"] .doel2{grid-template-columns:minmax(0,1fr)}
+
+/* Chipkompas: per chip een strook met alle weken */
+.kompas{order:3}.kwr{display:grid;gap:4px}.kwc{padding:14px 0 12px;border-top:1px solid var(--line-2)}.kwr{margin-top:12px}
+.kwk{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.jas .kwk h3{font:600 17px/1.2 Barlow,sans-serif;margin:0;padding:0;border:0;color:var(--fg)}.kwk strong{font:italic 900 24px/1 var(--kop);white-space:nowrap}
+.kws{display:flex;gap:2px;height:72px;margin-top:10px;cursor:pointer;touch-action:pan-y;border-radius:8px;outline-offset:4px}
+.kws i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:10px;position:relative;border-radius:5px}
+.kws u{display:block;border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--accent) 34%,var(--ink-3));text-decoration:none}
+.kws .top u{background:#ffd60a}.jas[data-theme=light] .kws .top u{background:#b98a00}.kws .kies{background:var(--ink-3)}.kws .kies:not(.top) u{background:var(--accent)}
+.kws i::after,.kwl i::after{content:"";position:absolute;bottom:1px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;box-sizing:border-box}
+.kws .kwm::after,.kwl .kwm::after{border:1.5px solid var(--good)}.kws .kwd::after,.kwl .kwd::after{background:var(--good)}.kws .kwv::after,.kwl .kwv::after{height:2px;bottom:3px;border-radius:1px;background:var(--fg-3)}
+.kwa{display:flex;justify-content:space-between;font:500 13px/1.3 Barlow,sans-serif;color:var(--fg-2)}
+.kww{display:flex;gap:12px;align-items:baseline;margin:8px 0 6px;min-height:42px}.kww b{font:italic 900 18px/1.2 var(--kop)}.kww span{font-size:16px;font-weight:600;line-height:1.3}.kww small{display:block;font-size:14px;font-weight:500;color:var(--fg-2)}
+.kwl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0;font-size:13px;color:var(--fg-2)}.kwl span{display:inline-flex;align-items:center;gap:6px}.kwl i{position:relative;width:8px;height:10px;display:inline-block}
+.kwn{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--good) 16%,var(--card));font-size:15px;line-height:1.4}
