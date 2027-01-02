@@ -1,279 +1,1774 @@
 {
- "gemaakt": "2027-01-02T09:03:24+00:00",
+ "gemaakt": "2027-01-02T10:07:34+00:00",
  "gw": 20,
- "bron": "data/dashboard.json van 2027-01-02T09:03:01+00:00",
- "horizon": 6,
- "verval": 0.9,
+ "bron": "data/dashboard.json van 2027-01-02T10:07:00+00:00",
+ "horizon": 8,
+ "verval": 0.94,
  "aannames": [
   "je echte verkoopprijzen",
-  "geen keeperstransfers",
+  "geen keeperstransfers, behalve met een Wildcard of Free Hit",
   "max 2 keepers/verdedigers per club"
  ],
- "besluit": "wissel",
- "gekozen": "beste",
- "zetten": [
+ "besluit": "rol",
+ "gekozen": "wachten",
+ "zetten": [],
+ "advies": "Bewaar je transfer.",
+ "verschil_vs_wachten": 0.0,
+ "pos": {
+  "109": "GKP",
+  "112": "DEF",
+  "115": "DEF",
+  "330": "DEF",
+  "480": "MID",
+  "124": "MID",
+  "411": "FWD",
+  "165": "FWD",
+  "366": "MID",
+  "368": "MID",
+  "15": "MID",
+  "277": "DEF",
+  "60": "DEF",
+  "321": "FWD",
+  "496": "GKP"
+ },
+ "nu": {
+  "transfer": {
+   "titel": "Bewaar je transfer",
+   "tekst": "Wachten is beter: in GW21 heb je er 2 om te gebruiken."
+  },
+  "chip": {
+   "titel": "Geen chip",
+   "tekst": "Je eerstvolgende is de Wildcard, waarschijnlijk in GW28."
+  },
+  "aanvoerder": {
+   "titel": "Gibbs-White",
+   "id": 480,
+   "vice": 411,
+   "tekst": "Verwacht 6,2 punten, 0,8 meer dan Haaland. Reserve: Haaland."
+  }
+ },
+ "chips": [
   {
-   "uit": {
-    "id": 330,
-    "n": "Bogle",
-    "t": "LEE",
-    "p": "DEF",
-    "xp": 23.4,
-    "prijs": 4.9
-   },
-   "in": {
-    "id": 4,
-    "n": "Gabriel",
-    "t": "ARS",
-    "p": "DEF",
-    "xp": 29.0,
-    "prijs": 8.4
-   }
+   "chip": "wildcard",
+   "naam": "Wildcard",
+   "gw": 28,
+   "vast": false,
+   "waarde": null
+  },
+  {
+   "chip": "3xc",
+   "naam": "Triple Captain",
+   "gw": 32,
+   "vast": false,
+   "waarde": 10.1
+  },
+  {
+   "chip": "freehit",
+   "naam": "Free Hit",
+   "gw": 33,
+   "vast": false,
+   "waarde": 15.4
+  },
+  {
+   "chip": "bboost",
+   "naam": "Bench Boost",
+   "gw": 36,
+   "vast": false,
+   "waarde": 14.7
   }
  ],
- "advies": "Wissel nu: Bogle eruit, Gabriel erin (+1.2 punten t.o.v. wachten).",
- "verschil_vs_wachten": 1.24,
+ "strategie": "afwijken_later",
+ "toets": "We speelden GW7 tot en met GW18 terug met alleen de kennis van toen, vanaf de teams die jullie in GW6 hadden. In echte punten scoorde het plan voor jou 1,5 punt per week minder dan je eigen keuzes, en voor alle tien samen 2,7 minder. Haal je het geluk bij goals en assists eruit, dan was het voor jou 1,5 per week beter en voor alle tien samen gelijk. Twaalf weken is te kort om te bewijzen wie beter is. De voorspelde verschillen tussen twee teams klopten wel: over zes weken gemiddeld 34 punten, in het echt 33.",
+ "kans": {
+  "een": 2,
+  "drie": 18,
+  "plek": 5.8,
+  "niets": 0,
+  "punten": 2381,
+  "punten_niets": 2299,
+  "alle": [
+   {
+    "entry": 718133,
+    "team": "BigBoss Carrick",
+    "ik": false,
+    "een": 55,
+    "drie": 88,
+    "punten": 2485
+   },
+   {
+    "entry": 354683,
+    "team": "Youpi Kroupi",
+    "ik": false,
+    "een": 17,
+    "drie": 60,
+    "punten": 2439
+   },
+   {
+    "entry": 7783945,
+    "team": "Change Name",
+    "ik": false,
+    "een": 12,
+    "drie": 49,
+    "punten": 2426
+   },
+   {
+    "entry": 802270,
+    "team": "Win Porro Favor",
+    "ik": false,
+    "een": 6,
+    "drie": 31,
+    "punten": 2403
+   },
+   {
+    "entry": 217359,
+    "team": "Frimpingpong",
+    "ik": false,
+    "een": 5,
+    "drie": 29,
+    "punten": 2399
+   },
+   {
+    "entry": 258669,
+    "team": "Reijning Champion",
+    "ik": true,
+    "een": 2,
+    "drie": 18,
+    "punten": 2381
+   },
+   {
+    "entry": 1725885,
+    "team": "FC Karel",
+    "ik": false,
+    "een": 1,
+    "drie": 10,
+    "punten": 2363
+   },
+   {
+    "entry": 474518,
+    "team": "Jonkies Iceboyss",
+    "ik": false,
+    "een": 1,
+    "drie": 9,
+    "punten": 2359
+   },
+   {
+    "entry": 42910,
+    "team": "DemioVanGaalsArmy",
+    "ik": false,
+    "een": 1,
+    "drie": 6,
+    "punten": 2345
+   },
+   {
+    "entry": 423890,
+    "team": "Max's Monsters",
+    "ik": false,
+    "een": 0,
+    "drie": 0,
+    "punten": 2242
+   }
+  ],
+  "keren": 32000,
+  "ijk": {
+   "gemiddeld": 0.62,
+   "spreiding": 0.21,
+   "aantal": 1166
+  }
+ },
+ "aanvoerders": [
+  {
+   "id": 480,
+   "n": "Gibbs-White",
+   "xp": 6.2,
+   "een": 2.5
+  },
+  {
+   "id": 411,
+   "n": "Haaland",
+   "xp": 5.4,
+   "een": 2.4
+  },
+  {
+   "id": 165,
+   "n": "João Pedro",
+   "xp": 5.3,
+   "een": 2.5
+  },
+  {
+   "id": 124,
+   "n": "Groß",
+   "xp": 5.1,
+   "een": 2.4
+  },
+  {
+   "id": 366,
+   "n": "Wirtz",
+   "xp": 5.1,
+   "een": 2.4
+  }
+ ],
+ "varianten": [
+  {
+   "naam": "wachten",
+   "een": 1.9,
+   "punten": 2391
+  },
+  {
+   "naam": "dekken",
+   "een": 1.5,
+   "punten": 2390
+  },
+  {
+   "naam": "afwijken",
+   "een": 2.5,
+   "punten": 2386
+  },
+  {
+   "naam": "wildcard20",
+   "een": 1.8,
+   "punten": 2376
+  },
+  {
+   "naam": "wildcard21",
+   "een": 1.6,
+   "punten": 2377
+  },
+  {
+   "naam": "wildcard22",
+   "een": 1.9,
+   "punten": 2382
+  },
+  {
+   "naam": "punten",
+   "een": 1.9,
+   "punten": 2392
+  },
+  {
+   "naam": "wildcard24",
+   "een": 2.1,
+   "punten": 2390
+  },
+  {
+   "naam": "wildcard25",
+   "een": 1.5,
+   "punten": 2380
+  },
+  {
+   "naam": "wildcard23",
+   "een": 2.3,
+   "punten": 2390
+  },
+  {
+   "naam": "geen_wildcard",
+   "een": 1.9,
+   "punten": 2392
+  },
+  {
+   "naam": "stap_voor_stap",
+   "een": 2.2,
+   "punten": 2394
+  },
+  {
+   "naam": "afwijken_later",
+   "een": 2.4,
+   "punten": 2381
+  }
+ ],
+ "dubbel": {
+  "dubbel": [
+   32,
+   35,
+   36
+  ],
+  "leeg": [
+   30,
+   33
+  ],
+  "bevestigd": false,
+  "gezien_op": "2027-01-02",
+  "bronnen": [
+   {
+    "naam": "Fantasy Football Scout",
+    "url": "https://www.fantasyfootballscout.co.uk/2026/11/09/when-are-the-fpl-blank-and-double-gameweeks-in-2026-27",
+    "zegt": "leeg GW30 en GW33, ruimte voor dubbel in GW32, GW35 en GW36"
+   },
+   {
+    "naam": "Fantasy Football Hub (Ben Crellin)",
+    "url": "https://www.fantasyfootballhub.co.uk/fpl-blank-double-gameweek-guide",
+    "zegt": "leeg GW30 en GW33, dubbel mogelijk in GW25/26, GW32 en GW35/36; niets bevestigd"
+   }
+  ]
+ },
  "beste": {
-  "waarde": 281.33,
+  "waarde": 456.27,
   "plan": [
    {
     "gw": 20,
-    "uit": [
-     "Bogle"
-    ],
-    "in": [
-     "Gabriel"
-    ],
-    "uit_id": [
-     330
-    ],
-    "in_id": [
-     4
-    ],
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
     "aanvoerder": "Gibbs-White",
     "aanvoerder_id": 480,
+    "vice_id": 411,
+    "elf": [
+     109,
+     112,
+     115,
+     330,
+     480,
+     124,
+     411,
+     165,
+     366,
+     368,
+     15
+    ],
+    "bank_ids": [
+     277,
+     60,
+     321,
+     496
+    ],
     "hits": 0,
     "vrij": 1,
-    "bank": 0.1
+    "bank": 3.6,
+    "punten": 59.5
    },
    {
     "gw": 21,
+    "chip": null,
+    "uit": [
+     "Groß",
+     "Haaland"
+    ],
+    "in": [
+     "B.Fernandes",
+     "Isak"
+    ],
+    "uit_id": [
+     124,
+     411
+    ],
+    "in_id": [
+     426,
+     379
+    ],
+    "aanvoerder": "Wirtz",
+    "aanvoerder_id": 366,
+    "vice_id": 426,
+    "elf": [
+     109,
+     60,
+     112,
+     330,
+     366,
+     426,
+     379,
+     368,
+     165,
+     15,
+     480
+    ],
+    "bank_ids": [
+     115,
+     277,
+     321,
+     496
+    ],
+    "hits": 0,
+    "vrij": 2,
+    "bank": 4.8,
+    "punten": 60.3
+   },
+   {
+    "gw": 22,
+    "chip": null,
+    "uit": [
+     "Walle Egeli"
+    ],
+    "in": [
+     "Calvert-Lewin"
+    ],
+    "uit_id": [
+     321
+    ],
+    "in_id": [
+     346
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 346,
+    "elf": [
+     109,
+     112,
+     330,
+     115,
+     426,
+     366,
+     346,
+     480,
+     368,
+     15,
+     379
+    ],
+    "bank_ids": [
+     60,
+     165,
+     277,
+     496
+    ],
+    "hits": 0,
+    "vrij": 1,
+    "bank": 2.4,
+    "punten": 56.1
+   },
+   {
+    "gw": 23,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 366,
+    "elf": [
+     496,
+     60,
+     112,
+     330,
+     426,
+     366,
+     346,
+     368,
+     165,
+     379,
+     480
+    ],
+    "bank_ids": [
+     115,
+     15,
+     277,
+     109
+    ],
+    "hits": 0,
+    "vrij": 1,
+    "bank": 2.4,
+    "punten": 57.2
+   },
+   {
+    "gw": 24,
+    "chip": null,
+    "uit": [
+     "Van Hecke",
+     "Wirtz"
+    ],
+    "in": [
+     "Gabriel",
+     "Barnes"
+    ],
+    "uit_id": [
+     112,
+     366
+    ],
+    "in_id": [
+     4,
+     453
+    ],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 115,
+    "elf": [
+     109,
+     115,
+     4,
+     330,
+     426,
+     480,
+     165,
+     346,
+     453,
+     15,
+     368
+    ],
+    "bank_ids": [
+     60,
+     379,
+     277,
+     496
+    ],
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.1,
+    "punten": 56.9
+   },
+   {
+    "gw": 25,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 4,
+    "elf": [
+     109,
+     4,
+     330,
+     115,
+     426,
+     480,
+     379,
+     453,
+     368,
+     15,
+     165
+    ],
+    "bank_ids": [
+     346,
+     60,
+     277,
+     496
+    ],
+    "hits": 0,
+    "vrij": 1,
+    "bank": 0.1,
+    "punten": 54.8
+   },
+   {
+    "gw": 26,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "João Pedro",
+    "aanvoerder_id": 165,
+    "vice_id": 426,
+    "elf": [
+     109,
+     4,
+     60,
+     115,
+     426,
+     480,
+     165,
+     368,
+     379,
+     346,
+     15
+    ],
+    "bank_ids": [
+     330,
+     453,
+     277,
+     496
+    ],
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.1,
+    "punten": 59.7
+   },
+   {
+    "gw": 27,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 453,
+    "elf": [
+     109,
+     115,
+     60,
+     4,
+     426,
+     453,
+     165,
+     480,
+     346,
+     15,
+     368
+    ],
+    "bank_ids": [
+     330,
+     379,
+     277,
+     496
+    ],
+    "hits": 0,
+    "vrij": 3,
+    "bank": 0.1,
+    "punten": 53.1
+   },
+   {
+    "gw": 28,
+    "chip": "wildcard",
+    "uit": [
+     "Gabriel",
+     "Ødegaard",
+     "Hill",
+     "João Pedro",
+     "Egan",
+     "Isak",
+     "Gibbs-White"
+    ],
+    "in": [
+     "Ezenwata",
+     "Groß",
+     "Van Hecke",
+     "Haaland",
+     "Silva",
+     "Wirtz",
+     "Hume"
+    ],
+    "uit_id": [
+     4,
+     15,
+     60,
+     165,
+     277,
+     379,
+     480
+    ],
+    "in_id": [
+     693,
+     124,
+     112,
+     411,
+     566,
+     366,
+     534
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     115,
+     330,
+     566,
+     109,
+     346,
+     366,
+     368,
+     453
+    ],
+    "bank_ids": [
+     534,
+     112,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 4,
+    "bank": 0.0,
+    "punten": 61.8
+   },
+   {
+    "gw": 29,
+    "chip": null,
     "uit": [],
     "in": [],
     "uit_id": [],
     "in_id": [],
     "aanvoerder": "Haaland",
     "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     366,
+     566,
+     112,
+     330,
+     496,
+     368,
+     453,
+     346,
+     124
+    ],
+    "bank_ids": [
+     115,
+     534,
+     693,
+     109
+    ],
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.1
+    "vrij": 4,
+    "bank": 0.0,
+    "punten": 58.6
    },
    {
-    "gw": 22,
-    "uit": [
-     "Ødegaard",
-     "Haaland"
-    ],
-    "in": [
-     "B.Fernandes",
-     "Calvert-Lewin"
-    ],
-    "uit_id": [
-     15,
-     411
-    ],
-    "in_id": [
+    "gw": 30,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 124,
+    "elf": [
+     411,
+     124,
      426,
+     115,
+     112,
+     109,
+     330,
+     366,
+     368,
+     453,
      346
     ],
-    "aanvoerder": "B.Fernandes",
-    "aanvoerder_id": 426,
+    "bank_ids": [
+     566,
+     534,
+     693,
+     496
+    ],
     "hits": 0,
-    "vrij": 2,
-    "bank": 4.3
+    "vrij": 5,
+    "bank": 0.0,
+    "punten": 59.2
    },
    {
-    "gw": 23,
-    "uit": [
-     "Walle Egeli"
-    ],
-    "in": [
-     "Thiago"
-    ],
-    "uit_id": [
-     321
-    ],
-    "in_id": [
-     106
-    ],
+    "gw": 31,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
-    "hits": 0,
-    "vrij": 1,
-    "bank": 0.5
-   },
-   {
-    "gw": 24,
-    "uit": [
-     "Szoboszlai"
-    ],
-    "in": [
-     "Barnes"
-    ],
-    "uit_id": [
-     368
-    ],
-    "in_id": [
+    "vice_id": 411,
+    "elf": [
+     426,
+     411,
+     366,
+     534,
+     330,
+     112,
+     109,
+     368,
+     346,
+     124,
      453
     ],
-    "aanvoerder": "B.Fernandes",
-    "aanvoerder_id": 426,
+    "bank_ids": [
+     115,
+     566,
+     693,
+     496
+    ],
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.5
+    "vrij": 5,
+    "bank": 0.0,
+    "punten": 58.1
    },
    {
-    "gw": 25,
+    "gw": 32,
+    "chip": null,
     "uit": [
-     "Van Hecke"
+     "Wirtz"
     ],
     "in": [
-     "Hincapie"
+     "Gibbs-White"
     ],
     "uit_id": [
-     112
+     366
     ],
     "in_id": [
-     9
+     480
     ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     115,
+     566,
+     112,
+     109,
+     480,
+     453,
+     368,
+     346
+    ],
+    "bank_ids": [
+     534,
+     330,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 60.3
+   },
+   {
+    "gw": 33,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
+    "vice_id": 411,
+    "elf": [
+     426,
+     411,
+     453,
+     112,
+     115,
+     566,
+     496,
+     480,
+     124,
+     346,
+     368
+    ],
+    "bank_ids": [
+     330,
+     534,
+     693,
+     109
+    ],
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.4
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 60.5
+   },
+   {
+    "gw": 34,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     566,
+     115,
+     330,
+     109,
+     346,
+     368,
+     453,
+     480
+    ],
+    "bank_ids": [
+     534,
+     112,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 59.0
+   },
+   {
+    "gw": 35,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 480,
+    "elf": [
+     411,
+     480,
+     426,
+     115,
+     566,
+     112,
+     109,
+     453,
+     124,
+     368,
+     346
+    ],
+    "bank_ids": [
+     330,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 58.3
+   },
+   {
+    "gw": 36,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     566,
+     115,
+     112,
+     109,
+     368,
+     346,
+     453,
+     480
+    ],
+    "bank_ids": [
+     330,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 57.6
+   },
+   {
+    "gw": 37,
+    "chip": null,
+    "uit": [
+     "De Cuyper",
+     "Silva"
+    ],
+    "in": [
+     "Murillo",
+     "Hall"
+    ],
+    "uit_id": [
+     115,
+     566
+    ],
+    "in_id": [
+     472,
+     449
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 480,
+    "elf": [
+     411,
+     480,
+     453,
+     330,
+     472,
+     449,
+     109,
+     426,
+     346,
+     124,
+     112
+    ],
+    "bank_ids": [
+     368,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.0,
+    "punten": 59.9
+   },
+   {
+    "gw": 38,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 411,
+    "elf": [
+     426,
+     411,
+     480,
+     449,
+     330,
+     472,
+     109,
+     453,
+     346,
+     368,
+     124
+    ],
+    "bank_ids": [
+     112,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 4,
+    "bank": 0.0,
+    "punten": 57.4
    }
   ]
  },
  "wachten": {
-  "waarde": 280.09,
+  "waarde": 455.7,
   "plan": [
    {
     "gw": 20,
+    "chip": null,
     "uit": [],
     "in": [],
     "uit_id": [],
     "in_id": [],
     "aanvoerder": "Gibbs-White",
     "aanvoerder_id": 480,
+    "vice_id": 411,
+    "elf": [
+     109,
+     112,
+     115,
+     330,
+     480,
+     124,
+     411,
+     165,
+     366,
+     368,
+     15
+    ],
+    "bank_ids": [
+     277,
+     60,
+     321,
+     496
+    ],
     "hits": 0,
     "vrij": 1,
-    "bank": 3.6
+    "bank": 3.6,
+    "punten": 59.5
    },
    {
     "gw": 21,
+    "chip": null,
     "uit": [
-     "Bogle"
-    ],
-    "in": [
-     "Gabriel"
-    ],
-    "uit_id": [
-     330
-    ],
-    "in_id": [
-     4
-    ],
-    "aanvoerder": "Haaland",
-    "aanvoerder_id": 411,
-    "hits": 0,
-    "vrij": 2,
-    "bank": 0.1
-   },
-   {
-    "gw": 22,
-    "uit": [
-     "Ødegaard",
+     "Groß",
      "Haaland"
     ],
     "in": [
      "B.Fernandes",
-     "Calvert-Lewin"
+     "Isak"
     ],
     "uit_id": [
-     15,
+     124,
      411
     ],
     "in_id": [
      426,
-     346
+     379
     ],
-    "aanvoerder": "B.Fernandes",
-    "aanvoerder_id": 426,
+    "aanvoerder": "Wirtz",
+    "aanvoerder_id": 366,
+    "vice_id": 426,
+    "elf": [
+     109,
+     60,
+     112,
+     330,
+     366,
+     426,
+     379,
+     368,
+     165,
+     15,
+     480
+    ],
+    "bank_ids": [
+     115,
+     277,
+     321,
+     496
+    ],
     "hits": 0,
     "vrij": 2,
-    "bank": 4.3
+    "bank": 4.8,
+    "punten": 60.3
    },
    {
-    "gw": 23,
+    "gw": 22,
+    "chip": null,
     "uit": [
      "Walle Egeli"
     ],
     "in": [
-     "Thiago"
+     "Calvert-Lewin"
     ],
     "uit_id": [
      321
     ],
     "in_id": [
-     106
+     346
     ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
+    "vice_id": 346,
+    "elf": [
+     109,
+     112,
+     330,
+     115,
+     426,
+     366,
+     346,
+     480,
+     368,
+     15,
+     379
+    ],
+    "bank_ids": [
+     60,
+     165,
+     277,
+     496
+    ],
     "hits": 0,
     "vrij": 1,
-    "bank": 0.5
+    "bank": 2.4,
+    "punten": 56.1
+   },
+   {
+    "gw": 23,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 366,
+    "elf": [
+     496,
+     60,
+     112,
+     330,
+     426,
+     366,
+     346,
+     368,
+     165,
+     379,
+     480
+    ],
+    "bank_ids": [
+     115,
+     15,
+     277,
+     109
+    ],
+    "hits": 0,
+    "vrij": 1,
+    "bank": 2.4,
+    "punten": 57.2
    },
    {
     "gw": 24,
+    "chip": null,
     "uit": [
-     "Szoboszlai"
+     "Van Hecke",
+     "Wirtz"
     ],
     "in": [
+     "Gabriel",
      "Barnes"
     ],
     "uit_id": [
-     368
+     112,
+     366
     ],
     "in_id": [
+     4,
      453
     ],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
+    "vice_id": 115,
+    "elf": [
+     109,
+     115,
+     4,
+     330,
+     426,
+     480,
+     165,
+     346,
+     453,
+     15,
+     368
+    ],
+    "bank_ids": [
+     60,
+     379,
+     277,
+     496
+    ],
     "hits": 0,
-    "vrij": 1,
-    "bank": 0.5
+    "vrij": 2,
+    "bank": 0.1,
+    "punten": 56.9
    },
    {
     "gw": 25,
-    "uit": [
-     "Van Hecke"
-    ],
-    "in": [
-     "Hincapie"
-    ],
-    "uit_id": [
-     112
-    ],
-    "in_id": [
-     9
-    ],
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
     "aanvoerder": "B.Fernandes",
     "aanvoerder_id": 426,
+    "vice_id": 4,
+    "elf": [
+     109,
+     4,
+     330,
+     115,
+     426,
+     480,
+     379,
+     453,
+     368,
+     15,
+     165
+    ],
+    "bank_ids": [
+     346,
+     60,
+     277,
+     496
+    ],
     "hits": 0,
     "vrij": 1,
-    "bank": 0.4
+    "bank": 0.1,
+    "punten": 54.8
+   },
+   {
+    "gw": 26,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "João Pedro",
+    "aanvoerder_id": 165,
+    "vice_id": 426,
+    "elf": [
+     109,
+     4,
+     60,
+     115,
+     426,
+     480,
+     165,
+     368,
+     379,
+     346,
+     15
+    ],
+    "bank_ids": [
+     330,
+     453,
+     277,
+     496
+    ],
+    "hits": 0,
+    "vrij": 2,
+    "bank": 0.1,
+    "punten": 59.7
+   },
+   {
+    "gw": 27,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 453,
+    "elf": [
+     109,
+     115,
+     60,
+     4,
+     426,
+     453,
+     165,
+     480,
+     346,
+     15,
+     368
+    ],
+    "bank_ids": [
+     330,
+     379,
+     277,
+     496
+    ],
+    "hits": 0,
+    "vrij": 3,
+    "bank": 0.1,
+    "punten": 53.1
+   },
+   {
+    "gw": 28,
+    "chip": "wildcard",
+    "uit": [
+     "Gabriel",
+     "Ødegaard",
+     "Hill",
+     "João Pedro",
+     "Egan",
+     "Isak",
+     "Gibbs-White"
+    ],
+    "in": [
+     "Ezenwata",
+     "Groß",
+     "Van Hecke",
+     "Haaland",
+     "Silva",
+     "Wirtz",
+     "Hume"
+    ],
+    "uit_id": [
+     4,
+     15,
+     60,
+     165,
+     277,
+     379,
+     480
+    ],
+    "in_id": [
+     693,
+     124,
+     112,
+     411,
+     566,
+     366,
+     534
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     115,
+     330,
+     566,
+     109,
+     346,
+     366,
+     368,
+     453
+    ],
+    "bank_ids": [
+     534,
+     112,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 4,
+    "bank": 0.0,
+    "punten": 61.8
+   },
+   {
+    "gw": 29,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     366,
+     566,
+     112,
+     330,
+     496,
+     368,
+     453,
+     346,
+     124
+    ],
+    "bank_ids": [
+     115,
+     534,
+     693,
+     109
+    ],
+    "hits": 0,
+    "vrij": 4,
+    "bank": 0.0,
+    "punten": 58.6
+   },
+   {
+    "gw": 30,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 124,
+    "elf": [
+     411,
+     124,
+     426,
+     115,
+     112,
+     109,
+     330,
+     366,
+     368,
+     453,
+     346
+    ],
+    "bank_ids": [
+     566,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.0,
+    "punten": 59.2
+   },
+   {
+    "gw": 31,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 411,
+    "elf": [
+     426,
+     411,
+     366,
+     534,
+     330,
+     112,
+     109,
+     368,
+     346,
+     124,
+     453
+    ],
+    "bank_ids": [
+     115,
+     566,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.0,
+    "punten": 58.1
+   },
+   {
+    "gw": 32,
+    "chip": null,
+    "uit": [
+     "Wirtz"
+    ],
+    "in": [
+     "Gibbs-White"
+    ],
+    "uit_id": [
+     366
+    ],
+    "in_id": [
+     480
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     115,
+     566,
+     112,
+     109,
+     480,
+     453,
+     368,
+     346
+    ],
+    "bank_ids": [
+     534,
+     330,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 60.3
+   },
+   {
+    "gw": 33,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 411,
+    "elf": [
+     426,
+     411,
+     453,
+     112,
+     115,
+     566,
+     496,
+     480,
+     124,
+     346,
+     368
+    ],
+    "bank_ids": [
+     330,
+     534,
+     693,
+     109
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 60.5
+   },
+   {
+    "gw": 34,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     566,
+     115,
+     330,
+     109,
+     346,
+     368,
+     453,
+     480
+    ],
+    "bank_ids": [
+     534,
+     112,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 59.0
+   },
+   {
+    "gw": 35,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 480,
+    "elf": [
+     411,
+     480,
+     426,
+     115,
+     566,
+     112,
+     109,
+     453,
+     124,
+     368,
+     346
+    ],
+    "bank_ids": [
+     330,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 58.3
+   },
+   {
+    "gw": 36,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 426,
+    "elf": [
+     411,
+     426,
+     124,
+     566,
+     115,
+     112,
+     109,
+     368,
+     346,
+     453,
+     480
+    ],
+    "bank_ids": [
+     330,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.3,
+    "punten": 57.6
+   },
+   {
+    "gw": 37,
+    "chip": null,
+    "uit": [
+     "De Cuyper",
+     "Silva"
+    ],
+    "in": [
+     "Murillo",
+     "Hall"
+    ],
+    "uit_id": [
+     115,
+     566
+    ],
+    "in_id": [
+     472,
+     449
+    ],
+    "aanvoerder": "Haaland",
+    "aanvoerder_id": 411,
+    "vice_id": 480,
+    "elf": [
+     411,
+     480,
+     453,
+     330,
+     472,
+     449,
+     109,
+     426,
+     346,
+     124,
+     112
+    ],
+    "bank_ids": [
+     368,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 5,
+    "bank": 0.0,
+    "punten": 59.9
+   },
+   {
+    "gw": 38,
+    "chip": null,
+    "uit": [],
+    "in": [],
+    "uit_id": [],
+    "in_id": [],
+    "aanvoerder": "B.Fernandes",
+    "aanvoerder_id": 426,
+    "vice_id": 411,
+    "elf": [
+     426,
+     411,
+     480,
+     449,
+     330,
+     472,
+     109,
+     453,
+     346,
+     368,
+     124
+    ],
+    "bank_ids": [
+     112,
+     534,
+     693,
+     496
+    ],
+    "hits": 0,
+    "vrij": 4,
+    "bank": 0.0,
+    "punten": 57.4
    }
   ]
  },
- "achteraf": []
+ "achteraf": [],
+ "opgeleverd": []
 }

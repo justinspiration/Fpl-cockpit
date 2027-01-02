@@ -7236,12 +7236,7 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
   </div>
     </div>
     <div class="subvak" data-sub="plan" hidden>
-    <div class="grid"><section class="card">
-      <h2><span class="dot"></span>Seizoensplan
-        <span class="tag">alternatieve plannen</span></h2>
-      <div class="body" id="solverbox"></div>
-      <div class="src" id="src-solver"></div>
-    </section></div>
+    
     </div>
     <div class="subvak" data-sub="prijzen" hidden>
     <div class="grid"><section class="card">
@@ -7296,21 +7291,6 @@ body[data-vlak=team]::before{background:radial-gradient(ellipse at 14% 0,color-m
       <div class="body" id="ideaalbox"></div>
       <div class="src" id="src-ideaal"></div>
     </section>
-      </div>
-    </div>
-    <div class="subvak" data-sub="chips" hidden>
-      <div class="grid">
-        <section class="card">
-      <h2><span class="dot"></span>Wildcard en Free Hit
-        <span class="tag">wat een chip je zou opleveren</span></h2>
-      <div class="body" id="chipteambox"></div>
-      <div class="src" id="src-chipteam"></div>
-    </section>
-        <section class="card">
-        <h2><span class="dot"></span>Chipplanner <span class="tag">alle 38 gameweeks</span></h2>
-        <div class="body" id="chips"></div>
-        <div class="src" id="src-chips"></div>
-      </section>
       </div>
     </div>
   </div>
@@ -8184,26 +8164,10 @@ function briefing(){
         raak.length>1?` · nog ${raak.length-1} ${raak.length===2?"bericht":"berichten"} over je selectie`:""}.`);
   })();
 
-  /* 7. Een chip die deze week meer waard is dan straks. */
+  /* 7. Een chip die het plan deze week wil spelen. */
   (function(){
-    const C=D.chipteams&&D.chipteams.wanneer; if(!C) return;
-    [["freehit","Free Hit"],["wildcard","Wildcard"]].forEach(([k,naam])=>{
-      const rij=(C[k]||[]).map(x=>({...x,w:x.chip-x.eigen}));
-      if(rij.length<2) return;
-      const nu=rij.find(x=>x.gw===g); if(!nu) return;
-      const beste=rij.reduce((a,b)=>b.w>a.w?b:a);
-      if(beste.gw===g&&nu.w>2)
-        voeg(nu.w,"ok","◆",
-          `<b>${naam}</b> is nu meer waard dan in de weken erna.`,
-          `+${nu.w.toFixed(1)} punten tegenover +${rij.filter(x=>x.gw!==g)
-            .reduce((a,b)=>b.w>a.w?b:a).w.toFixed(1)} op het volgende beste moment.`);
-    });
-    // Bench Boost apart: dat hangt aan de bankwaarde
-    const bw=bank.reduce((a,p)=>a+pt(p),0);
-    if(bw>=13&&!PLAN.chips[g])
-      voeg(bw-9,"ok","◆",
-        `Je bank is deze week ongewoon sterk: <b>${bw.toFixed(1)} punten</b>.`,
-        `Dat is wat een Bench Boost nu zou opleveren.`);
+    const tp=D.transferplan, r=tp&&tp.gw===g&&tp.nu&&tp.beste.plan[0];
+    if(r&&r.chip&&!PLAN.chips[g]) voeg(9,"ok","◆",`<b>${esc(tp.nu.chip.titel)}</b>.`,esc(tp.nu.chip.tekst));
   })();
 
   /* 8. Waar je in je mini-league afwijkt van de rest. */
@@ -8748,300 +8712,7 @@ function solveJS(startSquad,startBudget,gws,startVrij,opt){
   }
   return {punten:totaal,hits,zetten,pad,eind:sq,geldig:geldig&&(!DOEL||sq.some(x=>x.id===DOEL.id))};
 }
-/* ---------- seizoensplan: solver + rivalen ---------- */
-/* ---- geheugen voor het seizoensplan ----
-   De uitkomst wordt onthouden zolang de invoer niet verandert: dezelfde
-   selectie, bank, planning en uitsluitingen geven immers dezelfde wegen.
-   Een klik op een andere weg tekent dus alleen opnieuw. De berekening zelf
-   loopt in stukjes met een tekenbeurt ertussen, zodat het tabblad nooit
-   bevriest en je ziet welke strategie er aan de beurt is. */
-let SOLVER_RES=null, SOLVER_KEUS=null, SOLVER_BEZIG=null;
-function solverSleutel(){
-  try{
-    return JSON.stringify([PLANGW,
-      squadInGW(PLANGW).map(p=>p.id).sort((a,b)=>a-b),
-      budgetIn(PLANGW), vrijeTransfers(PLANGW),
-      PLAN.transfers, PLAN.chips, [...UITSLUIT].sort((a,b)=>a-b), D.gegenereerd]);
-  }catch(e){ return null; }
-}
-/* De wegen worden in stukjes berekend, met een tekenbeurt ertussen. Zo zie je
-   welke strategie er aan de beurt is in plaats van een bevroren tabblad, en
-   een klik op een andere weg tekent alleen opnieuw — rekenen is al gedaan. */
-function solverPaneel(){
-  VLAK="plan";
-  const box=$("#solverbox");
-  if(!box) return;
-  const sleutel=solverSleutel();
-  if(SOLVER_RES&&SOLVER_RES.sleutel===sleutel){ tekenPaden(box,SOLVER_RES); return; }
-  if(SOLVER_BEZIG===sleutel) return;
-  SOLVER_BEZIG=sleutel;
-  box.innerHTML='<div class="padwacht"><span class="padspin"></span><b>Wegen berekenen\u2026</b><span id="padvoortgang">startpositie</span></div>';
-  const stappen=solverStappen(sleutel);
-  let i=0;
-  const volgende=()=>{
-    if(SOLVER_BEZIG!==sleutel) return;              // planning intussen veranderd: deze reeks stopt
-    try{
-      const st=stappen[i++];
-      if(!st){ SOLVER_BEZIG=null; return; }
-      const vg=$("#padvoortgang"); if(vg) vg.textContent=st.label;
-      const uitkomst=st.doe();
-      if(uitkomst&&uitkomst.klaar){ SOLVER_RES=uitkomst.res; SOLVER_BEZIG=null; tekenPaden(box,SOLVER_RES); return; }
-      setTimeout(volgende,16);
-    }catch(e){
-      SOLVER_BEZIG=null;
-      box.innerHTML='<div class="empty">Seizoensplan kon niet berekend worden ('+String(e.message).slice(0,90)+').</div>';
-    }
-  };
-  setTimeout(volgende,30);
-}
-/* ══════════════════════════════════════════════════════════════════════
-   Seizoensplan — meerdere wegen, jij kiest
-   ══════════════════════════════════════════════════════════════════════
-   Eén "beste pad" is een mening van het rekenwerk. Managers verschillen:
-   de een wil elke week iets doen, de ander spaart voor een grote slag, een
-   derde neemt een hit als die zich terugverdient. Daarom rekent het plan
-   vier strategieën door over hetzelfde venster, tegen dezelfde lat:
-
-     Week voor week    elke week de beste vrije wissel(s), nooit een hit
-     Sparen & toeslaan eerst opsparen, dan in één keer meerdere wissels
-     Rustig            hooguit één wissel per week, alleen bij duidelijke winst
-     Met hits          ook een strafpunt-transfer als die zichzelf ruim terugverdient
-
-   Plus "niets doen": wat je huidige selectie oplevert als je alleen doet
-   wat al gepland staat. Komen twee strategieën op hetzelfde pad uit, dan
-   staat dat erbij in plaats van dat er twee keer hetzelfde staat.
-   Alle punten zijn de verwachte punten van je beste elf per
-   gameweek, aanvoerder dubbel, strafpunten er al af.                       */
-function solverStappen(sleutel){
-  const ctx={sleutel,paden:[]};
-  const stappen=[];
-  const klaarMet=fout=>({klaar:true,res:{sleutel,fout}});
-  stappen.push({label:"startpositie",doe:()=>{
-    const basisSquad=squadInGW(PLANGW);
-    if(basisSquad.length!==15) return klaarMet("Geen volledige squad.");
-    // acht gameweeks vooruit
-    const grens=PLANGW+7;
-    let gws=D.alle_gws.filter(g=>g>=PLANGW&&g<=grens).slice(0,8);
-    if(gws.length<2) gws=D.alle_gws.filter(g=>g>=PLANGW).slice(0,8);
-    if(!gws.length) return klaarMet("Het seizoen is afgelopen.");
-    const bud=budgetIn(PLANGW), vrij=vrijeTransfers(PLANGW);
-    const vrijGetal=vrij===Infinity?5:vrij;
-    const gepland0=geplandeTransfers(PLANGW);
-    /* Het pad start met je squad zoals die er na je geplande transfers
-       uitziet, met de vrije transfers die je dán nog over hebt. */
-    const vrijNa=Math.max(0,vrijGetal-gepland0.length);
-    Object.assign(ctx,{basisSquad,gws,grens,bud,vrij,vrijNa,gepland0});
-    ctx.basis=solveJS(basisSquad,bud,gws,vrijNa,{maxZet:0});
-    return null;
-  }});
-  const voeg=(sl,naam,uitleg,R)=>{ if(R) ctx.paden.push({sleutel:sl,naam,uitleg,...R}); };
-  const run=o=>solveJS(ctx.basisSquad,ctx.bud,ctx.gws,ctx.vrijNa,o);
-  stappen.push({label:"week voor week",doe:()=>{ if(ctx.fout) return null;
-    voeg("wvw","Week voor week","elke week de beste vrije wissel(s), nooit een hit",run({maxZet:3,extra:0,perZet:2.5})); return null; }});
-  stappen.push({label:"sparen en toeslaan",doe:()=>{
-    /* Eerst kijken of drie opsparen loont (een grote slag), anders twee.
-       Zo verschilt deze weg echt van week-voor-week, die zelf ook al
-       bundelt als dat beter uitkomt. */
-    let best=null, minimaal=0;
-    for(const m of [3,2]){
-      for(let w=1;w<Math.min(5,ctx.gws.length);w++){
-        const R=run({maxZet:3,extra:0,perZet:2.5,wacht:w,eersteMin:m});
-        if(!R.geldig) continue;
-        if(!best||R.punten>best.punten) best=R;
-      }
-      if(best){ minimaal=m; break; }
-    }
-    voeg("sparen","Sparen & toeslaan",minimaal===3?"drie transfers opsparen en dan in één keer een grote slag":"eerst transfers opsparen, dan in één keer meerdere wissels",best); return null; }});
-  stappen.push({label:"doelgericht",doe:()=>{
-    /* De hoogste projectie over het hele venster die je nog niet hebt, langs
-       dezelfde kwaliteitsvloer als de rest. De eerste van de beste vier die
-       binnen het venster écht binnen te halen is, wordt het doelwit. */
-    const heb=new Set(ctx.basisSquad.map(p=>p.id));
-    const somV=p=>ctx.gws.reduce((a,g)=>a+(p.gw[g]||0),0);
-    const kandidaten=D.db.filter(c=>!heb.has(c.id)&&!UITSLUIT.has(c.id)&&c.status==="a"&&(c.cpmin||0)>=70&&(c.own||0)>=1.0
-        &&somV(c)/ctx.gws.length>=posDrempel(c.p)*1.05).sort((a,b)=>somV(b)-somV(a)).slice(0,4);
-    for(const T of kandidaten){
-      const R=run({maxZet:3,extra:0,perZet:2.5,doel:T});
-      if(!R.geldig) continue;
-      voeg("doel","Doelgericht",`haalt ${T.n} zo snel mogelijk binnen, de rest daaromheen`,R);
-      break;
-    }
-    return null; }});
-  stappen.push({label:"rustig",doe:()=>{
-    voeg("rustig","Rustig","hooguit één wissel per week, alleen bij duidelijke winst",run({maxZet:1,extra:0,perZet:4.0})); return null; }});
-  stappen.push({label:"met hits",doe:()=>{
-    voeg("hits","Met hits","ook een strafpunt-transfer als die zichzelf ruim terugverdient",run({maxZet:3,extra:1,perZet:2.5})); return null; }});
-  stappen.push({label:"afronden",doe:()=>{
-    const sig=R=>R.pad.map(st=>st.gw+":"+st.acties.filter(a=>!a.gepland).map(a=>a.uit.id+">"+a.in.id).sort().join(",")).join("|");
-    const basisSig=sig(ctx.basis);
-    const gezien=new Map(); const paden=[]; const zelfde=[];
-    for(const P of ctx.paden){
-      const k=sig(P);
-      if(k===basisSig){ zelfde.push({naam:P.naam,als:"Niets doen"}); continue; }
-      if(gezien.has(k)){ zelfde.push({naam:P.naam,als:gezien.get(k)}); continue; }
-      gezien.set(k,P.naam); paden.push(P);
-    }
-    paden.sort((a,b)=>b.punten-a.punten);
-    paden.forEach(P=>{
-      P.winst=+(P.punten-ctx.basis.punten).toFixed(1);
-      let top=null;
-      const winstVan=a=>a.xi!=null?a.xi:a.w;
-      P.pad.forEach(st=>st.acties.forEach(a=>{ if(!a.gepland&&(!top||winstVan(a)>winstVan(top.a))) top={a,gw:st.gw}; }));
-      P.sleutelaankoop=top;
-    });
-    const niets={sleutel:"niets",naam:"Niets doen",uitleg:ctx.gepland0.length||Object.keys(PLAN.transfers).some(g=>+g>PLANGW)?"alleen wat je al gepland hebt; de lat voor elk pad":"transfers sparen; de lat waar elk pad tegen afgezet wordt",...ctx.basis,winst:0,sleutelaankoop:null};
-    return {klaar:true,res:{sleutel,gws:ctx.gws,bud:ctx.bud,vrij:ctx.vrij,vrijNa:ctx.vrijNa,gepland0:ctx.gepland0,
-                            basisSquad:ctx.basisSquad,basis:ctx.basis,paden,niets,zelfde}};
-  }});
-  return stappen;
-}
 const POSNAAM={GKP:"Keeper",DEF:"Verdediger",MID:"Middenvelder",FWD:"Aanvaller"};
-const POSVOLG={GKP:0,DEF:1,MID:2,FWD:3};
-function tekenPaden(box,res){
-  VLAK="plan";
-  if(res.fout){ box.innerHTML='<div class="empty">'+esc(res.fout)+'</div>'; return; }
-  const alle=res.paden.concat([res.niets]);
-  if(!alle.some(p=>p.sleutel===SOLVER_KEUS)) SOLVER_KEUS=alle[0].sleutel;
-  const P=alle.find(p=>p.sleutel===SOLVER_KEUS);
-  const gws=res.gws, laatste=gws[gws.length-1];
-  const geld=v=>"£"+v.toFixed(1)+"m";
-
-  // ── de kiezer: elke weg als kaart ──
-  const kaart=(p,i)=>{
-    const koppen=[]; p.pad.forEach(st=>st.acties.forEach(a=>{ if(!a.gepland&&!koppen.some(x=>x.id===a.in.id)) koppen.push(a.in); }));
-    const hoogste=i===0&&p.sleutel!=="niets"&&p.winst>0;
-    return `<button class="padkaart${p.sleutel===SOLVER_KEUS?" gekozen":""}${p.sleutel==="niets"?" rust":""}" role="tab" aria-selected="${p.sleutel===SOLVER_KEUS}" data-kies="${p.sleutel}">
-      ${hoogste?'<span class="pkbadge">hoogste opbrengst</span>':""}
-      <span class="pknaam"><b>${esc(p.naam)}</b><span>${esc(p.uitleg)}</span></span>
-      <span class="pkpunten"><b>${p.punten.toFixed(0)}</b><i class="${p.winst>0.05?"plus":p.winst<-0.05?"min":"nul"}">${p.winst>0?"+":""}${p.winst.toFixed(1)}</i></span>
-      <span class="pkmeta"><i>${p.zetten} transfer${p.zetten===1?"":"s"}</i><i class="${p.hits?"bad":""}">${p.hits?"\u2212"+p.hits+" strafpunten":"geen hits"}</i></span>
-      ${koppen.length?`<span class="pkkoppen">${koppen.slice(0,5).map(q=>portret(q,"mini")).join("")}${koppen.length>5?`<i>+${koppen.length-5}</i>`:""}</span>`:""}
-    </button>`;
-  };
-
-  // ── de sleutelaankoop van de gekozen weg, als speelkaart ──
-  const heroHtml=(()=>{
-    const S=P.sleutelaankoop; if(!S) return "";
-    const a=S.a, p=a.in, k=shirtKleur(p.t), g=S.gw;
-    const rest=gws.filter(x=>x>=g), n=rest.length;
-    const cel=(D.ticker.find(t=>t.team===p.t)||{}).cellen||{};
-    const strook=D.alle_gws.filter(x=>x>=g).slice(0,5).map(gg=>{const cs=cel[gg]||[];
-      return cs.length?`<i class="c${cs[0].fdr}${cs[0].h?"":" uit"}" title="GW${gg}: ${esc(cs[0].opp)} ${cs[0].h?"thuis":"uit"}">${esc(cs[0].h?cs[0].opp:cs[0].opp.toLowerCase())}</i>`:'<i class="e"></i>';}).join("");
-    return `<section class="doelwit padhero${p.code?" metfoto":""}" style="--k1:${k.hoofd};--k2:${k.acc}">
-      <div class="dwtekst">
-        <span class="dwkop">Sleutelaankoop van dit pad \u00b7 GW${g}</span>
-        <span class="dwclub">${clubTegel(p.t,"klein")}<span>${esc(clubNaam(p.t))} \u00b7 ${POSNAAM[p.p]||p.p}</span></span>
-        <b class="dwnaam">${esc(p.n)}</b>
-        <div class="dwcijfers">
-          <span><b>${somGW(p,g,n).toFixed(1)}</b><i>punten GW${g}\u2013${rest[n-1]}</i></span>
-          <span><b>${geld(p.c)}</b><i>prijs</i></span>
-          <span><b>${p.cpmin?p.cpmin+"'":"\u2014"}</b><i>verwacht per duel</i></span>
-          <span><b>${(p.own||0).toFixed(1)}%</b><i>eigendom</i></span>
-        </div>
-        <div class="dwstrook">${strook}</div>
-        <div class="dwwissel">${portret(a.uit)}<span class="dwwt"><i>eruit in GW${g}</i><b>${esc(a.uit.n)}</b><span>${somGW(a.uit,g,n).toFixed(1)} punten \u00b7 ${geld(verkoopPrijsVan(a.uit))}</span></span>
-          <span class="dwplus">+${(a.xi!=null?a.xi:a.w).toFixed(1)}</span>
-          <span class="dwwt rechts"><i>erin</i><b>${esc(p.n)}</b><span>winst voor je elf over de ${a.n||4} weken erna</span></span></div>
-        <div class="dwacties">
-          <button class="rtplan" data-padplan="${P.sleutel}">${ik("vink",14)}Plan dit pad</button>
-          <button class="rtsluit dwsluit" data-sluit="${p.id}">${ik("sluit",12)}niet mijn type</button>
-          <button class="knop" data-dwsp="${p.id}">${ik("oog",14)}Spelerpagina</button>
-        </div>
-      </div>
-      ${p.code?`<div class="dwfoto"><img alt="" decoding="async" draggable="false" src="${spelerFoto(p,"500x500")}" data-alt="${fotoAlt(p,spelerFoto(p,"500x500"))}" onerror="fotoFout(this)"></div>`:""}
-      <span class="dwwater">${esc(p.t)}</span>
-    </section>`;
-  })();
-
-  // ── de tijdlijn: per gameweek wat er gebeurt en wat het oplevert ──
-  const basisPad=res.basis.pad;
-  const rijen=P.pad.map((st,i)=>{
-    const b=basisPad[i]; const delta=b?st.sc-b.sc:0;
-    const deltaHtml=P.sleutel==="niets"
-      ?`<span class="stapdelta nul" title="GW${st.gw}: ${st.sc.toFixed(1)} punten met je huidige selectie">${st.sc.toFixed(0)}</span>`
-      :`<span class="stapdelta ${delta>0.05?"plus":delta<-0.05?"min":"nul"}" title="GW${st.gw}: ${st.sc.toFixed(1)} punten tegen ${b?b.sc.toFixed(1):"\u2014"} als je niets doet${st.winst?`; deze wissels samen +${st.winst.toFixed(1)} over de vier weken erna`:""}">${delta>0?"+":""}${delta.toFixed(1)}</span>`;
-    if(st.chip) return `<div class="stap rust chipweek"><span class="gwl">GW${st.gw}</span>
-        <span class="wat">${esc(st.chip)} gepland \u2014 deze week laat het plan met rust${st.chip==="Wildcard"?"; de beste wildcard-selectie staat onder Assistent \u203a Chipteams":""}</span>
-        ${deltaHtml}<span class="kost" style="color:var(--fg-3)">${st.vrijNa} vrij</span></div>`;
-    if(!st.acties.length){
-      const n=st.vrijNa;
-      if(st.verspild) return `<div class="stap rust verspild"><span class="gwl">GW${st.gw}</span>
-        <span class="wat" style="color:var(--warn)">Je zit op het maximum van 5 opgespaarde transfers \u2014 de transfer van deze week vervalt</span>
-        ${deltaHtml}<span class="kost" style="color:var(--warn)">\u22121 vrij</span></div>`;
-      const doel=st.spaartVoor;
-      return `<div class="stap rust"><span class="gwl">GW${st.gw}</span>
-        <span class="wat" style="color:var(--fg-3)">Bewaar je transfer \u2014 dan heb je er ${n}${n===5?" en zit je aan het maximum":""}${
-          doel?`<i class="spaardoel">sparen voor GW${doel.gw}: ${doel.wie.map(esc).join(" + ")}</i>`:""}</span>
-        ${deltaHtml}<span class="kost" style="color:var(--fg-3)">${n} vrij</span></div>`;
-    }
-    return st.acties.map((a,j)=>`<div class="stap actie${a.gepland?" gepland":""}"><span class="gwl">GW${st.gw}</span>
-      <span class="wat">
-        <span class="wie uit">${portret(a.uit,"klein")}<span class="wienaam"><b>${esc(a.uit.n)}</b><small>${geld(verkoopPrijsVan(a.uit))}${a.uit.cpmin?` \u00b7 ${a.uit.cpmin}'`:""}</small></span></span>
-        <span class="pijl" title="${a.gepland?"staat al in je planning":(a.xi!=null?a.xi:a.w)<0?"levert zelf minder op, maar maakt geld vrij voor de andere wissel":`winst voor je elf over de ${a.n||4} weken erna, deze wissel alleen`}">${ik("pijlRechts",15)}${a.gepland?"":(()=>{const v=a.xi!=null?a.xi:a.w; return `<i class="${v<0?"min":""}">${v>0?"+":v<0?"\u2212":"\u00b1"}${Math.abs(v).toFixed(1)}</i>`;})()}</span>
-        <span class="wie in">${portret(a.in,"klein")}<span class="wienaam"><b>${esc(a.in.n)}</b><small>${geld(a.in.c)}${a.in.cpmin?` \u00b7 ${a.in.cpmin}'`:""}${a.gepland?" \u00b7 al gepland":""}</small></span></span>
-        ${a.gepland?"":`<button class="rtsluit" data-sluit="${a.in.id}" title="${esc(a.in.n)} nooit meer voorstellen">${ik("sluit",12)}sluit uit</button>`}
-      </span>
-      ${j===0?deltaHtml:"<span></span>"}
-      ${j===0?`<span class="kost${st.hit?" hit":""}">${st.hit?"\u2212"+st.hit:(st.vrijNa+" vrij")}</span>`:"<span></span>"}</div>`).join("");
-  });
-
-  // ── de selectie aan het eind van de weg ──
-  const nieuwIds=new Set(); P.pad.forEach(st=>st.acties.forEach(a=>nieuwIds.add(a.in.id)));
-  const eind=P.eind.slice().sort((a,b)=>(POSVOLG[a.p]-POSVOLG[b.p])||(somGW(b,gws[0],gws.length)-somGW(a,gws[0],gws.length)));
-  const eindHtml=`<div class="padeind"><div class="lbl">Je selectie na dit pad \u00b7 GW${laatste}${nieuwIds.size?` \u00b7 <span style="color:var(--good)">${nieuwIds.size} nieuw</span>`:""}</div>
-    <div class="padeindrij">${eind.map(p=>`<span class="pes${nieuwIds.has(p.id)?" nieuw":""}" data-dwsp="${p.id}" title="${esc(p.n)} \u00b7 ${esc(p.t)} \u00b7 ${geld(p.c)}">${portret(p,"klein")}<b>${esc(p.n)}</b></span>`).join("")}</div></div>`;
-
-  const uitgesloten=[...UITSLUIT].map(id=>D.db.find(p=>p.id===id)).filter(Boolean);
-  let h=`<section class="paden">
-    <div class="padenkop"><b>Wegen naar GW${laatste}</b>
-      <span>${gws.length} gameweeks vanaf GW${gws[0]} \u00b7 ${res.vrij===Infinity?"onbeperkt":res.vrijNa} vrije transfer${res.vrijNa===1?"":"s"} \u00b7 ${geld(res.bud)} in de bank \u00b7 punten = je beste elf per week, aanvoerder dubbel, strafpunten er al af</span></div>`;
-  if(res.gepland0.length||Object.keys(PLAN.chips).length){
-    h+=`<div class="ins" style="border-color:var(--t-plan);margin-bottom:11px">
-      <h4><span class="tagje">jouw planning telt mee</span></h4>
-      <p>Elke weg start vanaf <b>gameweek ${PLANGW}</b> met je squad zoals die er dan uitziet:
-      ${res.gepland0.length?`inclusief ${res.gepland0.length} geplande transfer${res.gepland0.length>1?"s":""} in GW${PLANGW}`:"zonder geplande transfers"}${
-      res.gepland0.length?` \u2014 die ${res.gepland0.length===1?"is":"zijn"} van je vrije transfers afgetrokken, dus je hebt er nog <b>${res.vrijNa}</b> over${
-        res.vrijNa===0?" en elke extra wissel in GW"+PLANGW+" kost 4 punten":""}`:""}${
-      Object.keys(PLAN.chips).length?`, en je chipplan (${Object.entries(PLAN.chips).map(([g,c])=>`GW${g}: ${esc(c)}`).join(", ")})`:""}.
-      Wijzig je iets in je team, dan rekenen alle wegen zich meteen opnieuw.</p></div>`;
-  }
-  h+=`<div class="padkiezer" role="tablist">${alle.map(kaart).join("")}</div>`;
-  if(res.zelfde.length) h+=`<div class="padzelfde">${res.zelfde.map(z=>`<span>${esc(z.naam)} komt uit op hetzelfde als <b>${esc(z.als)}</b></span>`).join("")}</div>`;
-  h+=`<div class="padinhoud">
-    <div class="padinhoudkop"><b>${esc(P.naam)}</b><span>${esc(P.uitleg)}</span>
-      <span class="padtotaal">${P.punten.toFixed(0)} punten${P.sleutel!=="niets"?` \u00b7 <b class="${P.winst>=0?"plus":"min"}">${P.winst>0?"+":""}${P.winst.toFixed(1)}</b> t.o.v. niets doen`:` over GW${gws[0]}\u2013${laatste}`}</span></div>
-    ${heroHtml}
-    ${P.sleutel==="niets"?`<p class="rtuitleg" style="padding:0 4px 10px">Dit is de lat. ${res.paden[0]?`De beste weg levert <b style="color:var(--good)">+${res.paden[0].winst.toFixed(1)}</b> punt meer op over GW${gws[0]}\u2013${laatste}. Is dat weinig, dan is sparen de betere zet: een gespaarde transfer is volgende week meer waard.`:"Geen enkele wissel haalt de lat \u2014 met deze selectie is sparen de beste zet."}</p>`:""}
-    <div class="padtijdlijn">${rijen.join("")}</div>
-    ${eindHtml}
-  </div>`;
-  if(uitgesloten.length) h+=`<div class="rtuitgesloten"><span>Uitgesloten:</span>${uitgesloten.map(p=>`<button data-terug="${p.id}">${esc(p.n)} ${ik("sluit",10)}</button>`).join("")}</div>`;
-  h+=`<div class="legend padnotes"><span>Elke weg respecteert de transferregels: 1 gratis per week, maximaal 5 sparen, \u22124 per extra. Binnenkomers zijn beschikbare basisspelers (\u226570 verwachte minuten, \u22651% eigendom) die boven het gemiddelde van hun positie draaien; wie je uitsluit komt in geen enkele weg meer voor.</span>
-    <span>Winst per wissel = wat je beste elf erdoor wint over de vier weken erna; het getal per gameweek is het verschil met niets doen.</span></div></section>`;
-  box.innerHTML=h;
-  box.querySelectorAll("[data-kies]").forEach(b=>b.onclick=()=>{ SOLVER_KEUS=b.dataset.kies; tekenPaden(box,res); });
-  box.querySelectorAll("[data-dwsp]").forEach(b=>b.onclick=e=>{ if(e.target.closest("[data-sluit],[data-padplan]")) return; openProfiel(+b.dataset.dwsp); });
-  box.querySelectorAll("[data-sluit]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); sluitUit(+b.dataset.sluit,true); });
-  box.querySelectorAll("[data-terug]").forEach(b=>b.onclick=()=>sluitUit(+b.dataset.terug,false));
-  box.querySelectorAll("[data-padplan]").forEach(b=>b.onclick=()=>{
-    const Q=alle.find(x=>x.sleutel===b.dataset.padplan); if(!Q) return;
-    let n=0;
-    Q.pad.forEach(st=>st.acties.forEach(a=>{
-      if(a.gepland) return;
-      PLAN.transfers[st.gw]=(PLAN.transfers[st.gw]||[]).filter(t=>t.uit!==a.uit.id);
-      PLAN.transfers[st.gw].push(transferRecord(a.uit.id,a.in.id)); n++;
-    }));
-    if(!n) return;
-    markeerVuil();
-    statusUit(`Weg "${Q.naam}" gepland: ${n} transfer${n===1?"":"s"} in je planning gezet`,true);
-    tekenAlles();
-  });
-  bron("#src-solver",[
-    {label:"verwachte punten per speler",bron:"ons rekenmodel",calc:1},
-    {label:"transferregels",bron:"offici\u00eble FPL-regels",url:"https://fantasy.premierleague.com/help/rules"},
-    {label:"berekening",bron:"live in je browser, op basis van je actuele planning",calc:1}]);
-}
-
 function rivalenPaneel(){
   VLAK="plan";
   const box=$("#rivalen"), L=D.league;
@@ -12710,8 +12381,6 @@ const BLOKKEN=[
   {id:"rotatie",   naam:"Rotatiedruk",      hint:"Europees programma",   breed:2, bron:"#rotbox"},
   {id:"prijzen",   naam:"Prijzen",          hint:"stijgers & dalers",    breed:1, bron:"#prijzen"},
   {id:"markt",     naam:"Transfermarkt",    hint:"meest gekocht",        breed:1, bron:"#marktbox"},
-  {id:"chips",     naam:"Chipplanner",      hint:"alle 38 gameweeks",    breed:2, bron:"#chips"},
-  {id:"solver",    naam:"Seizoensplan",     hint:"wegen door de komende gameweeks", breed:2, bron:"#solverbox"},
   {id:"vergelijk", naam:"Speler tegen speler", hint:"alle assen",        breed:2, bron:"#vglbox"},
   {id:"league",    naam:"Mini-league",      hint:"jouw tien",            breed:1, bron:"#mlbox"},
   {id:"wereld",    naam:"De wereld",        hint:"waar de massa zit",    breed:1, bron:"#wereldbox"},
@@ -12745,7 +12414,7 @@ function mijnpagina(){
   // Alleen de bronpanelen tekenen die je daadwerkelijk hebt gekozen. Alle
   // zestien tekenen kostte een kwart seconde, ook als er vier blokken stonden.
   const tekenaar={teamscore, captain, advies, nieuws, watch:watchlist, radar, ideaal,
-    doel, versies, rotatie:rotatiePaneel, prijzen, markt, chips, solver:solverPaneel,
+    doel, versies, rotatie:rotatiePaneel, prijzen, markt,
     vergelijk, league:leagues, wereld:leagues, squad};
   const gedaan=new Set();
   MP.forEach(({id})=>{
@@ -12937,6 +12606,9 @@ document.addEventListener("click",e=>{
 
 /* Spring naar een pagina én naar het juiste onderdeel daarbinnen. */
 function gaNaarSub(paneel,sub){
+  // Chips en transfers zijn één advies (transferplan.py); de losse pagina's bestaan niet meer.
+  if(paneel==="assistent"&&sub==="chips"){ paneel="transfers"; sub="plan"; }
+  if(paneel==="transfers"&&sub==="plan"&&!SUBTABS.transfers.some(x=>x[0]==="plan")) sub="advies";
   if(sub&&SUBTABS[paneel]){ SUBKEUS[paneel]=sub;
     try{ localStorage.setItem(SUBS,JSON.stringify(SUBKEUS)); }catch(e){} }
   gaNaar(paneel);
@@ -13896,163 +13568,6 @@ function live(){
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   Chipteams — wat een wildcard of free hit je zou opleveren
-
-   De twee chips lossen een ander probleem op:
-
-     Free Hit  geldt EEN gameweek en verdwijnt daarna. Fixtures verderop doen
-               er niet toe, dus mag het team volledig op die ene week gericht
-               zijn — inclusief spelers die je daarna nooit zou willen hebben.
-
-     Wildcard  blijft staan. Optimaliseren op een enkele week is hier juist
-               fout: je koopt dan spelers met een makkelijke openingsweek en
-               een beroerd programma daarna.
-
-   Daarom rekent de bouwer drie varianten door en zie je van elke het verloop
-   per gameweek, niet alleen het totaal.
-   ══════════════════════════════════════════════════════════════════════ */
-let CHIPKEUS="wildcard5";
-/* ══════════════════════════════════════════════════════════════════════
-   Wildcard en Free Hit — welke week, en met welk team
-   ══════════════════════════════════════════════════════════════════════
-   Hier zat een fout die alle getallen op deze pagina waardeloos maakte. Het
-   paneel adviseerde bijvoorbeeld gameweek 4, maar toonde het team dat voor
-   gameweek 1 was gebouwd, met de verwachte punten van gameweek 1. Twee
-   getallen die niets met elkaar te maken hadden.
-
-   Nu wordt per kandidaat-gameweek een eigen team gebouwd en bewaard. Kies je
-   een week, dan zie je het team dat je DIE week zou neerzetten, met de punten
-   van DIE week. Klikken op een balk verandert allebei tegelijk.            */
-let CTGW=null;                       // gekozen gameweek; null = de beste
-function chipteams(){
-  VLAK="plan";
-  const box=$("#chipteambox"); if(!box) return;
-  const C=D.chipteams;
-  const W=C&&C.wanneer;
-  if(!C||C.fout||!W){
-    box.innerHTML=`<div class="empty"><b>Geen chipteams berekend.</b>${
-      C&&C.fout?` ${esc(C.fout)}`:""}</div>`; return;
-  }
-  // Een chip die deze seizoenshelft al op is, is geen keuze meer: dan opent
-  // het vak op de andere, en de knop van de gebruikte krijgt dat te zien.
-  const wcOp=chipOp("Wildcard",PLANGW), fhOp=chipOp("Free Hit",PLANGW);
-  if(wcOp&&!fhOp&&CHIPKEUS!=="freehit") CHIPKEUS="freehit";
-  if(fhOp&&!wcOp&&CHIPKEUS==="freehit") CHIPKEUS="wildcard5";
-  const soort=CHIPKEUS==="freehit"?"freehit":"wildcard";
-  const rijen=(W[soort]||[]).map(x=>({...x,winst:+(x.chip-x.eigen).toFixed(1)}));
-  if(!rijen.length){ box.innerHTML='<div class="empty"><b>Geen tijdstippen berekend.</b></div>'; return; }
-
-  const beste=rijen.reduce((a,b)=>b.winst>a.winst?b:a);
-  const nu=rijen[0];
-  const gekozen=rijen.find(r=>r.gw===CTGW)||beste;
-  const t=gekozen.team||{};
-  const spelers=t.spelers||[];
-  const mijnIds=new Set(squadInGW(PLANGW).map(p=>p.id));
-  const venster=gekozen.venster?`GW${gekozen.venster[0]}–${gekozen.venster[1]}`:`GW${gekozen.gw}`;
-  const anders=spelers.filter(p=>!mijnIds.has(p.id)).length;
-  const mx=Math.max(...rijen.map(x=>Math.abs(x.winst)),1);
-
-
-  const kaartje=p=>{const k=shirtKleur(p.t); const heb=mijnIds.has(p.id);
-    const d=D.db.find(x=>x.id===p.id)||{};
-    return `<button class="drkaart${heb?" heb":""}${p.id===t.cap?" cap":""}${d.code?" metfoto":""}" data-sp="${p.id}" style="--k1:${k.hoofd};--k2:${k.acc}"
-        title="${esc(p.n)} — ${esc(p.t)} · £${p.c.toFixed(1)}m · ${p.xp.toFixed(1)} punten in GW${gekozen.gw}">
-      <span class="drfoto"><span class="drshirt" style="background:linear-gradient(155deg,${k.hoofd},${k.acc})"></span>${
-        d.code?`<img alt="" decoding="async" draggable="false" src="${spelerFoto(d,"110x140")}" data-alt="${fotoAlt(d,spelerFoto(d,"110x140"))}" onerror="fotoFout(this)">`:""}
-        <i class="drclub">${esc(p.t)}</i>${p.id===t.cap?'<i class="drcap">C</i>':""}</span>
-      <b>${esc(p.n)}</b>
-      <span class="drmeta"><span class="pr">£${p.c.toFixed(1)}m</span></span>
-      <span class="pt">${p.xp.toFixed(1)}<i class="perm">GW${gekozen.gw}</i></span>
-      ${heb?'<i class="vink">✓</i>':""}</button>`;};
-
-  const basis=spelers.filter(p=>p.basis);
-  const bank=spelers.filter(p=>!p.basis);
-  const linies=["GKP","DEF","MID","FWD"].map(pos=>{
-    const r=basis.filter(p=>p.p===pos).sort((a,b)=>b.xp-a.xp);
-    return r.length?`<div class="drlinie">${r.map(kaartje).join("")}</div>`:"";}).join("");
-
-  box.innerHTML=`
-    <div class="ctkeus">
-      <button data-ct="freehit" aria-pressed="${soort==="freehit"}" class="${fhOp?"chipop":""}">
-        <b>Free Hit</b><span>${fhOp?`gebruikt in GW${chipGebruiktIn("Free Hit")[0].gw}`:"één gameweek"}</span></button>
-      <button data-ct="wildcard5" aria-pressed="${soort==="wildcard"}" class="${wcOp?"chipop":""}">
-        <b>Wildcard</b><span>${wcOp?`gebruikt in GW${chipGebruiktIn("Wildcard")[0].gw} · tweede vanaf GW20`:"vijf gameweeks"}</span></button>
-    </div>
-
-    <div class="ctwanneer">
-      <div class="ctwkop">
-        <div>
-          <span class="ctwl">Beste moment van GW${C._venster[0]} tot GW${C._venster[1]}</span>
-          <b>${beste.gw===nu.gw?`Nu, in gameweek ${nu.gw}`:`Wachten tot gameweek ${beste.gw}`}</b>
-          <span class="ctwsub">${beste.gw===nu.gw
-            ? `Dit is het beste moment in het venster: +${beste.winst.toFixed(1)} punten.`
-            : `Daar levert hij +${beste.winst.toFixed(1)} op tegenover +${nu.winst.toFixed(1)} als je hem nu speelt — ${(beste.winst-nu.winst).toFixed(1)} punt verschil.`}</span>
-        </div>
-        <div class="ctwgetal"><b>${beste.winst>0?"+":""}${beste.winst.toFixed(1)}</b><span>GW${beste.gw}</span></div>
-      </div>
-      <div class="ctwbalken">${rijen.map(x=>`
-        <button class="ctwb${x.gw===beste.gw?" top":""}${x.gw===gekozen.gw?" gekozen":""}"
-          data-ctgw="${x.gw}"
-          title="Chip in GW${x.gw}: ${x.chip.toFixed(1)} tegenover ${x.eigen.toFixed(1)} als je normaal doortransfert">
-          <i style="height:${Math.max(5,Math.abs(x.winst)/mx*100)}%" class="${x.winst<0?"neg":""}"></i>
-          <em>${x.winst>0?"+":""}${x.winst.toFixed(1)}</em><span>${x.gw}</span></button>`).join("")}</div>
-      <p class="ctwuit">${soort==="freehit"
-        ? "Een Free Hit is het meest waard in de week waarin jouw elftal het verst achterloopt op wat er te koop is — meestal een blank gameweek of een ronde met veel zware duels."
-        : `Een Wildcard is het meest waard vlak voordat je programma verslechtert. Vergeleken wordt met wat je <b>${
-            C._basis==="met normale transfers"?"met je gewone vrije transfers":"zonder transfers"}</b> zou halen over dezelfde vijf weken, niet met een bevroren team — anders lijkt elke wildcard veel meer waard dan hij is. Een min betekent dus: hier koopt de chip je niets wat je normaal ook zou bereiken.`}
-        Budget £${C._budget}m.</p>
-    </div>
-
-    <div class="ctteamkop">
-      <h5>Het team voor gameweek ${gekozen.gw}${gekozen.venster?`, gebouwd voor ${venster}`:""}</h5>
-      <span class="cttag">${t.formatie||""} · ${anders} van de 15 heb je nu niet · £${
-        spelers.reduce((a,p)=>a+p.c,0).toFixed(1)}m</span>
-    </div>
-    <div class="ctkern">
-      <div class="ctk"><span class="l">Met de chip</span><b>${gekozen.chip.toFixed(1)}</b>
-        <i>punten over ${venster}</i></div>
-      <div class="ctk"><span class="l">Zonder</span><b>${gekozen.eigen.toFixed(1)}</b>
-        <i>${C._basis}</i></div>
-      <div class="ctk"><span class="l">Verschil</span>
-        <b style="color:${gekozen.winst>0?"var(--good)":"var(--bad)"}">${
-          gekozen.winst>0?"+":""}${gekozen.winst.toFixed(1)}</b>
-        <i>${gekozen.winst>0?"zoveel levert de chip op":"de chip levert hier niets op"}</i></div>
-      <div class="ctk"><span class="l">Aanvoerder</span>
-        <b>${esc((spelers.find(p=>p.id===t.cap)||{}).n||"—")}</b>
-        <i>${((spelers.find(p=>p.id===t.cap)||{}).xp||0).toFixed(1)} in GW${gekozen.gw}</i></div>
-    </div>
-
-    <div class="drveld">${linies}
-      ${bank.length?`<div class="drbank"><span class="btitel">BANK</span>
-        <div class="drlinie">${bank.sort((a,b)=>b.xp-a.xp).map(kaartje).join("")}</div></div>`:""}
-    </div>
-    <p class="ctuit">De punten bij elke speler zijn die van <b>gameweek ${gekozen.gw}</b> —
-      de week waarover dit advies gaat. ${soort==="freehit"
-        ? "Een Free Hit geldt precies die ene week en verdwijnt daarna, dus dit team mag volledig op die week gericht zijn, ook als het programma erna slecht is."
-        : `Een Wildcard blijft staan, dus deze vijftien zijn gekozen op ${venster} samen. Klik een andere balk om te zien wat je in een andere week zou neerzetten.`}
-      Klik een speler om zijn pagina te openen.</p>`;
-
-  box.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{
-    CHIPKEUS=b.dataset.ct; CTGW=null; chipteams();});
-  box.querySelectorAll("[data-ctgw]").forEach(b=>b.onclick=()=>{
-    CTGW=+b.dataset.ctgw; chipteams();});
-
-  bron("#src-chipteam",[
-    {label:"verwachte punten per speler per gameweek",
-     bron:"ons rekenmodel",calc:1},
-    {label:"selectie van 15 binnen alle regels",
-     bron:"bouwer.py — exact per positie, daarna samengevoegd met de clubregel",calc:1},
-    {label:"bankgeld naar de basis verschoven",
-     bron:"xi_opt.py — de bouwer telt vijftien, je stelt er elf op; deze pas ruilt tot de echte score niet meer stijgt",calc:1},
-    {label:"beste elftal en aanvoerder per week",
-     bron:"solver.py beste_xi — 1 keeper, 3-5 verdedigers, 2-5 middenvelders, 1-3 aanvallers, aanvoerder dubbel",calc:1},
-    {label:"vergelijking zonder chip",
-     bron:C._basis==="met normale transfers"
-       ? "solver.py — het beste pad met je gewone vrije transfers over dezelfde weken"
-       : "je huidige selectie zonder transfers",calc:1}]);
-}
-
-/* ══════════════════════════════════════════════════════════════════════
    De analist — waar de lagen samenkomen
 
    Elk paneel in dit dashboard toont één laag: projecties, odds, rotatiedruk,
@@ -14301,7 +13816,8 @@ function vastAdvies(G){
 }
 function adviesRegel(G){
   const a=vastAdvies(G);
-  return a?`<div class="briefing"><b>Advies voor gameweek ${G}</b><div class="anregel">${ik("wissel",17)}<span>${esc(a.advies)}</span></div></div>`:"";
+  return a?`<div class="briefing"><b>Advies voor gameweek ${G}</b>${a.nu?[["wissel","transfer"],["beker","chip"],["vonk","aanvoerder"]].map(([i,k])=>
+    `<div class="anregel">${ik(i,17)}<span>${esc(a.nu[k].titel)}. ${esc(a.nu[k].tekst)}</span></div>`).join(""):`<div class="anregel">${ik("wissel",17)}<span>${esc(a.advies)}</span></div>`}</div>`:"";
 }
 function beslissingen(G){
   const lijst=squadInGW(G), xi=lijst.filter(p=>p.slot<=11), bank=lijst.filter(p=>p.slot>11);
@@ -14312,8 +13828,10 @@ function beslissingen(G){
 
   // 1. aanvoerder
   const kand=xi.filter(p=>p.p!=="GKP"&&p.status==="a").map(p=>({p,x:p.gw[G]||0})).sort((a,b)=>b.x-a.x).slice(0,3);
+  const plan0=D.transferplan&&D.transferplan.gw===G&&D.transferplan.nu?D.transferplan:null;
+  const planCap=plan0&&xi.find(p=>p.id===plan0.nu.aanvoerder.id);
   if(kand.length){
-    const {p}=kand[0];
+    const {p}=planCap?{p:planCap}:kand[0];
     regel("vonk","Geef de band aan "+spnm(p),Number.isFinite(p.gw[G])?(p.gw[G]*2).toFixed(1)+" xP":"—","Dashboard · inclusief dubbele punten");
   }
 
@@ -14345,9 +13863,10 @@ function beslissingen(G){
   const tcBest=gws.map(g=>({g,v:Math.max(0,...lijst.filter(p=>p.p!=="GKP").map(p=>p.gw[g]||0))})).sort((a,b)=>b.v-a.v)[0];
   const chipsOp=(D.chips_gebruikt||[]).filter(c=>c.helft===helftVan(G)).map(c=>c.naam);
   const bbOp=chipsOp.includes("bboost"), tcOp=chipsOp.includes("3xc");
-  const tc=!tcOp&&tcBest.g===G&&tcNu>=8, bb=!bbOp&&bbBest.g===G&&bbNu>=14;
+  const tc=!plan0&&!tcOp&&tcBest.g===G&&tcNu>=8, bb=!plan0&&!bbOp&&bbBest.g===G&&bbNu>=14;
   const actie=[tc&&"Triple Captain",bb&&"Bench Boost"].filter(Boolean).join(" of ");
-  regel("beker",actie?"Overweeg "+actie:"Geen chip deze week",
+  if(plan0) regel("beker",esc(plan0.nu.chip.titel),"—","Transferplan · "+plan0.nu.chip.tekst);
+  else regel("beker",actie?"Overweeg "+actie:"Geen chip deze week",
     actie?"+"+Math.max(tc?tcNu:0,bb?bbNu:0).toFixed(1)+" xP":"—",
     "FPL-chipgebruik en dashboardprojecties"+(PLAN.chips[G]?" · gepland "+PLAN.chips[G]:""));
   return `<div class="briefing"><b>Gameweek ${G}</b>${veld.join("")}</div>`;
@@ -15191,14 +14710,14 @@ function tekenChipbalk(){
 function paneelTekenen(t){
   if(GETEKEND[t]) return;
   if(t==="assistent"){ tekenSub("assistent");
-    analist(); captain(); droomelftal(); ideaal(); chips(); chipteams(); }
+    analist(); captain(); droomelftal(); ideaal(); }
   else if(t==="research"){ tekenSub("research");
     researchHud(); profiel(); research(); notities(); standPaneel(); clubs(); dbDraw(); vergelijk(); inzichten(); radar(); signalen(); herkomst();
     ticker(); rotatiePaneel(); }
   else if(t==="overzicht") nieuws();
   else if(t==="leagues"){ tekenSub("leagues"); rivalenPaneel(); leagues(); live(); awards(); awardsPaneel(); leagueArchief(); puntenrace(); }
   else if(t==="mijnpagina") mijnpagina();
-  else if(t==="transfers"){ tekenSub("transfers"); liniePaneel(); advies(); solverPaneel(); prijzen(); markt(); }
+  else if(t==="transfers"){ tekenSub("transfers"); liniePaneel(); advies(); prijzen(); markt(); }
   GETEKEND[t]=true;
 }
 /* ---- Mijn pagina: echte panelen lenen in plaats van kopiëren ----
@@ -15335,10 +14854,9 @@ setTimeout(()=>{ for(const p in SUBTABS){
 } },0);
 const SUBTABS={
   transfers:[["advies","Voorstellen","wie erin, wie eruit"],
-             ["plan","Seizoensplan","meerdere gameweeks vooruit"],
              ["prijzen","Prijzen","stijgers & dalers"]],
   assistent:[["nu","Wat nu","de analist"],["cap","Aanvoerder","je captainkeuze"],
-             ["droom","Droomelftal","het maximum"],["chips","Chips","wanneer inzetten"]],
+             ["droom","Droomelftal","het maximum"]],
   /* Speler en Vergelijken staan vooraan: dat zijn de twee waar je het vaakst
      bent. De spelerpagina was een eigen hoofdtabblad, maar dat kostte een van de
      elf plekken in de balk voor iets dat inhoudelijk research is. */
@@ -17085,7 +16603,7 @@ const UITS="fplcockpit_uitsluit_v1";
 let UITSLUIT=new Set();
 try{ UITSLUIT=new Set(JSON.parse(localStorage.getItem(UITS)||"[]").filter(id=>D.db.some(p=>p.id===id))); }catch(e){}
 function bewaarUitsluit(){ try{ localStorage.setItem(UITS,JSON.stringify([...UITSLUIT])); }catch(e){} }
-function sluitUit(id,aan){ if(aan) UITSLUIT.add(id); else UITSLUIT.delete(id); bewaarUitsluit(); advies(); if(typeof analist==="function") analist(); if($("#solverbox")) solverPaneel(); }
+function sluitUit(id,aan){ if(aan) UITSLUIT.add(id); else UITSLUIT.delete(id); bewaarUitsluit(); advies(); if(typeof analist==="function") analist(); }
 
 const VASTE_SPELERS=[];       // namen in kleine letters; nu niemand (Justin, 1 januari 2027)
 /* Justins vaste regels (AGENTS.md), overal dezelfde: wie fit is en vast staat gaat
@@ -17647,87 +17165,6 @@ function advies(){
     {label:"winst",bron:"verschil in xP vanaf GW"+PLANGW+" over "+HZ+" GW",calc:1}]);
 }
 
-/* ---------- chipplanner: twee aparte sets ---------- */
-function chips(){
-  VLAK="plan";
-  const box=$("#chips");
-  const liveSq=squadInGW(PLANGW);
-  if(!liveSq.length){box.innerHTML='<div class="empty">Geen squad.</div>';return;}
-  const H1=D.helften.een, H2=D.helften.twee;
-  const gebruikt=D.chips_gebruikt||[];
-  const CT=D.chipteams&&!D.chipteams.fout?D.chipteams:null;
-  const NAAM={wildcard:"Wildcard",freehit:"Free Hit",bboost:"Bench Boost","3xc":"Triple Captain"};
-  const PLANNAAM={"Wildcard":"wildcard","Free Hit":"freehit","Bench Boost":"bboost","Triple Captain":"3xc"};
-  const gepland=Object.entries(PLAN.chips||{}).map(([g,n])=>({gw:+g,code:PLANNAAM[n]||n}));
-
-  /* Per gameweek wat elke chip zou opleveren, op je eigen selectie zoals die
-     nu staat (Bench Boost, Triple Captain) of op de doorgerekende chipteams
-     (Free Hit, Wildcard). Alles komt uit projecties die elders al staan. */
-  const bbWaarde=g=>liveSq.filter(p=>p.slot>11).reduce((a,p)=>a+projGW(p,g),0);
-  const tcKand=g=>liveSq.filter(p=>p.p!=="GKP").map(p=>({p,x:projGW(p,g)})).sort((a,b)=>b.x-a.x)[0];
-  const fhRij=g=>((CT&&CT.wanneer&&CT.wanneer.freehit)||[]).find(r=>r.gw===g);
-  const wcRij=g=>((CT&&CT.wanneer&&CT.wanneer.wildcard)||[]).find(r=>r.gw===g);
-
-  function helft(gws,nr,label,uitleg){
-    if(!gws.length) return "";
-    const toekomst=gws.filter(g=>g>=PLANGW);
-    const status=code=>{
-      const u=gebruikt.find(c=>c.naam===code&&c.helft===nr);
-      if(u) return {k:"gebruikt",t:`Gebruikt in GW${u.gw}`};
-      const pl=gepland.find(c=>c.code===code&&helftVan(c.gw)===nr);
-      if(pl) return {k:"gepland",t:`Gepland voor GW${pl.gw}`};
-      return {k:"vrij",t:"Beschikbaar"};
-    };
-    const kaart=(code,icoon,advies)=>{const st=status(code);
-      return `<article class="chipkaart ${st.k}"><header><span class="chipik">${ik(icoon,16)}</span><b>${NAAM[code]}</b>
-        <span class="chipstatus">${esc(st.t)}</span></header>${st.k==="gebruikt"?`<p class="chipuit">Deze seizoenshelft niet meer in te zetten${nr===1?"; de tweede set komt vrij na GW19":""}.</p>`:advies}</article>`;};
-    // Triple Captain: beste week van je sterkste speler in deze helft
-    const tcOpt=toekomst.map(g=>{const k=tcKand(g); return k?{g,p:k.p,x:k.x}:null;}).filter(Boolean).sort((a,b)=>b.x-a.x);
-    const tc=tcOpt[0];
-    const tcHtml=tc?`<div class="chipadvies">${portret(tc.p)}<span class="chiptxt"><i>Beste week</i><b>GW${tc.g} · ${esc(tc.p.n)}</b>
-        <span>+${tc.x.toFixed(1)} extra (derde keer ${tc.x.toFixed(1)})${tcOpt[1]?` · daarna GW${tcOpt[1].g} (${tcOpt[1].x.toFixed(1)})`:""}</span></span></div>`
-      :`<p class="chipuit">Geen projectie voor deze helft.</p>`;
-    // Bench Boost: week waarin je bank het meest oplevert
-    const bbOpt=toekomst.map(g=>({g,x:bbWaarde(g)})).sort((a,b)=>b.x-a.x);
-    const bb=bbOpt[0];
-    const bbHtml=bb?`<div class="chipadvies"><span class="chipcijfer">+${bb.x.toFixed(1)}</span><span class="chiptxt"><i>Beste week</i><b>GW${bb.g}</b>
-        <span>je bank levert dan ${bb.x.toFixed(1)} punten${bbOpt[1]?` · daarna GW${bbOpt[1].g} (${bbOpt[1].x.toFixed(1)})`:""}</span></span></div>`
-      :`<p class="chipuit">Geen projectie voor deze helft.</p>`;
-    // Free Hit en Wildcard: uit de doorgerekende chipteams (winst t.o.v. je eigen elf)
-    const fhOpt=toekomst.map(g=>{const r=fhRij(g); return r?{g,w:r.chip-r.eigen,r}:null;}).filter(Boolean).sort((a,b)=>b.w-a.w);
-    const fh=fhOpt[0];
-    const fhHtml=fh?`<div class="chipadvies"><span class="chipcijfer">+${fh.w.toFixed(1)}</span><span class="chiptxt"><i>Beste week</i><b>GW${fh.g}</b>
-        <span>beste Free Hit-elf ${fh.r.chip.toFixed(1)} tegenover jouw ${fh.r.eigen.toFixed(1)}</span></span></div>`
-      :`<p class="chipuit">Chipteams zijn nog niet doorgerekend voor deze helft.</p>`;
-    const wcOpt=toekomst.map(g=>{const r=wcRij(g); return r?{g,w:r.chip-r.eigen,r}:null;}).filter(Boolean).sort((a,b)=>b.w-a.w);
-    const wc=wcOpt[0];
-    const wcHtml=wc?`<div class="chipadvies"><span class="chipcijfer">+${wc.w.toFixed(1)}</span><span class="chiptxt"><i>Beste week</i><b>GW${wc.g}</b>
-        <span>over GW${wc.r.venster?wc.r.venster.join("–"):wc.g}: ${wc.r.chip.toFixed(1)} tegenover jouw ${wc.r.eigen.toFixed(1)}</span></span></div>`
-      :`<p class="chipuit">Chipteams zijn nog niet doorgerekend voor deze helft.</p>`;
-    // de weekbalk: bankwaarde per gameweek, gespeeld grijs, gebruikt gemarkeerd
-    const alle=gws.map(g=>({g,x:bbWaarde(g)}));
-    const hi=Math.max(1,...alle.map(b=>b.x));
-    const balk=`<div class="chipbalk2">${alle.map(b=>{const u=gebruikt.find(c=>c.gw===b.g);
-      const pl=gepland.find(c=>c.gw===b.g);
-      return `<span class="chipkol${b.g<PLANGW?" voorbij":""}${bb&&b.g===bb.g?" best":""}" title="GW${b.g}: bank ${b.x.toFixed(1)} punten${u?" · "+NAAM[u.naam]+" gebruikt":""}${pl?" · "+NAAM[pl.code]+" gepland":""}">
-        <i style="height:${Math.max(4,b.x/hi*100).toFixed(0)}%"></i><b>${b.g}</b>${u?`<em>${({bboost:"BB","3xc":"TC",wildcard:"WC",freehit:"FH"})[u.naam]||"•"}</em>`:pl?`<em class="pl">${({bboost:"BB","3xc":"TC",wildcard:"WC",freehit:"FH"})[pl.code]||"•"}</em>`:""}</span>`;}).join("")}</div>`;
-    return `<section class="chiphelft"><div class="chiphelftkop"><b>${esc(label)}</b><span>${esc(uitleg)}</span></div>
-      <div class="chipraster">
-        ${kaart("wildcard","wissel",wcHtml)}${kaart("freehit","vonk",fhHtml)}${kaart("bboost","raster",bbHtml)}${kaart("3xc","beker",tcHtml)}
-      </div>
-      <div class="chipbalkkop"><span>Wat je bank per gameweek oplevert</span><span>hoger = betere Bench Boost-week · grijs = gespeeld</span></div>${balk}
-    </section>`;
-  }
-  let h=helft(H1,1,"Eerste set","GW1–19 · vervalt bij de deadline van GW19 (za 2 jan 2027 14:30)");
-  h+=helft(H2,2,"Tweede set","GW20–38 · vier verse chips, blanks en doubles ontstaan pas rond december");
-  h+=`<p class="chipvoet">Bench Boost en Triple Captain rekenen op je selectie zoals die nu staat; Free Hit en Wildcard op de doorgerekende chipteams (bouwer.py). Alles is een bovengrens uit projecties, geen belofte.</p>`;
-  box.innerHTML=h;
-  bron("#src-chips",[
-    {label:"gebruikte chips",bron:"FPL API /entry/{id}/history/ (chips)",url:"https://fantasy.premierleague.com/api/entry/258669/history/"},
-    {label:"projecties per gameweek",bron:"ons rekenmodel",calc:1},
-    {label:"chipteams per gameweek",bron:"bouwer.py",calc:1}]);
-}
-
 /* ---------- mini-league ---------- */
 (function(){
   const box=$("#league"),L=D.league;
@@ -18271,13 +17708,13 @@ const BEGRIPPEN=[
   {t:"Rotatiedruk",    w:"rotatie europa champions league europa league rust",
    naar:()=>gaNaarSub("research","fixtures"), sub:"Research — Europees programma"},
   {t:"Wildcard",       w:"wildcard chip",
-   naar:()=>{gaNaarSub("assistent","chips"); CHIPKEUS="wildcard5"; CTGW=null; chipteams();}, sub:"Assistent — wanneer inzetten"},
+   naar:()=>{gaNaarSub("assistent","chips"); }, sub:"Transfers, het plan"},
   {t:"Free Hit",       w:"free hit freehit chip",
-   naar:()=>{gaNaarSub("assistent","chips"); CHIPKEUS="freehit"; CTGW=null; chipteams();}, sub:"Assistent — wanneer inzetten"},
+   naar:()=>{gaNaarSub("assistent","chips"); }, sub:"Transfers, het plan"},
   {t:"Bench Boost",    w:"bench boost bank chip",
-   naar:()=>gaNaarSub("assistent","chips"), sub:"Assistent — chipplanner"},
+   naar:()=>gaNaarSub("assistent","chips"), sub:"Transfers, het plan"},
   {t:"Triple Captain", w:"triple captain chip aanvoerder",
-   naar:()=>gaNaarSub("assistent","chips"), sub:"Assistent — chipplanner"},
+   naar:()=>gaNaarSub("assistent","chips"), sub:"Transfers, het plan"},
   {t:"Droomelftal",    w:"droomelftal beste team maximum budget ideaal",
    naar:()=>gaNaarSub("assistent","droom"), sub:"Assistent — het maximum voor je budget"},
   {t:"Aanvoerder",     w:"aanvoerder captain captainkeuze band",
@@ -19708,9 +19145,9 @@ function tekenAlles(){
   // panelen die van de planning afhangen ook bijwerken als ze zichtbaar zijn
   const zichtbaar=n=>{const p=document.querySelector(`[data-paneel="${n}"]`);
     return p&&p.classList.contains("actief");};
-  if(zichtbaar("assistent")){ analist(); captain(); droomelftal(); ideaal(); chips(); chipteams(); }
+  if(zichtbaar("assistent")){ analist(); captain(); droomelftal(); ideaal(); }
   if(zichtbaar("research")){ dbDraw(); vergelijk(); inzichten(); radar(); signalen(); clubs(); standPaneel(); rotatiePaneel(); }
-  if(zichtbaar("transfers")){ liniePaneel(); solverPaneel(); prijzen(); markt(); }
+  if(zichtbaar("transfers")){ liniePaneel(); prijzen(); markt(); }
   if(zichtbaar("overzicht")) nieuws();
   if(zichtbaar("mijnpagina")) mijnpagina();
   if(zichtbaar("leagues")){ rivalenPaneel(); leagues(); leagueArchief(); awardsPaneel(); puntenrace(); }
