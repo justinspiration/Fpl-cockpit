@@ -112,10 +112,6 @@ def _lees(naam, standaard=None):
         return standaard
 
 
-# Hoeveel gameweeks vooruit we zoeken naar het beste moment voor een chip. Verder
-# vooruit zegt een voorspelling weinig, en elke week extra kost bouwtijd.
-CHIPVENSTER = 8
-
 # Clubkleuren voor de shirts op het veld: [hoofdkleur, accent].
 # Overgenomen van de officiele tenues 26/27.
 CLUBKLEUR = {
@@ -270,6 +266,8 @@ def build():
     xp = MODEL.alle_spelers(leer, bs, historie, fx_proj, alle_gws, teamdata, _snap_vorig, vandaag,
                             {k: float(v["minuten_factor"]) for k, v in (starters.get("spelers") or {}).items()},
                             (_lees("minuten_invoer.json", {}) or {}).get("per_gw"))
+
+    schrijf_simulatie(xp, fx_proj, alle_gws)
 
     # ---- spelersdatabase met projectie PER gameweek ----
     db = []
@@ -702,7 +700,6 @@ def build():
         "model": [_bronvinger("minutenmodel.json"), _bronvinger("historie.json"), _bronvinger("starters.json")],
         "fit": [[e["id"], e.get("status"), e.get("chance_of_playing_next_round"), e.get("news")]
                 for e in bs["elements"] if e.get("status") != "a"],
-        "chipvenster": CHIPVENSTER,
         "teams": [_bronvinger("odds.json"), _bronvinger("team_xg.json")],
         "versie": 5,          # eigen rekenmodel (2027-01-01)
     }, sort_keys=True).encode()).hexdigest()
@@ -718,173 +715,6 @@ def build():
         nonlocal _t0
         print("  [%3.0fs] %s" % (_tijd.time() - _t0, naam)); _t0 = _tijd.time()
 
-    # ---- chipteams: wildcard en free hit ----
-    # Twee wezenlijk verschillende vragen:
-    #   Free Hit  — het team geldt EEN gameweek en verdwijnt daarna. Toekomstige
-    #               fixtures doen er niet toe; maximaliseer die ene week.
-    #   Wildcard  — het team blijft staan. Optimaliseer over meerdere gameweeks,
-    #               anders koop je spelers met een makkelijke openingsweek en een
-    #               beroerd programma daarna.
-    chipteams = None
-    try:
-        if _hergebruik and _cache.get("chipteams"):
-            chipteams = _cache["chipteams"]
-            raise StopIteration
-        import bouwer as BW
-        budget_nu = ((sum(x["c"] for x in squad) +
-                      ((entry_meta or {}).get("last_deadline_bank") or 0) / 10.0)
-                     if squad else 100.0)
-        chipteams = {"_budget": round(budget_nu, 1), "varianten": {}}
-        for sleutel, horizon, naam in (("freehit", 1, "Free Hit"),
-                                       ("wildcard5", 5, "Wildcard over 5"),
-                                       ("wildcard8", 8, "Wildcard over 8")):
-            # Op de hele database met breedte 40 was dit de duurste stap van de
-            # bouw. Voorfilteren geeft dezelfde uitkomst (getest in bouwer.py).
-            r = BW.bouw(BW.voorfilter(db, gw, horizon), budget_nu, gw, horizon, breedte=24)
-            if not r:
-                continue
-            xp, clubs, ids, kost = r
-            sp = [dbmap[i] for i in ids if i in dbmap]
-            chipteams["varianten"][sleutel] = {
-                "naam": naam, "horizon": horizon,
-                "xp": round(xp, 1), "kosten": kost / 10.0, "ids": list(ids),
-                "spelers": [{"id": x["id"], "n": x["n"], "t": x["t"], "p": x["p"],
-                             "c": x["c"],
-                             "gw": {str(g): _gwv(x, g)
-                                    for g in range(gw, min(39, gw + max(horizon, 5)))}}
-                            for x in sp],
-                # per gameweek, zodat je de vorm van het team ziet en niet alleen het totaal
-                "per_gw": {str(g): round(sum(_gwv(x, g) for x in sp), 1)
-                           for g in range(gw, min(39, gw + max(horizon, 5)))},
-            }
-        if squad:
-            eigen = [dbmap[p_["id"]] for p_ in squad if p_["id"] in dbmap]
-            chipteams["eigen_per_gw"] = {
-                str(g): round(sum(_gwv(x, g) for x in eigen), 1)
-                for g in range(gw, min(39, gw + 8))}
-
-            # ── Wanneer is elke chip het meest waard, en met WELK team? ──
-            #
-            # Hier zat een echte fout in. Er werd per kandidaat-gameweek wel
-            # uitgerekend hoeveel een chip daar zou opleveren, maar alleen het
-            # TOTAAL werd bewaard. Het team dat het paneel liet zien was altijd
-            # het team voor de huidige gameweek, met de punten van de huidige
-            # gameweek. Stond het advies op "wachten tot GW4", dan zag je dus
-            # de elf van GW1 met de xP van GW1 — twee getallen die niets met
-            # elkaar te maken hadden. Nu bewaren we per gameweek het team dat
-            # je in DIE week zou neerzetten, met de punten van DIE week.
-            #
-            # Tweede fout: het beste elftal werd genomen als "de elf hoogste
-            # scores", zonder formatieregels. Dat kan een elftal zonder keeper
-            # opleveren en telt dus te hoog — aan beide kanten van de
-            # vergelijking. Nu via SOLVER.beste_xi, die 1 keeper, 3-5
-            # verdedigers, 2-5 middenvelders en 1-3 aanvallers afdwingt en de
-            # aanvoerder dubbel telt, precies zoals FPL het rekent.
-            import solver as SOLVER
-            import xi_opt as XI
-
-            venster_eind = min(38, gw + CHIPVENSTER - 1)
-            kandidaten_gw = list(range(gw, venster_eind + 1))
-
-            # Basislijn voor de Wildcard: niet "je huidige team bevriezen",
-            # maar "gewoon doorgaan met je vrije transfers". Anders lijkt elke
-            # wildcard veel meer waard dan hij is, want zonder chip zou je die
-            # weken ook niet stilzitten. Eén solverrun over het hele venster
-            # levert de score per gameweek voor het beste normale pad.
-            basis_per_gw = {}
-            try:
-                bank_nu = ((entry_meta or {}).get("last_deadline_bank") or 0) / 10.0
-                gws_basis = [g for g in alle_gws if gw <= g <= min(38, venster_eind + 4)]
-                paden = SOLVER.solve(db, eigen, bank_nu, gws_basis, beam=18, max_hits=1)
-                if paden:
-                    for st in paden[0]["pad"]:
-                        basis_per_gw[st["gw"]] = st.get("sc", 0) - st.get("hit", 0)
-            except Exception:
-                basis_per_gw = {}
-            # Lukt de solver niet, dan valt de basislijn terug op je eigen elftal
-            # zonder transfers. Dat staat dan ook zo in de uitleg.
-            basis_bron = "met normale transfers" if basis_per_gw else "zonder transfers"
-            if not basis_per_gw:
-                for g3 in range(gw, min(39, venster_eind + 5)):
-                    basis_per_gw[g3] = SOLVER.beste_xi(eigen, g3)[0]
-
-            def _team(ids, g_toon, gws_toon):
-                """Het team, met de punten van de gameweek waar het advies over gaat."""
-                sp = [dbmap[i] for i in ids if i in dbmap]
-                sc, xi = SOLVER.beste_xi(sp, g_toon)
-                xi_ids = {x["id"] for x in (xi or [])}
-                cap = max(xi or sp, key=lambda x: _gwv(x, g_toon))
-                return {
-                    "ids": list(ids),
-                    "formatie": "%d-%d-%d" % (
-                        sum(1 for x in (xi or []) if x["p"] == "DEF"),
-                        sum(1 for x in (xi or []) if x["p"] == "MID"),
-                        sum(1 for x in (xi or []) if x["p"] == "FWD")),
-                    "cap": cap["id"],
-                    "spelers": [{"id": x["id"], "n": x["n"], "t": x["t"], "p": x["p"],
-                                 "c": x["c"], "basis": x["id"] in xi_ids,
-                                 # punten van de gameweek waarin je de chip speelt,
-                                 # plus het verloop over het venster van de chip
-                                 "xp": round(_gwv(x, g_toon), 2),
-                                 "gw": {str(g4): round(_gwv(x, g4), 2) for g4 in gws_toon}}
-                                for x in sp],
-                }
-
-            wanneer = {"freehit": [], "wildcard": []}
-            for g2 in kandidaten_gw:
-                # Free Hit: geldt precies één gameweek, dus bouwen op die week.
-                # Deze lus draait twee bouwopdrachten per gameweek over twaalf
-                # gameweeks: vierentwintig volledige optimalisaties. Op de hele
-                # database met breedte 25 was dat veruit de duurste stap van de
-                # verversing en de reden dat hij op GitHub in de tijdslimiet
-                # liep. Voorfilteren geeft dezelfde uitkomst; een smallere
-                # breedte kost hier hooguit een paar tienden op een getal dat
-                # bedoeld is om weken te vergelijken, niet om op te acteren.
-                kand1 = BW.voorfilter(db, g2, [g2])
-                r1 = BW.bouw(kand1, budget_nu, g2, 1, breedte=12)
-                if r1:
-                    # De bouwer maximaliseert de som van vijftien; je stelt er elf
-                    # op. Deze pas verschuift bankgeld naar de basis zolang de
-                    # echte score stijgt. Zie xi_opt.py.
-                    ids1, _v1, _n1 = XI.verbeter(db, r1[2], int(round(budget_nu * 10)), [g2])
-                    sp1 = [dbmap[i] for i in ids1 if i in dbmap]
-                    chip1 = SOLVER.beste_xi(sp1, g2)[0]
-                    eigen1 = SOLVER.beste_xi(eigen, g2)[0]
-                    rij = {"gw": g2, "chip": round(chip1, 1), "eigen": round(eigen1, 1)}
-                    rij["team"] = _team(ids1, g2, [g2])
-                    wanneer["freehit"].append(rij)
-
-                # Wildcard: het team blijft staan, dus bouwen over vijf weken
-                # vanaf die gameweek — en vergelijken over diezelfde vijf weken.
-                venster = [g for g in range(g2, min(39, g2 + 5))]
-                kand5 = BW.voorfilter(db, g2, venster)
-                r5 = BW.bouw(kand5, budget_nu, g2, len(venster), breedte=12)
-                if r5:
-                    ids5, _v5, _n5 = XI.verbeter(db, r5[2], int(round(budget_nu * 10)), venster)
-                    sp5 = [dbmap[i] for i in ids5 if i in dbmap]
-                    chip5 = sum(SOLVER.beste_xi(sp5, g4)[0] for g4 in venster)
-                    basis5 = sum(basis_per_gw.get(g4, 0) for g4 in venster)
-                    rij = {"gw": g2, "chip": round(chip5, 1), "eigen": round(basis5, 1),
-                           "venster": [venster[0], venster[-1]]}
-                    rij["team"] = _team(ids5, g2, venster)
-                    wanneer["wildcard"].append(rij)
-
-            chipteams["wanneer"] = wanneer
-            chipteams["_venster"] = [kandidaten_gw[0], kandidaten_gw[-1]]
-            chipteams["_basis"] = basis_bron
-        chipteams["_methode"] = (
-            "bouwer.py met een horizon per chip: Free Hit over een gameweek, "
-            "Wildcard over vijf en acht. Alle regels gelden: 2-5-5-3, maximaal drie "
-            "per club, binnen het budget, en alleen spelers met minstens 45 verwachte "
-            "minuten die niet geblesseerd of geschorst zijn.")
-    except StopIteration:
-        pass
-    except Exception as ex:
-        import traceback
-        print("  LET OP: chipteams mislukt: %s" % str(ex)[:200])
-        traceback.print_exc()
-        chipteams = {"fout": str(ex)[:200]}
-    _klok("chipteams" + (" (uit cache)" if _hergebruik and _cache.get("chipteams") else ""))
 
     # ---- beste selectie voor hetzelfde budget, als ijkpunt ----
     # ── Hoeveel vrije transfers heb je werkelijk? ────────────────────────
@@ -1202,8 +1032,7 @@ def build():
     if not _hergebruik:
         try:
             json.dump({"_vinger": _vinger,
-                       "ideaal": None if isinstance(ideaal, dict) and ideaal.get("fout") else ideaal,
-                       "chipteams": None if isinstance(chipteams, dict) and chipteams.get("fout") else chipteams},
+                       "ideaal": None if isinstance(ideaal, dict) and ideaal.get("fout") else ideaal},
                       open(_cachepad, "w", encoding="utf-8"))
         except Exception:
             pass
@@ -1257,7 +1086,6 @@ def build():
         "nieuws": _lees("nieuws.json"),
         "odds_meta": ((lambda o: {k: v for k, v in o.items() if k != "per_club"} if o else None)
                       (_lees("odds.json"))),
-        "chipteams": chipteams,
         "ideaal": ideaal,
         # Welk seizoen beschrijven de historische velden in bootstrap-static?
         # Voor de eerste afgeronde gameweek draagt FPL nog de eindstand van 25/26;
@@ -1366,6 +1194,23 @@ def _speler_ids(x, uit):
     elif isinstance(x, list):
         for v in x:
             _speler_ids(v, uit)
+    return uit
+
+
+def schrijf_simulatie(xp, fx, gws, pad=None):
+    """Wat transferplan.py nodig heeft om de wedstrijden na te spelen: per speler zijn cijfers
+    per 90 minuten en zijn speelkansen per duel, per club de verwachte goals. Dit gaat niet
+    mee naar de repo (.gitignore) en niet naar de pagina: het is alleen rekenwerk."""
+    pad = pad or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "simulatie.json")
+    kort = lambda p9: {k: round(float(v), 4) for k, v in p9.items()}
+    uit = {"gw": gws[0] if gws else None,
+           "spelers": {str(i): {"p90": kort(m["p90"]), "vol": round(float(m["vol"]), 1), "basis": round(float(m["basis"]), 3),
+                                "duels": {str(g): d for g, d in m["duels"].items()}}
+                       for i, m in xp.items() if max(m["gw"].values(), default=0) >= 0.3},
+           "fx": {c: {str(g): [[d["opp"], 1 if d.get("thuis") else 0, round(d["xg"], 3), round(d["xga"], 3)] for d in rij]
+                      for g, rij in per.items()} for c, per in fx.items()}}
+    with open(pad, "w", encoding="utf-8") as f:
+        json.dump(uit, f, separators=(",", ":"))
     return uit
 
 
@@ -1781,7 +1626,8 @@ WEB_SCRIPTS = [
     "voetbaldata_ophalen.py", "onside_ophalen.py", "odds_verwerk.py", "rotatie.py", "nieuws_ophalen.py",
     "stand.py", "archief.py", "chips.py", "vorm.py",
     "cockpit_jas.py", "cockpit_jas.css", "cockpit_paginas.css", "cockpit_stijl.css", "cockpit_jas.js", "cockpit_laden.js",
-    "cockpit_team.js", "cockpit_team.css", "cockpit_reken.mjs",
+    "cockpit_team.js", "cockpit_team.css", "cockpit_reken.mjs", "cockpit_plan.js", "cockpit_plan.css",
+    "transferplan.py", "planner.py", "rivalen.py", "naspelen.py", "controle_cijfers.py",
 ]
 # Gegevens die de scripts nodig hebben maar niet zelf ophalen: jouw id's, de
 # spelregels, handmatig geverifieerde blessures en rolwijzigingen, en de

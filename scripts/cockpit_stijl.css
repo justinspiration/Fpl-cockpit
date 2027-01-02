@@ -7,42 +7,8 @@
   font-family:var(--kop)!important;font-style:italic;font-weight:900;letter-spacing:0;line-height:1;font-variant-numeric:tabular-nums}
 
 /* ── Blikvanger: paars vlak, witte letters, ook in licht ── */
-.jas :is(.aheld,.pfkop,.arena,.doelwit){--fg:#fff;--fg-2:#f0e2f5;--fg-3:#dcc6e4;--accent:#f3e4ff;--accent-vlak:#fff;--op-accent:#37003c;--accent-dim:#ffffff24;
+.jas :is(.pfkop,.arena,.doelwit){--fg:#fff;--fg-2:#f0e2f5;--fg-3:#dcc6e4;--accent:#f3e4ff;--accent-vlak:#fff;--op-accent:#37003c;--accent-dim:#ffffff24;
   --good:#5ff0a0;--warn:#ffd84a;--bad:#ffb0aa;--line:#ffffff33;--line-2:#ffffff24;--card:#ffffff1a;--ink-3:#ffffff26;--spoor:#0f0713;color:#fff}
-
-/* ── Het advies op Transfers ── */
-.aheld{position:relative;overflow:hidden;border-radius:18px;background:var(--held);display:grid}
-.aheld h2{font:italic 900 25px/1 var(--kop);margin:0;padding:18px 18px 0;color:#fff}
-.aheld .ah-paren{display:grid;gap:2px}
-.aheld .ah-paar{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:end;position:relative}
-.aheld .ah-paar+.ah-paar{border-top:1px solid #ffffff24}
-.aheld .ah-sp{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;display:grid;justify-items:center;padding:12px 8px 12px;min-width:0;text-align:center}
-.aheld .ah-sp img{height:112px;width:auto;max-width:100%;object-fit:contain;object-position:bottom;-webkit-mask:linear-gradient(#000 82%,#0000);mask:linear-gradient(#000 82%,#0000);transition:transform .18s var(--uit)}
-.aheld .ah-sp b{font:italic 900 25px/1 var(--kop);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:3px}
-.aheld .ah-sp span{font-size:14px;color:var(--fg-2);margin-top:5px;line-height:1.25}
-.aheld .ah-sp.uit img{filter:grayscale(1) brightness(.8)}
-.aheld .ah-sp.uit b{color:#e2cdea}
-.aheld .ah-pijl{align-self:center;width:44px;height:44px;border-radius:50%;background:#ffffff24;display:grid;place-items:center}
-.aheld .ah-voet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:14px 18px 18px;background:#0f071359}
-.aheld .ah-voet strong{font:italic 900 52px/.9 var(--kop);color:#fff;padding-right:4px}
-.aheld .ah-voet span{font-size:15px;line-height:1.35;color:var(--fg-2)}
-.aheld .ah-doe{grid-column:1/-1;display:flex;gap:8px;margin-top:12px}
-.aheld .ah-doe button{flex:1;min-height:48px;border:0;border-radius:14px;background:#fff;color:#37003c;font:700 16px/1.2 Barlow,sans-serif;cursor:pointer;transition:transform .12s}
-.aheld .ah-doe button.stil{background:#ffffff24;color:#fff}
-.aheld .ah-rust{padding:10px 18px 18px;margin:0;font-size:16px;line-height:1.45;color:var(--fg-2);max-width:52ch}
-@media(hover:hover){.aheld .ah-sp:hover img{transform:translateY(-3px) scale(1.02)}}
-@media(min-width:900px){
-  .aheld{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto 1fr}
-  .aheld h2{font-size:30px;padding:22px 24px 0}
-  .aheld .ah-paren{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:end;grid-column:1}
-  .aheld .ah-paar+.ah-paar{border-top:0;border-left:1px solid #ffffff24}
-  .aheld .ah-sp img{height:158px}
-  .aheld .ah-sp b{font-size:30px}
-  .aheld .ah-voet{grid-column:2;grid-row:1/3;grid-template-columns:1fr;align-content:center;padding:24px;gap:8px}
-  .aheld .ah-voet strong{font-size:76px}
-  .aheld .ah-doe{flex-direction:column}
-  .aheld .ah-rust{padding:10px 24px 24px;grid-column:1/-1}
-}
 
 /* ── Spelerskaart bovenaan ── */
 .jas .pfkop,.jas .pfkop.metfoto,.jas .pfkop:not(.metfoto){border:0;border-radius:18px;box-shadow:none;background:linear-gradient(160deg,color-mix(in srgb,var(--k1) 52%,#4b0a56) 0%,color-mix(in srgb,var(--k1) 22%,#3a0845) 48%,#2c0a34 100%)}
@@ -244,7 +210,7 @@
 .jas .tbveld{background:repeating-linear-gradient(180deg,#1a7d45 0 34px,#187540 34px 68px)}
 
 /* ── Transfers: één advies, daaronder de andere routes ── */
-.jas .tabpaneel:has(.aheld) .routes>:is(.doelwit,.dwrij){display:none}
+.jas [data-paneel="transfers"] .routes>:is(.doelwit,.dwrij){display:none}
 .jas .routeskop b,.jas .padenkop b,.jas .padinhoudkop b{font:italic 900 22px/1.1 var(--kop)}
 .jas .padkaart{border:0;background:var(--card);border-radius:16px}
 .jas .padkaart[aria-pressed=true],.jas .padkaart.aan{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -374,5 +340,3 @@ html.jas[data-theme=light] .hud-kpis .kpi{background:var(--ink-2)}
 .jas .tabpaneel.actief{animation:fade .18s ease both}
 .jas .subvak:not([hidden]){animation:fade .18s ease both}
 @keyframes ahin{from{opacity:0;transform:translateX(var(--van))}}
-.aheld .ah-sp{--van:-14px;animation:ahin .32s var(--uit) both}
-.aheld .ah-pijl~.ah-sp{--van:14px;animation-delay:.05s}

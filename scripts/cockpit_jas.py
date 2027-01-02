@@ -11,6 +11,7 @@ verandert het hier mee. Dit bestand legt er alleen een jas overheen:
   cockpit_jas.js    de vijf knoppen onderin, zoeken, 'Meer' en zelf verversen
   cockpit_team.js   Live en Aanvoerder bij Mijn team (cockpit_team.css); het
                     rekenwerk staat in cockpit_reken.mjs
+  cockpit_plan.js   Transfers, Plan: het ene advies uit transferplan.py
 
 Gebruik:  jas(render_web(data)) geeft de complete pagina terug.
 """
@@ -101,11 +102,11 @@ def jas(html):
                  lees("cockpit_laden.js"))
     i = html.index("<style>\n:root{")
     j = html.index("</style>", i)
-    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + lees("cockpit_paginas.css") + lees("cockpit_stijl.css") + lees("cockpit_team.css") + html[j:]
+    html = html[:j] + "</style>\n<style>\n" + lees("cockpit_jas.css") + lees("cockpit_paginas.css") + lees("cockpit_stijl.css") + lees("cockpit_team.css") + lees("cockpit_plan.css") + html[j:]
     # Op een telefoon tik je; op een computer klopt dat woord ook.
     html = re.sub(r"\b([Kk])lik een\b", lambda m: ("Tik" if m.group(1) == "K" else "tik") + " op een", html)
     html = html.replace("klik hem aan", "tik hem aan").replace("Hover over een", "Tik op een").replace("Zweef erover om", "Tik erop om")
     html = html.replace('>Gameweek ${g}${extra?", "+extra:""}', ">GW${g}").replace("⇆</button>", '${ik("wissel",19)}</button>')
     k = html.rindex("\n})();\n</script>")
-    html = html[:k] + "\n" + lees("cockpit_jas.js") + rekenwerk(lees) + lees("cockpit_team.js") + html[k:]
+    html = html[:k] + "\n" + lees("cockpit_jas.js") + rekenwerk(lees) + lees("cockpit_team.js") + lees("cockpit_plan.js") + html[k:]
     return "<!doctype html>\n" + KOP + html

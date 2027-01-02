@@ -86,6 +86,9 @@ let BKOPEN=null;
 captain=function(){
   const box=document.getElementById("captain"); if(!box) return;
   const g=PLANGW, lijst=squadInGW(g), K=CR.kandidaten(lijst.filter(p=>p.slot<=11),g,D.league?.rijen,D.db), B=CR.bandkeuze(K), nu=bandVan(g,lijst);
+  // Voor de komende deadline is de beste keuze altijd die van het plan: één advies op elke pagina.
+  const plan=D.transferplan?.gw===g&&g===D.gw&&K.find(x=>x.p.id===D.transferplan.nu?.aanvoerder.id);
+  if(B&&plan) B.beste=plan;
   if(!B){ box.innerHTML='<div class="empty">Geen kandidaten in deze gameweek.</div>'; return; }
   const cel=p=>((D.ticker.find(t=>t.team===p.t)||{}).cellen||{})[g]||[], duel=p=>cel(p).map(c=>`${esc(clubNaam(c.opp))} ${c.h?"thuis":"uit"}`).join(" en ")||"geen wedstrijd";
   const riv=x=>x.van?`${x.band} van je ${x.van} rivalen geven hem waarschijnlijk de band`:"", pct=v=>v==null?"–":v+"%";

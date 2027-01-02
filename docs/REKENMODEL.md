@@ -73,3 +73,58 @@ spelers te vergelijken, niet als exacte kans.
 Wie een rivaal de band geeft, weten we pas na de deadline. De cockpit neemt de speler met de meeste
 verwachte punten in zijn team. Dat klopte in 72% van 126 keuzes (GW5 tot en met GW18); de aanvoerder
 van de vorige week herhalen klopte in 44%.
+
+## Het ene plan
+
+`transferplan.py` maakt na elke verversing één plan: transfers, chip en aanvoerder. Elke pagina toont
+datzelfde plan en `controle_cijfers.py` houdt de publicatie tegen als iets elkaar tegenspreekt.
+
+1. `planner.py` zoekt met een exacte optimalisatie het beste plan voor de komende acht weken, met een
+   spaarwaarde voor vrije transfers en chips. Een paar varianten komen erbij: wachten, afwijken van de
+   rivalen, juist dekken, en de Wildcard in verschillende weken.
+2. `rivalen.py` speelt jouw team en de negen echte rivalenteams door tot GW38, ook met hun chips.
+3. `naspelen.py` speelt de rest van het seizoen 32.000 keer na: goals, clean sheets, speelminuten,
+   automatische wissels en aanvoerders. Spelers in hetzelfde duel hangen samen. Dat gebeurt in acht rondes
+   met telkens andere keuzes van de rivalen, want die wegen zwaarder dan het toeval binnen één ronde.
+4. Een riskanter plan wint alleen als de kans op plek 1 minstens een half procentpunt stijgt en dat over de
+   rondes heen duidelijk meer is dan toeval (2,5 keer de standaardfout). Daarna moet het dat in acht nieuwe
+   rondes nog eens laten zien. Is een week wachten net zo goed, dan wachten we. Een bestaand plan blijft
+   staan, tenzij het nieuwe duidelijk beter is.
+5. Een bewaarde Wildcard krijgt tot 9,9 punten extra, omdat je hem later met vers nieuws invult. Gemeten op
+   GW7 tot en met GW18: een Wildcard met kennis van 1, 2 en 3 weken oud scoort 1,3, 2,4 en 3,3 punten per
+   week minder dan een met verse kennis (40, 36 en 34 teams). Jij en de rivalen krijgen dezelfde waarde.
+
+Vaste regels: geen keeperstransfer buiten Wildcard of Free Hit, hoogstens twee keepers of verdedigers per
+club, en wie net gekocht is blijft vier weken, tenzij hij uitvalt of de winst duidelijk is.
+
+Lege en dubbele weken staan met bron in `state/dubbele_weken.json`. Ze zijn een verwachting tot FPL ze
+bevestigt; de aanname is zes clubs dubbel en acht clubs leeg.
+
+### Toets van het plan
+
+GW7 tot en met GW18 teruggespeeld met alleen de kennis van toen, vanaf de echte teams van GW6. Verschil
+in punten per week met wat de tien managers zelf kozen (min is slechter):
+
+| | Echte punten | Geluk eruit gehaald |
+|---|---|---|
+| Plan, alle tien | -2,7 | +0,4 (toevalsmarge 1,2) |
+| Plan, alleen Reijning Champion | -1,5 | +1,5 |
+| Niets doen | | -3,1 (toevalsmarge 1,1) |
+
+Het plan is dus beter dan niets doen en ongeveer even goed als eigen keuzes. Beter dan de managers is
+niet bewezen. Andere instellingen voor strafpunten, verval of bezit gaven niets.
+
+### Toets van de kansen
+
+| Weken vooruit | Verschil tussen twee teams, voorspeld | Werkelijk |
+|---|---|---|
+| 1 | 13,5 | 14,2 |
+| 3 | 23,6 | 24,0 |
+| 6 | 33,9 | 33,2 |
+| 12 | 49,4 | 42,5 |
+
+Over een lange periode rekent de cockpit dus met iets te veel toeval. De kans van een achtervolger is
+daardoor eerder te hoog dan te laag.
+
+`scripts/state/adviezen.json` bewaart het advies van elke deadline. Zodra de punten definitief zijn, staat
+op de pagina Plan wat het advies had gescoord naast wat er echt gescoord is.
