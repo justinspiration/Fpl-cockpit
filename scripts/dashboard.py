@@ -264,7 +264,7 @@ def build():
     # ---- verwachte punten: ons eigen rekenmodel (model.py) ----
     leer = MODEL.lees_leer()
     xp = MODEL.alle_spelers(leer, bs, historie, fx_proj, alle_gws, teamdata, _snap_vorig, vandaag,
-                            {k: float(v["minuten_factor"]) for k, v in (starters.get("spelers") or {}).items()},
+                            {k: (float(v["minuten_factor"]), v.get("gw")) for k, v in (starters.get("spelers") or {}).items()},
                             (_lees("minuten_invoer.json", {}) or {}).get("per_gw"))
 
     schrijf_simulatie(xp, fx_proj, alle_gws)
@@ -278,6 +278,7 @@ def build():
         mins = e.get("minutes") or 0
         p90 = (e.get("total_points") or 0) / mins * 90.0 if mins >= 450 else 0.0
         ov = starters.get("spelers", {}).get("%s|%s" % (e["web_name"], club))
+        ov = ov if ov and ov.get("gw") in (None, alle_gws[0]) else None
         min_bron = {"reden": ov["reden"], "bron": ov["bron"], "datum": ov.get("datum")} if ov else None
         st = e.get("status", "a")
         op = spelers_opta.get(e["id"])

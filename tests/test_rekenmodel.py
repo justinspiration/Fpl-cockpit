@@ -44,6 +44,9 @@ class Afwezig(unittest.TestCase):
         r = reken(status="d", kans=75, factor=0.8)
         self.assertAlmostEqual(r["zestig"], 0.6)
         self.assertEqual(reken(status="i", kans=0, factor=0.8)["gw"][19], 0)
+        week, gewoon = reken(factor=0.1, factor_gw=19), reken()          # rust in één week telt alleen die week
+        self.assertLess(week["gw"][19], gewoon["gw"][19])
+        self.assertEqual(week["gw"][20], gewoon["gw"][20])
 
     def test_vertrokken_blijft_nul(self):
         self.assertEqual(set(reken(status="u", kans=0, nieuws="Joined Roma permanently")["gw"].values()), {0})
